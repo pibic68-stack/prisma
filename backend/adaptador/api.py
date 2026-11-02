@@ -759,6 +759,102 @@ def arquivo_publicado(id_: str, caminho: str, request: Request) -> FileResponse:
     return _servir(pasta, caminho)
 
 
+# ---------- administração (só no próprio computador, ou com PRISMA_ADMIN_SENHA) ----------
+
+def _admin(request: Request) -> None:
+    from . import admin
+    if not admin.autorizado(_do_proprio_computador(request), request.headers.get("x-prisma-admin")):
+        raise HTTPException(403, "A administração só abre no computador que roda o PRISMA (ou com a senha de administração).")
+
+
+class EscolhaIA(BaseModel):
+    tarefas: dict[str, dict] = {}      # {"texto": {"servico": "groq", "modelo": "..."}, "imagem": {...}, "audio": {...}}
+    chaves: dict[str, str] = {}        # {"groq": "gsk_..."}: só as que mudaram
+
+
+class PedidoModelos(BaseModel):
+    servico: str
+    chave: str = ""
+
+
+class Zerar(BaseModel):
+    confirmar: str
+    motivo: str = ""
+    limpar_cache: bool = False
+
+
+class NovosPilotos(BaseModel):
+    quantidade: int = 1
+    descricao: str = ""
+    dias: int = 60
+    contas_por_codigo: int = 1
+
+
+@app.get("/api/admin/estado")
+def admin_estado(request: Request) -> dict:
+    _admin(request)
+    from . import admin
+    atual = admin.resumo_atual(SAIDA)
+    return {"ia": admin.estado_ia(), "dados": atual, "arquivos": admin.arquivos(), "pilotos": contas.listar_pilotos(),
+            "na_vercel": NA_VERCEL}
+
+
+@app.post("/api/admin/ia")
+def admin_ia(corpo: EscolhaIA, request: Request) -> dict:
+    _admin(request)
+    from . import admin
+    try:
+        return admin.gravar_ia(corpo.tarefas, corpo.chaves)
+    except PermissionError as erro:
+        raise HTTPException(409, str(erro))
+    except ValueError as erro:
+        raise HTTPException(422, str(erro))
+
+
+@app.post("/api/admin/ia/modelos")
+def admin_modelos(corpo: PedidoModelos, request: Request) -> dict:
+    _admin(request)
+    if corpo.servico not in ia.CATALOGO:
+        raise HTTPException(422, "Serviço desconhecido.")
+    try:
+        return {"modelos": ia.listar_modelos(corpo.servico, corpo.chave.strip())}
+    except ia.ErroIA as erro:
+        raise HTTPException(502, str(erro))
+
+
+@app.post("/api/admin/ia/testar")
+def admin_testar(request: Request) -> dict:
+    _admin(request)
+    from . import admin
+    return admin.testar_ia()
+
+
+@app.post("/api/admin/zerar")
+def admin_zerar(corpo: Zerar, request: Request) -> dict:
+    _admin(request)
+    if corpo.confirmar.strip().upper() != "ZERAR":
+        raise HTTPException(422, "Para zerar, escreva ZERAR no campo de confirmação.")
+    from . import admin
+    return admin.zerar(SAIDA, ENVIOS, corpo.motivo, corpo.limpar_cache)
+
+
+@app.get("/api/admin/arquivo/{nome}")
+def admin_arquivo(nome: str, request: Request) -> dict:
+    _admin(request)
+    from . import admin
+    try:
+        return admin.ver_arquivo(nome)
+    except FileNotFoundError:
+        raise HTTPException(404, "Arquivo não encontrado.")
+
+
+@app.post("/api/admin/pilotos")
+def admin_pilotos(corpo: NovosPilotos, request: Request) -> dict:
+    _admin(request)
+    codigos = contas.criar_codigos_piloto(corpo.quantidade, corpo.descricao, corpo.dias, corpo.contas_por_codigo)
+    return {"codigos": codigos, "pilotos": contas.listar_pilotos()}
+
+
 # O mesmo servidor entrega o site: um endereço só, sem problema de CORS nem de cookie.
 if SITE.exists():
     app.mount("/", StaticFiles(directory=SITE, html=True), name="site")
