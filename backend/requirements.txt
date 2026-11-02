@@ -1,0 +1,13 @@
+# Instalar com:  python -m pip install -r requirements.txt
+pymupdf>=1.24        # ler PDF (texto, títulos, imagens)
+python-pptx>=1.0     # ler PowerPoint
+
+# Vídeo/áudio (baixa o modelo de voz na primeira vez: small = ~460 MB; depois funciona offline):
+faster-whisper>=1.0
+av>=11,<19           # av 19 removeu um parâmetro que o faster-whisper ainda usa
+
+# API para o site enviar arquivos:
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+httpx>=0.27          # só para os testes da API

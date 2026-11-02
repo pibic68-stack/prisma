@@ -1,0 +1,81 @@
+/* A ficha de aula de exemplo e suas versões.
+   A ficha imita uma folha impressa: as cores dela NÃO mudam com o alto contraste do site,
+   porque o objetivo é mostrar o material como o aluno recebe. */
+
+.ficha-moldura { position: relative; }
+.ficha-moldura.simulando::before {
+  content: attr(data-simulando); position: absolute; z-index: 2; top: -12px; right: 8px;
+  font-family: var(--fonte-mono); font-size: max(var(--letra-min), .75rem); padding: 2px 8px; background: #1E2235; color: #FBF7EE;
+}
+
+.ficha {
+  --f-texto: #1E2235; --f-fundo: #FFFFFF; --f-suave: #5B6078;
+  background: var(--f-fundo); color: var(--f-texto);
+  font-family: Georgia, "Times New Roman", serif; /* fichas escolares costumam vir com serifa */
+  font-size: max(var(--letra-min), 14px); line-height: 1.45;
+  padding: 16px 18px 18px;
+  box-shadow: 0 0 0 2px #1E2235, 6px 6px 0 2px rgba(30, 34, 53, .25);
+  margin: 2px 10px 10px 2px;
+}
+.ficha-cab { display: flex; justify-content: space-between; font-family: var(--fonte-mono); font-size: max(var(--letra-min), 11px); letter-spacing: .06em; color: var(--f-suave); border-bottom: 1px solid #C9C4B8; padding-bottom: 6px; margin-bottom: 10px; }
+.ficha-titulo { font-family: Georgia, serif; font-size: max(var(--letra-min), 20px); font-weight: 700; margin: 0 0 8px; }
+.ficha-texto { margin: 0 0 10px; }
+.ficha-fig { margin: 0 0 8px; }
+.ficha-fig svg { width: 100%; height: auto; border: 1px solid #C9C4B8; }
+.ficha-legenda { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: max(var(--letra-min), 12px); margin-bottom: 10px; }
+.leg-item { display: inline-flex; align-items: center; gap: 4px; }
+.leg-item i { width: 10px; height: 10px; display: inline-block; }
+.ficha-legenda--lista { list-style: none; padding: 0; display: grid; gap: 4px; }
+.ficha-legenda--lista { grid-template-columns: minmax(0, 1fr); }
+.ficha-legenda--lista li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.ficha-legenda--lista .suave { font-weight: 400; color: var(--f-suave); }
+.ficha-perguntas { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.bolinhas { display: inline-flex; gap: 8px; margin-left: 6px; vertical-align: middle; }
+.bol { width: 14px; height: 14px; border-radius: 50%; display: inline-block; outline: 1px solid #1E2235; }
+.ficha-opcoes { list-style: none; padding: 0; margin: 6px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 4px 12px; }
+.ficha-opcoes li { display: flex; align-items: center; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.marcar { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #1E2235; flex: none; }
+.marcar.quadrado { border-radius: 0; }
+
+/* versões de daltonismo: o texto não muda, só a informação em cor */
+.ficha--cor { font-family: var(--fonte-texto); }
+.ficha--acromatopsia { --f-fundo: #F7F3EA; }
+
+/* baixa visão */
+.ficha--baixa-visao {
+  --f-fundo: #FFFDF5; font-family: "Atkinson Hyperlegible Next", Arial, sans-serif;
+  font-size: max(var(--letra-min), 24px); line-height: 1.5; font-weight: 700;
+  box-shadow: 0 0 0 4px #000, 6px 6px 0 4px rgba(30, 34, 53, .25);
+}
+.ficha--baixa-visao .ficha-cab { font-size: max(var(--letra-min), 15px); color: #000; border-bottom: 3px solid #000; }
+.ficha--baixa-visao .ficha-titulo { font-family: inherit; font-size: max(var(--letra-min), 32px); }
+.ficha--baixa-visao .ficha-fig svg { border: 3px solid #000; }
+.ficha--baixa-visao .ficha-opcoes { grid-template-columns: 1fr; gap: 10px; }
+.ficha--baixa-visao .marcar { width: 26px; height: 26px; border-width: 3px; }
+.bv-pergunta { margin: 12px 0 4px; }
+.bv-linhas { display: grid; gap: 34px; margin: 24px 0 8px; }
+.bv-linhas span { border-bottom: 3px solid #000; }
+.bv-paginacao { display: flex; gap: 10px; margin-top: 14px; font-weight: 400; }
+.bv-paginacao .botao[aria-pressed="true"] { --fundo: var(--sol); --texto: #1E2235; }
+
+/* TEA */
+.ficha--tea { font-family: "Atkinson Hyperlegible Next", Arial, sans-serif; font-size: max(var(--letra-min), 16px); --f-fundo: #FDFCF8; }
+.ficha--tea .ficha-titulo { font-family: inherit; }
+.tea-rotina { list-style: none; padding: 0; margin: 0 0 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tea-rotina li { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; text-align: center; font-weight: 700; font-size: max(var(--letra-min), 13px); background: #F0EEE8; border: 2px solid #C9C4B8; }
+.tea-rotina li .icone { width: 22px; height: 22px; }
+.tea-rotina small { font-family: var(--fonte-mono); font-weight: 400; color: var(--f-suave); }
+.tea-rotina li.agora { background: #FFE9A8; border-color: #1E2235; }
+.tea-passos { margin: 0 0 12px; padding-left: 22px; display: grid; gap: 4px; }
+.tea-pergunta { background: #EAF6FF; padding: 10px 12px; border: 2px solid #1F6FB2; }
+.tea-pergunta p { margin: 0 0 6px; }
+.tea-pergunta .ficha-opcoes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+.tea-fim { display: flex; align-items: center; gap: 6px; margin-top: 10px !important; font-size: max(var(--letra-min), 14px); }
+
+/* marcação de barreiras na ficha original */
+.ficha.com-barreiras [data-barreira] { position: relative; outline: 3px dashed #A3401F; outline-offset: 3px; }
+.ficha.com-barreiras [data-barreira]::before {
+  content: attr(data-barreira); position: absolute; z-index: 1; left: -14px; top: -12px;
+  width: 24px; height: 24px; display: grid; place-items: center;
+  font: 700 13px/1 var(--fonte-mono); color: #FFFFFF; background: #A3401F; box-shadow: 0 0 0 2px #FFFFFF;
+}

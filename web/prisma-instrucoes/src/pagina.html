@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Instruções · PRISMA</title>
+<meta name="description" content="Instruções da PRISMA: mini curso interativo e manual de padrões de acessibilidade (com PDF para baixar).">
+<link rel="icon" type="image/png" href="__BASE__assets/img/favicon.png">
+<link rel="stylesheet" href="__BASE__css/tokens.css">
+<link rel="stylesheet" href="__BASE__css/base.css">
+<link rel="stylesheet" href="__BASE__css/componentes.css">
+<style>
+__ESTILO__
+</style>
+<script src="__BASE__js/acessibilidade.js"></script>
+</head>
+<body>
+<a class="pular-link" href="#conteudo">Pular para o conteúdo</a>
+<div id="barra-acessibilidade"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="f-prot" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.152286 1.052583 -0.204868 0 0  0.114503 0.786281 0.099216 0 0  -0.003882 -0.048116 1.051998 0 0  0 0 0 1 0"/></filter>
+  <filter id="f-deut" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.367322 0.860646 -0.227968 0 0  0.280085 0.672501 0.047413 0 0  -0.011820 0.042940 0.968881 0 0  0 0 0 1 0"/></filter>
+  <filter id="f-trit" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="1.255528 -0.076749 -0.178779 0 0  -0.078411 0.930809 0.147602 0 0  0.004733 0.691367 0.303900 0 0  0 0 0 1 0"/></filter>
+</defs></svg>
+
+<header class="topo">
+  <div class="conteiner">
+    <a class="marca" href="__INDEX__" aria-label="PRISMA, página inicial">
+      <img class="pixel" src="__BASE__assets/img/prisma-logo.svg" alt="" width="45" height="27">
+      <span>PRISMA</span>
+    </a>
+    <button class="botao botao--secundario botao--pequeno menu-botao" type="button" aria-expanded="false" aria-controls="menu">
+      <span data-icone="menu"></span> Menu
+    </button>
+    <nav class="menu" id="menu" aria-label="Principal">
+      <ul>
+        <li><a href="__INDEX__#como-funciona">Como funciona</a></li>
+        <li><a href="__INDEX__#antes-depois">Antes e depois</a></li>
+        <li><a href="__INDEX__#publicos">Para quem</a></li>
+        <li><a href="__INDEX__#principios">Princípios</a></li>
+        <li><a href="index.html" aria-current="page">Instruções</a></li>
+      </ul>
+      <a class="botao botao--escuro botao--pequeno" href="__ENTRAR__"><span data-icone="login"></span> Entrar</a>
+    </nav>
+  </div>
+  <div class="progresso" aria-hidden="true"><i id="barra"></i></div>
+</header>
+
+<div class="abas-pagina">
+  <div class="conteiner">
+    <p>Instruções</p>
+    <nav class="abas" aria-label="Seções das instruções">
+      <a href="#curso" id="aba-curso">Mini curso</a>
+      <a href="#manual" id="aba-manual">Manual</a>
+    </nav>
+  </div>
+</div>
+
+<main id="conteudo">
+<div id="vista-curso">
+<div class="wrap">
+  <section class="abertura">
+    <p class="eyebrow">Instruções · Mini curso</p>
+    <h1>Uma aula entra. Várias versões saem.</h1>
+    <p class="lead">Em dez passos curtos, você entende como a PRISMA transforma um material de aula. E vê por que cada mudança ajuda toda a turma a aprender junto.</p>
+    <div class="quem">
+      <p id="quem-rot">Quem está estudando agora?</p>
+      <div class="trilhas" role="group" aria-labelledby="quem-rot">
+        <button type="button" id="t-prof" data-t="prof"><b>Sou professor(a)</b><span>Versão técnica, com evidências e critérios</span></button>
+        <button type="button" id="t-fam" data-t="fam"><b>Sou da família</b><span>Como apoiar em casa</span></button>
+        <button type="button" id="t-est" data-t="est"><b>Sou estudante</b><span>Texto fácil de ler</span></button>
+      </div>
+    </div>
+    <nav class="sumario" aria-label="Passos do curso" id="sumario"></nav>
+  </section>
+
+  <!-- 1 -->
+  <section class="modulo" id="m1" data-titulo="Quem estuda junto">
+    <div class="mod-cab"><span class="mod-n">1/10</span><h2>Quem estuda junto</h2></div>
+    <div class="texto" data-aud="prof"><p>A educação especial chegou a 2,5 milhões de matrículas em 2025. E 96% dos estudantes de 4 a 17 anos estão em classes comuns. O acesso avançou. O desafio agora é aprender junto: só 6,4% dos professores regentes têm formação continuada na área.</p><p>Toque nas fatias para ver o que cada necessidade pede do material e quais padrões da PRISMA mais ajudam.</p></div>
+    <div class="texto" data-aud="fam"><p>Quase todos os estudantes com deficiência estudam na mesma sala que os colegas. Isso é uma conquista. Mas estar na sala não basta: o material precisa fazer sentido para cada criança.</p><p>Toque nas partes do gráfico para entender cada necessidade.</p></div>
+    <div class="texto lf" data-aud="est"><span>Na sua escola, todos estudam juntos.</span><span>Cada pessoa aprende de um jeito.</span><span>Toque nas cores do círculo.</span><span>Você vai ver jeitos diferentes de aprender.</span></div>
+    <div class="numeros" data-aud="prof fam">
+      <div><b>2,5 mi</b><span>matrículas na educação especial em 2025 (+82% desde 2021)</span></div>
+      <div><b>96%</b><span>de 4 a 17 anos em classes comuns (2025)</span></div>
+      <div><b>6,4%</b><span>dos professores regentes com formação continuada (2024)</span></div>
+    </div>
+    <div class="painel">
+      <h3>Registros da educação especial por tipo, 2024</h3>
+      <p class="sub">Toque numa fatia ou num nome da lista.</p>
+      <div class="rosca-grade"><div id="rosca-tipos"></div><ul class="leg" id="leg-tipos"></ul></div>
+      <div class="detalhe" id="det-tipos" aria-live="polite"><p class="dica-vazia">Escolha uma parte para ver a explicação.</p></div>
+      <p class="fonte" id="fonte-tipos"></p>
+    </div>
+    <div class="painel" data-aud="prof fam">
+      <h3>Pessoas com deficiência que frequentam a escola, por idade (2022)</h3>
+      <p class="sub">A escola chega a quase todas as crianças. Depois, os jovens vão ficando pelo caminho.</p>
+      <div class="grafico" id="g-escola"></div>
+      <details class="tabela-dados"><summary>Ver como tabela</summary><table id="t-escola"></table></details>
+      <p class="fonte">Fonte: IBGE, PNAD Contínua 2022, citada por Bacelar (2024).</p>
+    </div>
+    <div class="painel" data-aud="prof">
+      <h3>Escolas sem nenhum recurso de acessibilidade, 2024</h3>
+      <p class="sub">39.699 de 179.286 escolas. A PRISMA não resolve a rampa, mas leva o material acessível a qualquer escola com internet.</p>
+      <div class="medidor" role="img" aria-label="22,1% das escolas sem recurso de acessibilidade"><span style="width:22.1%">22,1%</span></div>
+      <p class="fonte">Fonte: Instituto Rodrigo Mendes, Panorama da Educação Especial 2025.</p>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="modulo" id="m2" data-titulo="Cor nunca sozinha">
+    <div class="mod-cab"><span class="mod-n">2/10</span><h2>Cor nunca sozinha</h2></div>
+    <div class="texto" data-aud="prof"><p>Cerca de 8% dos homens e 0,5% das mulheres têm alguma deficiência na visão de cores. Numa turma de 30, é provável que pelo menos um enxergue assim. O padrão <span class="padrao-tag">P1</span> acrescenta símbolo, palavra ou textura. Ele não troca as cores, porque recolorir não serve a todos os tipos de daltonismo (Bacelar, 2024).</p></div>
+    <div class="texto" data-aud="fam"><p>Algumas pessoas não distinguem bem certas cores, principalmente verde e vermelho. É mais comum em meninos, e muitas crianças nem sabem. Veja abaixo uma prova corrigida como uma pessoa daltônica veria.</p></div>
+    <div class="texto lf" data-aud="est"><span>Algumas pessoas veem as cores de outro jeito.</span><span>Para elas, verde e vermelho podem parecer iguais.</span><span>Por isso, aqui a cor sempre vem com um sinal.</span><span>✓ quer dizer certo. ✗ quer dizer errado.</span></div>
+    <div class="painel">
+      <h3>Prova corrigida: quantas questões o aluno errou?</h3>
+      <p class="sub">Escolha um jeito de enxergar e ligue o padrão P1.</p>
+      <div class="seg" role="group" aria-label="Simular visão" id="seg-visao">
+        <button type="button" id="v-norm" data-f="" aria-pressed="true">Visão típica</button>
+        <button type="button" id="v-deut" data-f="f-deut" aria-pressed="false">Deuteranopia</button>
+        <button type="button" id="v-prot" data-f="f-prot" aria-pressed="false">Protanopia</button>
+        <button type="button" id="v-trit" data-f="f-trit" aria-pressed="false">Tritanopia</button>
+      </div>
+      <label class="chave" for="p1"><input type="checkbox" id="p1"> Aplicar P1: símbolo + textura</label>
+      <div id="prova-area"><div class="prova" id="prova"></div><div class="leg-cor"><span><i class="lc"></i>Certa<b class="sym"> ✓</b></span><span><i class="le"></i>Errada<b class="sym"> ✗</b></span></div></div>
+      <div class="linha-btn"><button type="button" class="btn-sec" id="conferir">Conferir resposta</button></div>
+      <p class="resposta" id="resposta" aria-live="polite"></p>
+    </div>
+    <div class="painel" data-aud="prof">
+      <h3>O que relatam pessoas que convivem com o daltonismo</h3>
+      <p class="sub">Questionário com 90 respostas numa comunidade universitária. Toque numa barra.</p>
+      <div class="grafico" id="g-dalt"></div>
+      <p class="fonte">Fonte: Alves e Alves (UniFOA, 2025).</p>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="modulo" id="m3" data-titulo="Página limpa">
+    <div class="mod-cab"><span class="mod-n">3/10</span><h2>Página limpa</h2></div>
+    <div class="texto" data-aud="prof"><p>O padrão <span class="padrao-tag">P2</span> pede contraste de pelo menos 4,5:1 e letra de 14 pt ou mais. A linha tem no máximo 60 caracteres e a fonte não tem serifa. O texto fica alinhado à esquerda, sem justificar. As medidas abaixo são calculadas ao vivo sobre a amostra.</p></div>
+    <div class="texto" data-aud="fam"><p>Letras pequenas, cinza claro e páginas cheias cansam qualquer leitor. Para algumas crianças, impedem a leitura. Compare o antes e o depois.</p></div>
+    <div class="texto lf" data-aud="est"><span>Letra grande e escura é mais fácil de ler.</span><span>Veja o antes e o depois.</span></div>
+    <div class="painel">
+      <div class="seg" role="group" aria-label="Versão da página" id="seg-pagina">
+        <button type="button" id="pg-antes" data-p="antes" aria-pressed="true">Antes</button>
+        <button type="button" id="pg-depois" data-p="depois" aria-pressed="false">Depois (P2 + P6)</button>
+      </div>
+      <div class="amostra antes" id="amostra">
+        <span class="longo">Instruções: leia atentamente o texto do capítulo 4 e, utilizando os conhecimentos adquiridos nas aulas anteriores sobre os estados físicos da matéria, responda às questões 1 a 6, justificando cada resposta com base no texto e entregando a atividade até sexta-feira, sem esquecer de identificar a folha com nome, número e turma, conforme combinado.</span>
+        <span class="curto"><b>Hoje vamos:</b><br>1. Ler o capítulo 4.<br>2. Responder às questões 1 a 6.<br>3. Explicar cada resposta com uma frase do texto.<br>4. Escrever nome, número e turma na folha.<br>Entrega: sexta-feira.</span>
+      </div>
+      <div class="medidas">
+        <div id="md-c-box"><b id="md-c">0</b><span>contraste (mínimo 4,5:1)</span></div>
+        <div id="md-cpl-box"><b id="md-cpl">0</b><span>caracteres por linha (máximo 60)</span></div>
+        <div id="md-fs-box"><b id="md-fs">0</b><span>tamanho da letra (mínimo 14 pt ≈ 19 px)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="modulo" id="m4" data-titulo="Linguagem Simples">
+    <div class="mod-cab"><span class="mod-n">4/10</span><h2>Linguagem Simples em níveis</h2></div>
+    <div class="texto" data-aud="prof"><p>O padrão <span class="padrao-tag">P3</span> reescreve o texto em três níveis de Leitura Fácil, com no máximo 20 palavras por frase. Desde 2025, a Linguagem Simples é lei no Brasil (Lei 15.263), com 18 técnicas. O professor marca os conceitos-chave e o código confere se eles aparecem em todos os níveis.</p></div>
+    <div class="texto" data-aud="fam"><p>Um texto difícil pode esconder um conteúdo simples. A Leitura Fácil reescreve o mesmo assunto com frases curtas e palavras do dia a dia. Seu filho ou filha aprende a mesma coisa que a turma.</p></div>
+    <div class="texto lf" data-aud="est"><span>Este texto fala do ciclo da água.</span><span>Escolha um nível.</span><span>O nível I tem menos palavras e mais desenhos.</span></div>
+    <div class="painel">
+      <div class="seg" role="group" aria-label="Nível do texto" id="seg-nivel">
+        <button type="button" id="n-orig" data-n="orig" aria-pressed="true">Original</button>
+        <button type="button" id="n-3" data-n="3" aria-pressed="false">Nível III</button>
+        <button type="button" id="n-2" data-n="2" aria-pressed="false">Nível II</button>
+        <button type="button" id="n-1" data-n="1" aria-pressed="false">Nível I</button>
+      </div>
+      <div class="lf-caixa" id="lf-texto" aria-live="polite"></div>
+      <div class="medidas">
+        <div><b id="md-pal">0</b><span>palavras</span></div>
+        <div id="md-max-box"><b id="md-max">0</b><span>palavras na frase mais longa (máximo 20)</span></div>
+        <div id="md-con-box"><b id="md-con">0</b><span>conceitos-chave presentes (de 3)</span></div>
+      </div>
+      <p class="fonte">Conceitos-chave marcados pelo professor: Sol (calor), vapor, nuvem/chuva. Texto original criado pelo time.</p>
+    </div>
+    <div class="painel" data-aud="prof">
+      <h3>As 18 técnicas da Lei de Linguagem Simples</h3>
+      <p class="sub">Toque num número para ver a técnica e quem a verifica na PRISMA.</p>
+      <div class="tecnicas" id="tecnicas"></div>
+      <div class="chaves-auto"><span><span class="auto automatico">Automático</span> o código verifica</span><span><span class="auto ia_revisao">IA + revisão</span></span><span><span class="auto manual">Manual</span> uma pessoa</span></div>
+      <div class="detalhe" id="det-tec" aria-live="polite"><p class="dica-vazia">Escolha uma técnica.</p></div>
+      <p class="fonte">Fonte: Lei nº 15.263/2025, art. 5º.</p>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="modulo" id="m5" data-titulo="Imagem descrita">
+    <div class="mod-cab"><span class="mod-n">5/10</span><h2>Imagem com propósito e descrita</h2></div>
+    <div class="texto" data-aud="prof"><p>O padrão <span class="padrao-tag">P4</span> bloqueia a publicação de imagem sem descrição. A descrição vai do geral para o particular e inclui textos e números que a imagem traz. Com o <span class="padrao-tag">P5</span>, a mesma descrição também sai em áudio.</p></div>
+    <div class="texto" data-aud="fam"><p>Quem não enxerga precisa de uma descrição para saber o que a imagem mostra. Veja como um leitor de tela "lê" a mesma imagem.</p></div>
+    <div class="texto lf" data-aud="est"><span>Toda imagem tem uma descrição.</span><span>Quem não enxerga pode ouvir a descrição.</span></div>
+    <div class="painel img-demo">
+      <div class="seg" role="group" aria-label="Como ver a imagem" id="seg-img">
+        <button type="button" id="im-ver" data-i="ver" aria-pressed="true">Ver a imagem</button>
+        <button type="button" id="im-leitor" data-i="leitor" aria-pressed="false">Como o leitor de tela lê</button>
+      </div>
+      <div id="img-area"></div>
+      <div class="linha-btn"><button type="button" class="btn" id="ouvir-desc">▶ Ouvir a descrição</button><button type="button" class="btn-sec" id="parar-desc">Parar</button></div>
+      <p class="fonte" id="voz-desc"></p>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="modulo" id="m6" data-titulo="Passo a passo">
+    <div class="mod-cab"><span class="mod-n">6/10</span><h2>Estrutura previsível</h2></div>
+    <div class="texto" data-aud="prof"><p>O padrão <span class="padrao-tag">P6</span> abre o material com "Hoje vamos". Depois divide a tarefa em passos, com um verbo cada (análise de tarefa). Foram analisados 43 atendimentos gravados em vídeo com alunos autistas. Apoio visual e análise de tarefa estavam entre as práticas com evidência (Finatto e Schmidt, 2025).</p></div>
+    <div class="texto" data-aud="fam"><p>Saber o que vem pela frente acalma e ajuda a organizar. Uma tarefa grande dividida em passos pequenos fica possível. Em casa, você pode fazer o mesmo com a lição de casa.</p></div>
+    <div class="texto lf" data-aud="est"><span>Primeiro, você vê o que vai fazer.</span><span>Depois, faz um passo de cada vez.</span><span>Toque no passo quando terminar.</span></div>
+    <div class="painel">
+      <h3>Hoje vamos <span class="exemplo-tag">exemplo</span></h3>
+      <p class="sub">Toque em cada passo quando terminar.</p>
+      <ol class="opcoes" id="passos" style="list-style:none;padding:0;margin:0"></ol>
+      <p class="resposta" id="passos-fim" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="modulo" id="m7" data-titulo="Do concreto ao abstrato">
+    <div class="mod-cab"><span class="mod-n">7/10</span><h2>Do concreto ao abstrato</h2></div>
+    <div class="texto" data-aud="prof"><p>O padrão <span class="padrao-tag">P7</span> sugere uma atividade com material concreto para cada conteúdo. A sequência é: mexer, desenhar, escrever o símbolo. Material dourado, régua Cuisenaire, letras móveis e quebra-cabeças ajudam muito alunos com TDAH e deficiência intelectual. Ajudam também a turma toda (Oliveira, 2026; relato de professora do time).</p></div>
+    <div class="texto" data-aud="fam"><p>Muitas crianças entendem melhor quando podem pegar e montar. Em casa, uma barra de chocolate, tampinhas ou uma régua de papel viram material concreto.</p></div>
+    <div class="texto lf" data-aud="est"><span>Monte a barra com as peças.</span><span>Junte meio e um quarto.</span><span>Depois veja o desenho e a conta.</span></div>
+    <div class="painel">
+      <h3>Quanto é ½ + ¼? Monte com peças de régua</h3>
+      <p class="sub">Toque nas peças para colocar na barra. Depois passe pelas três etapas.</p>
+      <div class="seg" role="group" aria-label="Etapa" id="seg-conc">
+        <button type="button" id="c-mexer" data-c="mexer" aria-pressed="true">1. Mexer</button>
+        <button type="button" id="c-desenhar" data-c="desenhar" aria-pressed="false">2. Desenhar</button>
+        <button type="button" id="c-simbolo" data-c="simbolo" aria-pressed="false">3. Símbolo</button>
+      </div>
+      <div class="regua inteira"><span>1 inteiro</span></div>
+      <div class="pecas" id="pecas" aria-live="polite"></div>
+      <div class="linha-btn" id="botoes-pecas">
+        <button type="button" class="btn-sec" id="add-meio">+ peça ½</button>
+        <button type="button" class="btn-sec" id="add-quarto">+ peça ¼</button>
+        <button type="button" class="btn-sec" id="limpar-pecas">Recomeçar</button>
+      </div>
+      <p class="simbolo" id="simbolo"></p>
+      <p class="fonte">As peças têm cor, textura e o número escrito: o P1 vale também para o material concreto.</p>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="modulo" id="m8" data-titulo="Conexões">
+    <div class="mod-cab"><span class="mod-n">8/10</span><h2>Conexões entre disciplinas</h2></div>
+    <div class="texto" data-aud="prof"><p>O padrão <span class="padrao-tag">P8</span> liga cada material a pelo menos duas outras disciplinas. Quando houver, liga também a um dos 15 Temas Contemporâneos Transversais da BNCC. Os professores da mesma turma veem os materiais uns dos outros. Assim, têm um ponto de partida para planejar juntos sem horas extras.</p></div>
+    <div class="texto" data-aud="fam"><p>Na vida, nenhum assunto aparece sozinho. A água é ciência, mas também é matemática, geografia, música e arte. Quando a criança vê as ligações, o conteúdo faz mais sentido.</p></div>
+    <div class="texto lf" data-aud="est"><span>A água aparece em várias matérias.</span><span>Toque numa matéria.</span><span>Veja uma atividade sobre água.</span></div>
+    <div class="painel mapa-con">
+      <h3>O tema "Água" em seis disciplinas</h3>
+      <p class="sub">Toque numa disciplina. Tema transversal: Educação Ambiental.</p>
+      <div id="mapa-con"></div>
+      <div class="detalhe" id="det-con" aria-live="polite"><p class="dica-vazia">Escolha uma disciplina.</p></div>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section class="modulo" id="m9" data-titulo="Material vivo">
+    <div class="mod-cab"><span class="mod-n">9/10</span><h2>Material vivo na Sala de Materiais</h2></div>
+    <div class="texto" data-aud="prof"><p>O material não nasce pronto: ele se ajusta durante o ensino (<span class="padrao-tag">P9</span>). A PRISMA propõe e você aprova (<span class="padrao-tag">P10</span>). O aluno escolhe a versão sem rótulo. No fim, ele pode avaliar a aula com 1 a 5 estrelas e deixar uma sugestão. Você lê os feedbacks no seu painel. Quando a média de uma versão fica abaixo de 3 estrelas, vale ajustar a próxima aula.</p></div>
+    <div class="texto" data-aud="fam"><p>O professor envia o material. A PRISMA prepara versões e o professor confere todas. O material aparece para a turma como no exemplo abaixo. No fim, o estudante pode dar estrelas e deixar uma sugestão para o professor.</p></div>
+    <div class="texto lf" data-aud="est"><span>Assim aparece um material para você.</span><span>Toque nos botões para escolher como estudar.</span></div>
+    <ol class="ciclo" id="ciclo" data-aud="prof fam"></ol>
+    <div class="detalhe" id="det-ciclo" data-aud="prof fam" aria-live="polite"><p class="dica-vazia">Toque numa etapa do ciclo.</p></div>
+    <div class="painel material">
+      <div class="material-cab"><h3>O ciclo da água</h3><span class="meta">Ciências · 6º ano A <span class="exemplo-tag">exemplo</span></span></div>
+      <div class="versoes" role="group" aria-label="Como você quer estudar" id="versoes"></div>
+      <div class="previa" id="previa" aria-live="polite"></div>
+      <div class="aplicados" id="aplicados"></div>
+    </div>
+    <div class="painel" data-aud="prof">
+      <h3>Avaliação da turma, por versão <span class="exemplo-tag">dados fictícios</span></h3>
+      <p class="sub">Toque numa barra. A linha tracejada marca 3 estrelas, o limite do critério P9.4.</p>
+      <div class="grafico" id="g-check"></div>
+      <div class="detalhe" id="det-check" aria-live="polite"><p class="dica-vazia">Escolha uma versão.</p></div>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section class="modulo" id="m10" data-titulo="Teste final">
+    <div class="mod-cab"><span class="mod-n">10/10</span><h2>Teste final</h2></div>
+    <div class="texto" data-aud="prof fam"><p>Quatro perguntas rápidas para fechar. A resposta aparece na hora. No fim, você baixa o certificado do mini curso.</p></div>
+    <div class="texto lf" data-aud="est"><span>Responda quatro perguntas.</span><span>A resposta aparece na hora.</span><span>No fim, você ganha um certificado.</span></div>
+    <div class="painel" id="quiz"></div>
+  </section>
+
+  <p class="nota-fim">PRISMA · Plataforma de Recursos Inclusivos e Sala de Materiais Acessíveis · Time Carcará 3301, Hackathon LEPV 2026. Os números citam a fonte em cada gráfico. O material "O ciclo da água" e a avaliação da turma são exemplos criados pelo time.</p>
+</div>
+</div>
+
+<div id="vista-manual" hidden>
+<div class="wrap">
+  <section class="manual-cab">
+    <p class="eyebrow">Instruções · Manual · versão <span id="m-versao"></span></p>
+    <h1>Manual PRISMA</h1>
+    <p class="lead">As regras que a plataforma usa para transformar cada material, os critérios que o código verifica e as pesquisas em que cada regra se apoia.</p>
+    <div class="baixar"><a class="btn" id="link-pdf" href="manual-prisma-v1.pdf" __DOWNLOAD_ATTR__>Baixar o manual em PDF</a><small>39 páginas · inclui as partes para famílias e estudantes</small></div>
+    <nav class="subnav" aria-label="Partes do manual">
+      <a href="#manual" data-alvo="s-principios">Princípios</a>
+      <a href="#manual" data-alvo="s-padroes">Padrões e critérios</a>
+      <a href="#manual" data-alvo="s-necessidades">Necessidades</a>
+      <a href="#manual" data-alvo="s-mapa">Mapa</a>
+      <a href="#manual" data-alvo="s-glossario">Glossário</a>
+      <a href="#manual" data-alvo="s-refs">Referências</a>
+    </nav>
+  </section>
+  <section class="secao" id="s-principios"><h2>Princípios</h2><ol class="principios" id="lista-principios"></ol></section>
+  <section class="secao" id="s-padroes">
+    <h2>Os 10 padrões e seus critérios</h2>
+    <p>Cada critério tem um código (por exemplo, P3.1), um limite e quem faz a verificação. O time de desenvolvimento usa estes códigos no relatório de barreiras.</p>
+    <div class="painel" style="margin-top:12px">
+      <h3>Critérios por quem verifica</h3>
+      <p class="sub">Toque numa parte da barra para filtrar as tabelas abaixo.</p>
+      <div class="segbar" id="segbar"></div>
+      <div class="filtros" id="filtros"><span>Mostrar:</span></div>
+    </div>
+    <div class="chaves-ev"><span><span class="tag dados">● Dados</span> estudo com dados</span><span><span class="tag">◆ Prática</span> relato ou revisão</span><span><span class="tag norma">■ Norma</span> norma ou lei</span><span><span class="tag projeto">○ Projeto</span> decisão do time, a validar</span></div>
+    <div class="lista-padroes" id="lista-padroes" style="margin-top:14px"></div>
+  </section>
+  <section class="secao" id="s-necessidades"><h2>Quem são os estudantes</h2><p style="margin-bottom:12px">A PRISMA não pergunta diagnósticos. Estas descrições ajudam a entender as barreiras mais comuns no material.</p><div class="necs" id="necs"></div></section>
+  <section class="secao" id="s-mapa">
+    <h2>Mapa: necessidades × padrões</h2>
+    <p>● padrão central · ○ padrão de apoio. Toque numa célula para ver por que o padrão ajuda.</p>
+    <div class="rolagem" style="margin-top:12px"><table class="mapa-tab" id="mapa-tab"></table></div>
+    <div class="detalhe" id="det-mapa" aria-live="polite"><p class="dica-vazia">Escolha uma célula.</p></div>
+  </section>
+  <section class="secao" id="s-glossario"><h2>Glossário</h2><dl class="glossario" id="glossario"></dl></section>
+  <section class="secao" id="s-refs"><h2>Referências</h2><ol class="refs" id="refs"></ol></section>
+  <p class="nota-fim">Fonte única: docs/manual/padroes.json. Este conteúdo, o PDF e os critérios do código vêm do mesmo arquivo.</p>
+</div>
+</div>
+</main>
+
+<footer class="rodape">
+  <div class="conteiner">
+    <div>
+      <a class="marca" href="__INDEX__"><img class="pixel" src="__BASE__assets/img/prisma-logo.svg" alt="" width="45" height="27"><span>PRISMA</span></a>
+      <p>Plataforma de Recursos Inclusivos e Sala de Materiais Acessíveis.</p>
+    </div>
+    <div>
+      <h3>Navegar</h3>
+      <ul>
+        <li><a href="__INDEX__#como-funciona">Como funciona</a></li>
+        <li><a href="__INDEX__#antes-depois">Antes e depois</a></li>
+        <li><a href="__ENTRAR__">Entrar</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>O time</h3>
+      <ul>
+        <li>Carcará 3301 · IME</li>
+        <li>Hackathon LEPV · Educação</li>
+        <li><a href="https://github.com/pibic68-stack/hackathon-lep-carcara">Código no GitHub</a></li>
+      </ul>
+    </div>
+    <p class="fim">Protótipo de interface. Todos os alunos e dados são fictícios.</p>
+  </div>
+</footer>
+
+<script src="__BASE__js/auth.js"></script>
+<script src="__BASE__certificado/certificado.js"></script>
+<script src="__BASE__js/icones.js"></script>
+<script>
+const D = __DADOS__;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const NS="http://www.w3.org/2000/svg";
+const guarda={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+function el(tag,attrs={},pai){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(pai)pai.appendChild(e);return e}
+const num=(v,c=0)=>Number(v).toLocaleString("pt-BR",{minimumFractionDigits:c,maximumFractionDigits:c});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const PAD=Object.fromEntries(D.padroes.map(p=>[p.id,p]));
+const NEC=Object.fromEntries(D.necessidades.map(n=>[n.id,n]));
+const AUTO={automatico:"Automático",ia_revisao:"IA + revisão",manual:"Manual"};
+const SIMB={dados:"● Dados",pratica:"◆ Prática",norma:"■ Norma",projeto:"○ Projeto"};
+function grupoPress(sel,attr,cb){$$(sel).forEach(b=>b.addEventListener("click",()=>{$$(sel).forEach(x=>x.setAttribute("aria-pressed",x===b));cb(b.dataset[attr],b)}))}
+function falar(t,status){try{const u=new SpeechSynthesisUtterance(t);u.lang="pt-BR";speechSynthesis.cancel();speechSynthesis.speak(u);if(status)status.textContent="Tocando. Se não ouvir nada, o navegador não tem voz em português."}catch(e){if(status)status.textContent="Este navegador não permite leitura em voz alta aqui. Na plataforma, o áudio vem pronto."}}
+function parar(){try{speechSynthesis.cancel()}catch(e){}}
+
+/* trilha */
+function trilha(t){document.body.dataset.trilha=t;$$(".trilhas button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));guarda.set("prisma-trilha",t);montaQuiz()}
+$$(".trilhas button").forEach(b=>b.addEventListener("click",()=>trilha(b.dataset.t)));
+$("#sumario").innerHTML=$$(".modulo").map((m,i)=>`<a href="#curso" data-alvo="${m.id}"><b>${i+1}</b>${esc(m.dataset.titulo)}</a>`).join("");
+$$("[data-alvo]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const alvo=document.getElementById(a.dataset.alvo);if(alvo)alvo.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}));
+
+/* rotas */
+function rota(){const m=location.hash==="#manual";$("#vista-curso").hidden=m;$("#vista-manual").hidden=!m;$("#aba-curso").removeAttribute("aria-current");$("#aba-manual").removeAttribute("aria-current");(m?$("#aba-manual"):$("#aba-curso")).setAttribute("aria-current","page");progresso()}
+addEventListener("hashchange",()=>{rota();scrollTo(0,0)});
+function progresso(){const h=document.documentElement;const max=h.scrollHeight-h.clientHeight;$("#barra").style.width=(max>0?Math.min(100,scrollY/max*100):0)+"%"}
+addEventListener("scroll",progresso,{passive:true});
+
+/* tooltip */
+function dica(box){const d=document.createElement("div");d.className="dica";box.appendChild(d);return{mostra(x,y,t){d.textContent=t;d.style.left=x+"px";d.style.top=y+"px";d.classList.add("on")},esconde(){d.classList.remove("on")}}}
+
+/* ---------- rosca clicável ---------- */
+function rosca(alvo,leg,det,fatias,explica){
+  const tot=fatias.reduce((s,f)=>s+f.valor,0);const cx=120,cy=120,R=110,r=66;
+  const svg=el("svg",{viewBox:"0 0 240 240",role:"group","aria-label":"Gráfico de rosca"},$(alvo));
+  let a0=-Math.PI/2;const paths=[];
+  fatias.forEach((f,i)=>{const a=2*Math.PI*f.valor/tot,a1=a0+a,g=.012,s=a0+g,e=a1-g,lg=e-s>Math.PI?1:0;
+    const d=`M${cx+R*Math.cos(s)},${cy+R*Math.sin(s)} A${R},${R} 0 ${lg} 1 ${cx+R*Math.cos(e)},${cy+R*Math.sin(e)} L${cx+r*Math.cos(e)},${cy+r*Math.sin(e)} A${r},${r} 0 ${lg} 0 ${cx+r*Math.cos(s)},${cy+r*Math.sin(s)} Z`;
+    const p=el("path",{d,class:`fatia c${i+1}`,tabindex:0,role:"button","aria-label":`${f.nome}: ${num(100*f.valor/tot,1)}%`},svg);
+    p.addEventListener("click",()=>sel(i));p.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();sel(i)}});paths.push(p);a0=a1});
+  const cN=el("text",{x:cx,y:cy-2,"text-anchor":"middle",class:"centro-n","font-size":22},svg);const cR=el("text",{x:cx,y:cy+18,"text-anchor":"middle",class:"centro-r","font-size":11},svg);
+  const centro=(t1,t2)=>{cN.textContent=t1;cR.textContent=t2};centro(tot>1e5?num(tot/1e6,2)+" mi":"100%",tot>1e5?"registros":"");
+  $(leg).innerHTML=fatias.map((f,i)=>`<li><button type="button" aria-pressed="false" data-i="${i}"><i class="bg${i+1}"></i><span>${esc(f.nome)}</span><b>${num(100*f.valor/tot,1)}%</b></button></li>`).join("");
+  const bts=$$(leg+" button");bts.forEach(b=>b.addEventListener("click",()=>sel(+b.dataset.i)));
+  function sel(i){paths.forEach((p,j)=>p.classList.toggle("apagada",j!==i));bts.forEach((b,j)=>b.setAttribute("aria-pressed",j===i));const f=fatias[i];centro(num(100*f.valor/tot,1)+"%",tot>1e5?num(f.valor)+" registros":"");$(det).innerHTML=explica(f)}
+}
+(function(){const R=D.dados.registros_por_tipo_2024;
+  rosca("#rosca-tipos","#leg-tipos","#det-tipos",R.fatias,f=>{
+    const n=NEC[f.id];const t=document.body.dataset.trilha;
+    if(f.id==="sensorial"){const nv=NEC.baixa_visao,ns=NEC.surdez;return `<h4>${esc(f.nome)}</h4><p>${esc(f.detalhe)}.</p><p><b>Baixa visão:</b> ${esc(nv.em_palavras_simples)}</p><p><b>Surdez:</b> ${esc(ns.em_palavras_simples)}</p>${t==="prof"?`<p><b>Padrões principais:</b> P2, P4, P5. ${esc(ns.limite_da_plataforma)}</p>`:""}`}
+    return `<h4>${esc(f.nome)}</h4><p>${esc(n.em_palavras_simples)}</p>${t!=="est"?`<p><b>Barreiras comuns no material:</b> ${esc(n.barreiras.join("; "))}.</p>`:""}<p><b>Padrões que mais ajudam:</b> ${n.padroes.map(p=>`<span class="padrao-tag">${p}</span> ${esc(PAD[p].nome)}`).join(" · ")}</p>`});
+  $("#fonte-tipos").textContent=`Fonte: ${R.fonte}. ${R.nota}`})();
+
+/* ---------- barras horizontais clicáveis ---------- */
+function barras(id,itens,rotulo,{maximo=100,ref=null,det=null,explica=null,esq=170,sufixo="%",casas=null}={}){
+  const fmt=v=>num(v,casas!==null?casas:(v%1?1:0))+sufixo;
+  const box=$(id);const W=560,lin=46,util=W-esq-60,H=lin*itens.length+30;const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":rotulo},box);const dc=dica(box);
+  // eixo: em porcentagem, de 25 em 25; em estrelas (escala pequena), de 1 em 1, só o número
+  const marcas=maximo<=10?Array.from({length:maximo+1},(_,k)=>k):[0,.25,.5,.75,1].map(f=>f*maximo);
+  marcas.forEach(v=>{const x=esq+util*v/maximo;el("line",{x1:x,x2:x,y1:4,y2:H-24,class:"grade"},svg);const t=el("text",{x,y:H-6,"text-anchor":"middle",class:"eixo"},svg);t.textContent=maximo<=10?String(v):num(v,v%1?2:0)+sufixo});
+  if(ref!==null){const x=esq+util*ref/maximo;el("line",{x1:x,x2:x,y1:0,y2:H-24,class:"mref"},svg)}
+  itens.forEach(([r,v],i)=>{const y=10+i*lin,w=Math.max(util*v/maximo,6);const t=el("text",{x:esq-12,y:y+17,"text-anchor":"end","font-size":14},svg);t.textContent=r;
+    el("path",{d:`M${esq},${y} h${w-4} a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-${w-4} z`,class:ref!==null&&v<ref?"m2":"m1"},svg);
+    const vt=el("text",{x:esq+w+8,y:y+17,"font-size":14,"font-weight":700},svg);vt.textContent=fmt(v)+(ref!==null&&v<ref?" ✗":"");
+    const a=el("rect",{x:0,y:y-8,width:W,height:40,class:"alvo",tabindex:0,role:"button","aria-label":`${r}: ${fmt(v)}`},svg);
+    const mostra=()=>{const s=svg.getBoundingClientRect(),b=box.getBoundingClientRect(),k=s.width/W;dc.mostra(s.left-b.left+(esq+w)*k,s.top-b.top+y*k,`${r}: ${fmt(v)}`)};
+    a.addEventListener("pointerenter",mostra);a.addEventListener("focus",mostra);a.addEventListener("pointerleave",dc.esconde);a.addEventListener("blur",dc.esconde);
+    if(det){const go=()=>{$(det).innerHTML=explica(r,v,i)};a.addEventListener("click",go);a.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}})}})}
+(function(){const E=D.dados.escolarizacao_por_idade_2022.faixas;barras("#g-escola",E.map(f=>[f.faixa,f.valor]),"Frequência escolar de pessoas com deficiência por idade");
+  $("#t-escola").innerHTML="<thead><tr><th>Idade</th><th>Frequentam a escola</th></tr></thead><tbody>"+E.map(f=>`<tr><td>${f.faixa}</td><td>${f.valor}%</td></tr>`).join("")+"</tbody>";
+  const U=D.dados.daltonismo_unifoa.itens;const box=document.createElement("div");box.className="detalhe";box.id="det-dalt";box.innerHTML='<p class="dica-vazia">Toque numa barra.</p>';$("#g-dalt").after(box);
+  const EXP=["Quando a cor carrega a informação, a pessoa depende de alguém para entender. O P1 devolve a autonomia.","Provas corrigidas ou com questões em cor viram barreira justamente na hora de avaliar. O P1.1 acrescenta símbolo às instruções com cor.","Gráficos e mapas são os campeões de barreira. O P1.2 exige rótulo direto ou textura em cada série."];
+  barras("#g-dalt",U.map(x=>[x.nome.replace("Dificuldade em gráfico, mapa ou tabela","Dificuldade em gráfico").replace("Precisaram pedir ajuda","Pediram ajuda"),x.valor]),"Relatos sobre daltonismo",{det:"#det-dalt",explica:(r,v,i)=>`<h4>${r}: ${num(v,1)}%</h4><p>${EXP[i]}</p>`})})();
+
+/* ---------- simulador de daltonismo ---------- */
+const GAB=[1,1,0,1,0,1,1,1,0,1];
+$("#prova").innerHTML=GAB.map((c,i)=>`<div class="q ${c?"certa":"errada"}" role="img" aria-label="Questão ${i+1}, ${c?"certa":"errada"}"><span>${i+1}</span><small>${c?"✓ certa":"✗ errada"}</small></div>`).join("");
+grupoPress("#seg-visao button","f",f=>{$("#prova-area").style.filter=f?`url(#${f})`:"none";$("#resposta").textContent=""});
+$("#p1").addEventListener("change",e=>{$("#prova-area").classList.toggle("p1-on",e.target.checked);$("#resposta").textContent=""});
+$("#conferir").addEventListener("click",()=>{$("#resposta").textContent=`Foram 3 erros: questões 3, 5 e 9. ${$("#p1").checked?"Com o P1, o símbolo e a textura dão a resposta em qualquer simulação.":"Sem o P1, em deuteranopia e protanopia o verde e o vermelho ficam quase iguais. Ligue o P1 e compare."}`});
+
+/* ---------- página limpa ---------- */
+function lum(rgb){const c=rgb.match(/\d+(\.\d+)?/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+function fundo(e){while(e){const b=getComputedStyle(e).backgroundColor;if(b&&!/rgba\(0, 0, 0, 0\)|transparent/.test(b))return b;e=e.parentElement}return"rgb(255,255,255)"}
+function medePagina(){const a=$("#amostra");if(!a.offsetParent)return;const cs=getComputedStyle(a);const L1=lum(cs.color),L2=lum(fundo(a));const c=(Math.max(L1,L2)+.05)/(Math.min(L1,L2)+.05);
+  const cv=document.createElement("canvas").getContext("2d");cv.font=`${cs.fontSize} ${cs.fontFamily}`;const t="O ciclo da água é a circulação contínua da água entre a superfície e o ar.";const w=cv.measureText(t).width/t.length;
+  const larg=a.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);const cpl=Math.round(larg/w);const fs=parseFloat(cs.fontSize);
+  $("#md-c").textContent=num(c,1)+":1";$("#md-c-box").classList.toggle("alerta",c<4.5);$("#md-cpl").textContent=cpl;$("#md-cpl-box").classList.toggle("alerta",cpl>60);$("#md-fs").textContent=Math.round(fs)+" px";$("#md-fs-box").classList.toggle("alerta",fs<18.6)}
+grupoPress("#seg-pagina button","p",p=>{$("#amostra").className="amostra "+p;medePagina()});
+addEventListener("resize",medePagina);
+
+/* ---------- leitura fácil ---------- */
+const ICO={sol:'<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="8" fill="var(--s2)"/><g stroke="var(--s2)" stroke-width="3" stroke-linecap="round"><path d="M20 3v6M20 31v6M3 20h6M31 20h6M8 8l4 4M28 28l4 4M8 32l4-4M28 12l4-4"/></g></svg>',nuvem:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 30h17a7 7 0 0 0 0-14 10 10 0 0 0-19 3 6 6 0 0 0 2 11z" fill="var(--muted)"/></svg>',chuva:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 22h17a7 7 0 0 0 0-14 10 10 0 0 0-19 3 6 6 0 0 0 2 11z" fill="var(--muted)"/><g stroke="var(--s1)" stroke-width="3" stroke-linecap="round"><path d="M14 27l-2 6M21 27l-2 6M28 27l-2 6"/></g></svg>',ciclo:'<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="var(--s1)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M31 15a12 12 0 0 0-22 0"/><path d="M9 25a12 12 0 0 0 22 0"/><path d="M31 8v8h-8M9 32v-8h8"/></g></svg>'};
+const TX={orig:{html:"O ciclo hidrológico consiste na circulação contínua da água entre a superfície terrestre e a atmosfera, impulsionada pela energia solar. Ao ser aquecida, a água de oceanos, rios e lagos sofre evaporação; o vapor, ao ascender e resfriar-se, condensa-se formando nuvens, que, saturadas, originam a precipitação."},
+ 3:{html:"O ciclo da água é a circulação contínua da água entre a superfície da Terra e a atmosfera. A energia do Sol movimenta esse ciclo. O calor faz a água de oceanos, rios e lagos <b>evaporar</b>. O vapor sobe, esfria e se <b>condensa</b>: assim se formam as nuvens. Quando as nuvens ficam carregadas, a água cai. Isso se chama <b>precipitação</b>.<p class='glos'><b>evaporar</b>: virar vapor · <b>condensar</b>: o vapor voltar a ser gotinhas · <b>precipitação</b>: chuva, neve ou granizo</p>"},
+ 2:{linhas:["A água da Terra está sempre em movimento.","O Sol esquenta a água dos rios e do mar.","A água vira vapor e sobe para o céu.","Lá em cima, o vapor esfria e forma as nuvens.","As nuvens ficam pesadas de água.","Então a água cai. É a chuva.","Depois, tudo começa de novo."]},
+ 1:{icones:[["sol","O Sol esquenta a água."],["nuvem","A água sobe e vira nuvem."],["chuva","A nuvem solta a chuva."],["ciclo","E tudo começa de novo."]]}};
+const CONCEITOS=[/sol|solar|calor|esquent|aquec/i,/vapor|evapor/i,/nuve|chuv|precipita/i];
+function htmlTexto(t){if(t.html)return t.html;if(t.linhas)return t.linhas.map(l=>`<span style="display:block">${l}</span>`).join("");return t.icones.map(([k,l])=>`<div class="lf1">${ICO[k]}<span>${l}</span></div>`).join("")}
+function textoPlano(t){if(t.html){const d=document.createElement("div");d.innerHTML=t.html;d.querySelectorAll(".glos").forEach(g=>g.remove());return d.textContent}return(t.linhas||t.icones.map(x=>x[1])).join(" ")}
+function medir(txt){const fr=txt.split(/(?<=[.;:!?])\s+/).map(s=>s.trim()).filter(Boolean);const pal=s=>s.split(/\s+/).filter(w=>/[A-Za-zÀ-ú]/.test(w)).length;return{pal:pal(txt),max:Math.max(...fr.map(pal)),con:CONCEITOS.filter(r=>r.test(txt)).length}}
+function nivel(n){const t=TX[n];$("#lf-texto").innerHTML=htmlTexto(t);const m=medir(textoPlano(t));$("#md-pal").textContent=m.pal;$("#md-max").textContent=m.max;$("#md-max-box").classList.toggle("alerta",m.max>20);$("#md-con").textContent=m.con;$("#md-con-box").classList.toggle("alerta",m.con<3)}
+grupoPress("#seg-nivel button","n",nivel);nivel("orig");
+
+const TEC=[["Frases em ordem direta","ia_revisao","P3.3"],["Frases curtas","automatico","P3.1"],["Uma ideia por parágrafo","automatico","P3.2"],["Palavras comuns, de fácil compreensão","ia_revisao","P3.4"],["Sinônimos para termos técnicos e jargões, ou explicação","ia_revisao","P3.4"],["Evitar palavras estrangeiras que não sejam de uso corrente","ia_revisao","P3.4"],["Não usar termos pejorativos","ia_revisao","P10.1"],["Nome completo antes da sigla","automatico","P3.4"],["Organizar o texto de forma esquemática","ia_revisao","P6.2"],["Informação mais importante primeiro","ia_revisao","P3.6"],["Seguir as regras gramaticais de gênero e número","ia_revisao","revisão gramatical"],["Frases preferencialmente na voz ativa","ia_revisao","P3.3"],["Evitar frases intercaladas","ia_revisao","P3.3"],["Verbos em vez de substantivos","ia_revisao","P3.3"],["Evitar redundâncias e palavras desnecessárias","ia_revisao","P3.3"],["Evitar palavras imprecisas","ia_revisao","P3.3"],["Linguagem acessível à pessoa com deficiência","ia_revisao","P2, P4, P5"],["Testar com o público se a mensagem está compreensível","automatico","P9.1"]];
+$("#tecnicas").innerHTML=TEC.map((t,i)=>`<button type="button" class="${t[1]}" aria-pressed="false" data-i="${i}" aria-label="Técnica ${i+1}: ${esc(t[0])}">${i+1}</button>`).join("");
+$$("#tecnicas button").forEach(b=>b.addEventListener("click",()=>{$$("#tecnicas button").forEach(x=>x.setAttribute("aria-pressed",x===b));const t=TEC[+b.dataset.i];$("#det-tec").innerHTML=`<h4>Técnica ${+b.dataset.i+1}: ${esc(t[0])}</h4><p><span class="auto ${t[1]}">${AUTO[t[1]]}</span> · critério da PRISMA: <span class="padrao-tag">${t[2]}</span></p>`}));
+
+/* ---------- imagem descrita ---------- */
+const DESC="Desenho do ciclo da água. À esquerda, o Sol aquece o mar. Três setas sobem do mar até uma nuvem cinza no alto. Da nuvem cai chuva sobre uma montanha à direita. Um rio desce da montanha de volta ao mar.";
+const IMG=`<svg viewBox="0 0 400 220" role="img" aria-label="${DESC}"><circle cx="60" cy="50" r="22" fill="var(--s2)"/><g stroke="var(--s2)" stroke-width="3" stroke-linecap="round"><path d="M60 14v8M60 78v8M24 50h8M88 50h8M35 25l6 6M79 69l6 6M35 75l6-6M79 31l6-6"/></g><path d="M0 170 Q50 160 100 170 T200 170 L200 220 L0 220Z" fill="var(--s1)" opacity=".85"/><g stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-dasharray="5 4"><path d="M70 160 C80 120 120 90 170 70"/><path d="M110 160 C120 125 150 100 190 78"/><path d="M150 162 C160 130 180 105 210 86"/></g><path d="M175 75h80a24 24 0 0 0 0-48 34 34 0 0 0-64 8 20 20 0 0 0-16 40z" fill="var(--muted)"/><g stroke="var(--s1)" stroke-width="3" stroke-linecap="round"><path d="M220 92l-6 16M245 92l-6 16M270 92l-6 16"/></g><path d="M230 220 L300 110 L380 220Z" fill="var(--line)" stroke="var(--ink)" stroke-width="2"/><path d="M300 150 C280 180 230 190 190 200" stroke="var(--s1)" stroke-width="5" fill="none"/></svg>`;
+function imagem(m){$("#img-area").innerHTML=m==="ver"?IMG:`<div class="leitor"><b>Imagem.</b> ${DESC}</div>`}
+grupoPress("#seg-img button","i",imagem);imagem("ver");
+$("#ouvir-desc").addEventListener("click",()=>falar(DESC,$("#voz-desc")));$("#parar-desc").addEventListener("click",parar);
+
+/* ---------- passos ---------- */
+const PASSOS=["Ler o texto sobre o ciclo da água.","Olhar o desenho do ciclo.","Ligar cada parte do desenho a uma palavra.","Responder às três perguntas."];
+$("#passos").innerHTML=PASSOS.map((p,i)=>`<li><button type="button" id="ps-${i}" aria-pressed="false">${i+1}. ${p}</button></li>`).join("");
+$$("#passos button").forEach(b=>b.addEventListener("click",()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);b.classList.toggle("certo",on);const f=$$("#passos button.certo").length;$("#passos-fim").textContent=f===PASSOS.length?"Pronto! Você terminou todos os passos.":`${f} de ${PASSOS.length} passos feitos.`}));
+
+/* ---------- concreto ---------- */
+let pecas=[];let etapa="mexer";
+function desenhaPecas(){const box=$("#pecas");box.classList.toggle("desenho",etapa==="desenhar");box.innerHTML=pecas.map(p=>`<span class="peca ${p===2?"meio":"quarto"}">${p===2?"½":"¼"}</span>`).join("");
+  const tot=pecas.reduce((s,p)=>s+(p===2?2:1),0);let s="";
+  if(etapa==="simbolo"){s=pecas.length?pecas.map(p=>p===2?"½":"¼").join(" + ")+" = "+(tot===4?"1":tot%2===0?(tot/2)+"/2":tot+"/4"):"Monte a barra primeiro."}
+  else s=tot===3?"Isso! Meio e um quarto ocupam três quartos da barra.":tot>4?"Passou do inteiro. Tire uma peça.":"";
+  $("#simbolo").textContent=s;$("#simbolo").classList.toggle("conta",etapa==="simbolo"&&pecas.length>0);$("#botoes-pecas").hidden=etapa!=="mexer"}
+$("#add-meio").addEventListener("click",()=>{if(pecas.reduce((s,p)=>s+p,0)+2<=4){pecas.push(2);desenhaPecas()}});
+$("#add-quarto").addEventListener("click",()=>{if(pecas.reduce((s,p)=>s+p,0)+1<=4){pecas.push(1);desenhaPecas()}});
+$("#limpar-pecas").addEventListener("click",()=>{pecas=[];desenhaPecas()});
+grupoPress("#seg-conc button","c",c=>{etapa=c;if(c!=="mexer"&&!pecas.length)pecas=[2,1];desenhaPecas()});desenhaPecas();
+
+/* ---------- conexões ---------- */
+const CON=[["Matemática","Medir a chuva da semana com um pluviômetro de garrafa PET e fazer um gráfico de barras."],["Geografia","Mapear os rios da região e de onde vem a água da escola."],["História","Como as cidades antigas buscavam água: aquedutos, poços e cisternas."],["Música","Ouvir e cantar canções sobre chuva; criar o som da chuva com o corpo."],["Artes","Pintar o ciclo da água com tinta aguada e sal, mostrando a evaporação."],["Literatura","Ler um poema ou cordel sobre a seca e a chuva no sertão."]];
+(function(){const svg=el("svg",{viewBox:"0 0 400 300",role:"group","aria-label":"Mapa de conexões do tema Água"},$("#mapa-con"));const cx=200,cy=150,R=110;const nos=[];
+  CON.forEach(([n],i)=>{const a=-Math.PI/2+i*2*Math.PI/CON.length,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a)*.95;const raio=el("line",{x1:cx,y1:cy,x2:x,y2:y,class:"raio"},svg);nos.push({x,y,raio,n})});
+  const c=el("g",{class:"centro"},svg);el("circle",{cx,cy,r:40},c);const t=el("text",{x:cx,y:cy+6,"text-anchor":"middle"},c);t.textContent="Água";
+  nos.forEach((o,i)=>{const g=el("g",{class:"no",tabindex:0,role:"button","aria-label":o.n},svg);el("circle",{cx:o.x,cy:o.y,r:44},g);const tx=el("text",{x:o.x,y:o.y+5,"text-anchor":"middle"},g);tx.textContent=o.n;o.g=g;
+    const go=()=>{nos.forEach(k=>{k.g.classList.toggle("ativo",k===o);k.raio.classList.toggle("ativo",k===o)});$("#det-con").innerHTML=`<h4>${o.n}</h4><p>${CON[i][1]}</p>`};g.addEventListener("click",go);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}})})})();
+
+/* ---------- ciclo + biblioteca ---------- */
+$("#ciclo").innerHTML=D.fluxo.map((f,i)=>`<li><button type="button" aria-pressed="false" data-i="${i}"><span class="n">${i+1}</span><b>${esc(f.etapa)}</b></button></li>`).join("");
+$$("#ciclo button").forEach(b=>b.addEventListener("click",()=>{$$("#ciclo button").forEach(x=>x.setAttribute("aria-pressed",x===b));const f=D.fluxo[+b.dataset.i];$("#det-ciclo").innerHTML=`<h4>${+b.dataset.i+1}. ${esc(f.etapa)}</h4><p>${esc(f.texto)}</p><p>${f.padroes.map(p=>`<span class="padrao-tag">${p}</span>`).join(" ")}</p>`}));
+const VS=D.versoes_geradas.filter(v=>v.id!=="braille");
+const PREV={universal:()=>"<p style='font-family:var(--display);font-weight:600;margin-bottom:6px'>Hoje vamos: 1. ler · 2. ver o desenho · 3. responder</p>"+TX[3].html,ampliada:()=>TX[3].html,lf2:()=>htmlTexto(TX[2]),lf1:()=>htmlTexto(TX[1]),
+  audio:()=>"<p style='margin-bottom:10px'>O texto é lido em voz alta, em português.</p><button type='button' class='btn' id='ouvir'>▶ Ouvir o texto</button> <button type='button' class='btn-sec' id='parar'>Parar</button><p class='fonte' id='voz-status'></p>"};
+$("#versoes").innerHTML=VS.map((v,i)=>`<button type="button" id="vs-${v.id}" data-v="${v.id}" aria-pressed="${i===0}">${esc(v.rotulo_aluno)}</button>`).join("");
+function versao(id){const v=VS.find(x=>x.id===id);const pr=$("#previa");pr.className="previa"+(id==="ampliada"?" ampliada":"");pr.innerHTML=PREV[id]();$("#aplicados").innerHTML="Padrões aplicados: "+v.aplica.map(x=>`<span class="padrao-tag">${x}</span>`).join(" ");
+  if(id==="audio"){$("#ouvir").addEventListener("click",()=>falar(TX[2].linhas.join(" "),$("#voz-status")));$("#parar").addEventListener("click",parar)}}
+grupoPress("#versoes button","v",versao);versao("universal");
+(function(){const CK=[["Padrão",2.6],["Letras grandes",4.1],["Texto mais direto",4.5],["Pouco texto e desenhos",4.2],["Ouvir",3.4]];
+  barras("#g-check",CK,"Média de estrelas por versão (exemplo fictício)",{ref:3,maximo:5,sufixo:" de 5",casas:1,det:"#det-check",esq:180,explica:(r,v)=>v<3?`<h4>${r}: ${String(v).replace(".",",")} de 5 ✗</h4><p>Abaixo de 3 estrelas. Leia as sugestões dos alunos. Uma delas diz: "Não entendi a pergunta 2." Vale oferecer a atividade mão na massa (P7) ou o texto mais direto.</p>`:`<h4>${r}: ${String(v).replace(".",",")} de 5 ✓</h4><p>Acima do limite. A turma aprovou esta versão.</p>`})})();
+
+/* ---------- quiz ---------- */
+const QUIZ={prof:[["Um gráfico usa verde para \"acima da meta\" e vermelho para \"abaixo\". O que o P1 pede?",["Trocar por azul e laranja","Acrescentar rótulo, símbolo ou textura","Usar tons mais fortes"],1,"Trocar cores não serve a todos os tipos de daltonismo. O símbolo funciona em qualquer caso."],
+  ["Qual é o limite de palavras por frase na Leitura Fácil (P3.1)?",["10","20","30"],1,"No máximo 20 palavras por frase em todos os níveis."],
+  ["O que a PRISMA registra no perfil do aluno?",["O diagnóstico","Necessidades de aprendizagem","O laudo médico"],1,"Só necessidades de uma lista fechada (P10.2). A lei garante apoio independentemente de laudo."],
+  ["Uma versão ficou com média de 2,6 estrelas. O que fazer?",["Nada","Ler as sugestões dos alunos e ajustar a próxima aula","Apagar o material"],1,"Abaixo de 3 estrelas, o critério P9.4 pede atenção. O professor lê as sugestões e decide."]],
+ fam:[["Quem escolhe a versão do material?",["A plataforma, sozinha","O estudante, com apoio do professor","Só a família"],1,"Cada estudante escolhe o jeito que funciona melhor e pode trocar quando quiser."],
+  ["A PRISMA pode dizer se uma criança tem autismo?",["Sim","Não, isso é papel de um profissional de saúde"],1,"A PRISMA nunca faz diagnóstico."],
+  ["A versão em Leitura Fácil ensina o mesmo conteúdo?",["Sim, de um jeito mais direto","Não, ensina menos"],0,"O objetivo da aula é o mesmo. Muda só a forma."],
+  ["Como apoiar em casa a atividade com objetos?",["Repetir com tampinhas, papel ou chocolate","Só usar a tela"],0,"Objetos simples de casa viram material concreto."]],
+ est:[["Você pode trocar de versão?",["Sim, quando quiser","Não"],0,"Isso. Você escolhe o jeito que é melhor para você."],
+  ["Qual destes é um jeito de estudar no site?",["Ouvir o texto","Ler só letras pequenas"],0,"Isso. Você pode ouvir o texto."],
+  ["Quanto é meio mais um quarto?",["Três quartos","Dois quartos"],0,"Isso. Você montou com as peças."],
+  ["Se algo estiver difícil, o que fazer?",["Falar com o professor","Ficar quieto"],0,"Isso. O professor está aqui para ajudar."]]};
+function montaQuiz(){const t=document.body.dataset.trilha||"prof";const q=$("#quiz");q.innerHTML="";$("#cert")?.remove();let feitos=0,acertos=0;const placar=document.createElement("p");placar.className="placar";placar.setAttribute("aria-live","polite");
+  QUIZ[t].forEach(([perg,ops,certa,exp],i)=>{const d=document.createElement("div");d.className="pergunta";d.innerHTML=`<p>${i+1}. ${esc(perg)}</p>`;const os=document.createElement("div");os.className="opcoes";const ex=document.createElement("p");ex.className="explica";
+    ops.forEach((o,j)=>{const b=document.createElement("button");b.type="button";b.id=`q-${t}-${i}-${j}`;b.textContent=o;b.addEventListener("click",()=>{if(d.dataset.feito)return;d.dataset.feito=1;feitos++;if(j===certa)acertos++;b.classList.add(j===certa?"certo":"errado");os.children[certa].classList.add("certo");ex.textContent=exp;if(feitos===QUIZ[t].length){placar.textContent=`Você acertou ${acertos} de ${feitos}.`;mostraCertificado(t)}});os.appendChild(b)});
+    d.append(os,ex);q.appendChild(d)});q.appendChild(placar)}
+/* ---------- certificado: aparece quando o teste final termina (guia: web/certificado/LEIA-ME.md) ---------- */
+function mostraCertificado(t){
+  if($("#cert"))return;
+  const c=document.createElement("div");c.id="cert";c.className="painel cert";
+  c.innerHTML=`<h3 tabindex="-1">Você concluiu o mini curso</h3>
+    <p>Baixe o seu certificado em PDF.</p>
+    <label for="cert-nome">Nome que vai no certificado</label>
+    <input id="cert-nome" type="text" autocomplete="name" maxlength="80">
+    <p class="cert-erro" id="cert-erro" role="alert"></p>
+    <button type="button" class="btn" id="cert-baixar">Baixar certificado</button>`;
+  $("#quiz").after(c);
+  // com login, o nome já vem preenchido (a pessoa pode corrigir); a família digita (o login guarda "Família de…")
+  if(window.Prisma&&Prisma.auth&&location.protocol!=="file:")Prisma.auth.sessao().then(u=>{if(u&&u.perfil!=="familia"&&u.perfil!=="escola"&&!$("#cert-nome").value)$("#cert-nome").value=u.nome});
+  $("#cert-baixar").addEventListener("click",()=>{
+    const nome=$("#cert-nome").value.trim();
+    if(nome.length<2){$("#cert-erro").textContent="Digite o nome que vai no certificado.";$("#cert-nome").focus();return}
+    $("#cert-erro").textContent="";
+    PrismaCertificado.abrir({papel:t,nome});
+  });
+  c.querySelector("h3").focus();
+}
+
+/* ---------- manual ---------- */
+$("#m-versao").textContent=D.versao;
+$("#lista-principios").innerHTML=D.principios.map(p=>`<li><b>${esc(p.nome)}.</b> ${esc(p.texto)}</li>`).join("");
+$("#lista-padroes").innerHTML=D.padroes.map((p,i)=>`<details${i===0?" open":""} id="pd-${p.id}"><summary><span class="cod">${p.id}</span><b>${esc(p.nome)}</b><span>${esc(p.regra)}</span></summary><div class="corpo-padrao">
+<p class="simples"><b>Em palavras simples.</b> ${esc(p.em_palavras_simples)}</p>
+<div><h4>Exemplos</h4><ul>${p.exemplos.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+<div><h4>O que a PRISMA faz</h4><ul>${p.como_a_plataforma_aplica.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+${p.niveis?`<div><h4>Níveis</h4><ul>${Object.entries(p.niveis).map(([k,v])=>`<li><b>Nível ${k}:</b> ${esc(v)}</li>`).join("")}</ul></div>`:""}
+<div><h4>Critérios que o código verifica</h4><div class="rolagem"><table class="crit"><thead><tr><th>Código</th><th>Critério e como medir</th><th>Limite</th><th>Quem faz</th></tr></thead><tbody>${p.criterios.map(c=>`<tr data-auto="${c.automacao}"><td class="mono">${c.id}</td><td>${esc(c.criterio)}<span class="como">${esc(c.como_medir)}</span></td><td><b>${esc(c.limite)}</b></td><td><span class="auto ${c.automacao}">${AUTO[c.automacao]}</span></td></tr>`).join("")}</tbody></table></div></div>
+<div><h4>Como conferir</h4><p>${esc(p.verificacao)}</p></div><div><h4>Também ajuda</h4><p>${esc(p.ajuda_tambem)}</p></div>
+<div><h4>Em que se baseia</h4><ul class="ev">${p.evidencias.map(e=>`<li><span><span class="tag ${e.tipo==="pratica"?"":e.tipo}">${SIMB[e.tipo]}</span></span><span>${esc(e.texto)}<cite>${esc(e.fonte)}</cite></span></li>`).join("")}</ul></div></div></details>`).join("");
+(function(){const cont={automatico:0,ia_revisao:0,manual:0};D.padroes.forEach(p=>p.criterios.forEach(c=>cont[c.automacao]++));const tot=Object.values(cont).reduce((a,b)=>a+b,0);
+  $("#segbar").innerHTML=Object.entries(cont).map(([k,v])=>`<button type="button" class="${k}" style="flex:${v}" data-f="${k}" aria-label="${AUTO[k]}: ${v} critérios">${v}</button>`).join("");
+  const F=[["todos",`Todos (${tot})`],...Object.entries(cont).map(([k,v])=>[k,`${AUTO[k]} (${v})`])];
+  $("#filtros").insertAdjacentHTML("beforeend",F.map(([k,t],i)=>`<button type="button" class="btn-sec" data-f="${k}" aria-pressed="${i===0}">${t}</button>`).join(""));
+  function filtra(f){$$("#filtros button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===f));$$(".crit tbody tr").forEach(tr=>tr.hidden=f!=="todos"&&tr.dataset.auto!==f);if(f!=="todos")$$("#lista-padroes details").forEach(d=>d.open=!!d.querySelector(`tr[data-auto="${f}"]`))}
+  $$("#filtros button, #segbar button").forEach(b=>b.addEventListener("click",()=>filtra(b.dataset.f)))})();
+$("#necs").innerHTML=D.necessidades.map(n=>`<article class="nec"><h3>${esc(n.nome)}</h3>${n.registros_2024?`<span class="reg">${num(n.registros_2024)} registros em 2024</span>`:""}<p>${esc(n.em_palavras_simples)}</p><p><b>Barreiras:</b> ${esc(n.barreiras.join("; "))}.</p><p><b>Padrões:</b> ${n.padroes.map(p=>`<span class="padrao-tag">${p}</span>`).join(" ")}</p>${n.limite_da_plataforma?`<p class="lim"><b>Limite da PRISMA.</b> ${esc(n.limite_da_plataforma)}</p>`:""}${n.nota?`<p class="reg">${esc(n.nota)}</p>`:""}</article>`).join("");
+(function(){const ids=D.padroes.map(p=>p.id);
+  $("#mapa-tab").innerHTML=`<thead><tr><th></th>${ids.map(i=>`<th>${i}</th>`).join("")}</tr></thead><tbody>${D.necessidades.map(n=>`<tr><th>${esc(n.nome)}</th>${ids.map(i=>{const k=n.padroes.indexOf(i);const cl=k<0?"":k<2?"forte":"medio";return `<td><button type="button" class="${cl}" data-n="${n.id}" data-p="${i}" aria-pressed="false" aria-label="${esc(n.nome)} e ${i}">${k<0?"":k<2?"●":"○"}</button></td>`}).join("")}</tr>`).join("")}</tbody>`;
+  $$("#mapa-tab button").forEach(b=>b.addEventListener("click",()=>{$$("#mapa-tab button").forEach(x=>x.setAttribute("aria-pressed",x===b));const n=NEC[b.dataset.n],p=PAD[b.dataset.p];const k=n.padroes.indexOf(p.id);
+    $("#det-mapa").innerHTML=`<h4>${esc(n.nome)} × ${p.id} ${esc(p.nome)}</h4><p>${k<0?"Não é um padrão central para esta necessidade, mas vale para todos os alunos.":k<2?"<b>Padrão central.</b>":"<b>Padrão de apoio.</b>"} Barreiras comuns: ${esc(n.barreiras.join("; "))}.</p><p><b>O que o padrão faz:</b> ${esc(p.regra)}</p>`}))})();
+$("#glossario").innerHTML=D.glossario.map(g=>`<dt>${esc(g.termo)}</dt><dd>${esc(g.definicao)}</dd>`).join("");
+$("#refs").innerHTML=D.referencias.map(r=>`<li>${esc(r)}</li>`).join("");
+
+/* início */
+trilha(guarda.get("prisma-trilha")||"prof");rota();
+document.fonts&&document.fonts.ready.then(medePagina);medePagina();
+addEventListener("hashchange",medePagina);
+</script>
+</body>
+</html>

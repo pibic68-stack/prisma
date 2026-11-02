@@ -1,0 +1,53 @@
+PRISMA – Material de teste (listas de exercícios)
+
+34 materiais: 29 listas com gabarito separado + 5 fichas só de teoria.
+Questões e figuras originais (textos literários citados são de domínio público).
+[ESCANEADA] = PDF só de imagem (simula folha escaneada, sem texto selecionável) — bom para testar OCR.
+
+arquivo                                   design         questões  obs
+
+HISTORIA
+historia/historia_6ano_lista.pdf          ilustrada      9         2 fig.; tipos: assoc,disc,lacuna,mc,vf
+historia/historia_7ano_lista.pdf          classica       9         1 fig.; tipos: assoc,disc,mc,vf [ESCANEADA]
+historia/historia_8ano_lista.pdf          caderno        9         0 fig.; tipos: assoc,disc,lacuna,mc,vf
+historia/historia_9ano_lista.pdf          academica      9         1 fig.; tipos: assoc,disc,mc,vf
+historia/historia_1em_lista.pdf           minimalista    9         0 fig.; tipos: assoc,disc,mc,vf
+historia/historia_2em_lista.pdf           cursinho       9         2 fig.; tipos: assoc,disc,mc,vf
+historia/historia_3em_lista.pdf           vestibular     8         1 fig.; tipos: disc,mc,vf
+
+GEOGRAFIA
+geografia/geografia_6ano_lista.pdf        apostila       8         2 fig.; tipos: assoc,disc,lacuna,mc,vf
+geografia/geografia_7ano_lista.pdf        caderno        8         1 fig.; tipos: assoc,disc,lacuna,mc,vf
+geografia/geografia_8ano_lista.pdf        classica       8         1 fig.; tipos: assoc,disc,mc,vf
+geografia/geografia_9ano_lista.pdf        datilografada  7         2 fig.; tipos: assoc,disc,mc,vf [ESCANEADA]
+geografia/geografia_1em_lista.pdf         academica      8         2 fig.; tipos: disc,mc,vf
+geografia/geografia_2em_lista.pdf         vestibular     8         2 fig.; tipos: assoc,disc,mc,vf
+geografia/geografia_3em_lista.pdf         cursinho       8         1 fig.; tipos: assoc,disc,mc,vf
+
+PORTUGUES
+portugues/portugues_6ano_lista.pdf        caderno        8         1 fig.; tipos: assoc,disc,lacuna,mc,vf
+portugues/portugues_7ano_lista.pdf        ilustrada      8         0 fig.; tipos: assoc,disc,lacuna,mc
+portugues/portugues_8ano_lista.pdf        datilografada  7         0 fig.; tipos: assoc,disc,mc,vf
+portugues/portugues_9ano_lista.pdf        apostila       7         1 fig.; tipos: assoc,disc,lacuna,mc,vf
+portugues/portugues_1em_lista.pdf         classica       7         0 fig.; tipos: assoc,disc,mc [ESCANEADA]
+portugues/portugues_2em_lista.pdf         academica      7         0 fig.; tipos: assoc,disc,mc,vf
+portugues/portugues_3em_lista.pdf         vestibular     6         0 fig.; tipos: disc,mc
+
+FISICA
+fisica/fisica_9ano_lista.pdf              apostila       8         2 fig.; tipos: assoc,disc,lacuna,mc,vf
+fisica/fisica_1em_lista.pdf               minimalista    8         2 fig.; tipos: disc,mc,vf
+fisica/fisica_2em_lista.pdf               datilografada  8         1 fig.; tipos: disc,mc,vf [ESCANEADA]
+fisica/fisica_3em_lista.pdf               cursinho       8         1 fig.; tipos: disc,mc,vf
+
+QUIMICA
+quimica/quimica_9ano_lista.pdf            caderno        7         1 fig.; tipos: assoc,disc,lacuna,mc,vf
+quimica/quimica_1em_lista.pdf             classica       8         2 fig.; tipos: assoc,disc,mc [ESCANEADA]
+quimica/quimica_2em_lista.pdf             minimalista    8         2 fig.; tipos: disc,mc,vf
+quimica/quimica_3em_lista.pdf             vestibular     7         1 fig.; tipos: assoc,disc,mc,vf
+
+TEORIA
+teoria/teoria_historia_revolucao_francesa.pdfacademica      -         teoria
+teoria/teoria_geografia_biomas.pdf        ilustrada      -         teoria
+teoria/teoria_portugues_figuras_de_linguagem.pdfcursinho       -         teoria
+teoria/teoria_fisica_leis_de_newton.pdf   apostila       -         teoria
+teoria/teoria_quimica_ligacoes.pdf        minimalista    -         teoria

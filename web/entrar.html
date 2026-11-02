@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar · PRISMA</title>
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/componentes.css">
+  <link rel="stylesheet" href="css/entrar.css">
+  <script src="js/acessibilidade.js"></script>
+</head>
+<body class="pagina-entrar">
+  <a class="pular-link" href="#conteudo">Pular para o conteúdo</a>
+  <div id="barra-acessibilidade"></div>
+
+  <header class="topo">
+    <div class="conteiner">
+      <a class="marca" href="index.html" aria-label="PRISMA, página inicial">
+        <img class="pixel" src="assets/img/prisma-logo.svg" alt="" width="45" height="27">
+        <span>PRISMA</span>
+      </a>
+      <a class="botao botao--secundario botao--pequeno voltar" href="index.html"><span data-icone="arrow-left"></span> Voltar ao site</a>
+    </div>
+  </header>
+
+  <main id="conteudo" class="entrar">
+    <div class="entrar-arte pixel" aria-hidden="true">
+      <img src="assets/img/escola.jpg" alt="">
+      <img class="entrar-carcara" src="assets/img/carcara.png" alt="">
+    </div>
+
+    <div class="entrar-painel">
+      <!-- PASSO 1: escolher o perfil -->
+      <section id="passo-perfil" aria-labelledby="titulo-perfil">
+        <p class="rotulo">Entrar</p>
+        <h1 id="titulo-perfil">Quem está chegando?</h1>
+        <p class="suave">Cada pessoa tem a sua entrada. Escolha a sua.</p>
+        <p class="aviso" id="ja-entrou" hidden></p>
+        <!-- site público (nuvem): experimentar com contas fictícias, sem senha -->
+        <section class="demo-publica cartao" id="demo-publica" aria-labelledby="titulo-demo" hidden>
+          <h2 id="titulo-demo">Experimentar sem cadastro</h2>
+          <p class="dica">Contas fictícias de demonstração, já com materiais publicados. Um clique e você entra.</p>
+          <div class="demo-botoes">
+            <button type="button" class="botao" data-demo="professor">Professora</button>
+            <button type="button" class="botao botao--secundario" data-demo="aluno" data-aluno="0">Aluna Bia (cores)</button>
+            <button type="button" class="botao botao--secundario" data-demo="aluno" data-aluno="1">Aluno Caio (texto direto)</button>
+            <button type="button" class="botao botao--secundario" data-demo="aluno" data-aluno="2">Aluna Duda (letra grande)</button>
+            <button type="button" class="botao botao--secundario" data-demo="familia" data-aluno="0">Família da Bia</button>
+            <button type="button" class="botao botao--secundario" data-demo="escola">Escola</button>
+          </div>
+          <p class="erro" id="erro-demo" role="alert" hidden></p>
+        </section>
+        <ul class="perfis">
+          <li><button type="button" class="perfil" data-perfil="professor">
+            <img class="pixel" src="assets/img/professor.png" alt="">
+            <span class="perfil-texto"><strong>Professor(a)</strong><span>Turmas, materiais e aprovações</span></span>
+            <span data-icone="arrow-right"></span></button></li>
+          <li><button type="button" class="perfil" data-perfil="familia">
+            <img class="pixel" src="assets/img/familia.png" alt="">
+            <span class="perfil-texto"><strong>Família</strong><span>Guias e recados da escola</span></span>
+            <span data-icone="arrow-right"></span></button></li>
+          <li><button type="button" class="perfil" data-perfil="aluno">
+            <img class="pixel" src="assets/img/aluno.png" alt="">
+            <span class="perfil-texto"><strong>Aluno(a)</strong><span>Minhas atividades</span></span>
+            <span data-icone="arrow-right"></span></button></li>
+          <li><button type="button" class="perfil perfil--escola" data-perfil="escola">
+            <img class="pixel" src="assets/img/escola.jpg" alt="">
+            <span class="perfil-texto"><strong>Escola</strong><span>Professores, turmas e materiais</span></span>
+            <span data-icone="arrow-right"></span></button></li>
+        </ul>
+      </section>
+
+      <!-- PASSO 2: formulário do perfil -->
+      <section id="passo-form" hidden aria-labelledby="titulo-form">
+        <button type="button" class="botao botao--fantasma trocar" id="trocar-perfil"><span data-icone="arrow-left"></span> Trocar perfil</button>
+        <div class="form-cab">
+          <img class="pixel" id="form-avatar" src="assets/img/professor.png" alt="">
+          <div>
+            <p class="rotulo" id="form-rotulo">Professor(a)</p>
+            <h1 id="titulo-form" tabindex="-1">Olá, professor(a)!</h1>
+          </div>
+        </div>
+
+        <!-- professor e família: e-mail e senha -->
+        <form id="form-email" class="form" novalidate>
+          <div class="campo">
+            <label for="email">E-mail</label>
+            <input id="email" name="email" type="email" autocomplete="username" inputmode="email" aria-describedby="erro-email">
+            <p class="erro" id="erro-email" hidden></p>
+          </div>
+          <div class="campo">
+            <label for="senha">Senha</label>
+            <div class="senha-linha">
+              <input id="senha" name="senha" type="password" autocomplete="current-password" aria-describedby="erro-senha">
+              <button type="button" class="botao botao--secundario botao--pequeno" id="mostrar-senha" aria-pressed="false"><span data-icone="eye"></span> Mostrar</button>
+            </div>
+            <p class="erro" id="erro-senha" hidden></p>
+          </div>
+          <label class="lembrar"><input type="checkbox" name="lembrar" id="lembrar"> Lembrar de mim neste computador</label>
+          <button type="submit" class="botao botao--largo"><span data-icone="login"></span> Entrar</button>
+          <p class="links"><button type="button" class="link" id="esqueci">Esqueci a senha</button><span id="criar-conta"> · <button type="button" class="link" id="abrir-cadastro">Criar conta de professor</button></span><span id="criar-escola"> · <button type="button" class="link" id="abrir-cadastro-escola">Cadastrar a escola</button></span></p>
+        </form>
+
+        <!-- professor: criar conta (precisa do código da escola) -->
+        <form id="form-cadastro" class="form" novalidate hidden>
+          <h2 class="form-titulo">Criar conta de professor</h2>
+          <div class="campo">
+            <label for="nome">Seu nome</label>
+            <input id="nome" name="nome" type="text" autocomplete="name" aria-describedby="erro-nome">
+            <p class="erro" id="erro-nome" hidden></p>
+          </div>
+          <div class="campo">
+            <label for="email_novo">E-mail</label>
+            <input id="email_novo" name="email_novo" type="email" autocomplete="email" inputmode="email" aria-describedby="erro-email_novo">
+            <p class="erro" id="erro-email_novo" hidden></p>
+          </div>
+          <div class="campo">
+            <label for="senha_nova">Senha</label>
+            <p class="dica" id="dica-senha_nova">Use pelo menos 8 letras ou números.</p>
+            <input id="senha_nova" name="senha_nova" type="password" autocomplete="new-password" aria-describedby="dica-senha_nova erro-senha_nova">
+            <p class="erro" id="erro-senha_nova" hidden></p>
+          </div>
+          <div class="campo">
+            <label for="codigo_escola">Código da escola</label>
+            <p class="dica" id="dica-codigo_escola">A coordenação da escola tem esse código.</p>
+            <input id="codigo_escola" name="codigo_escola" type="text" autocomplete="off" autocapitalize="characters" aria-describedby="dica-codigo_escola erro-codigo_escola">
+            <p class="erro" id="erro-codigo_escola" hidden></p>
+          </div>
+          <label class="lembrar"><input type="checkbox" id="lembrar_novo"> Lembrar de mim neste computador</label>
+          <button type="submit" class="botao botao--largo"><span data-icone="plus"></span> Criar conta</button>
+          <p class="links"><button type="button" class="link" id="voltar-entrar">Já tenho conta</button></p>
+        </form>
+
+        <!-- escola: cadastro (cria a senha do painel e o código para os professores) -->
+        <form id="form-escola" class="form" novalidate hidden>
+          <h2 class="form-titulo">Cadastrar a escola</h2>
+          <div class="campo">
+            <label for="escola_nome">Nome da escola</label>
+            <input id="escola_nome" name="escola_nome" type="text" autocomplete="organization" aria-describedby="erro-escola_nome">
+            <p class="erro" id="erro-escola_nome" hidden></p>
+          </div>
+          <div class="campo">
+            <label for="escola_email">E-mail da coordenação</label>
+            <input id="escola_email" name="escola_email" type="email" autocomplete="email" inputmode="email" aria-describedby="erro-escola_email">
+            <p class="erro" id="erro-escola_email" hidden></p>
+          </div>
+          <div class="campo">
+            <label for="escola_senha">Senha do painel da escola</label>
+            <p class="dica" id="dica-escola_senha">Só a coordenação usa. Pelo menos 8 letras ou números.</p>
+            <input id="escola_senha" name="escola_senha" type="password" autocomplete="new-password" aria-describedby="dica-escola_senha erro-escola_senha">
+            <p class="erro" id="erro-escola_senha" hidden></p>
+          </div>
+          <div class="campo">
+            <label for="escola_codigo">Código para os professores</label>
+            <p class="dica" id="dica-escola_codigo">Os professores digitam este código para criar a conta. Precisa ser diferente da senha. Pelo menos 6 letras ou números.</p>
+            <input id="escola_codigo" name="escola_codigo" type="text" autocomplete="off" autocapitalize="characters" aria-describedby="dica-escola_codigo erro-escola_codigo">
+            <p class="erro" id="erro-escola_codigo" hidden></p>
+          </div>
+          <h3 class="form-subtitulo">Pagamento</h3>
+          <fieldset class="campo opcoes-pagamento">
+            <legend>Plano</legend>
+            <label class="opcao"><input type="radio" name="plano" value="essencial" id="plano"> <span><strong>Essencial</strong> · até 200 alunos <span class="preco" data-plano="essencial"></span></span></label>
+            <label class="opcao"><input type="radio" name="plano" value="escola"> <span><strong>Escola</strong> · até 500 alunos <span class="preco" data-plano="escola"></span></span></label>
+            <label class="opcao"><input type="radio" name="plano" value="ampliado"> <span><strong>Ampliado</strong> · até 1.000 alunos <span class="preco" data-plano="ampliado"></span></span></label>
+            <p class="erro" id="erro-plano" hidden></p>
+          </fieldset>
+          <fieldset class="campo opcoes-pagamento">
+            <legend>Assinatura</legend>
+            <label class="opcao"><input type="radio" name="periodo" value="semestral" id="periodo"> <span><strong>Semestral</strong> · paga a cada 6 meses</span></label>
+            <label class="opcao"><input type="radio" name="periodo" value="anual" checked> <span><strong>Anual</strong> · sai mais em conta</span></label>
+            <p class="erro" id="erro-periodo" hidden></p>
+          </fieldset>
+          <fieldset class="campo opcoes-pagamento">
+            <legend>Forma de pagamento</legend>
+            <label class="opcao"><input type="radio" name="pagamento" value="pix" id="pagamento"> <span><strong>Pix</strong></span></label>
+            <label class="opcao"><input type="radio" name="pagamento" value="cartao"> <span><strong>Cartão de crédito</strong></span></label>
+            <p class="erro" id="erro-pagamento" hidden></p>
+          </fieldset>
+          <div class="resumo-pagamento" id="resumo-pagamento" aria-live="polite">
+            <p>Escolha o plano, a assinatura e a forma de pagamento.</p>
+          </div>
+          <label class="lembrar"><input type="checkbox" id="lembrar_escola"> Lembrar de mim neste computador</label>
+          <button type="submit" class="botao botao--largo"><span data-icone="check"></span> Confirmar e criar a conta da escola</button>
+          <p class="links"><button type="button" class="link" id="voltar-entrar-escola">A escola já tem conta</button></p>
+        </form>
+
+        <!-- escola: conta criada (o pagamento de verdade chega em breve) -->
+        <section id="escola-criada" class="cartao escola-criada" hidden aria-labelledby="titulo-escola-criada">
+          <h2 id="titulo-escola-criada" tabindex="-1">Conta da escola criada!</h2>
+          <p id="escola-criada-resumo"></p>
+          <p><strong>Pagamento:</strong> <span id="escola-criada-forma"></span> <span class="etiqueta etiqueta--sol">em breve</span></p>
+          <p class="dica">A conta já está ativa: a escola entra no painel e os professores já podem se cadastrar com o código.
+            A cobrança ainda não está ligada ao PRISMA, então nenhum dado de Pix ou de cartão é pedido agora.</p>
+          <a class="botao botao--largo" id="escola-criada-ir" href="painel/escola.html"><span data-icone="arrow-right"></span> Ir para o painel da escola</a>
+        </section>
+
+        <!-- família: código enviado pela escola -->
+        <form id="form-codigo" class="form" novalidate hidden>
+          <div class="campo">
+            <label for="codigo">Código da família</label>
+            <p class="dica" id="dica-codigo">Está no bilhete que a escola enviou. Ele tem este jeito: ABCD-2345.</p>
+            <input id="codigo" name="codigo" type="text" autocomplete="one-time-code" autocapitalize="characters" aria-describedby="dica-codigo erro-codigo">
+            <p class="erro" id="erro-codigo" hidden></p>
+          </div>
+          <button type="submit" class="botao botao--largo"><span data-icone="login"></span> Entrar</button>
+        </form>
+
+        <!-- aluno: código da turma + senha de figurinhas -->
+        <form id="form-aluno" class="form" novalidate hidden>
+          <div class="campo">
+            <label for="turma">Código da turma</label>
+            <p class="dica" id="dica-turma">Está no cartão que o professor entregou. Ele tem este jeito: SOL-4821.</p>
+            <input id="turma" name="turma" type="text" autocomplete="off" autocapitalize="characters" aria-describedby="dica-turma erro-turma">
+            <p class="erro" id="erro-turma" hidden></p>
+          </div>
+          <fieldset class="campo figurinhas">
+            <legend>Sua senha de figurinhas</legend>
+            <p class="dica">Toque nas 3 figurinhas da sua senha, na ordem certa.</p>
+            <ol class="senha-slots" id="senha-slots" aria-label="Figurinhas escolhidas" aria-live="polite"></ol>
+            <div class="grade-figurinhas" id="grade-figurinhas"></div>
+            <button type="button" class="botao botao--fantasma" id="limpar-figuras"><span data-icone="reload"></span> Começar de novo</button>
+            <p class="erro" id="erro-figuras" hidden></p>
+          </fieldset>
+          <button type="submit" class="botao botao--largo"><span data-icone="login"></span> Entrar</button>
+        </form>
+
+        <p class="aviso" role="note"><span data-icone="info-box"></span> <span><strong>Demonstração:</strong> use só nomes e dados fictícios.</span></p>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/icones.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/entrar.js"></script>
+  <script>
+  (function () {
+    var caixa = document.getElementById("demo-publica");
+    fetch("/api/saude").then(function (r) { return r.json(); }).then(function (s) {
+      if (!s.demo_publica) return;
+      caixa.hidden = false;
+      caixa.addEventListener("click", function (ev) {
+        var b = ev.target.closest("[data-demo]");
+        if (!b) return;
+        b.disabled = true;
+        fetch("/api/demo/entrar", { method: "POST", credentials: "same-origin",
+          headers: { "Content-Type": "application/json", "X-Prisma": "1" },
+          body: JSON.stringify({ perfil: b.dataset.demo, aluno: Number(b.dataset.aluno || 0) }) })
+          .then(function (r) { return r.json().then(function (c) { if (!r.ok) throw new Error((c.detail && (c.detail.erro || c.detail)) || "Não deu para entrar."); return c; }); })
+          .then(function (c) { location.href = c.destino; })
+          .catch(function (e) { var p = document.getElementById("erro-demo"); p.textContent = e.message; p.hidden = false; b.disabled = false; });
+      });
+    }).catch(function () { /* sem servidor: sem demonstração */ });
+  })();
+  </script>
+</body>
+</html>

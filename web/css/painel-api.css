@@ -1,0 +1,118 @@
+/* Telas que falam com a API: envio e revisão (professor) e biblioteca (aluno e família). */
+.lista-materiais, .botoes-versoes { list-style: none; padding: 0; margin: 0; display: grid; gap: 24px; }
+.botoes-versoes { display: flex; flex-wrap: wrap; gap: 12px; }
+.lista-materiais .cartao { display: grid; gap: 12px; }
+.lista-materiais h3 { margin: 0; }
+.lista-materiais .painel-cab { margin-bottom: 0; }
+.lista-materiais .painel-cab h3 { flex: 1 1 14rem; }
+.form-envio { display: grid; gap: 20px; max-width: 46rem; margin-bottom: 16px; }
+.form-envio input[type="file"], .descricoes textarea {
+  width: 100%; padding: .6rem .8rem; font: inherit; font-size: max(var(--letra-min), 1.125rem);
+  color: var(--cor-texto); background: var(--cor-superficie); border: 0; border-radius: 0;
+  box-shadow: 0 0 0 3px var(--cor-borda), inset 3px 3px 0 rgba(30, 34, 53, .08);
+}
+.form-envio input[type="file"] { min-height: 52px; }
+.form-envio input:focus-visible, .descricoes textarea:focus-visible { outline: 3px solid var(--cor-foco); outline-offset: 5px; }
+.form-envio .lembrar input { width: 26px; height: 26px; accent-color: var(--tinta); }
+.descricoes { display: grid; gap: 16px; padding-top: 8px; }
+.descricoes .campo { gap: 8px; }
+.miniatura { max-width: 12rem; height: auto; box-shadow: 0 0 0 3px var(--cor-borda); }
+details > summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+details ul { margin-top: 0; }
+[role="status"] { margin-block: 12px; }
+
+/* Turmas, alunos e cartões de acesso */
+.area-painel { margin-bottom: 48px; }
+.lista-turmas, .lista-alunos { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 24px; }
+.lista-alunos { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.lista-turmas .turma { display: grid; gap: 12px; }
+.cartao-aluno { display: grid; gap: 8px; align-content: start; }
+.cartao-aluno h4 { margin: 0; font-size: max(var(--letra-min), 1.3rem); }
+.cartao-aluno p { margin: 0; }
+/* códigos e números sempre na fonte de texto: na fonte pixel o 5 parece S e o 0 parece 8 */
+.codigo { font-family: var(--fonte-texto); font-weight: 700; font-size: max(var(--letra-min), 1.25rem); letter-spacing: .06em; background: var(--cor-fundo-2); padding: 0 .4em; box-shadow: 0 0 0 2px var(--cor-borda); }
+.figuras-cartao { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.figuras-cartao li { display: inline-flex; align-items: center; gap: 6px; padding: .3rem .6rem; background: var(--cor-superficie); box-shadow: 0 0 0 2px var(--cor-borda); font-weight: 700; }
+.form-nova-turma, .form-novo-aluno, .form-aluno-editar { display: grid; gap: 16px; max-width: 46rem; }
+.form-nova-turma input[type="text"], .form-novo-aluno input[type="text"], .form-envio select {
+  width: 100%; min-height: 52px; padding: .6rem .8rem; font: inherit; font-size: max(var(--letra-min), 1.1875rem);
+  color: var(--cor-texto); background: var(--cor-superficie); border: 0; border-radius: 0;
+  box-shadow: 0 0 0 3px var(--cor-borda), inset 3px 3px 0 rgba(30, 34, 53, .08);
+}
+.form-nova-turma input:focus-visible, .form-novo-aluno input:focus-visible, .form-envio select:focus-visible { outline: 3px solid var(--cor-foco); outline-offset: 5px; }
+.acoes-material { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.aviso-fixo:empty { display: none; }
+.aviso-fixo { position: sticky; top: 8px; z-index: 5; background: var(--cor-superficie); box-shadow: 0 0 0 3px var(--cor-borda); padding: 0 1rem; }
+
+/* Painel da escola (só leitura) */
+.numeros-escola { list-style: none; padding: 0; margin: 0 0 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 16px; }
+.numeros-escola li { background: var(--cor-superficie); box-shadow: 0 0 0 3px var(--cor-borda); padding: 12px 16px; }
+.numeros-escola strong { font-family: var(--fonte-texto); font-size: max(var(--letra-min), 2rem); display: block; line-height: 1.1; }
+.turmas-escola { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.turmas-escola .apelidos { margin: 4px 0 0; color: var(--cor-texto-suave); }
+.rolagem-tabela { overflow-x: auto; }
+.tabela-escola { border-collapse: collapse; width: 100%; min-width: 36rem; background: var(--cor-superficie); box-shadow: 0 0 0 3px var(--cor-borda); }
+.tabela-escola th, .tabela-escola td { text-align: left; padding: 10px 12px; border-bottom: 2px solid var(--cor-linha); vertical-align: top; }
+.tabela-escola thead th { border-bottom: 3px solid var(--cor-borda); }
+.tabela-escola tbody th { font-weight: 700; }
+
+/* Avaliação do aluno: 5 estrelas ao lado das versões e sugestão logo abaixo */
+.linha-material { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+.lado-estrelas { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rotulo-estrelas { font-weight: 700; }
+.estrelas { display: inline-flex; align-items: center; gap: 2px; }
+.estrela {
+  font: inherit; font-size: max(var(--letra-min), 2rem); line-height: 1; width: 48px; height: 48px; padding: 0;
+  background: none; border: 0; cursor: pointer; color: var(--cor-linha);
+  /* contorno da estrela: vista mesmo apagada, sem depender da cor */
+  -webkit-text-stroke: 1.5px var(--cor-borda);
+}
+.estrela.acesa { color: var(--sol); }
+:root[data-contraste="alto"] .estrela.acesa { color: #FFE600; }
+:root[data-contraste="alto"] .estrela { -webkit-text-stroke: 1.5px #fff; color: #000; }
+.estrela:focus-visible { outline: 3px solid var(--cor-foco); outline-offset: 2px; }
+.estrelas-valor { margin-left: 8px; font-weight: 700; min-width: 5.5em; }
+.avaliacao { display: grid; gap: 10px; max-width: 46rem; }
+.avaliacao textarea {
+  width: 100%; padding: .6rem .8rem; font: inherit; font-size: max(var(--letra-min), 1.125rem);
+  color: var(--cor-texto); background: var(--cor-superficie); border: 0; border-radius: 0;
+  box-shadow: 0 0 0 3px var(--cor-borda), inset 3px 3px 0 rgba(30, 34, 53, .08);
+}
+.avaliacao textarea:focus-visible { outline: 3px solid var(--cor-foco); outline-offset: 5px; }
+.campo-sugestao label { font-weight: 700; }
+.conta-palavras { margin: 0; }
+.conta-palavras.passou { color: var(--cor-erro); font-weight: 700; }
+.acoes-avaliacao { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.status-avaliacao { margin: 0; font-weight: 700; }
+.status-avaliacao.erro { color: var(--cor-erro); }
+.acoes-familia { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
+.acoes-familia .dica { margin: 0; }
+.tirados details { margin-top: 24px; }
+.lista-tirados { list-style: none; padding: 0; display: grid; gap: 10px; }
+
+/* Feedbacks dos alunos (professor) */
+.lista-feedbacks { list-style: none; padding: 0; margin: 0; display: grid; gap: 24px; }
+.lista-feedbacks .cartao { display: grid; gap: 10px; }
+.media-estrelas { font-size: max(var(--letra-min), 1.4rem); color: var(--laranja-escuro); letter-spacing: .06em; }
+.media-estrelas .apagada { color: var(--cor-linha); }
+.media-estrelas strong { color: var(--cor-texto); font-size: max(var(--letra-min), 1rem); letter-spacing: 0; margin-left: .4em; }
+.avaliacoes-alunos { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.avaliacoes-alunos li { border-top: 2px dashed var(--cor-linha); padding-top: 10px; }
+.avaliacoes-alunos .quem { font-weight: 700; }
+.avaliacoes-alunos blockquote { margin: 4px 0 0; padding-left: 12px; box-shadow: inset 4px 0 0 var(--cor-borda); }
+
+/* acompanhar a produção (etapas, tempo e tentativas da IA, ao vivo) */
+.teste-ia { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 0 0 16px; }
+.teste-ia p { margin: 0; }
+.producao { max-width: 46rem; margin: 0 0 24px; display: grid; gap: 10px; }
+.producao h3 { margin: 0; }
+.producao-etapa { font-weight: 700; margin: 0; }
+.producao progress { width: 100%; height: 18px; accent-color: var(--ceu-escuro); }
+.producao-numeros { margin: 0; }
+.producao-alerta { margin: 0; padding: 8px 12px; border: 3px solid var(--tinta); background: var(--sol-claro); }
+.producao-diario { margin: 8px 0 0; padding-left: 0; list-style: none; max-height: 16rem; overflow-y: auto; }
+.producao-diario li { margin: 4px 0; padding-left: 4.2em; text-indent: -4.2em; }
+.diario-tempo { display: inline-block; width: 4em; font-variant-numeric: tabular-nums; opacity: .75; text-indent: 0; }
+.diario--aviso { color: var(--laranja-escuro); }
+.diario--erro { color: var(--laranja-escuro); font-weight: 700; }
+.diario--ok { font-weight: 700; }

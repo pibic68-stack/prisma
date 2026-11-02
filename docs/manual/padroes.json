@@ -1,0 +1,1458 @@
+{
+  "plataforma": "PRISMA",
+  "sigla": "Plataforma de Recursos Inclusivos e Sala de Materiais Acessíveis",
+  "lema": "Uma aula entra e várias versões saem. A Sala de Materiais é a biblioteca que os alunos acessam.",
+  "versao": "1.1",
+  "atualizado": "2026-10-31",
+  "niveis_de_evidencia": {
+    "dados": "Estudo com dados coletados: questionário, experimento, estatística oficial.",
+    "pratica": "Relato de prática, revisão de literatura ou estudo qualitativo.",
+    "norma": "Norma técnica ou lei.",
+    "projeto": "Decisão do time PRISMA, ainda a validar com alunos e professores."
+  },
+  "niveis_de_automacao": {
+    "automatico": "O código verifica ou aplica sozinho, com uma regra clara.",
+    "ia_revisao": "A IA propõe e o professor revisa antes de publicar.",
+    "manual": "Depende de uma pessoa: o professor, a equipe do AEE ou um profissional."
+  },
+  "principios": [
+    {
+      "nome": "Universal primeiro",
+      "texto": "A versão padrão de todo material já segue os padrões básicos. Ninguém precisa pedir para ter acesso."
+    },
+    {
+      "nome": "Mesmo conteúdo para todos",
+      "texto": "Muda a forma, nunca o objetivo de aprendizagem."
+    },
+    {
+      "nome": "O aluno escolhe, sem rótulo",
+      "texto": "As versões aparecem como jeitos de estudar (\"prefiro ouvir\", \"texto mais direto\"), nunca como \"versão para deficientes\"."
+    },
+    {
+      "nome": "Necessidades, não diagnósticos",
+      "texto": "A plataforma registra o que ajuda o aluno a aprender. Diagnóstico é tarefa de profissionais de saúde. A lei garante o profissional de apoio independentemente de laudo (Decreto 12.686/2025, art. 14)."
+    },
+    {
+      "nome": "Professor no comando",
+      "texto": "A IA propõe; o professor decide."
+    },
+    {
+      "nome": "Material vivo",
+      "texto": "O material não nasce pronto. Ele se ajusta durante o ensino, com o retorno do professor e dos alunos."
+    },
+    {
+      "nome": "Transparência",
+      "texto": "Todo material mostra quais padrões foram aplicados, e este manual mostra em que cada padrão se baseia."
+    }
+  ],
+  "fluxo": [
+    {
+      "etapa": "Enviar",
+      "texto": "O professor envia o material (PDF, texto, imagem ou slide) e marca as necessidades da turma.",
+      "padroes": [
+        "P10"
+      ]
+    },
+    {
+      "etapa": "Analisar",
+      "texto": "A plataforma passa o material pelos critérios deste manual e lista as barreiras encontradas.",
+      "padroes": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P6"
+      ]
+    },
+    {
+      "etapa": "Transformar",
+      "texto": "Gera as versões para os alunos e as sugestões para o professor.",
+      "padroes": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8"
+      ]
+    },
+    {
+      "etapa": "Revisar",
+      "texto": "O professor confere, edita e aprova cada versão. Nada é publicado sem ele.",
+      "padroes": [
+        "P10"
+      ]
+    },
+    {
+      "etapa": "Publicar",
+      "texto": "O material vai para a Sala de Materiais da turma. Cada aluno escolhe a versão que funciona melhor.",
+      "padroes": [
+        "P5"
+      ]
+    },
+    {
+      "etapa": "Acompanhar",
+      "texto": "Cada aluno pode avaliar a aula com 1 a 5 estrelas e deixar uma sugestão. O professor lê os feedbacks e ajusta a próxima versão. O ciclo recomeça.",
+      "padroes": [
+        "P9"
+      ]
+    }
+  ],
+  "versoes_geradas": [
+    {
+      "id": "universal",
+      "nome": "Padrão",
+      "rotulo_aluno": "Padrão",
+      "aplica": [
+        "P1",
+        "P2",
+        "P4",
+        "P5",
+        "P6"
+      ],
+      "para": "Toda a turma. É a versão que abre primeiro."
+    },
+    {
+      "id": "ampliada",
+      "nome": "Ampliada e alto contraste",
+      "rotulo_aluno": "Letras grandes",
+      "aplica": [
+        "P2"
+      ],
+      "para": "Quem prefere letras maiores ou mais contraste."
+    },
+    {
+      "id": "lf2",
+      "nome": "Leitura Fácil II",
+      "rotulo_aluno": "Texto mais direto",
+      "aplica": [
+        "P3",
+        "P4"
+      ],
+      "para": "Quem quer frases curtas e palavras do dia a dia."
+    },
+    {
+      "id": "lf1",
+      "nome": "Leitura Fácil I",
+      "rotulo_aluno": "Pouco texto e desenhos",
+      "aplica": [
+        "P3",
+        "P4"
+      ],
+      "para": "Quem aprende melhor com pouco texto e muitas imagens."
+    },
+    {
+      "id": "audio",
+      "nome": "Áudio",
+      "rotulo_aluno": "Ouvir",
+      "aplica": [
+        "P5"
+      ],
+      "para": "Quem prefere ouvir, ou estuda fora da tela."
+    },
+    {
+      "id": "braille",
+      "nome": "Texto pronto para transcrição em braile",
+      "rotulo_aluno": "Braile",
+      "aplica": [
+        "P4",
+        "P5"
+      ],
+      "para": "Estudantes cegos. A transcrição final é feita pelo Centro de Apoio Pedagógico (CAP) ou pela equipe do AEE."
+    }
+  ],
+  "saidas_para_o_professor": [
+    {
+      "nome": "Relatório de barreiras",
+      "texto": "Lista o que foi encontrado no material original e o que foi mudado, com o código de cada critério.",
+      "padroes": [
+        "P10"
+      ]
+    },
+    {
+      "nome": "Atividade mão na massa",
+      "texto": "Sugestão de atividade com material concreto para o mesmo conteúdo.",
+      "padroes": [
+        "P7"
+      ]
+    },
+    {
+      "nome": "Conexões entre disciplinas",
+      "texto": "Como o mesmo tema aparece em outras disciplinas, com uma proposta de atividade conjunta.",
+      "padroes": [
+        "P8"
+      ]
+    },
+    {
+      "nome": "Feedbacks dos alunos",
+      "texto": "Estrelas de 1 a 5 e sugestões de cada aluno, por material, com a média da turma.",
+      "padroes": [
+        "P9"
+      ]
+    },
+    {
+      "nome": "Guia para a família",
+      "texto": "O que foi estudado e como apoiar em casa, em linguagem simples.",
+      "padroes": [
+        "P10"
+      ]
+    }
+  ],
+  "padroes": [
+    {
+      "id": "P1",
+      "nome": "Cor nunca sozinha",
+      "regra": "Toda informação passada por cor também aparece em texto, símbolo ou padrão de preenchimento.",
+      "em_palavras_simples": "Algumas pessoas não diferenciam certas cores, principalmente verde e vermelho. Se a cor for o único jeito de entender uma informação, essas pessoas perdem a informação. Por isso a cor sempre vem acompanhada de um sinal, uma palavra ou uma textura.",
+      "exemplos": [
+        "Certo e errado com ✓ e ✗, não só verde e vermelho",
+        "Gráfico com o nome escrito em cada barra ou linha",
+        "Mapa com texturas diferentes além das cores",
+        "Números positivos e negativos com sinal + e −, mesmo quando pintados de cores diferentes"
+      ],
+      "como_a_plataforma_aplica": [
+        "Lê a cor de verdade do material (texto colorido, imagem ou desenho colorido) e acrescenta um símbolo ao trecho colorido, com legenda no topo. A palavra \"vermelho\" escrita no texto, sozinha, não muda nada",
+        "Troca preenchimentos coloridos de gráficos e tabelas por cor + textura + rótulo",
+        "Não recolore fotos automaticamente: oferece uma versão com mais contraste como opção"
+      ],
+      "criterios": [
+        {
+          "id": "P1.1",
+          "criterio": "Trecho de texto colorido no original recebe também um símbolo, explicado numa legenda.",
+          "como_medir": "O leitor do arquivo compara a cor de cada letra com preto, branco e cinza. Título colorido é estilo e fica de fora.",
+          "limite": "0 trechos coloridos sem símbolo",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P1.2",
+          "criterio": "Gráficos e tabelas não usam legenda só de cor.",
+          "como_medir": "Imagem ou desenho colorido vira aviso para o professor: a descrição precisa dizer o que cada cor representa.",
+          "limite": "100% das séries rotuladas",
+          "automacao": "ia_revisao"
+        },
+        {
+          "id": "P1.3",
+          "criterio": "Pares de cor difíceis (vermelho e verde; azul e roxo; verde e marrom) não distinguem informação sozinhos.",
+          "como_medir": "Simulação de daltonismo (protanopia, deuteranopia, tritanopia) sobre as cores do material.",
+          "limite": "Diferença de cor ΔE ≥ 8 ou símbolo presente",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P1.4",
+          "criterio": "Fotos não são recoloridas sem pedido do professor.",
+          "como_medir": "Regra fixa da plataforma.",
+          "limite": "Sempre",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P1.5",
+          "criterio": "O material continua compreensível em preto e branco.",
+          "como_medir": "Gerar a versão em escala de cinza e conferir.",
+          "limite": "Nenhuma informação perdida",
+          "automacao": "ia_revisao"
+        }
+      ],
+      "verificacao": "Imprima ou veja o material em escala de cinza. Toda a informação continua compreensível?",
+      "ajuda_tambem": "Cópias em preto e branco, projetores fracos e telas de celular ao sol.",
+      "evidencias": [
+        {
+          "tipo": "dados",
+          "texto": "Cerca de 8% dos homens e 0,5% das mulheres têm alguma deficiência na visão de cores.",
+          "fonte": "American Optometric Association, citada por Alves e Alves (UniFOA, 2025)"
+        },
+        {
+          "tipo": "dados",
+          "texto": "Em 90 respostas de uma comunidade universitária, 22,1% relataram dificuldade com cores em gráficos, mapas ou tabelas. Além disso, 25,6% tiveram obstáculos em provas e 30,2% precisaram pedir ajuda para interpretar cores.",
+          "fonte": "Alves e Alves (UniFOA, 2025)"
+        },
+        {
+          "tipo": "dados",
+          "texto": "Recolorir não serve para todos. Pessoas com tritanomalia preferiram as ilustrações originais (66,7%). Já as com deuteranomalia e protanomalia preferiram versões com mais contraste.",
+          "fonte": "Bacelar (UFMA, 2024)"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "A recoloração de imagens não é 100% efetiva e pode piorar a identificação em alguns tipos de daltonismo.",
+          "fonte": "Costa et al. (2017)"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "Evite escrever em cor: algumas pessoas não distinguem cores e documentos são fotocopiados em preto e branco.",
+          "fonte": "Inclusion Europe, Information for all, regra 10"
+        },
+        {
+          "tipo": "norma",
+          "texto": "A cor não pode ser o único meio visual de transmitir informação.",
+          "fonte": "WCAG 2.2, critério 1.4.1"
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "nome": "Página limpa e legível",
+      "regra": "Texto com contraste alto, fonte sem serifa, letra grande, linhas curtas alinhadas à esquerda e um assunto por página.",
+      "em_palavras_simples": "Letras pequenas, cinza claro, texto justificado e páginas cheias cansam qualquer leitor. Para quem tem baixa visão, dislexia ou dificuldade de atenção, podem impedir a leitura. Uma página limpa ajuda todo mundo a ler mais rápido.",
+      "exemplos": [
+        "Fonte sem serifa, como Atkinson Hyperlegible, Arial ou Verdana",
+        "Texto alinhado à esquerda, sem justificar",
+        "Espaço entre os parágrafos, sem colunas"
+      ],
+      "como_a_plataforma_aplica": [
+        "Reformata o material numa fonte de alta legibilidade",
+        "Quebra páginas densas em páginas menores, com um assunto cada",
+        "Gera uma versão ampliada com contraste reforçado"
+      ],
+      "criterios": [
+        {
+          "id": "P2.1",
+          "criterio": "Contraste entre texto e fundo.",
+          "como_medir": "Razão de contraste WCAG entre a cor do texto e a do fundo.",
+          "limite": "≥ 4,5:1 na versão Padrão; ≥ 7:1 na Ampliada",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P2.2",
+          "criterio": "Tamanho da letra.",
+          "como_medir": "Tamanho do corpo do texto na versão gerada.",
+          "limite": "≥ 14 pt na Padrão; ≥ 18 pt na Ampliada",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P2.3",
+          "criterio": "Fonte sem serifa, sem itálico, sem palavras inteiras em maiúsculas, sem letras condensadas ou com sombra.",
+          "como_medir": "Estilos do documento gerado.",
+          "limite": "0 ocorrências",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P2.4",
+          "criterio": "Comprimento da linha.",
+          "como_medir": "Caracteres por linha cheia.",
+          "limite": "≤ 60 caracteres",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P2.5",
+          "criterio": "Alinhamento à esquerda, sem justificar, sem colunas e sem dividir palavras com hífen no fim da linha.",
+          "como_medir": "Estilos de parágrafo.",
+          "limite": "0 ocorrências",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P2.6",
+          "criterio": "Espaçamento entre linhas.",
+          "como_medir": "Altura da linha em relação ao tamanho da letra.",
+          "limite": "≥ 1,5",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P2.7",
+          "criterio": "Nada de imagem ou padrão atrás do texto.",
+          "como_medir": "Camadas do documento.",
+          "limite": "0 ocorrências",
+          "automacao": "automatico"
+        }
+      ],
+      "verificacao": "Meça o contraste e conte os caracteres de uma linha cheia. Leia a página a um braço de distância.",
+      "ajuda_tambem": "Quem lê no celular, quem está cansado, quem tem dificuldade de atenção.",
+      "evidencias": [
+        {
+          "tipo": "pratica",
+          "texto": "A legibilidade depende de contraste, tamanho, estilo e cor da fonte e das margens da página.",
+          "fonte": "Pires e Machado (2021)"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "Página limpa, margens largas e no máximo 60 caracteres por linha.",
+          "fonte": "Muñoz (2012), em Pires e Machado (2021)"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "Letra de no mínimo Arial 14, sem serifa, sem itálico e sem palavras inteiras em maiúsculas. Texto alinhado à esquerda, nunca justificado e sem colunas.",
+          "fonte": "Inclusion Europe, Information for all, regras 5 a 7 e 27 a 28"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "Material ampliado é a tecnologia assistiva mais comum na escola para quem tem baixa visão. Mas os livros recebidos muitas vezes não vêm ampliados.",
+          "fonte": "Mendes et al. (UNIFIPMoc); Vilaronga e Caiado (RBEE, 2013)"
+        },
+        {
+          "tipo": "norma",
+          "texto": "Contraste mínimo de 4,5:1 (nível AA) e 7:1 (nível AAA). Espaçamento entre linhas de pelo menos 1,5.",
+          "fonte": "WCAG 2.2, critérios 1.4.3, 1.4.6 e 1.4.12"
+        },
+        {
+          "tipo": "projeto",
+          "texto": "O limite de 18 pt para a versão Ampliada é escolha inicial do time. Ele precisa ser testado com estudantes com baixa visão.",
+          "fonte": "PRISMA"
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "nome": "Linguagem Simples em níveis",
+      "regra": "Cada texto pode sair em três níveis de Leitura Fácil, sem perder o conteúdo. Os níveis seguem as técnicas da Lei de Linguagem Simples.",
+      "em_palavras_simples": "Um texto difícil pode esconder um conteúdo simples. A Linguagem Simples usa frases curtas, ordem direta e palavras do dia a dia. A Leitura Fácil vai além e organiza o texto em níveis, com imagens de apoio. O aluno aprende a mesma coisa que a turma, só que lendo de um jeito mais claro.",
+      "niveis": {
+        "III": "Próximo do original. Mantém o texto e explica palavras difíceis num glossário.",
+        "II": "Vocabulário do dia a dia, uma frase por linha, ações fáceis de seguir e imagens de apoio.",
+        "I": "Texto curto, poucas ideias por página e muitas imagens."
+      },
+      "exemplos": [
+        "\"A água sofre evaporação\" vira \"O calor faz a água virar vapor\"",
+        "Siglas por extenso na primeira vez: Atendimento Educacional Especializado (AEE)",
+        "Glossário no fim, com as palavras difíceis explicadas"
+      ],
+      "como_a_plataforma_aplica": [
+        "A IA reescreve o texto nos níveis pedidos e monta um glossário",
+        "Confere se os conceitos-chave aprovados pelo professor aparecem em todos os níveis",
+        "O professor revisa e aprova antes de publicar"
+      ],
+      "criterios": [
+        {
+          "id": "P3.1",
+          "criterio": "Palavras por frase.",
+          "como_medir": "Contar palavras entre pontos finais.",
+          "limite": "≤ 20 em todos os níveis; ≤ 15 no nível II e ≤ 10 no nível I (projeto)",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P3.2",
+          "criterio": "Uma frase por linha nos níveis I e II; uma ideia por parágrafo nos demais.",
+          "como_medir": "Quebras de linha por frase.",
+          "limite": "100% das frases",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P3.3",
+          "criterio": "Ordem direta e voz ativa; sem frases intercaladas.",
+          "como_medir": "Análise sintática pela IA.",
+          "limite": "Sinalizar toda frase fora da regra",
+          "automacao": "ia_revisao"
+        },
+        {
+          "id": "P3.4",
+          "criterio": "Palavras difíceis e termos técnicos explicados; siglas por extenso na primeira vez.",
+          "como_medir": "Lista de palavras pouco frequentes e de siglas sem definição.",
+          "limite": "0 termos sem explicação",
+          "automacao": "ia_revisao"
+        },
+        {
+          "id": "P3.5",
+          "criterio": "Sem notas de rodapé, abreviações (\"ex.\", \"etc.\") e caracteres especiais (\\ e < § #).",
+          "como_medir": "Busca por padrões no texto.",
+          "limite": "0 ocorrências",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P3.6",
+          "criterio": "A informação mais importante aparece primeiro.",
+          "como_medir": "A IA confere se a ideia principal está no primeiro parágrafo.",
+          "limite": "Sim",
+          "automacao": "ia_revisao"
+        },
+        {
+          "id": "P3.7",
+          "criterio": "O conteúdo é conservado: os conceitos-chave aparecem em todos os níveis.",
+          "como_medir": "O professor marca de 3 a 5 conceitos-chave; o código confere a presença deles em cada versão.",
+          "limite": "100% dos conceitos",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P3.8",
+          "criterio": "O texto é testado com o público.",
+          "como_medir": "Avaliação dos alunos (estrelas e sugestões) por versão (ver P9).",
+          "limite": "Ver P9.4",
+          "automacao": "automatico"
+        }
+      ],
+      "verificacao": "Conte as palavras das frases mais longas. Leia o nível I em voz alta: ele ainda ensina o mesmo conceito?",
+      "ajuda_tambem": "Quem está se alfabetizando, estudantes estrangeiros e qualquer pessoa fazendo uma revisão rápida.",
+      "evidencias": [
+        {
+          "tipo": "norma",
+          "texto": "A Lei de Linguagem Simples lista 18 técnicas. Entre elas estão: ordem direta, frases curtas, uma ideia por parágrafo, palavras comuns e explicar termos técnicos. Outras: nome completo antes da sigla, informação mais importante primeiro, voz ativa e evitar intercalações. A lei também pede linguagem acessível à pessoa com deficiência e teste com o público.",
+          "fonte": "Lei nº 15.263/2025, art. 5º"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "Leitura Fácil em três níveis. O nível I tem muitas ilustrações e pouco texto. O II tem vocabulário cotidiano e ações fáceis de seguir. O III é mais longo, com algumas palavras incomuns.",
+          "fonte": "Muñoz (2012), em Souza, Campos e Carrizalez"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "No máximo 20 palavras por oração, uma oração por linha. Texto acessível não é texto oral nem simplista.",
+          "fonte": "Muñoz (2012), em Pires e Machado (2021)"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "Comece cada frase numa nova linha, com uma ideia por frase. Não use notas de rodapé, abreviações ou caracteres especiais. Explique as palavras difíceis.",
+          "fonte": "Inclusion Europe, Information for all, regras 11 a 19"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "Testes de compreensão com leitores reais mostram resultados inconsistentes entre texto original e simplificado. Simplificar não garante compreensão: é preciso testar.",
+          "fonte": "Serôa (UFRGS, 2025), revisão sistemática 2015–2025"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "A Linguagem Simples rompe barreiras de comunicação com estudantes com deficiência intelectual.",
+          "fonte": "Campos (UFRN, 2023)"
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "nome": "Imagem com propósito e descrita",
+      "regra": "Imagem só entra quando ajuda a entender. A mesma ideia usa sempre o mesmo desenho, e toda imagem tem uma descrição em texto.",
+      "em_palavras_simples": "Uma imagem bem escolhida explica muito. Uma imagem só bonita distrai. E quem não enxerga precisa de uma descrição para saber o que a imagem mostra.",
+      "exemplos": [
+        "Ícone de sol sempre que o texto falar do Sol",
+        "Descrição: \"Desenho do ciclo da água. O Sol aquece o mar, setas sobem até uma nuvem e a chuva cai sobre uma montanha.\"",
+        "Gráfico acompanhado de uma frase que diz o que ele mostra"
+      ],
+      "como_a_plataforma_aplica": [
+        "Escreve uma descrição para cada imagem e bloqueia a publicação de imagem sem descrição",
+        "Gera áudio da descrição quando o professor pede",
+        "Avisa quando uma imagem parece só decorativa"
+      ],
+      "criterios": [
+        {
+          "id": "P4.1",
+          "criterio": "Toda imagem tem texto alternativo.",
+          "como_medir": "Imagens sem descrição no documento gerado.",
+          "limite": "0 (bloqueia a publicação)",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P4.2",
+          "criterio": "A descrição vai do geral para o particular e inclui textos, cores e números que a imagem traz quando importam.",
+          "como_medir": "Modelo de descrição seguido pela IA.",
+          "limite": "Revisão do professor",
+          "automacao": "ia_revisao"
+        },
+        {
+          "id": "P4.3",
+          "criterio": "Mesma ideia, mesmo ícone, em todo o material.",
+          "como_medir": "Dicionário de ícones da plataforma.",
+          "limite": "0 ícones repetidos para ideias diferentes",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P4.4",
+          "criterio": "Gráficos e tabelas vêm com uma frase que explica o que mostram.",
+          "como_medir": "Presença da frase logo antes ou depois.",
+          "limite": "100%",
+          "automacao": "ia_revisao"
+        },
+        {
+          "id": "P4.5",
+          "criterio": "Imagens decorativas são sinalizadas para o professor decidir.",
+          "como_medir": "A IA classifica a imagem como informativa ou decorativa.",
+          "limite": "Sinalizar todas as decorativas",
+          "automacao": "ia_revisao"
+        }
+      ],
+      "verificacao": "Esconda as imagens. A descrição transmite o que a imagem ensinava?",
+      "ajuda_tambem": "Leitores de tela, internet lenta e quem estuda ouvindo.",
+      "evidencias": [
+        {
+          "tipo": "pratica",
+          "texto": "A imagem deve ser útil, não bonita. Mesmo desenho para a mesma ideia; nunca o mesmo desenho para duas ideias.",
+          "fonte": "Muñoz (2012), em Pires e Machado (2021); Inclusion Europe, regras 34 a 38"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "A audiodescrição deu a um estudante cego mais autonomia e melhorou seu rendimento em física. Outras tecnologias assistivas não tinham bastado.",
+          "fonte": "Santos e Brandão (Ciência & Educação, 2020)"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "Professores precisam de formação para produzir imagens didáticas acessíveis com audiodescrição.",
+          "fonte": "Farias Júnior e Araújo (2023)"
+        },
+        {
+          "tipo": "norma",
+          "texto": "Todo conteúdo não textual precisa de alternativa em texto.",
+          "fonte": "WCAG 2.2, critério 1.1.1; Lei 13.146/2015 (LBI)"
+        }
+      ]
+    },
+    {
+      "id": "P5",
+      "nome": "Mais de um caminho",
+      "regra": "Cada material sai em pelo menos dois formatos, e cada atividade aceita mais de uma forma de resposta.",
+      "em_palavras_simples": "Cada pessoa aprende de um jeito. Uns preferem ler, outros ouvir, outros fazer. Quando o material oferece mais de um caminho, mais alunos chegam ao mesmo lugar. Essa é a ideia do Desenho Universal para a Aprendizagem (DUA).",
+      "exemplos": [
+        "Texto + áudio do mesmo conteúdo",
+        "Responder escrevendo, falando, desenhando ou escolhendo entre figuras",
+        "Versões abertas a todos, escolhidas pelo aluno"
+      ],
+      "como_a_plataforma_aplica": [
+        "Gera áudio de todo material",
+        "Sugere formas alternativas de resposta para cada atividade",
+        "Mostra as versões como jeitos de estudar, abertos para toda a turma"
+      ],
+      "criterios": [
+        {
+          "id": "P5.1",
+          "criterio": "Todo material tem versão em áudio.",
+          "como_medir": "Arquivo de áudio gerado.",
+          "limite": "100%",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P5.2",
+          "criterio": "Toda atividade aceita pelo menos 2 formas de resposta.",
+          "como_medir": "Formas de resposta cadastradas na atividade.",
+          "limite": "≥ 2",
+          "automacao": "ia_revisao"
+        },
+        {
+          "id": "P5.3",
+          "criterio": "As versões ficam abertas a todos e são nomeadas pelo jeito de estudar, nunca pela deficiência.",
+          "como_medir": "Rótulos da interface.",
+          "limite": "0 rótulos de deficiência",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P5.4",
+          "criterio": "A versão digital funciona com leitor de tela.",
+          "como_medir": "HTML com títulos, listas e ordem de leitura corretos.",
+          "limite": "Sem erros de acessibilidade graves",
+          "automacao": "automatico"
+        }
+      ],
+      "verificacao": "Um aluno que não lê bem ainda consegue acessar o conteúdo e responder à atividade?",
+      "ajuda_tambem": "A turma inteira: mais caminhos aumentam a participação de todos.",
+      "evidencias": [
+        {
+          "tipo": "pratica",
+          "texto": "O DUA pede múltiplos meios de engajamento, de representação e de ação e expressão.",
+          "fonte": "CAST; Tsuchiya (UNESP, 2022)"
+        },
+        {
+          "tipo": "dados",
+          "texto": "Aulas planejadas com DUA e Comunicação Aumentativa e Alternativa deixaram a turma de 1º ano motivada e engajada. O que é essencial para um aluno com deficiência foi benéfico para todos.",
+          "fonte": "Domaredzki, Hummel e Costa (2026)"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "IA pode diversificar a apresentação do conteúdo e simplificar a linguagem. Mas não produz inclusão sozinha: depende da mediação do professor.",
+          "fonte": "Além das barreiras da aprendizagem (Derecho y Cambio Social, 2026)"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "DUA com tecnologias digitais, tecnologia assistiva e IA generativa ampliou acesso, comunicação e autonomia de estudantes com TEA.",
+          "fonte": "Alonso e Souza (2026)"
+        }
+      ]
+    },
+    {
+      "id": "P6",
+      "nome": "Estrutura previsível",
+      "regra": "O material abre dizendo o que vai acontecer. A tarefa vem em passos numerados, com uma ação cada, e a linguagem é literal.",
+      "em_palavras_simples": "Saber o que vem pela frente acalma e ajuda a se organizar. Uma tarefa grande dividida em passos pequenos fica possível. E frases sem duplo sentido evitam confusão, principalmente para estudantes autistas.",
+      "exemplos": [
+        "Quadro \"Hoje vamos: 1. ler · 2. ver o desenho · 3. responder\"",
+        "\"Responda às questões 1 a 6 justificando...\" vira três passos numerados",
+        "\"Dar uma olhada\" vira \"ler\""
+      ],
+      "como_a_plataforma_aplica": [
+        "Insere no topo um quadro \"Hoje vamos\" com as etapas",
+        "Quebra enunciados longos em passos numerados (análise de tarefa)",
+        "Sinaliza expressões figuradas e ironias para o professor revisar",
+        "Usa sempre o mesmo modelo de página"
+      ],
+      "criterios": [
+        {
+          "id": "P6.1",
+          "criterio": "O material abre com o quadro \"Hoje vamos\".",
+          "como_medir": "Presença do quadro com as etapas.",
+          "limite": "≤ 5 etapas",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P6.2",
+          "criterio": "Instruções numeradas, com um verbo de ação por passo.",
+          "como_medir": "Contar verbos no imperativo por item.",
+          "limite": "1 verbo por passo",
+          "automacao": "ia_revisao"
+        },
+        {
+          "id": "P6.3",
+          "criterio": "Linguagem figurada, ironia e duplo sentido sinalizados nas instruções.",
+          "como_medir": "Detecção pela IA.",
+          "limite": "Sinalizar todas",
+          "automacao": "ia_revisao"
+        },
+        {
+          "id": "P6.4",
+          "criterio": "Todos os materiais seguem o mesmo modelo de página.",
+          "como_medir": "Modelo único da plataforma.",
+          "limite": "Sempre",
+          "automacao": "automatico"
+        }
+      ],
+      "verificacao": "Cada passo pede uma única ação? Há alguma expressão com duplo sentido?",
+      "ajuda_tambem": "Alunos ansiosos, turmas grandes e qualquer pessoa diante de uma tarefa nova.",
+      "evidencias": [
+        {
+          "tipo": "dados",
+          "texto": "Em 43 atendimentos gravados em vídeo com 8 alunos com TEA, foram identificadas práticas baseadas em evidências. Entre elas: apoio visual, análise de tarefa (dividir a tarefa em passos) e comunicação alternativa.",
+          "fonte": "Finatto e Schmidt (Práxis Educacional, 2025)"
+        },
+        {
+          "tipo": "dados",
+          "texto": "Mapeamento de 273 estudos (13 selecionados): suportes visuais digitais, como cronogramas visuais, aumentam a autonomia de estudantes com TEA.",
+          "fonte": "Nascimento e Venceslau, mapeamento sistemático"
+        },
+        {
+          "tipo": "dados",
+          "texto": "Apoio visual e Comunicação Aumentativa e Alternativa amenizaram barreiras de comunicação de um aluno com TEA.",
+          "fonte": "Domaredzki, Hummel e Costa (2026)"
+        },
+        {
+          "tipo": "projeto",
+          "texto": "O limite de 5 etapas no quadro \"Hoje vamos\" é proposta do time, a validar com professores do AEE.",
+          "fonte": "PRISMA"
+        }
+      ]
+    },
+    {
+      "id": "P7",
+      "nome": "Do concreto ao abstrato",
+      "regra": "Para cada conteúdo, a plataforma sugere uma atividade com material concreto e a sequência concreto → desenho → símbolo.",
+      "em_palavras_simples": "Muitos alunos entendem melhor quando podem pegar, montar e mexer. Material dourado, régua Cuisenaire, letras móveis e quebra-cabeças transformam uma ideia abstrata em algo que dá para tocar. Isso ajuda muito alunos com TDAH e deficiência intelectual, e ajuda a turma toda.",
+      "exemplos": [
+        "Frações com barras de Cuisenaire antes da conta no papel",
+        "Letras móveis para montar palavras antes de escrever",
+        "Material dourado para valor posicional, com sinal + e − além da cor"
+      ],
+      "como_a_plataforma_aplica": [
+        "Sugere atividades de um catálogo de materiais concretos de baixo custo",
+        "Organiza a atividade em três passos: mexer, desenhar, escrever o símbolo",
+        "Aplica o P1 também ao material concreto"
+      ],
+      "criterios": [
+        {
+          "id": "P7.1",
+          "criterio": "Materiais de matemática, ciências e alfabetização recebem pelo menos uma sugestão de atividade concreta.",
+          "como_medir": "Sugestão presente nas saídas para o professor.",
+          "limite": "≥ 1",
+          "automacao": "ia_revisao"
+        },
+        {
+          "id": "P7.2",
+          "criterio": "A atividade segue a sequência concreto → representação → símbolo.",
+          "como_medir": "Três etapas descritas.",
+          "limite": "3 etapas",
+          "automacao": "ia_revisao"
+        },
+        {
+          "id": "P7.3",
+          "criterio": "O material concreto também não depende só de cor.",
+          "como_medir": "Aplicar P1.1 à descrição da atividade.",
+          "limite": "0 ocorrências",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P7.4",
+          "criterio": "Os materiais sugeridos são de baixo custo ou fáceis de fazer.",
+          "como_medir": "Catálogo da plataforma com custo estimado.",
+          "limite": "Sempre oferecer opção caseira",
+          "automacao": "manual"
+        }
+      ],
+      "verificacao": "A atividade concreta ensina o mesmo conceito da aula? Dá para fazer com o que a escola tem?",
+      "ajuda_tambem": "A turma inteira, principalmente nos anos iniciais e em conteúdos abstratos.",
+      "evidencias": [
+        {
+          "tipo": "pratica",
+          "texto": "Com 4 alunos com deficiência intelectual, objetos manipuláveis ajudaram a entender conceitos complexos. Foram usados material dourado, cilindros graduados e planificações. Os objetos também aumentaram a autonomia e a confiança.",
+          "fonte": "Oliveira (PROFMAT/UEPB, 2026)"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "Montessori e DUA convergem: adaptar materiais é um ato pedagógico que remove barreiras à participação.",
+          "fonte": "Máquina (2025), proposta Encaixe"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "Observação de prática: adaptações de acesso ao currículo e materiais didáticos dão ao aluno chance equitativa de acompanhar a aula.",
+          "fonte": "Evangelista e Borges (2020)"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "Experiência de professora do grupo: um aluno com TDAH tem como maior desafio a concentração. Para ele, letras móveis, quebra-cabeça, material dourado e régua Cuisenaire tornam o conteúdo concreto.",
+          "fonte": "Relato de integrante do time PRISMA"
+        }
+      ]
+    },
+    {
+      "id": "P8",
+      "nome": "Conexões entre disciplinas",
+      "regra": "Todo material mostra como o mesmo tema aparece em outras disciplinas e sugere uma atividade conjunta.",
+      "em_palavras_simples": "Na vida, nenhum assunto aparece sozinho. A água é ciência, mas também é geografia, matemática, história, música e arte. Quando o aluno vê as ligações, o conteúdo faz mais sentido. E os professores ganham um ponto de partida para planejar juntos, sem precisar de horas extras.",
+      "exemplos": [
+        "Ciclo da água: medir a chuva (matemática), mapear rios (geografia), ouvir uma canção sobre chuva (música)",
+        "Ligação com um Tema Contemporâneo Transversal da BNCC, como Educação Ambiental"
+      ],
+      "como_a_plataforma_aplica": [
+        "Gera pelo menos duas conexões com outras disciplinas",
+        "Liga o material a um Tema Contemporâneo Transversal da BNCC quando houver",
+        "Sugere uma atividade conjunta e mostra aos professores da turma os materiais uns dos outros"
+      ],
+      "criterios": [
+        {
+          "id": "P8.1",
+          "criterio": "O material recebe conexões com outras disciplinas.",
+          "como_medir": "Conexões geradas entre: língua portuguesa, matemática, ciências, geografia, história, artes, música, educação física e literatura.",
+          "limite": "≥ 2 conexões",
+          "automacao": "ia_revisao"
+        },
+        {
+          "id": "P8.2",
+          "criterio": "Ligação com um dos 15 Temas Contemporâneos Transversais da BNCC.",
+          "como_medir": "Tema escolhido numa lista fechada.",
+          "limite": "0 ou 1 tema",
+          "automacao": "ia_revisao"
+        },
+        {
+          "id": "P8.3",
+          "criterio": "Sugestão de atividade conjunta entre professores.",
+          "como_medir": "Atividade com disciplinas, objetivo e duração.",
+          "limite": "1 sugestão",
+          "automacao": "ia_revisao"
+        },
+        {
+          "id": "P8.4",
+          "criterio": "Professores da mesma turma veem os materiais uns dos outros na Sala de Materiais.",
+          "como_medir": "Permissão de leitura por turma.",
+          "limite": "Sempre",
+          "automacao": "automatico"
+        }
+      ],
+      "verificacao": "As conexões são de verdade, ou só citam a outra disciplina? A atividade conjunta cabe numa semana normal?",
+      "ajuda_tambem": "Todos os alunos e a escola, que passa a planejar de forma integrada.",
+      "evidencias": [
+        {
+          "tipo": "norma",
+          "texto": "A BNCC define 15 Temas Contemporâneos Transversais como referência obrigatória. Eles devem ser trabalhados de forma transversal e integradora, de preferência sem blocos rígidos.",
+          "fonte": "MEC, Temas Contemporâneos Transversais na BNCC (2019)"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "Práticas colaborativas e interdisciplinares entre professores, AEE, equipe e família beneficiam estudantes com TEA e TDAH. Elas também qualificam a cultura escolar como um todo.",
+          "fonte": "Almeida, Sousa e Rocha (Revista Tópicos, 2026)"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "Abordagens interdisciplinares no ensino de ciências da natureza: experiências e desafios.",
+          "fonte": "Utopia em busca de possibilidade (UNILA)"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "Experiência de professora do grupo: as apostilas da rede pública são usadas sem conexão entre disciplinas. O motivo é que o planejamento conjunto exige um tempo de organização que o professor não tem.",
+          "fonte": "Relato de integrante do time PRISMA"
+        }
+      ]
+    },
+    {
+      "id": "P9",
+      "nome": "Material vivo",
+      "regra": "O material se ajusta durante o ensino. Cada aluno pode avaliar a aula com estrelas e uma sugestão; o professor lê os feedbacks e ajusta a próxima versão.",
+      "em_palavras_simples": "Um material adaptado não nasce pronto. Ele vai sendo construído durante as aulas, conforme o professor vê o que funciona para cada aluno. A plataforma guarda esse histórico e ajuda a melhorar o material a cada uso.",
+      "exemplos": [
+        "De 1 a 5 estrelas ao lado de cada material, e uma sugestão de até 150 palavras",
+        "\"Média 2,6 estrelas na versão Padrão. Uma sugestão diz: não entendi a pergunta 2.\"",
+        "Histórico com cada edição do material"
+      ],
+      "como_a_plataforma_aplica": [
+        "Mostra 5 estrelas e um campo de sugestão em cada material da biblioteca do aluno. As duas coisas são opcionais e dá para pular",
+        "Mostra ao professor, na área de feedbacks, a média e o que cada aluno escreveu",
+        "Aponta as versões com média baixa para o professor olhar primeiro",
+        "Guarda o histórico de edições"
+      ],
+      "criterios": [
+        {
+          "id": "P9.1",
+          "criterio": "Cada material publicado aceita avaliação do aluno: 1 a 5 estrelas e sugestão, as duas opcionais.",
+          "como_medir": "Avaliação ligada ao material e ao aluno; o aluno pode pular.",
+          "limite": "Sugestão de até 150 palavras",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P9.2",
+          "criterio": "Registrar só a nota e a sugestão, sem dados de saúde.",
+          "como_medir": "Modelo de dados.",
+          "limite": "Só dados pedagógicos",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P9.3",
+          "criterio": "O professor edita e republica; o histórico fica salvo.",
+          "como_medir": "Versionamento do material.",
+          "limite": "Sempre",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P9.4",
+          "criterio": "Alerta quando a avaliação fica baixa.",
+          "como_medir": "Média de estrelas da turma numa versão.",
+          "limite": "< 3 estrelas gera alerta ao professor (projeto)",
+          "automacao": "automatico"
+        }
+      ],
+      "verificacao": "O professor consegue ver, em um minuto, o que funcionou e o que precisa mudar?",
+      "ajuda_tambem": "O professor, que deixa de recomeçar do zero, e a escola, que acumula materiais testados.",
+      "evidencias": [
+        {
+          "tipo": "norma",
+          "texto": "Testar com o público-alvo se a mensagem está compreensível é uma das técnicas obrigatórias de Linguagem Simples.",
+          "fonte": "Lei nº 15.263/2025, art. 5º, XVIII"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "Simplificar não garante compreensão; os resultados com leitores reais variam.",
+          "fonte": "Serôa (UFRGS, 2025)"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "O ciclo diagnosticar, recomendar, agir e medir de novo foi apresentado como caminho na palestra de abertura do hackathon.",
+          "fonte": "Palestra LEPV 2026"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "Experiência de professora do grupo: o material se constrói no decorrer do processo de ensino-aprendizagem. Há materiais diversos para cada aluno.",
+          "fonte": "Relato de integrante do time PRISMA"
+        }
+      ]
+    },
+    {
+      "id": "P10",
+      "nome": "Professor no comando",
+      "regra": "Nada chega ao aluno sem aprovação do professor. A plataforma registra necessidades, nunca diagnósticos, e explica cada transformação.",
+      "em_palavras_simples": "A IA ajuda, mas pode errar. Por isso o professor sempre confere antes de publicar. E a plataforma nunca pergunta o diagnóstico do aluno: só o que ajuda ele a aprender.",
+      "exemplos": [
+        "Fila de revisão com aprovar, editar ou descartar",
+        "Perfil: \"precisa de instruções em etapas\" em vez de \"autista\"",
+        "Selo no material: \"Padrões aplicados: P1 P2 P3\""
+      ],
+      "como_a_plataforma_aplica": [
+        "Fila de revisão para cada versão",
+        "Perfil da turma por necessidades de uma lista fechada, sem campo de diagnóstico",
+        "Relatório de barreiras e selo de padrões em cada material",
+        "Guia para a família e exportação para o PEI"
+      ],
+      "criterios": [
+        {
+          "id": "P10.1",
+          "criterio": "Nenhuma versão é publicada sem aprovação.",
+          "como_medir": "Estado do material (rascunho, aprovado, publicado).",
+          "limite": "Sempre",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P10.2",
+          "criterio": "Perfil por necessidades de uma lista fechada; nenhum campo de diagnóstico ou laudo.",
+          "como_medir": "Modelo de dados.",
+          "limite": "0 campos de saúde",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P10.3",
+          "criterio": "Cada material mostra os padrões aplicados e o relatório de barreiras.",
+          "como_medir": "Selo e relatório gerados.",
+          "limite": "100%",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P10.4",
+          "criterio": "Guia para a família em linguagem simples.",
+          "como_medir": "Guia gerado seguindo P3.",
+          "limite": "1 por material",
+          "automacao": "ia_revisao"
+        },
+        {
+          "id": "P10.5",
+          "criterio": "Exportar o histórico de adaptações para o PEI do aluno.",
+          "como_medir": "Arquivo exportado.",
+          "limite": "Disponível",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P10.6",
+          "criterio": "Dados mínimos e alunos fictícios na demonstração.",
+          "como_medir": "Revisão de LGPD.",
+          "limite": "Sempre",
+          "automacao": "manual"
+        }
+      ],
+      "verificacao": "O professor consegue explicar a uma família por que cada mudança foi feita?",
+      "ajuda_tambem": "A escola ganha registro do que foi adaptado; a família entende o porquê.",
+      "evidencias": [
+        {
+          "tipo": "norma",
+          "texto": "É obrigatório um documento individualizado de natureza pedagógica, como o PEI ou o plano de AEE. Esse documento integra o projeto político-pedagógico da escola.",
+          "fonte": "Decreto nº 12.686/2025, art. 12, com redação do Decreto nº 12.773/2025"
+        },
+        {
+          "tipo": "norma",
+          "texto": "A oferta de profissional de apoio independe de diagnóstico, laudo ou relatório.",
+          "fonte": "Decreto nº 12.686/2025, art. 14, § 2º"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "Foram analisados 16 artigos nacionais sobre o PEI. Nenhum explica com clareza como elaborá-lo, e só 1 mostrou ganhos com dados.",
+          "fonte": "Silva e Camargo (2021)"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "Sem formação continuada, professoras se sentem inseguras para elaborar o PEI; a formação era oferecida só aos profissionais de apoio.",
+          "fonte": "Carvalho et al. (2026)"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "A falta de tempo para planejar adaptações é a principal queixa dos professores.",
+          "fonte": "Marques e Duarte (2013)"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "A IA ajuda a reescrever em Linguagem Simples, mas exige curadoria e revisão por causa de imprecisões e alucinações.",
+          "fonte": "BRITO (Revista Eletrônica de Iniciação Científica em Computação, 2026)"
+        },
+        {
+          "tipo": "pratica",
+          "texto": "A inclusão de um adolescente autista só avançou com esforço coordenado entre escola e família.",
+          "fonte": "Ferreira e Grossi (2024)"
+        },
+        {
+          "tipo": "norma",
+          "texto": "Dados de saúde de crianças são dados sensíveis e exigem cuidado redobrado.",
+          "fonte": "Lei nº 13.709/2018 (LGPD)"
+        }
+      ]
+    }
+  ],
+  "necessidades": [
+    {
+      "id": "di",
+      "nome": "Deficiência intelectual",
+      "em_palavras_simples": "Aprender pode levar mais tempo, e ideias abstratas são mais difíceis. Com o apoio certo, o aluno aprende o mesmo conteúdo da turma.",
+      "barreiras": [
+        "Textos longos e com palavras difíceis",
+        "Conceitos abstratos sem exemplo concreto",
+        "Muitas instruções de uma vez"
+      ],
+      "padroes": [
+        "P3",
+        "P7",
+        "P6",
+        "P5"
+      ],
+      "registros_2024": 1008009
+    },
+    {
+      "id": "tea",
+      "nome": "Autismo (TEA)",
+      "em_palavras_simples": "O jeito de se comunicar, de interagir e de perceber sons, luzes e mudanças é diferente. Previsibilidade e apoio visual ajudam muito.",
+      "barreiras": [
+        "Instruções implícitas ou com duplo sentido",
+        "Mudanças sem aviso",
+        "Páginas e ambientes com estímulo demais"
+      ],
+      "padroes": [
+        "P6",
+        "P4",
+        "P2",
+        "P5"
+      ],
+      "registros_2024": 918877
+    },
+    {
+      "id": "fisica",
+      "nome": "Deficiência física",
+      "em_palavras_simples": "O corpo se movimenta de outro jeito. Escrever à mão ou manipular objetos pode ser difícil, mas o raciocínio não muda.",
+      "barreiras": [
+        "Atividades só com escrita à mão",
+        "Material difícil de segurar ou virar",
+        "Tempo curto para responder"
+      ],
+      "padroes": [
+        "P5",
+        "P2"
+      ],
+      "registros_2024": 167644
+    },
+    {
+      "id": "multipla",
+      "nome": "Deficiência múltipla",
+      "em_palavras_simples": "Duas ou mais deficiências ao mesmo tempo. Cada combinação pede uma composição própria de apoios.",
+      "barreiras": [
+        "Materiais que atendem a uma necessidade e criam barreira para outra"
+      ],
+      "padroes": [
+        "P5",
+        "P10"
+      ],
+      "registros_2024": 90057
+    },
+    {
+      "id": "baixa_visao",
+      "nome": "Baixa visão",
+      "em_palavras_simples": "A pessoa enxerga, mas pouco, mesmo com óculos. Letras grandes, contraste alto e lupa fazem diferença.",
+      "barreiras": [
+        "Letra pequena e cinza",
+        "Imagens com detalhes finos",
+        "Livros que chegam sem versão ampliada"
+      ],
+      "padroes": [
+        "P2",
+        "P4"
+      ],
+      "registros_2024": 86793
+    },
+    {
+      "id": "cegueira",
+      "nome": "Cegueira",
+      "em_palavras_simples": "A pessoa não enxerga ou enxerga quase nada. Lê pelo braile, pelo áudio ou por leitores de tela.",
+      "barreiras": [
+        "Imagens sem descrição",
+        "Matemática e símbolos difíceis de transcrever para o braile",
+        "Material só impresso"
+      ],
+      "padroes": [
+        "P4",
+        "P5"
+      ],
+      "registros_2024": 6857,
+      "limite_da_plataforma": "A PRISMA prepara o texto e as descrições. A transcrição em braile, principalmente de matemática, é feita pelo Centro de Apoio Pedagógico (CAP) ou pelo AEE."
+    },
+    {
+      "id": "surdez",
+      "nome": "Surdez e deficiência auditiva",
+      "em_palavras_simples": "A pessoa ouve pouco ou não ouve. Para muitos surdos, a primeira língua é a Libras, e o português escrito é a segunda.",
+      "barreiras": [
+        "Aula e vídeo só falados",
+        "Vídeo sem legenda",
+        "Texto em português complexo para quem tem a Libras como primeira língua"
+      ],
+      "padroes": [
+        "P3",
+        "P4",
+        "P5"
+      ],
+      "registros_2024": 61001,
+      "limite_da_plataforma": "A PRISMA não gera Libras. Ela simplifica o português escrito, exige legenda e permite anexar vídeo em Libras feito por intérprete. A Lei 14.191/2021 garante a educação bilíngue de surdos."
+    },
+    {
+      "id": "surdocegueira",
+      "nome": "Surdocegueira",
+      "em_palavras_simples": "A pessoa tem perda de visão e de audição ao mesmo tempo e precisa de guia-intérprete.",
+      "barreiras": [
+        "Quase todo material escolar"
+      ],
+      "padroes": [
+        "P10"
+      ],
+      "registros_2024": 622,
+      "limite_da_plataforma": "Exige profissional especializado. A plataforma só organiza o material para esse profissional."
+    },
+    {
+      "id": "altas_habilidades",
+      "nome": "Altas habilidades ou superdotação",
+      "em_palavras_simples": "O aluno aprende muito rápido em uma ou mais áreas e precisa de desafio na medida.",
+      "barreiras": [
+        "Atividades repetitivas",
+        "Falta de aprofundamento"
+      ],
+      "padroes": [
+        "P8",
+        "P5"
+      ],
+      "registros_2024": 44171
+    },
+    {
+      "id": "tdah",
+      "nome": "TDAH",
+      "em_palavras_simples": "Manter a atenção e controlar a agitação é mais difícil. Tarefas curtas, concretas e com começo, meio e fim ajudam.",
+      "barreiras": [
+        "Tarefas longas sem pausa",
+        "Páginas cheias",
+        "Conteúdo só abstrato"
+      ],
+      "padroes": [
+        "P6",
+        "P7",
+        "P2"
+      ],
+      "registros_2024": null,
+      "nota": "Não entra no Censo da educação especial. A Lei 14.254/2021 garante acompanhamento integral a estudantes com dislexia, TDAH ou outro transtorno de aprendizagem."
+    },
+    {
+      "id": "dislexia",
+      "nome": "Dislexia",
+      "em_palavras_simples": "Ler e escrever é mais difícil, mas a inteligência e a criatividade não são afetadas. Pequenos ajustes visuais na escrita ajudam muito.",
+      "barreiras": [
+        "Texto justificado e apertado",
+        "Fonte com serifa ou itálico",
+        "Leitura em voz alta forçada"
+      ],
+      "padroes": [
+        "P2",
+        "P3",
+        "P5"
+      ],
+      "registros_2024": null,
+      "nota": "Não entra no Censo da educação especial; também coberta pela Lei 14.254/2021."
+    },
+    {
+      "id": "daltonismo",
+      "nome": "Daltonismo",
+      "em_palavras_simples": "A pessoa vê as cores de outro jeito. Vermelho e verde, por exemplo, podem parecer iguais.",
+      "barreiras": [
+        "Correção em verde e vermelho",
+        "Gráficos e mapas só com cores"
+      ],
+      "padroes": [
+        "P1"
+      ],
+      "registros_2024": null,
+      "nota": "Não é categoria do Censo. Atinge cerca de 8% dos homens e 0,5% das mulheres."
+    }
+  ],
+  "dados": {
+    "registros_por_tipo_2024": {
+      "fonte": "Instituto Rodrigo Mendes, Panorama da Educação Especial 2025 (Censo Escolar/INEP 2024)",
+      "nota": "Um estudante pode ter mais de um registro: são 2.384.031 registros para 2.076.825 matrículas.",
+      "fatias": [
+        {
+          "id": "di",
+          "nome": "Deficiência intelectual",
+          "valor": 1008009
+        },
+        {
+          "id": "tea",
+          "nome": "Autismo (TEA)",
+          "valor": 918877
+        },
+        {
+          "id": "fisica",
+          "nome": "Deficiência física",
+          "valor": 167644
+        },
+        {
+          "id": "sensorial",
+          "nome": "Visual, auditiva e surdocegueira",
+          "valor": 155273,
+          "detalhe": "Baixa visão 86.793 · Deficiência auditiva 42.440 · Surdez 18.561 · Cegueira 6.857 · Surdocegueira 622"
+        },
+        {
+          "id": "multipla",
+          "nome": "Deficiência múltipla",
+          "valor": 90057
+        },
+        {
+          "id": "altas_habilidades",
+          "nome": "Altas habilidades",
+          "valor": 44171
+        }
+      ]
+    },
+    "matriculas_total": {
+      "fonte": "INEP, Notas Estatísticas do Censo Escolar 2024 e 2025; Instituto Rodrigo Mendes (2015)",
+      "serie": [
+        {
+          "ano": 2015,
+          "valor": 930000
+        },
+        {
+          "ano": 2024,
+          "valor": 2100000
+        },
+        {
+          "ano": 2025,
+          "valor": 2500000
+        }
+      ],
+      "nota": "2025: aumento de 82% em relação a 2021."
+    },
+    "classes_comuns_4a17_2025": {
+      "fonte": "INEP, Notas Estatísticas do Censo Escolar 2025",
+      "comuns": 96,
+      "exclusivas": 4
+    },
+    "escolas_sem_acessibilidade_2024": {
+      "fonte": "Instituto Rodrigo Mendes, Panorama 2025",
+      "sem": 22.1,
+      "total_escolas": 179286,
+      "escolas_sem": 39699
+    },
+    "escolarizacao_por_idade_2022": {
+      "fonte": "IBGE, PNAD Contínua 2022, citada por Bacelar (2024)",
+      "faixas": [
+        {
+          "faixa": "6 a 14 anos",
+          "valor": 95
+        },
+        {
+          "faixa": "15 a 17 anos",
+          "valor": 84
+        },
+        {
+          "faixa": "18 a 24 anos",
+          "valor": 24
+        }
+      ]
+    },
+    "daltonismo_unifoa": {
+      "fonte": "Alves e Alves (UniFOA, 2025), 90 respostas",
+      "itens": [
+        {
+          "nome": "Precisaram pedir ajuda",
+          "valor": 30.2
+        },
+        {
+          "nome": "Obstáculo em prova",
+          "valor": 25.6
+        },
+        {
+          "nome": "Dificuldade em gráfico, mapa ou tabela",
+          "valor": 22.1
+        }
+      ]
+    },
+    "perfil_tea_di": {
+      "fonte": "Instituto Rodrigo Mendes, Panorama 2025",
+      "tea": {
+        "2015": 5.6,
+        "2024": 44.2
+      },
+      "di": {
+        "2015": 69.3,
+        "2024": 48.5
+      }
+    },
+    "formacao": {
+      "fonte": "Instituto Rodrigo Mendes, Panorama 2025",
+      "regentes_com_formacao_continuada_2024": 6.4,
+      "gestores_com_formacao_2019": 5.8,
+      "gestores_com_formacao_2025": 11.3
+    }
+  },
+  "glossario": [
+    {
+      "termo": "AEE",
+      "definicao": "Atendimento Educacional Especializado. Apoio oferecido em geral no contraturno, numa sala de recursos, para eliminar barreiras à aprendizagem."
+    },
+    {
+      "termo": "Análise de tarefa",
+      "definicao": "Dividir uma tarefa grande em passos pequenos, em ordem."
+    },
+    {
+      "termo": "Audiodescrição",
+      "definicao": "Descrição falada ou escrita do que uma imagem mostra, para quem não enxerga."
+    },
+    {
+      "termo": "Braile",
+      "definicao": "Sistema de leitura e escrita com pontos em relevo, usado por pessoas cegas."
+    },
+    {
+      "termo": "CAA",
+      "definicao": "Comunicação Aumentativa e Alternativa. Recursos como pranchas de figuras que ajudam quem não fala ou fala pouco."
+    },
+    {
+      "termo": "CAP",
+      "definicao": "Centro de Apoio Pedagógico para Atendimento às Pessoas com Deficiência Visual. Produz material em braile e ampliado."
+    },
+    {
+      "termo": "Contraste",
+      "definicao": "Diferença de claridade entre o texto e o fundo. Quanto maior, mais fácil de ler."
+    },
+    {
+      "termo": "DUA",
+      "definicao": "Desenho Universal para a Aprendizagem. Planejar a aula desde o início com vários caminhos, para todos."
+    },
+    {
+      "termo": "Leitura Fácil",
+      "definicao": "Método de escrita com frases curtas, palavras comuns e imagens, organizado em níveis."
+    },
+    {
+      "termo": "Linguagem Simples",
+      "definicao": "Conjunto de técnicas para escrever de forma clara. No Brasil, virou lei em 2025 (Lei 15.263)."
+    },
+    {
+      "termo": "PEI",
+      "definicao": "Plano Educacional Individualizado. Documento obrigatório que organiza os objetivos e apoios de cada estudante da educação especial."
+    },
+    {
+      "termo": "Sala de Materiais",
+      "definicao": "A biblioteca da PRISMA, onde ficam os materiais publicados de cada turma."
+    },
+    {
+      "termo": "TCT",
+      "definicao": "Tema Contemporâneo Transversal. Os 15 temas da BNCC que atravessam todas as disciplinas, como Educação Ambiental."
+    },
+    {
+      "termo": "Tecnologia assistiva",
+      "definicao": "Qualquer recurso que amplia a autonomia de pessoas com deficiência: lupa, leitor de tela, prancha de comunicação, engrossador de lápis."
+    },
+    {
+      "termo": "WCAG",
+      "definicao": "Diretrizes internacionais de acessibilidade para conteúdo digital, do W3C."
+    }
+  ],
+  "referencias": [
+    "ALMEIDA, F. N.; SOUSA, J. F.; ROCHA, A. L. F. Práticas pedagógicas colaborativas na educação inclusiva: estratégias interdisciplinares para o desenvolvimento cognitivo e socioemocional de estudantes com TEA e TDAH. Revista Tópicos, 2026.",
+    "ALONSO, S. A. N.; SOUZA, J. L. O uso de tecnologias digitais e tecnologia assistiva no Desenho Universal para Aprendizagem na educação inclusiva de estudantes com autismo. South American Journal of Basic Education, Technical and Technological, v. 12, supl. 2, 2026.",
+    "ALVES, A. L. C.; ALVES, P. S. R. Daltonismo no ambiente educacional: desafios, percepções e estratégias de inclusão. UniFOA, 2025.",
+    "ANJOS, D. Z. Da tinta ao Braille: estudo de diferenças semióticas e didáticas dessa transformação no âmbito do Código Matemático Unificado e do livro didático em Braille. Dissertação (Mestrado), UFSC.",
+    "BACELAR, C. C. Pesquisa e inovações sobre tecnologias assistivas: recursos educacionais da UNA-SUS/UFMA para daltônicos. Dissertação (Mestrado em Design), UFMA, 2024.",
+    "BRASIL. Lei nº 13.146, de 6 de julho de 2015 (Lei Brasileira de Inclusão).",
+    "BRASIL. Lei nº 13.709, de 14 de agosto de 2018 (Lei Geral de Proteção de Dados).",
+    "BRASIL. Lei nº 14.191, de 3 de agosto de 2021 (educação bilíngue de surdos).",
+    "BRASIL. Lei nº 14.254, de 30 de novembro de 2021 (acompanhamento integral de educandos com dislexia, TDAH ou outro transtorno de aprendizagem).",
+    "BRASIL. Lei nº 15.263, de 14 de novembro de 2025 (Política Nacional de Linguagem Simples).",
+    "BRASIL. Decreto nº 12.686, de 2025 (Política Nacional de Educação Especial Inclusiva), alterado pelo Decreto nº 12.773, de 8 de dezembro de 2025.",
+    "BRASIL. Ministério da Educação. Temas Contemporâneos Transversais na BNCC: contexto histórico e pressupostos pedagógicos. Brasília, 2019.",
+    "BRITO, G. A.; FLORES, M. M. L. A inclusão de alunos com deficiência intelectual: em foco as práticas pedagógicas. Boletim de Conjuntura (BOCA), v. 16, n. 48, 2023.",
+    "CAMPOS, G. G. G. O uso da linguagem simples como ferramenta de inclusão para pessoas com deficiência intelectual. TCC (Pedagogia), UFRN, 2023.",
+    "CARVALHO, K. P. G. et al. O Plano Educacional Individualizado (PEI) e os desafios gerados pela falta de formação continuada para professores. REASE, v. 12, n. 6, 2026.",
+    "COSTA, R. C. M. et al. A acessibilidade de pessoas com daltonismo: a construção de um protótipo de AVA inclusivo. Informática na Educação: teoria & prática, v. 20, n. 2, 2017.",
+    "DOMAREDZKI, A. B.; HUMMEL, E. I.; COSTA, P. K. A. Tecnologia assistiva educacional como recurso no planejamento do Desenho Universal para Aprendizagem. Revista Educação Especial, v. 38, 2025 (publicado em 2026).",
+    "EVANGELISTA, L. C.; BORGES, F. V. A. Adaptações de acesso ao currículo e materiais didáticos como oportunidade equitativa de aprendizagem aos alunos com necessidades especiais. 2020.",
+    "FARIAS JÚNIOR, L. R.; ARAÚJO, V. L. S. Metodologia para a produção de imagens estáticas acessíveis no ensino superior: a formação docente em audiodescrição. Revista Linguagem em Foco, v. 15, n. 2, 2023.",
+    "FERREIRA, V. S.; GROSSI, F. R. S. O papel da colaboração escola-família na inclusão escolar de um adolescente com autismo. 2024.",
+    "FINATTO, M.; SCHMIDT, C. Práticas pedagógicas para alunos com autismo: uma análise à luz das práticas baseadas em evidências. Práxis Educacional, v. 21, n. 52, 2025.",
+    "INCLUSION EUROPE. Information for all: European standards for making information easy to read and understand. Bruxelas, 2009.",
+    "INEP. Censo Escolar da Educação Básica 2024: notas estatísticas. Brasília, 2025.",
+    "INEP. Censo Escolar da Educação Básica 2025: notas estatísticas. Brasília, 2026.",
+    "INSTITUTO RODRIGO MENDES. Panorama da Educação Especial 2025. São Paulo, 2026.",
+    "MÁQUINA, C. Â. J. Encaixe: uma proposta formativa para organização e adaptação de materiais didáticos alinhando perspectivas de Montessori e DUA. Dissertação (Mestrado em Educação Especial), 2025.",
+    "MARQUES, A.; DUARTE, M. O trabalho colaborativo: uma estratégia de ensino na aprendizagem de alunos com deficiência intelectual. Revista de Ciências Humanas, v. 14, n. 23, 2013.",
+    "MENDES, C. L. et al. A ampliação de materiais para pessoas com deficiência visual e seu avanço no contexto educacional. UNIFIPMoc.",
+    "MINHOLI, F. S.; ROCHA, L. R. M. Materiais didáticos no contexto da educação bilíngue de surdos no ensino de matemática: revisão sistemática. Educação e Pesquisa, v. 52, 2026.",
+    "MOSCARDINI, S. F. Escolarização de alunos com deficiência intelectual em classes comuns e em salas de recursos multifuncionais. Dissertação (Mestrado), UNESP, 2011.",
+    "MUÑOZ, Ó. G. Lectura fácil: métodos de redacción y evaluación. Madri, 2012 (citado por Pires e Machado e por Souza, Campos e Carrizalez).",
+    "NASCIMENTO, J. P. S.; VENCESLAU, A. D. P. Suporte visual digital para estudantes com Transtorno do Espectro Autista: um mapeamento sistemático da literatura.",
+    "OLIVEIRA, P. S. Práticas inclusivas no ensino de matemática: do concreto ao abstrato. Produto educacional (PROFMAT), UEPB, 2026.",
+    "ONOHARA, J. V. Formação de professores: adaptação curricular da leitura e escrita para estudantes com deficiência intelectual. Dissertação (PROFEI), UNESP, 2024.",
+    "PIRES, V. O. D.; MACHADO, V. P. Adaptação textual para pessoas com deficiência intelectual: uma proposta de mediação pedagógica. 2021.",
+    "SANTOS, J. C. A prática do professor na elaboração de um PEI para alunos em sala de aula inclusiva, no Rio de Janeiro. Dissertação (Mestrado), 2024.",
+    "SANTOS, J. R. Inclusão escolar e os modos de planejamento educacional individualizado nos Institutos Federais brasileiros. Dissertação (Mestrado em Educação Especial), UFSCar, 2020.",
+    "SANTOS, P. V.; BRANDÃO, G. C. A. Tecnologias assistivas no ensino de física para alunos com deficiência visual: um estudo de caso baseado na audiodescrição. Ciência & Educação, v. 26, 2020.",
+    "SERÔA, M. K. Levantamento de instrumentos utilizados na avaliação da compreensão leitora em textos simplificados na atualidade. TCC (Letras), UFRGS, 2025.",
+    "SILVA, G. L.; CAMARGO, S. P. H. Revisão integrativa da produção científica nacional sobre o Plano Educacional Individualizado. Revista Educação Especial, v. 34, 2021.",
+    "SILVA, T. M. Desenho Universal na Aprendizagem e autoscopia: formação continuada docente para a inclusão escolar de alunos com TEA. Tese (Doutorado), UERJ, 2022.",
+    "SOUZA, C. S. M.; CAMPOS, R. H. F.; CARRIZALEZ, D. M. La lectura fácil como estrategia de accesibilidad cognitiva para la educación inclusiva de estudiantes con discapacidad intelectual. Revista Saber Incluir.",
+    "TAVARES, L. M. F. L.; SANTOS, L. M. M.; FREITAS, M. N. C. A educação inclusiva: um estudo sobre a formação docente. Revista Brasileira de Educação Especial, v. 22, 2016.",
+    "TSUCHIYA, A. M. O Desenho Universal da Aprendizagem e o estudante com Transtorno do Espectro Autista. TCC (Pedagogia), UNESP, 2022.",
+    "VILARONGA, C. A. R.; CAIADO, K. R. M. Processos de escolarização de pessoas com deficiência visual. Revista Brasileira de Educação Especial, v. 19, n. 1, 2013.",
+    "W3C. Web Content Accessibility Guidelines (WCAG) 2.2. 2023.",
+    "Reescrita de textos jurídicos em Linguagem Simples: BRITO, uma solução baseada em ChatGPT e engenharia de prompt para leiturabilidade. Revista Eletrônica de Iniciação Científica em Computação, v. 24, n. 1, 2026.",
+    "Além das barreiras da aprendizagem: inteligência artificial e metodologias ativas na formação de professores para a inclusão de estudantes com deficiência intelectual. Derecho y Cambio Social, v. 23, n. 95, 2026."
+  ]
+}
