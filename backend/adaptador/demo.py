@@ -85,9 +85,18 @@ def abrir_sessao(perfil: str, aluno: int = 0) -> tuple[str, int, dict]:
             e = con.execute("SELECT id, nome FROM escolas WHERE email = ?", (EMAIL_ESCOLA,)).fetchone()
             token, duracao = contas._abrir_sessao(con, "escola", e["id"], False)
             return token, duracao, {"perfil": "escola", "nome": e["nome"]}
+        # Pelo apelido fixo (Bia, Caio, Duda), nunca pela posição na lista: quem testa a demonstração pode criar
+        # ou apagar alunos, e a posição muda. Foi o erro que a banca viu ("o aluno 2 abre a conta de id 3").
+        apelido = ALUNOS[max(0, min(aluno, len(ALUNOS) - 1))][0]
         alunos = con.execute("""SELECT a.id, a.apelido FROM alunos a JOIN turmas t ON t.id = a.turma_id
-                                WHERE t.professor_id = ? ORDER BY a.criado""", (pid,)).fetchall()
-        a = alunos[max(0, min(aluno, len(alunos) - 1))]
+                                WHERE t.professor_id = ? ORDER BY a.id""", (pid,)).fetchall()
+        a = next((x for x in alunos if x["apelido"] == apelido), None)
+        if a is None:                          # alguém apagou o aluno de demonstração: cria de novo
+            turma = contas.turmas_do_professor(pid)[0]
+            _, nec, pref = ALUNOS[max(0, min(aluno, len(ALUNOS) - 1))]
+            contas.criar_aluno(pid, turma["id"], apelido, nec, pref)
+            a = con.execute("""SELECT a.id, a.apelido FROM alunos a JOIN turmas t ON t.id = a.turma_id
+                               WHERE t.professor_id = ? AND a.apelido = ? ORDER BY a.id DESC""", (pid, apelido)).fetchone()
         if perfil == "aluno":
             token, duracao = contas._abrir_sessao(con, "aluno", a["id"], False)
             return token, duracao, {"perfil": "aluno", "nome": a["apelido"]}

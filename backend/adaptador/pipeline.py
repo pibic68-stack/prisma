@@ -139,18 +139,28 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
     extra_aplicados: list[str] = []
     extra_pendencias: list[str] = []
     limites_p31 = regras.limites(manual, "P3.1")          # [20, 15, 10]: todos, nível II, nível I
+    lista_conceitos: list[str] = []
+    origem_conceitos = ""
+    conferencia: dict[str, dict] = {}
+    if ia and any(v in PRECISA_IA for v in versoes_do_perfil(perfil)):
+        from . import conceitos as conceitos_mod
+        progresso.etapa("Listando os conceitos-chave que não podem sumir")
+        lista_conceitos, origem_conceitos = conceitos_mod.escolher(doc, (perfil or {}).get("conceitos"), ia)
 
     for v in versoes_do_perfil(perfil):
         progresso.etapa(f"Gerando a versão {NOME_VERSAO.get(v, v)}")
         if v in PRECISA_IA:
             if not ia:
                 versoes[v] = {"status": "pendente_ia",
-                              "motivo": "Esta versão precisa da IA, e a chave do Gemini não foi colocada neste computador."}
+                              "motivo": "Esta versão precisa da IA, e nenhuma IA foi escolhida neste computador."}
                 continue
             maximo = int(limites_p31[1] if v == "lf2" else limites_p31[2])
             try:
                 versao_doc = t.leitura_facil(
-                    doc, v, lambda textos, refazer=False, v=v, m=maximo: ia_mod.leitura_facil(ia, textos, v, m, refazer), maximo)
+                    doc, v, lambda textos, refazer=False, obrigatorios=None, v=v, m=maximo:
+                    ia_mod.leitura_facil(ia, textos, v, m, refazer, obrigatorios), maximo, lista_conceitos)
+                for c in versao_doc.conceitos:
+                    conferencia.setdefault(c["termo"], {})[v] = c["ok"]
             except ia_mod.ErroIA as erro:
                 versoes[v] = {"status": "falhou", "motivo": str(erro)}
                 progresso.anotar(f"{NOME_VERSAO.get(v, v)} não saiu: {erro}", "erro")
@@ -181,6 +191,8 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
         "versoes": versoes,
         "imagens": [{"arquivo": b.arquivo, "alt": b.alt or "", "origem": _origem_imagem(b)}
                     for b in doc.blocos if b.tipo == "imagem"],
+        "conceitos": {"lista": lista_conceitos, "origem": origem_conceitos,
+                      "conferencia": [{"termo": k, "versoes": vs} for k, vs in conferencia.items()]},
         "transformacoes_aplicadas": aplicados,
         "pendencias_para_o_professor": pendencias,
     }

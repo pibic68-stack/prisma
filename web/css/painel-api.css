@@ -116,3 +116,10 @@ details ul { margin-top: 0; }
 .diario--aviso { color: var(--laranja-escuro); }
 .diario--erro { color: var(--laranja-escuro); font-weight: 700; }
 .diario--ok { font-weight: 700; }
+
+/* conceitos-chave conferidos (P3.7): símbolo + cor, nunca só a cor (P1) */
+.conceitos ul { list-style: none; padding-left: 0; }
+.conceitos li { margin: .25rem 0; }
+.conceito--ok span { color: var(--grama-escuro, #2E7D32); font-weight: 700; }
+.conceito--faltou span, .conceito--faltou { color: var(--laranja-escuro, #A3401F); }
+.conceito--faltou span { font-weight: 700; }

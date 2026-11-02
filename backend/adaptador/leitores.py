@@ -379,7 +379,10 @@ def _ler_midia_pela_ia(caminho: Path, ia) -> Documento:
     if dados["na_tela"]:
         blocos += [Bloco("titulo", texto="O que aparece na tela", nivel=2), Bloco("lista", itens=dados["na_tela"])]
     doc = Documento(_titulo_do_arquivo(caminho), blocos)
-    _pendencia_transcricao(doc, pela_ia=True)
+    _pendencia_transcricao(doc, pela_ia=not dados.get("so_fala"))
+    if dados.get("so_fala"):
+        doc.pendencias.append("A IA escolhida para áudio só ouviu a fala do vídeo: slides, fórmulas e imagens "
+                              "mostrados na tela não entraram. Acrescente o que for importante.")
     return doc
 
 

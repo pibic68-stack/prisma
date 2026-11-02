@@ -76,7 +76,7 @@ class TestContas(Base):
             r = self.cliente().post("/api/contas/professor",
                                     json={"nome": "Xis", "email": "x@e.br", "senha": "12345678", "codigo_escola": "x"})
         self.assertEqual(r.status_code, 403)
-        self.assertIn("fechado", r.json()["detail"]["erro"])
+        self.assertIn("Código não encontrado", r.json()["detail"]["erro"])
 
     def test_cadastro_login_e_sair(self):
         c = self.professor()

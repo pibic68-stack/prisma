@@ -142,9 +142,21 @@
       });
     }
     enviar($("form-email"), function () { return { email: $("email").value.trim(), senha: $("senha").value, lembrar: $("lembrar").checked }; });
+    function jeito() { var i = document.querySelector('#form-cadastro input[name="jeito"]:checked'); return i ? i.value : "codigo"; }
+    function mostrarJeito() {
+      var j = jeito();
+      $("campo-codigo").hidden = j !== "codigo";
+      $("campo-periodo-prof").hidden = j !== "mais";
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('#form-cadastro input[name="jeito"]'), function (i) {
+      i.addEventListener("change", mostrarJeito);
+    });
+    mostrarJeito();
     enviar($("form-cadastro"), function () {
+      var j = jeito(), per = document.querySelector('#form-cadastro input[name="periodo_prof"]:checked');
       return { nome: $("nome").value.trim(), email_novo: $("email_novo").value.trim(), senha_nova: $("senha_nova").value,
-               codigo_escola: $("codigo_escola").value.trim(), lembrar: $("lembrar_novo").checked };
+               codigo_escola: j === "codigo" ? $("codigo_escola").value.trim() : "", lembrar: $("lembrar_novo").checked,
+               plano: j === "codigo" ? "" : j, periodo: j === "mais" && per ? per.value : "" };
     }, function (_, d) { return Prisma.auth.cadastrar(d); });
     function marcado(nome) { var i = document.querySelector('#form-escola input[name="' + nome + '"]:checked'); return i ? i.value : ""; }
     var PRECOS = { essencial: [4950, 9000], escola: [11550, 21000], ampliado: [24750, 45000] };   // plano de negócio

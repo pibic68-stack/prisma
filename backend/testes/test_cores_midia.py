@@ -234,7 +234,7 @@ class TestAcompanhar(Base if Base else unittest.TestCase):
         self.assertEqual(c.get("/api/progresso/nao-existe").json()["terminou"], False)
         teste = c.get("/api/ia/teste").json()        # nos testes a IA está desligada
         self.assertFalse(teste["ok"])
-        self.assertIn("chave", teste["erro"])
+        self.assertIn("IA", teste["erro"])
 
 
 @unittest.skipIf(Base is None, "fastapi/httpx não instalados")

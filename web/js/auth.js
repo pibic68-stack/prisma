@@ -6,7 +6,7 @@
      familia:   { codigo }
      aluno:     { turma, figuras: ["sol", "lua", "coracao"] }
    Prisma.auth.cadastrar(dados)        -> igual, para criar conta de professor
-     { nome, email_novo, senha_nova, codigo_escola, lembrar }
+     { nome, email_novo, senha_nova, codigo_escola, lembrar, plano ("" | "gratis" | "mais"), periodo }
    Prisma.auth.sessao()                -> Promise<usuário | null>
    Prisma.auth.exigir("professor")     -> Promise<usuário>; sem login, volta para a tela de entrada
    Prisma.auth.sair()                  -> Promise
@@ -56,9 +56,10 @@ Prisma.auth = (function () {
       if (!d.nome || d.nome.trim().length < 2) return Promise.resolve({ ok: false, erro: { campo: "nome", texto: "Digite o seu nome." } });
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email_novo || "")) return Promise.resolve({ ok: false, erro: { campo: "email_novo", texto: "Digite um e-mail válido, como nome@escola.br." } });
       if (!d.senha_nova || d.senha_nova.length < 8) return Promise.resolve({ ok: false, erro: { campo: "senha_nova", texto: "A senha precisa ter pelo menos 8 caracteres." } });
-      if (!d.codigo_escola || !d.codigo_escola.trim()) return Promise.resolve({ ok: false, erro: { campo: "codigo_escola", texto: "Digite o código da escola. A coordenação tem esse código." } });
+      if (!d.plano && (!d.codigo_escola || !d.codigo_escola.trim())) return Promise.resolve({ ok: false, erro: { campo: "codigo_escola", texto: "Digite o código da escola ou do piloto. Ou escolha o plano Grátis." } });
       return traduzir(pedir("/api/contas/professor", {
-        nome: d.nome, email: d.email_novo, senha: d.senha_nova, codigo_escola: d.codigo_escola, lembrar: !!d.lembrar
+        nome: d.nome, email: d.email_novo, senha: d.senha_nova, codigo_escola: d.codigo_escola || "", lembrar: !!d.lembrar,
+        plano: d.plano || "", periodo: d.periodo || ""
       }), "codigo_escola");
     },
 

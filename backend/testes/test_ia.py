@@ -228,13 +228,13 @@ class TestConfiguracao(unittest.TestCase):
 
     def test_chave_no_arquivo_env(self):
         self._com({}, '# comentário\nGEMINI_API_KEY="abc123"\nPRISMA_IA_MODELO=modelo-y\n')
-        prov = ia.obter_provedor()
+        prov = ia.obter_provedor().para("texto")
         self.assertEqual((prov.nome, prov.chave, prov.modelo), ("gemini", "abc123", "modelo-y"))
 
     def test_variavel_de_ambiente_vence_o_arquivo(self):
         self._com({"GEMINI_API_KEY": "do-ambiente"}, "GEMINI_API_KEY=do-arquivo\n")
-        self.assertEqual(ia.obter_provedor().chave, "do-ambiente")
-        self.assertEqual(ia.obter_provedor().modelo, ia.MODELO_PADRAO)
+        self.assertEqual(ia.obter_provedor().para("texto").chave, "do-ambiente")
+        self.assertEqual(ia.obter_provedor().para("texto").modelo, ia.MODELO_PADRAO)
 
     def test_ligada_sem_chave_explica_o_que_falta(self):
         self._com({"PRISMA_IA": "gemini"})
@@ -418,10 +418,16 @@ class TestPipelineComIA(IsolaCache):
 
     def test_gera_leitura_facil_e_audio(self):
         def ia_falsa(s, u, i):
-            textos = json.loads(u)["textos"]
-            return json.dumps({"textos": [f"Frase curta {n}." for n, _ in enumerate(textos)], "glossario": []})
+            if "conceitos-chave que um estudante" in s:
+                return json.dumps({"conceitos": ["evaporação"]})
+            pedido = json.loads(u)
+            manter = pedido.get("manter") or [[] for _ in pedido["textos"]]
+            return json.dumps({"textos": [f"Frase curta {n}." + "".join(f" Isso é {t}." for t in manter[n])
+                                          for n, _ in enumerate(pedido["textos"])], "glossario": []})
 
         r = self._adaptar(Falso(ia_falsa))
+        self.assertIn("evaporação", r["conceitos"]["lista"])
+        self.assertTrue(all(all(c["versoes"].values()) for c in r["conceitos"]["conferencia"]), r["conceitos"])
         self.assertEqual({k: v["status"] for k, v in r["versoes"].items()},
                          {"universal": "gerada", "lf2": "gerada", "audio": "gerada"})
         html = (Path(r["pasta"]) / "lf2.html").read_text(encoding="utf-8")

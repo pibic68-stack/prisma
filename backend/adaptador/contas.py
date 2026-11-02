@@ -81,6 +81,9 @@ CREATE TABLE IF NOT EXISTS avaliacoes (
   aluno_id INTEGER NOT NULL REFERENCES alunos(id) ON DELETE CASCADE, material_id TEXT NOT NULL,
   estrelas INTEGER, sugestao TEXT NOT NULL DEFAULT '', pulou INTEGER NOT NULL DEFAULT 0, quando REAL NOT NULL,
   PRIMARY KEY (aluno_id, material_id));
+CREATE TABLE IF NOT EXISTS pilotos (
+  codigo TEXT PRIMARY KEY, descricao TEXT NOT NULL DEFAULT '', criado REAL NOT NULL,
+  valido_ate REAL, limite INTEGER NOT NULL DEFAULT 50, usos INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS ocultos (
   aluno_id INTEGER NOT NULL REFERENCES alunos(id) ON DELETE CASCADE, material_id TEXT NOT NULL, quando REAL NOT NULL,
   PRIMARY KEY (aluno_id, material_id));
@@ -97,6 +100,11 @@ def _migrar(con) -> None:
     for coluna in ("plano", "periodo", "pagamento"):
         if coluna not in colunas:
             con.execute(f"ALTER TABLE escolas ADD COLUMN {coluna} TEXT NOT NULL DEFAULT ''")
+    # planos de professor (02/11): "" = conta ligada a uma escola; "gratis", "mais" ou "piloto"
+    colunas = {r["name"] for r in con.execute("PRAGMA table_info(professores)")}
+    for coluna in ("plano", "periodo", "piloto"):
+        if coluna not in colunas:
+            con.execute(f"ALTER TABLE professores ADD COLUMN {coluna} TEXT NOT NULL DEFAULT ''")
 
 
 @contextmanager
@@ -215,20 +223,60 @@ def sair(token: str | None) -> None:
 EMAIL_VALIDO = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 
 
-def criar_professor(nome: str, email: str, senha: str, codigo: str, ip: str, lembrar: bool = False):
+# Planos de professor (02/11, docs/negocio): porta de entrada antes da escola assinar.
+PLANOS_PROFESSOR = {
+    "gratis": {"nome": "Grátis", "mensal": 0, "anual": 0, "materiais_por_mes": 5, "turmas": 1,
+               "resumo": "5 materiais por mês, 1 turma, todas as versões"},
+    "mais": {"nome": "Professor+", "mensal": 24.90, "anual": 249, "materiais_por_mes": 40, "turmas": None,
+             "resumo": "40 materiais por mês, turmas sem limite, braille e Libras"},
+    "piloto": {"nome": "Piloto", "mensal": 0, "anual": 0, "materiais_por_mes": None, "turmas": None,
+               "resumo": "tudo liberado durante o piloto, sem custo"},
+}
+
+
+def _piloto_valido(con, codigo: str):
+    cod = normalizar_codigo(codigo)
+    if not cod:
+        return None
+    p = con.execute("SELECT * FROM pilotos WHERE codigo = ?", (cod,)).fetchone()
+    if not p or (p["valido_ate"] and p["valido_ate"] < time.time()) or p["usos"] >= p["limite"]:
+        return None
+    return p
+
+
+def criar_professor(nome: str, email: str, senha: str, codigo: str, ip: str, lembrar: bool = False,
+                    plano: str = "", periodo: str = ""):
+    """Três jeitos de criar a conta: com o código da escola (plano da escola), com o código do piloto
+    (tudo liberado) ou por conta própria, no plano Grátis ou Professor+ (pagamento: em breve)."""
     nome, email = (nome or "").strip(), (email or "").strip().lower()
+    plano = (plano or "").strip().lower()
     esperado = codigo_escola()
     with conexao() as con:
         _limitar(con, f"escola:{ip}")
-        escolas = con.execute("SELECT COUNT(*) FROM escolas").fetchone()[0]
-        if not esperado and not escolas:
-            raise ErroConta("O cadastro de professores está fechado: nenhuma escola foi cadastrada ainda.", "codigo_escola", 403)
-        escola = con.execute("SELECT id, nome FROM escolas WHERE codigo_hash = ?", (_hash_codigo(codigo),)).fetchone() \
-            if normalizar_codigo(codigo) else None
-        legado = bool(esperado) and hmac.compare_digest(normalizar_codigo(codigo), normalizar_codigo(esperado))
-        if not escola and not legado:
-            _falhou(con, f"escola:{ip}")
-            raise ErroConta("Código da escola errado. Peça o código à coordenação.", "codigo_escola", 403)
+        escola, piloto = None, None
+        if plano in ("gratis", "mais"):
+            if plano == "mais" and periodo not in ("mensal", "anual"):
+                raise ErroConta("Escolha mensal ou anual.", "periodo_prof")
+        else:
+            piloto = _piloto_valido(con, codigo)
+            if piloto:
+                plano = "piloto"
+            else:
+                escolas = con.execute("SELECT COUNT(*) FROM escolas").fetchone()[0]
+                if not normalizar_codigo(codigo):
+                    raise ErroConta("Digite o código da escola ou do piloto. Ou escolha um plano por conta própria.",
+                                    "codigo_escola")
+                if not esperado and not escolas:
+                    _falhou(con, f"escola:{ip}")
+                    raise ErroConta("Código não encontrado. Confira com quem passou o código.", "codigo_escola", 403)
+                escola = con.execute("SELECT id, nome FROM escolas WHERE codigo_hash = ?",
+                                     (_hash_codigo(codigo),)).fetchone()
+                legado = bool(esperado) and hmac.compare_digest(normalizar_codigo(codigo), normalizar_codigo(esperado))
+                if not escola and not legado:
+                    _falhou(con, f"escola:{ip}")
+                    raise ErroConta("Código errado. Peça o código à coordenação da escola (ou a quem convidou "
+                                    "você para o piloto).", "codigo_escola", 403)
+                plano = ""
         if len(nome) < 2:
             raise ErroConta("Digite o seu nome.", "nome")
         if not EMAIL_VALIDO.match(email):
@@ -237,10 +285,54 @@ def criar_professor(nome: str, email: str, senha: str, codigo: str, ip: str, lem
             raise ErroConta("A senha precisa ter pelo menos 8 caracteres.", "senha_nova")
         if _email_usado(con, email):
             raise ErroConta("Já existe uma conta com esse e-mail. Use Entrar.", "email_novo", 409)
-        cur = con.execute("INSERT INTO professores (nome, email, senha, criado, escola_id) VALUES (?, ?, ?, ?, ?)",
-                          (nome, email, _hash_senha(senha), time.time(), escola["id"] if escola else None))
+        cur = con.execute("INSERT INTO professores (nome, email, senha, criado, escola_id, plano, periodo, piloto) "
+                          "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                          (nome, email, _hash_senha(senha), time.time(), escola["id"] if escola else None, plano,
+                           periodo if plano == "mais" else "", piloto["codigo"] if piloto else ""))
+        if piloto:
+            con.execute("UPDATE pilotos SET usos = usos + 1 WHERE codigo = ?", (piloto["codigo"],))
         token, duracao = _abrir_sessao(con, "professor", cur.lastrowid, lembrar)
-    return token, duracao, {"perfil": "professor", "nome": nome}
+    return token, duracao, {"perfil": "professor", "nome": nome, "plano": plano_do_professor_info(plano, periodo)}
+
+
+def plano_do_professor_info(plano: str, periodo: str = "") -> dict:
+    if plano in PLANOS_PROFESSOR:
+        p = PLANOS_PROFESSOR[plano]
+        info = {"plano": plano, "nome": p["nome"], "resumo": p["resumo"],
+                "materiais_por_mes": p["materiais_por_mes"], "turmas": p["turmas"]}
+        if plano == "mais":
+            info.update(periodo=periodo, valor=p["anual"] if periodo == "anual" else p["mensal"],
+                        pagamento="em breve")
+        return info
+    return {"plano": "escola", "nome": "Plano da escola", "resumo": "a escola assina o PRISMA",
+            "materiais_por_mes": None, "turmas": None}
+
+
+def plano_do_professor(professor_id: int) -> dict:
+    with conexao() as con:
+        r = con.execute("SELECT plano, periodo FROM professores WHERE id = ?", (professor_id,)).fetchone()
+    return plano_do_professor_info(r["plano"] if r else "", r["periodo"] if r else "")
+
+
+def criar_codigos_piloto(quantidade: int = 1, descricao: str = "", dias: int = 60, limite: int = 1) -> list[str]:
+    """Códigos para os professores do piloto. Cada um vale para `limite` contas, por `dias` dias."""
+    import secrets
+    saida = []
+    with conexao() as con:
+        for _ in range(max(1, min(quantidade, 100))):
+            cod = "PILOTO-" + secrets.token_hex(3).upper()
+            con.execute("INSERT INTO pilotos (codigo, descricao, criado, valido_ate, limite) VALUES (?, ?, ?, ?, ?)",
+                        (normalizar_codigo(cod), descricao[:80], time.time(), time.time() + dias * 86400 if dias else None, max(1, limite)))
+            saida.append(cod)
+    return saida
+
+
+def listar_pilotos() -> list[dict]:
+    with conexao() as con:
+        itens = [dict(r) for r in con.execute("SELECT * FROM pilotos ORDER BY criado DESC")]
+    for i in itens:
+        i["codigo"] = "PILOTO-" + i["codigo"].removeprefix("PILOTO")
+    return itens
 
 
 def _email_usado(con, email: str) -> bool:
@@ -404,6 +496,10 @@ def criar_turma(professor_id: int, nome: str) -> dict:
     if not 2 <= len(nome) <= 60:
         raise ErroConta("Dê um nome à turma, como 5º ano A.", "nome_turma")
     with conexao() as con:
+        r = con.execute("SELECT plano FROM professores WHERE id = ?", (professor_id,)).fetchone()
+        limite = PLANOS_PROFESSOR.get(r["plano"] if r else "", {}).get("turmas")
+        if limite and con.execute("SELECT COUNT(*) FROM turmas WHERE professor_id = ?", (professor_id,)).fetchone()[0] >= limite:
+            raise ErroConta(f"O plano Grátis tem {limite} turma. Para mais turmas, conheça o Professor+.", "nome_turma", 402)
         for _ in range(50):
             codigo = f"{secrets.choice(PALAVRAS_TURMA)}-{secrets.randbelow(9000) + 1000}"
             if not con.execute("SELECT 1 FROM turmas WHERE codigo = ?", (codigo,)).fetchone():

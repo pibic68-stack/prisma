@@ -103,7 +103,7 @@
           <p class="links"><button type="button" class="link" id="esqueci">Esqueci a senha</button><span id="criar-conta"> · <button type="button" class="link" id="abrir-cadastro">Criar conta de professor</button></span><span id="criar-escola"> · <button type="button" class="link" id="abrir-cadastro-escola">Cadastrar a escola</button></span></p>
         </form>
 
-        <!-- professor: criar conta (precisa do código da escola) -->
+        <!-- professor: criar conta (código da escola, código do piloto ou plano próprio) -->
         <form id="form-cadastro" class="form" novalidate hidden>
           <h2 class="form-titulo">Criar conta de professor</h2>
           <div class="campo">
@@ -122,12 +122,26 @@
             <input id="senha_nova" name="senha_nova" type="password" autocomplete="new-password" aria-describedby="dica-senha_nova erro-senha_nova">
             <p class="erro" id="erro-senha_nova" hidden></p>
           </div>
-          <div class="campo">
-            <label for="codigo_escola">Código da escola</label>
-            <p class="dica" id="dica-codigo_escola">A coordenação da escola tem esse código.</p>
+          <fieldset class="campo planos-professor">
+            <legend>Como você vai usar o PRISMA?</legend>
+            <label class="opcao"><input type="radio" name="jeito" value="codigo" id="jeito" checked> <span><strong>Tenho um código</strong> · da minha escola ou do piloto do PRISMA</span></label>
+            <label class="opcao"><input type="radio" name="jeito" value="gratis"> <span><strong>Grátis</strong> · 5 materiais por mês, 1 turma, todas as versões</span></label>
+            <label class="opcao"><input type="radio" name="jeito" value="mais"> <span><strong>Professor+</strong> · 40 materiais por mês, turmas sem limite, braille e Libras · R$ 24,90 por mês ou R$ 249 por ano</span></label>
+            <p class="erro" id="erro-jeito" hidden></p>
+          </fieldset>
+          <div class="campo" id="campo-codigo">
+            <label for="codigo_escola">Código da escola ou do piloto</label>
+            <p class="dica" id="dica-codigo_escola">A coordenação da escola tem o código. No piloto, quem convidou você passa um código que começa com PILOTO.</p>
             <input id="codigo_escola" name="codigo_escola" type="text" autocomplete="off" autocapitalize="characters" aria-describedby="dica-codigo_escola erro-codigo_escola">
             <p class="erro" id="erro-codigo_escola" hidden></p>
           </div>
+          <fieldset class="campo" id="campo-periodo-prof" hidden>
+            <legend>Assinatura do Professor+</legend>
+            <label class="opcao"><input type="radio" name="periodo_prof" value="mensal" id="periodo_prof" checked> <span>Mensal · R$ 24,90 por mês</span></label>
+            <label class="opcao"><input type="radio" name="periodo_prof" value="anual"> <span>Anual · R$ 249 por ano (2 meses grátis)</span></label>
+            <p class="dica">O pagamento ainda não está ligado: a conta é criada agora e avisamos quando a cobrança começar.</p>
+            <p class="erro" id="erro-periodo_prof" hidden></p>
+          </fieldset>
           <label class="lembrar"><input type="checkbox" id="lembrar_novo"> Lembrar de mim neste computador</label>
           <button type="submit" class="botao botao--largo"><span data-icone="plus"></span> Criar conta</button>
           <p class="links"><button type="button" class="link" id="voltar-entrar">Já tenho conta</button></p>

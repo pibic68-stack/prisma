@@ -327,8 +327,11 @@ def _palavras(frase: str) -> int:
     return len(re.findall(r"\w+", re.sub(r"⟦(?:[^⟦⟧]|⟦[^⟧]*⟧)*⟧", " F ", frase)))
 
 
-def leitura_facil(doc: Documento, nivel: str, reescrever, max_palavras: int) -> Documento:
-    """`reescrever(textos) -> (textos, glossario)` é a IA. Aplica P3.2, P3.4 e confere P3.1 e P3.5."""
+def leitura_facil(doc: Documento, nivel: str, reescrever, max_palavras: int,
+                  conceitos: list[str] | None = None) -> Documento:
+    """`reescrever(textos, refazer=False, obrigatorios=None) -> (textos, glossario, avisos)` é a IA.
+    Aplica P3.2, P3.4 e confere P3.1, P3.5 e os conceitos-chave (P3.7)."""
+    from .conceitos import contem
     novo = copy.deepcopy(doc)
     alvos = []  # (bloco, índice do item ou None, texto)
     for b in novo.blocos:
@@ -339,14 +342,17 @@ def leitura_facil(doc: Documento, nivel: str, reescrever, max_palavras: int) -> 
     if not alvos:
         return novo
 
-    resultado = reescrever([a[2] for a in alvos])
+    conceitos = conceitos or []
+    termos = [[c for c in conceitos if contem(a[2], c)] for a in alvos]
+    resultado = reescrever([a[2] for a in alvos], obrigatorios=termos) if conceitos else reescrever([a[2] for a in alvos])
     textos, glossario = resultado[0], resultado[1]
     avisos = list(resultado[2]) if len(resultado) > 2 else []
 
     # P3.1: trecho com frase longa volta para a IA uma vez, com a instrução reforçada
     refazer = [k for k, t in enumerate(textos) if any(_palavras(f) > max_palavras for f in _frases(t))]
     if refazer:
-        segundo = reescrever([textos[k] for k in refazer], refazer=True)
+        segundo = (reescrever([textos[k] for k in refazer], refazer=True, obrigatorios=[termos[k] for k in refazer])
+                   if conceitos else reescrever([textos[k] for k in refazer], refazer=True))
         novos, glos2 = segundo[0], segundo[1]
         avisos += list(segundo[2]) if len(segundo) > 2 else []
         for k, t in zip(refazer, novos):
@@ -386,9 +392,22 @@ def leitura_facil(doc: Documento, nivel: str, reescrever, max_palavras: int) -> 
     rotulo = {"lf2": "Leitura Fácil II", "lf1": "Leitura Fácil I"}.get(nivel, nivel)
     novo.pendencias.extend(avisos)
     novo.aplicados.append(f"P3 ({rotulo}): {len(textos)} texto(s) reescrito(s) por IA, uma frase por linha.")
-    novo.pendencias.append(
-        f"P3.7 ({rotulo}): a IA reescreveu o texto. Confira se todos os conceitos da aula foram conservados."
-    )
+    if conceitos:
+        texto_novo = " ".join(todas) + " " + " ".join(b.texto for b in novo.blocos if b.tipo == "titulo")
+        texto_antigo = " ".join(a[2] for a in alvos) + " " + " ".join(b.texto for b in doc.blocos if b.tipo == "titulo")
+        presentes = [c for c in conceitos if contem(texto_antigo, c)]
+        sumidos = [c for c in presentes if not contem(texto_novo, c)]
+        novo.conceitos = [{"termo": c, "ok": c not in sumidos} for c in presentes]
+        if sumidos:
+            novo.pendencias.append(f"P3.7 ({rotulo}): {len(sumidos)} conceito(s)-chave sumiram mesmo depois da nova "
+                                   f"tentativa: {', '.join(sumidos)}. Acrescente à mão ou gere de novo.")
+        else:
+            novo.aplicados.append(f"P3.7 ({rotulo}): os {len(presentes)} conceitos-chave conferidos continuam no texto.")
+            novo.pendencias.append(f"P3.7 ({rotulo}): a IA reescreveu o texto e os conceitos-chave foram conferidos "
+                                   "sozinhos. Leia antes de aprovar: o sentido de cada frase só uma pessoa confere.")
+    else:
+        novo.pendencias.append(
+            f"P3.7 ({rotulo}): a IA reescreveu o texto. Confira se todos os conceitos da aula foram conservados.")
     if longas:
         novo.pendencias.append(f"P3.1 ({rotulo}): {len(longas)} frase(s) ainda passam de {max_palavras} palavras. "
                                f"Por exemplo: \"{longas[0][:80]}\"")

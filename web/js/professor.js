@@ -258,6 +258,8 @@
   function formulario() {
     var arq = el("input", { type: "file", id: "arquivo", required: "", accept: ".pdf,.pptx,.txt,.md,.mp4,.mov,.mkv,.webm,.mp3,.wav,.m4a,.ogg", "aria-describedby": "dica-arquivo" });
     seletorTurma = el("select", { id: "turma-envio", "aria-describedby": "dica-turma-envio" });
+    var conceitos = el("input", { type: "text", id: "conceitos-envio", "aria-describedby": "dica-conceitos", maxlength: "400",
+      placeholder: "Exemplo: evaporação, condensação, lençóis freáticos" });
     var botao = el("button", { type: "submit", classe: "botao" }, [icone("upload"), " Adaptar material"]);
     var f = el("form", { classe: "cartao form-envio", novalidate: "" }, [
       el("div", { classe: "campo" }, [
@@ -267,6 +269,10 @@
       el("div", { classe: "campo" }, [
         el("label", { for: "turma-envio", texto: "Para qual turma" }), seletorTurma,
         el("p", { id: "dica-turma-envio", classe: "dica", texto: "As versões saem conforme as necessidades dos alunos dessa turma." })
+      ]),
+      el("div", { classe: "campo" }, [
+        el("label", { for: "conceitos-envio", texto: "Palavras que não podem sumir (opcional)" }), conceitos,
+        el("p", { id: "dica-conceitos", classe: "dica", texto: "Separe com vírgula. O PRISMA também acha os conceitos-chave sozinho e confere se cada um continua no texto mais direto." })
       ]),
       botao
     ]);
@@ -283,7 +289,7 @@
       }
       ocupar(botao, true, "Adaptando… Acompanhe logo abaixo cada etapa e o tempo da IA.");
       acompanhar("Acompanhar a produção: " + arq.files[0].name, function (codigo) {
-        return Prisma.api.adaptar(arq.files[0], seletorTurma.value, null, codigo);
+        return Prisma.api.adaptar(arq.files[0], seletorTurma.value, null, codigo, conceitos.value.trim());
       }).then(function (m) {
         f.reset();
         avisar("Pronto! O material está em Seus materiais, esperando a sua revisão.");
@@ -303,13 +309,46 @@
 
   /* ---------------- revisão ---------------- */
 
+  // Conceitos-chave (pedido da banca): cada termo, em cada versão com texto mais direto, conferido pelo PRISMA.
+  function caixaConceitos(m, cc) {
+    var nomes = {};
+    Object.keys(m.versoes).forEach(function (k) { nomes[k] = m.versoes[k].nome; });
+    var linhas = (cc.conferencia || []).map(function (c) {
+      var vs = Object.keys(c.versoes || {});
+      var tudoOk = vs.every(function (v) { return c.versoes[v]; });
+      return el("li", { classe: tudoOk ? "conceito--ok" : "conceito--faltou" }, [
+        el("span", { "aria-hidden": "true", texto: tudoOk ? "✓ " : "✗ " }),
+        el("strong", { texto: c.termo }),
+        tudoOk ? " continua no texto." : " sumiu em: " + vs.filter(function (v) { return !c.versoes[v]; }).map(function (v) { return nomes[v] || v; }).join(", ") + "."
+      ]);
+    });
+    var campo = el("input", { type: "text", id: "conceitos-" + m.id, value: (cc.lista || []).join(", "), maxlength: "400" });
+    var b = el("button", { type: "button", classe: "botao botao--secundario botao--pequeno" }, [icone("reload"), " Conferir de novo com esta lista"]);
+    b.addEventListener("click", function () {
+      var lista = campo.value.split(/[,;\n]+/).map(function (t) { return t.trim(); }).filter(Boolean);
+      b.disabled = true;
+      acompanhar("Gerando de novo com os conceitos: " + (m.titulo || m.material), function (codigo) {
+        return Prisma.api.conceitos(m.id, lista, codigo);
+      }).then(function () { avisar("Pronto. Os conceitos foram conferidos de novo."); return recarregar(m.id); })
+        .catch(function (e) { avisar(e.message, "erro"); b.disabled = false; });
+    });
+    var origem = cc.origem ? " Vieram de: " + cc.origem + "." : "";
+    return el("details", { open: "", classe: "conceitos" }, [
+      el("summary", { texto: "Conceitos-chave conferidos (" + (cc.conferencia || []).length + ")" }),
+      el("p", { classe: "dica", texto: "O PRISMA confere se cada conceito continua no texto mais direto. Se algum sumir, ele pede de novo à IA; se ainda faltar, avisa aqui." + origem }),
+      linhas.length ? el("ul", {}, linhas) : el("p", { texto: "Nenhum conceito foi conferido nesta versão." }),
+      m.estado !== "publicado" ? el("div", { classe: "campo" }, [
+        el("label", { for: "conceitos-" + m.id, texto: "Ajustar a lista (separe com vírgula)" }), campo, b]) : null
+    ].filter(Boolean));
+  }
+
   function cartaoMaterial(m) {
     var est = ESTADOS[m.estado] || ["", m.estado];
     var titulo = el("h3", { tabindex: "-1", texto: m.titulo || m.material });
     var versoes = Object.keys(m.versoes).map(function (k) {
       var v = m.versoes[k];
       if (v.status === "pendente_ia") return el("li", {}, [el("strong", { texto: v.nome + ": " }),
-        "precisa da IA, e a chave do Gemini não foi colocada neste computador. Feche o PRISMA, abra o publicar.bat, cole a chave quando ele pedir e use \"Gerar as versões de novo\"."]);
+        "precisa da IA, e nenhuma IA foi escolhida. No computador do PRISMA, abra a página Administração, escolha a IA e use \"Gerar as versões de novo\"."]);
       if (v.status === "falhou") return el("li", {}, [el("strong", { texto: v.nome + ": " }), "não saiu. " + (v.motivo || "")]);
       return el("li", {}, [el("a", { href: Prisma.api.url(v.url), target: "_blank", rel: "noopener", texto: "Abrir a versão " + v.nome }), " (abre em outra aba)"]);
     });
@@ -322,6 +361,8 @@
       partes.push(el("details", {}, [el("summary", { texto: "O que o PRISMA mudou (" + m.transformacoes_aplicadas.length + ")" }),
         el("ul", {}, m.transformacoes_aplicadas.map(function (t) { return el("li", { texto: t }); }))]));
     }
+    var cc = m.conceitos || {};
+    if ((cc.conferencia || []).length || (cc.lista || []).length) partes.push(caixaConceitos(m, cc));
     var pend = (m.pendencias_para_o_professor || []);
     if (pend.length) {
       partes.push(el("details", { open: "" }, [el("summary", { texto: "Para você conferir (" + pend.length + ")" }),
@@ -467,6 +508,12 @@
     var area = document.getElementById("area-professor");
     aviso = el("div", { role: "status", "aria-live": "polite", classe: "aviso-fixo" });
     listaMateriais = el("ul", { classe: "lista-materiais" });
+    var plano = ev.detail.plano;
+    if (plano && plano.plano !== "escola") {
+      area.appendChild(el("p", { classe: "dica plano-atual" }, [el("strong", { texto: "Seu plano: " + plano.nome + "." }),
+        " " + plano.resumo.charAt(0).toUpperCase() + plano.resumo.slice(1) + "." +
+        (plano.pagamento === "em breve" ? " O pagamento ainda não está ligado: avisamos antes de cobrar." : "")]));
+    }
     area.appendChild(el("h2", { texto: "Enviar material" }));
     area.appendChild(formulario());
     area.appendChild(testeIA());

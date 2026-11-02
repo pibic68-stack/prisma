@@ -168,6 +168,7 @@ def _detalhe(id_: str, pasta: Path) -> dict:
         # origem: "pendente" (sem descrição), "ia" (escrita pela IA, conferir), "professor" ou "original"
         "imagens": revisao.get("imagens", []),
         "imagens_sem_descricao": [i["arquivo"] for i in revisao.get("imagens", []) if not i["alt"]],
+        "conceitos": revisao.get("conceitos") or {"lista": [], "origem": "", "conferencia": []},
     }
 
 
@@ -299,8 +300,10 @@ class NovoProfessor(BaseModel):
     nome: str
     email: str
     senha: str
-    codigo_escola: str
+    codigo_escola: str = ""
     lembrar: bool = False
+    plano: str = ""            # "" (escola ou piloto, pelo código), "gratis" ou "mais"
+    periodo: str = ""          # Professor+: "mensal" ou "anual"
 
 
 class NovaEscola(BaseModel):
@@ -327,7 +330,7 @@ class Entrada(BaseModel):
 @app.post("/api/contas/professor", status_code=201)
 def cadastrar_professor(corpo: NovoProfessor, request: Request, resposta: Response) -> dict:
     token, duracao, info = contas.criar_professor(corpo.nome, corpo.email, corpo.senha, corpo.codigo_escola,
-                                                  _ip(request), corpo.lembrar)
+                                                  _ip(request), corpo.lembrar, corpo.plano, corpo.periodo)
     return _abrir_sessao(request, resposta, token, duracao, corpo.lembrar, info)
 
 
@@ -341,7 +344,21 @@ def cadastrar_escola(corpo: NovaEscola, request: Request, resposta: Response) ->
 
 @app.get("/api/planos")
 def planos() -> dict:
-    return {"planos": contas.PLANOS, "periodos": contas.PERIODOS, "pagamentos": contas.PAGAMENTOS}
+    return {"planos": contas.PLANOS, "periodos": contas.PERIODOS, "pagamentos": contas.PAGAMENTOS,
+            "professor": contas.PLANOS_PROFESSOR}
+
+
+def _limitar_plano(professor_id: int) -> None:
+    """Plano Grátis: poucos materiais por mês (a IA gratuita tem cota)."""
+    limite = contas.plano_do_professor(professor_id).get("materiais_por_mes")
+    if not limite:
+        return
+    mes = datetime.now(timezone.utc).strftime("%Y-%m")
+    feitos = sum(1 for _, p in _todos_materiais()
+                 if (e := _ler(p, "estado.json")).get("professor_id") == professor_id and e.get("criado", "").startswith(mes))
+    if feitos >= limite:
+        raise HTTPException(402, f"O seu plano permite {limite} materiais por mês, e você já usou todos. "
+                                 "No mês que vem libera de novo. Para mais, conheça o Professor+.")
 
 
 @app.post("/api/entrar")
@@ -371,7 +388,10 @@ def sair(request: Request, resposta: Response) -> dict:
 def eu(request: Request) -> dict | None:
     """Quem está logado, ou null. Sem 401 aqui: as páginas públicas perguntam isso o tempo todo
     e um erro no console a cada visita assusta quem abre o F12."""
-    return usuario(request)
+    u = usuario(request)
+    if u and u.get("perfil") == "professor":
+        u = {**u, "plano": contas.plano_do_professor(u["id"])}
+    return u
 
 
 # ---------- turmas e alunos (professor) ----------
@@ -417,7 +437,8 @@ def apagar_aluno(aluno_id: int, request: Request) -> dict:
 # ---------- materiais (professor) ----------
 
 @app.post("/api/adaptar", status_code=201)
-def adaptar(request: Request, arquivo: UploadFile, turma_id: int = Form(...), perfil: str | None = Form(None)) -> dict:
+def adaptar(request: Request, arquivo: UploadFile, turma_id: int = Form(...), perfil: str | None = Form(None),
+            conceitos: str | None = Form(None)) -> dict:
     """Recebe o material e a turma. As versões saem conforme as necessidades dos alunos da turma
     (mais as marcadas em `perfil`, se houver). Cria um rascunho."""
     prof = exigir(request, "professor")
@@ -436,6 +457,10 @@ def adaptar(request: Request, arquivo: UploadFile, turma_id: int = Form(...), pe
         "necessidades": sorted(set(perfil_turma["necessidades"]) | set(extra.get("necessidades") or [])),
         "preferencias": sorted(set(perfil_turma["preferencias"]) | set(extra.get("preferencias") or [])),
     }
+    lista = _lista_conceitos(conceitos)
+    if lista:
+        perfil_final["conceitos"] = lista
+    _limitar_plano(prof["id"])
     _limitar_envios(prof["id"])
     return criar_material(prof["id"], turma_id, perfil_turma, perfil_final, nome, arquivo.file, request)
 
@@ -472,6 +497,35 @@ def criar_material(prof_id: int, turma_id: int, perfil_turma: dict, perfil_final
         "envio": f"{id_}/{caminho.name}", "perfil": perfil_final,
         "professor_id": prof_id, "turma_id": turma_id, "turma_nome": perfil_turma["turma"],
     })
+    return _detalhe(id_, pasta)
+
+
+def _lista_conceitos(texto) -> list[str]:
+    """"condensação, lençóis freáticos; evaporação" -> lista (vírgula, ponto e vírgula ou quebra de linha)."""
+    if isinstance(texto, list):
+        itens = texto
+    else:
+        itens = re.split(r"[,;\n]+", texto or "")
+    return [re.sub(r"\s+", " ", str(i)).strip()[:60] for i in itens if str(i).strip()][:20]
+
+
+class Conceitos(BaseModel):
+    conceitos: list[str]
+
+
+@app.post("/api/materiais/{id_}/conceitos")
+def mudar_conceitos(id_: str, corpo: Conceitos, request: Request) -> dict:
+    """O professor ajusta os conceitos-chave que não podem sumir; as versões são geradas de novo."""
+    pasta = _do_professor(id_, exigir(request, "professor"))
+    estado = _ler(pasta, "estado.json")
+    if estado["estado"] == "publicado":
+        raise HTTPException(409, "Material já publicado. Envie de novo para alterar.")
+    perfil = dict(estado.get("perfil") or {})
+    perfil["conceitos"] = _lista_conceitos(corpo.conceitos)
+    estado["perfil"] = perfil
+    _gravar(pasta, "estado.json", estado)
+    descricoes = _ler(pasta, "descricoes.json") if (pasta / "descricoes.json").exists() else None
+    _processar(id_, ENVIOS / estado["envio"], perfil, descricoes, request, prof_id(request))
     return _detalhe(id_, pasta)
 
 
@@ -541,13 +595,14 @@ def testar_ia(request: Request) -> dict:
         return {"ligada": False, "ok": False, "erro": str(erro)}
     if not provedor:
         return {"ligada": False, "ok": False,
-                "erro": "A chave do Gemini não foi colocada neste computador. Abra o publicar.bat e cole a chave."}
+                "erro": "Nenhuma IA foi escolhida neste computador. Abra a página Administração e escolha uma."}
+    texto = provedor.para("texto") if hasattr(provedor, "para") else provedor
     inicio = time.time()
     try:
         resposta = provedor.gerar("Responda só com a palavra: ok", "Teste de conexão do PRISMA.")
     except ia.ErroIA as erro:
         return {"ligada": True, "ok": False, "erro": str(erro), "segundos": round(time.time() - inicio, 1)}
-    return {"ligada": True, "ok": True, "modelo": getattr(provedor, "modelo", ""),
+    return {"ligada": True, "ok": True, "modelo": getattr(texto, "modelo", ""), "servico": getattr(texto, "nome", ""),
             "segundos": round(time.time() - inicio, 1), "resposta": resposta[:40]}
 
 

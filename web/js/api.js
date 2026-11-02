@@ -59,11 +59,12 @@ Prisma.api = (function () {
     apagarAluno: function (alunoId) { return chamar("/api/alunos/" + alunoId, { method: "DELETE" }); },
     apagarMaterial: function (id) { return chamar("/api/materiais/" + id, { method: "DELETE" }); },
     // `acompanhar`: código para ver a produção ao vivo em progresso(codigo)
-    adaptar: function (arquivo, turmaId, perfil, acompanhar) {
+    adaptar: function (arquivo, turmaId, perfil, acompanhar, conceitos) {
       var f = new FormData();
       f.append("arquivo", arquivo);
       f.append("turma_id", String(turmaId));
       if (perfil) f.append("perfil", JSON.stringify(perfil));
+      if (conceitos) f.append("conceitos", conceitos);
       return chamar("/api/adaptar", { method: "POST", body: f, headers: acompanhar ? { "X-Prisma-Acompanhar": acompanhar } : {} });
     },
     progresso: function (codigo) { return chamar("/api/progresso/" + encodeURIComponent(codigo)); },
@@ -77,6 +78,11 @@ Prisma.api = (function () {
     },
     refazer: function (id, acompanhar) {
       return chamar("/api/materiais/" + id + "/refazer", { method: "POST", headers: acompanhar ? { "X-Prisma-Acompanhar": acompanhar } : {} });
+    },
+    conceitos: function (id, lista, acompanhar) {
+      var o = json("POST", { conceitos: lista });
+      if (acompanhar) o.headers["X-Prisma-Acompanhar"] = acompanhar;
+      return chamar("/api/materiais/" + id + "/conceitos", o);
     },
     aprovar: function (id) { return chamar("/api/materiais/" + id + "/aprovar", { method: "POST" }); },
     biblioteca: function () { return chamar("/api/biblioteca"); },
