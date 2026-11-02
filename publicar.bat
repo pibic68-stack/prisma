@@ -42,7 +42,7 @@ rem --- 2. bibliotecas (instala sozinho se faltar) ---
 if errorlevel 1 (
   echo.
   echo  Instalando as bibliotecas do PRISMA ^(so na primeira vez, 1 a 3 minutos^)...
-  %PY% -m pip install --disable-pip-version-check fastapi uvicorn python-multipart pymupdf python-pptx httpx
+  %PY% -m pip install --disable-pip-version-check -r backend\requirements-nuvem.txt
   if errorlevel 1 (
     echo.
     echo  [ERRO] A instalacao falhou. Confira a internet e tente de novo.
@@ -50,29 +50,14 @@ if errorlevel 1 (
   )
 )
 
-rem --- 2b. chave da IA (Gemini). Fica so em backend\.env, que nunca vai para o GitHub ---
-set "TEM_CHAVE="
-if exist "backend\.env" findstr /r /c:"^GEMINI_API_KEY=..*" "backend\.env" >nul 2>nul && set "TEM_CHAVE=1"
-if not defined TEM_CHAVE (
+rem --- 2b. IA: agora se escolhe na pagina Administracao (nada de colar chave nesta janela preta) ---
+set "TEM_IA="
+if exist "backend\.env" findstr /r /c:"^PRISMA_IA=..*" /c:"^GEMINI_API_KEY=..*" "backend\.env" >nul 2>nul && set "TEM_IA=1"
+if not defined TEM_IA (
   echo.
-  echo  ------------------------------------------------------------
-  echo   A IA ^(Leitura Facil, descricao de imagens, transcricao de video^)
-  echo   precisa da chave gratuita do Gemini. So e pedida uma vez.
-  echo   Pegue em https://aistudio.google.com/apikey  ^(botao "Create API key"^)
-  echo   Cole aqui com o botao direito do mouse e aperte Enter.
-  echo   Para seguir sem IA, so aperte Enter.
-  echo  ------------------------------------------------------------
-  set "CHAVE="
-  set /p "CHAVE=  Chave do Gemini: "
+  echo  Nenhuma IA escolhida ainda. Quando o site abrir, va para a pagina Administracao:
+  echo  escolha a IA, cole a chave e clique em "Testar agora". So uma vez.
 )
-if not defined TEM_CHAVE if defined CHAVE (
-  if not exist "backend\.env" copy /y "backend\.env.exemplo" "backend\.env" >nul
-  findstr /v /r /c:"^GEMINI_API_KEY=" "backend\.env" > "backend\.env.tmp"
-  >>"backend\.env.tmp" echo GEMINI_API_KEY=%CHAVE%
-  move /y "backend\.env.tmp" "backend\.env" >nul
-  echo  Chave salva em backend\.env ^(so neste computador^).
-)
-if not defined TEM_CHAVE if not defined CHAVE echo  Seguindo sem IA. Para ligar depois, abra este arquivo de novo.
 
 rem --- 3. cloudflared (baixa sozinho se faltar) ---
 set "CF="
@@ -112,7 +97,7 @@ goto :espera
 
 :no_ar
 echo  Servidor no ar: http://127.0.0.1:8000  ^(pasta: %~dp0^)
-start "" http://127.0.0.1:8000/compartilhar.html
+if defined TEM_IA ( start "" http://127.0.0.1:8000/compartilhar.html ) else ( start "" http://127.0.0.1:8000/admin.html )
 
 if not defined CF (
   echo.

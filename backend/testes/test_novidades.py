@@ -269,3 +269,38 @@ class TestDoMeuJeitoNaBiblioteca(Base):
         self.assertTrue(jeito["url"].endswith("#ajustes=grande,contraste,passos,ouvir"))
         self.assertTrue(jeito["recomendada"])
         self.assertNotIn("braille", item["versoes"])                      # o braille é para o CAP, não para a tela
+
+
+class TestComparador(unittest.TestCase):
+    def test_compara_e_gera_relatorio(self):
+        from adaptador import comparar_ias
+
+        class Parte:
+            def __init__(self, nome):
+                self.nome, self.modelo, self.assinatura = nome, "m", nome
+
+            def gerar(self, sistema, usuario, imagem=None):
+                if "conceitos-chave que um estudante" in sistema:
+                    return json.dumps({"conceitos": ["evaporação"]})
+                p = json.loads(usuario)
+                return json.dumps({"textos": [{"i": k, "texto": "A água sobe. Isso é evaporação." if self.nome == "boa" else "A água sobe."}
+                                              for k, _ in enumerate(p["textos"])], "glossario": []})
+
+        def provedor_de(servico):
+            return ia.Roteador({"texto": Parte(servico), "imagem": None, "audio": None})
+
+        exemplo = Path(__file__).resolve().parents[1] / "exemplos" / "aula-ciclo-da-agua.txt"
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(ia.cache, "PASTA", Path(d) / "cache"), \
+                mock.patch.object(ia, "obter_provedor", side_effect=lambda: provedor_de(os.environ["PRISMA_IA"])), \
+                mock.patch.dict(os.environ, {}, clear=False):
+            res = comparar_ias.rodar(["boa", "ruim"], [exemplo], Path(d), novas=False)
+            arquivo = comparar_ias.relatorio(res, Path(d))
+            texto = arquivo.read_text(encoding="utf-8")
+            os.environ.pop("PRISMA_IA", None)
+        boa, ruim = res
+        self.assertEqual(boa["conceitos_sumidos"], [])
+        self.assertEqual(boa["plano_b"], 0)
+        # a IA "ruim" perde o conceito duas vezes: o trecho vai para o plano B (texto original dividido) e o conceito fica
+        self.assertGreater(ruim["plano_b"], 0)
+        self.assertEqual(ruim["conceitos_sumidos"], [])
+        self.assertIn("Resumo por IA", texto)
