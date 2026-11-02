@@ -172,3 +172,12 @@ Sem nenhum dos dois, a plataforma explica como ligar a IA.
 (`small`, ~460 MB). Testado com um `.mp4` e um `.wav` em português: transcrição correta e, na segunda vez, 1 segundo (cache).
 O modelo `tiny` (`--modelo-audio tiny`, ~75 MB) é rápido, mas erra palavras. Áudio de sala de aula real,
 com ruído e vários falando, será pior que o de teste: o professor precisa conferir a transcrição.
+
+## Novidades de 02/11/2026
+
+- `ia.py`: vários serviços de IA e uma IA por tarefa (veja `docs/ia/trocar-de-ia.md`).
+- `conceitos.py`: conceitos-chave que não podem sumir na Leitura Fácil.
+- `braille.py`: arquivo para o Braille Fácil e prévia em braille.
+- `admin.py`: Administração (IA, zerar com cópia, códigos de piloto, planilha do piloto).
+- `comparar_ias.py`: compara IAs com os mesmos materiais (`docs/ia/comparar-ias.md`).
+- `renderizador.para_html_combinado`: versão Do meu jeito.

@@ -61,3 +61,38 @@ congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon
   (3) braille e Libras; (4) pilotos com professores reais.
 - Planos de professor além dos de escola (porta de entrada para os primeiros clientes).
 - Os professores do piloto usam um link na nuvem, não o zip.
+
+## Decisões de 02/11 (tarde): o que entrou no repositório novo
+- **IA trocável** (`ia.py`): `CATALOGO` com Gemini, Groq, Cerebras, OpenRouter, GitHub Models, Mistral e Ollama;
+  `CompativelOpenAI` para todos menos o Gemini; `Roteador` com uma IA por tarefa (texto, imagem, áudio). Variáveis:
+  `PRISMA_IA`, `PRISMA_IA_IMAGEM`, `PRISMA_IA_AUDIO`, `PRISMA_<SERVIÇO>_MODELO[_IMAGEM|_AUDIO]`, chave de cada serviço.
+  Cache separado por serviço:modelo. Áudio no Groq = Whisper (só a fala; o professor é avisado).
+- **Nada de colar chave na janela preta**: a IA se escolhe na página **Administração** (`web/admin.html`, só no próprio
+  computador ou com `PRISMA_ADMIN_SENHA`). O `publicar.bat` abre essa página se nenhuma IA estiver escolhida.
+- **Testes de IA só com IAs gratuitas por enquanto** (decisão do Adler). Claude fica como referência de custo para
+  quando houver aluno real (IA paga e sem treino é obrigatória nesse caso).
+- `comparar-ias.bat` / `python -m adaptador.comparar_ias`: mesmos materiais em várias IAs, relatório com os critérios do
+  Manual (falhas, plano B, frases longas, conceitos sumidos, palavras por frase, parecido com o original).
+- **Conceitos-chave** (pedido da banca): professor + IA + regra sem IA; cada trecho da Leitura Fácil é conferido; se
+  sumir, volta para a IA com a lista `manter`; se ainda sumir, plano B (texto original dividido). A revisão mostra ✓/✗.
+- **Demo**: aluno escolhido pelo apelido (Bia, Caio, Duda), não pela posição; recria o aluno se alguém apagou.
+- **Começar do zero** na Administração: guarda tudo em `backend/arquivo/<data>/` com `resumo.json` (lista de
+  professores e escolas) e recria a demonstração. Cache da IA fica (opção de apagar).
+- **Planos de professor**: Grátis (5 materiais/mês, 1 turma), Professor+ (R$ 24,90/mês ou R$ 249/ano, 40 materiais,
+  pagamento em breve), Piloto (código `PILOTO-XXXXXX` criado na Administração; tudo liberado). Escola continua igual.
+- **Do meu jeito** (`combinada.html`): junta as versões; abre com os ajustes do perfil do aluno (`#ajustes=` na URL da
+  biblioteca); a escolha fica no aparelho (`localStorage`).
+- **Novas necessidades**: um pedaço por vez, mais espaço, Libras, braille, desafios (sempre o que ajuda).
+- **Braille** (`braille.py`): `.txt` para o Braille Fácil (cp1252, CRLF, anotações `<*** ***>`) + prévia grau 1 pela
+  Grafia do MEC (2018). Matemática fica linear com anotação para o CMU. O braille não aparece na biblioteca do aluno.
+- **Libras**: VLibras carregado só quando o aluno liga; links de sinais por conceito (os sinais variam por região).
+- **Desafios para ir além**: "diferencie, não acrescente" (até 3: investigação, projeto, conexão).
+- **PDF escaneado**: a IA de imagem lê cada página (OCR); o professor confere.
+- **Dados do piloto**: cada material guarda a IA que o gerou; versões abertas pelos alunos (tabela `aberturas`);
+  planilha CSV na Administração, sem nome de aluno.
+- **Pilotos com pessoas de fora** em `docs/pilotos/` (guia, checklist ✓, questionário, termo, guia do time, texto para
+  o LinkedIn). Professores usam o **link da nuvem**, nunca o zip; cada um com **código de piloto** (a conta de
+  demonstração é compartilhada e não serve para o piloto).
+- **Plano de negócio v2** (`docs/negocio/`): planos de professor, dois caminhos até a escola, IA paga como custo de
+  referência. Cenário base: equilíbrio em abr/2029, investimento necessário ~R$ 245 mil (o pedido de R$ 500 mil
+  precisa ser revisto pelo time).
