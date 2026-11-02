@@ -17,7 +17,9 @@ Prisma.api = (function () {
     if (typeof d === "string") return d;
     if (d && d.erro) return d.erro + (d.bloqueios ? " " + d.bloqueios.join(" ") : "");
     if (resposta.status === 429) return "Muitos pedidos seguidos. Espere um pouco e tente de novo.";
-    if (resposta.status === 413) return "O arquivo é grande demais para o site público (até 4,5 MB). Envie um arquivo menor, corte o vídeo, ou use o PRISMA no computador do time.";
+    if (resposta.status === 413) return "O arquivo passou do limite de envio deste endereço. Envie um arquivo menor (corte o vídeo ou comprima o PDF) ou use o PRISMA direto no computador do time (http://127.0.0.1:8000).";
+    if (resposta.status === 524 || resposta.status === 504) return "O servidor demorou demais e o link público parou de esperar. A produção pode ter continuado: atualize a página e confira Seus materiais.";
+    if (resposta.status === 502 || resposta.status === 530) return "O link público não alcançou o computador do PRISMA. Confira se a janela do PRISMA está aberta e se o computador está ligado.";
     if (Array.isArray(d) && d[0] && d[0].msg) return "Dados inválidos: " + d[0].msg;
     return "Algo deu errado (código " + resposta.status + ").";
   }

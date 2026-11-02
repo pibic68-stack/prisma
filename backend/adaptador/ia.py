@@ -51,6 +51,11 @@ MODELOS_RESERVA = [m.strip() for m in (os.environ.get("PRISMA_IA_RESERVA")
                    or "gemini-3-flash-preview,gemini-flash-latest,gemini-flash-lite-latest").split(",") if m.strip()]
 
 
+# O urllib do Python se apresenta como "Python-urllib/3.x". Serviços atrás da Cloudflare (o Groq, por exemplo)
+# recusam esse nome com erro 403 ("error code: 1010"), que parecia "chave recusada". Com um nome próprio, passa.
+AGENTE = "PRISMA/1.0 (+https://github.com/pibic68-stack/prisma)"
+
+
 class ErroIA(RuntimeError):
     """Falha ao falar com a IA (sem internet, chave recusada, limite gratuito...). A mensagem é para o professor."""
 
@@ -161,7 +166,18 @@ def obter_provedor() -> Provedor | None:
     partes = {t: _criar(_servico(t), t) for t in TAREFAS}
     if partes["texto"] is None:
         raise RuntimeError("Escolha um modelo de texto para a IA na página Administração.")
-    return Roteador(partes)
+    # IA reserva: quando a principal falhar (ex.: Gemini com erro 503), o pedido vai para esta
+    reservas = {}
+    segunda = _config("PRISMA_IA_SEGUNDA").lower()
+    if segunda and segunda in CATALOGO:
+        for t in TAREFAS:
+            try:
+                r = _criar(segunda, t)
+            except RuntimeError:            # sem chave: a reserva fica desligada
+                r = None
+            if r is not None and getattr(r, "assinatura", "") != getattr(partes[t], "assinatura", None):
+                reservas[t] = r
+    return Roteador(partes, reservas)
 
 
 def descricao_config() -> dict:
@@ -172,7 +188,8 @@ def descricao_config() -> dict:
         saida[t] = {"servico": s, "nome": CATALOGO.get(s, {}).get("nome", s),
                     "modelo": _modelo(s, t) if s in CATALOGO else ""} if s else None
     chaves = {s: bool(_config(i["chave"])) if i["chave"] else True for s, i in CATALOGO.items()}
-    return {"tarefas": saida, "chaves": chaves}
+    segunda = _config("PRISMA_IA_SEGUNDA").lower()
+    return {"tarefas": saida, "chaves": chaves, "reserva": segunda if segunda in CATALOGO else ""}
 
 
 def salvar_config(valores: dict[str, str]) -> None:
@@ -210,7 +227,8 @@ def listar_modelos(servico: str, chave: str = "") -> list[str]:
         if servico == "github":
             url = "https://models.github.ai/catalog/models"
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers=cab), timeout=20) as r:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={**cab, "User-Agent": AGENTE,
+                                                                       "Accept": "application/json"}), timeout=20) as r:
             dados = json.load(r)
     except urllib.error.HTTPError as erro:
         raise ErroIA("A chave foi recusada." if erro.code in (401, 403) else f"O serviço devolveu o erro {erro.code}.") from None
@@ -308,7 +326,7 @@ class Gemini:
     def _pedir(self, via: str, modelo: str, sistema: str, usuario: str, midia) -> str:
         from . import progresso
         url, corpo = self._corpo(via, modelo, sistema, usuario, midia)
-        cabecalhos = {"x-goog-api-key": self.chave, "Content-Type": "application/json"}
+        cabecalhos = {"x-goog-api-key": self.chave, "Content-Type": "application/json", "User-Agent": AGENTE}
         esperas = list(ESPERAS_IA)
         lento = 0
         while True:
@@ -386,7 +404,7 @@ class CompativelOpenAI:
         self.assinatura = f"{servico}:{modelo}"
 
     def _cabecalhos(self, tipo: str = "application/json") -> dict:
-        cab = {"Content-Type": tipo}
+        cab = {"Content-Type": tipo, "User-Agent": AGENTE, "Accept": "application/json"}
         if self.chave:
             cab["Authorization"] = f"Bearer {self.chave}"
         if self.nome == "openrouter":
@@ -432,12 +450,19 @@ class CompativelOpenAI:
     def _mensagem(self, erro: urllib.error.HTTPError) -> str:
         nome = CATALOGO.get(self.nome, {}).get("nome", self.nome)
         try:
-            detalhe = json.loads(erro.read().decode("utf-8", "replace"))
+            bruto = erro.read().decode("utf-8", "replace")
+            erro._corpo = bruto
+            detalhe = json.loads(bruto)
             detalhe = (detalhe.get("error") or {}).get("message", "") if isinstance(detalhe.get("error"), dict) else str(detalhe.get("error", ""))
         except Exception:
             detalhe = ""
-        if erro.code in (401, 403):
-            return f"A IA {nome} recusou a chave. Confira a chave na página Administração."
+        if erro.code == 403 and ("1010" in detalhe or "1010" in getattr(erro, "_corpo", "")):
+            return f"O {nome} bloqueou o pedido pela proteção do site dele (não é a chave). Avise o time."
+        if erro.code == 401 or (erro.code == 403 and "key" in detalhe.lower()):
+            return (f"A IA {nome} recusou a chave. Na página Administração, apague o campo, cole a chave de novo "
+                    "(sem espaços) e clique em Salvar.")
+        if erro.code == 403:
+            return f"O {nome} recusou o pedido (erro 403{': ' + detalhe[:120] if detalhe else ''})."
         if erro.code == 404 or "model" in detalhe.lower() and erro.code == 400:
             return f"O modelo '{self.modelo}' não existe no {nome}. Escolha outro na página Administração."
         if erro.code == 429:
@@ -493,8 +518,9 @@ class Roteador:
     """Junta até três serviços: um para texto, um para imagem e um para áudio/vídeo.
     Assim dá para usar, por exemplo, Groq no texto e Gemini nas imagens."""
 
-    def __init__(self, partes: dict):
+    def __init__(self, partes: dict, reservas: dict | None = None):
         self.partes = partes
+        self.reservas = reservas or {}
         self.nome = getattr(partes["texto"], "nome", "ia")
         self.assinatura = getattr(partes["texto"], "assinatura", self.nome)
 
@@ -503,12 +529,20 @@ class Roteador:
 
     def gerar(self, sistema: str, usuario: str, imagem: tuple[bytes, str] | None = None) -> str:
         tarefa = "texto" if not imagem else ("imagem" if str(imagem[1]).startswith("image/") else "audio")
-        p = self.partes.get(tarefa)
+        p = self.partes.get(tarefa) or self.reservas.get(tarefa)
         if p is None:
             o_que = {"imagem": "descrever imagens", "audio": "ouvir áudio e vídeo"}[tarefa]
             raise ErroIA(f"A IA escolhida não sabe {o_que}. Na página Administração, escolha outra IA para essa tarefa "
                          "(por exemplo, Gemini ou Groq).")
-        return p.gerar(sistema, usuario, imagem)
+        try:
+            return p.gerar(sistema, usuario, imagem)
+        except ErroIA as erro:
+            r = self.reservas.get(tarefa)
+            if r is None or r is p or (imagem and isinstance(imagem[0], str)):
+                raise
+            from . import progresso
+            progresso.anotar(f"A IA principal falhou ({erro}). Usando a IA reserva: {r.nome}.", "aviso")
+            return r.gerar(sistema, usuario, imagem)
 
     def enviar_arquivo(self, caminho: Path, mime: str) -> str:
         p = self.partes.get("audio")

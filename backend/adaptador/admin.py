@@ -124,7 +124,7 @@ def estado_ia() -> dict:
     return {**ia.descricao_config(), "catalogo": catalogo, "pode_gravar": not NA_VERCEL}
 
 
-def gravar_ia(escolhas: dict, chaves: dict) -> dict:
+def gravar_ia(escolhas: dict, chaves: dict, reserva: str | None = None) -> dict:
     """escolhas = {"texto": {"servico", "modelo"}, "imagem": {...}, "audio": {...}}; chaves = {"groq": "..."}."""
     if NA_VERCEL:
         raise PermissionError("No site da nuvem, a IA é escolhida nas variáveis de ambiente do projeto (veja docs/ia).")
@@ -142,6 +142,11 @@ def gravar_ia(escolhas: dict, chaves: dict) -> dict:
         if servico:
             sufixo = "" if tarefa == "texto" else "_" + tarefa.upper()
             valores[f"PRISMA_{servico.upper()}_MODELO{sufixo}"] = (e.get("modelo") or "").strip()
+    if reserva is not None:
+        reserva = reserva.strip().lower()
+        if reserva and reserva not in ia.CATALOGO:
+            raise ValueError(f"Serviço desconhecido: {reserva}")
+        valores["PRISMA_IA_SEGUNDA"] = reserva
     ia.salvar_config(valores)
     return estado_ia()
 

@@ -214,3 +214,4 @@
 .topo.menu-compacto .menu ul { flex-direction: column; }
 .topo.menu-compacto .menu a:not(.botao) { padding: .8rem .5rem; }
 .topo.menu-compacto .menu .botao { margin: .75rem var(--b) calc(var(--b) + var(--sombra)); }
+.etiqueta--erro { background: #FBD9CC; }

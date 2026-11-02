@@ -119,3 +119,8 @@ def resposta_guardada() -> None:
     a = _atual.get()
     if a:
         a.ia["guardadas"] += 1
+
+
+def soltar() -> None:
+    """Desliga o acompanhamento só nesta linha de execução (a produção continua em outra)."""
+    _atual.set(None)

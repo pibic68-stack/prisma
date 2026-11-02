@@ -96,3 +96,16 @@ congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon
 - **Plano de negócio v2** (`docs/negocio/`): planos de professor, dois caminhos até a escola, IA paga como custo de
   referência. Cenário base: equilíbrio em abr/2029, investimento necessário ~R$ 245 mil (o pedido de R$ 500 mil
   precisa ser revisto pelo time).
+
+## Decisões de 02/11 (noite): testes do Adler
+- Na prática só o Gemini serve de graça para tudo; os outros têm cota curta. O "Groq recusou a chave" era o nome
+  padrão do Python (Cloudflare, erro 1010): agora todo pedido vai com `User-Agent: PRISMA/1.0`.
+- **IA reserva** (`PRISMA_IA_SEGUNDA`, campo na Administração): se a principal falhar, o `Roteador` tenta a reserva.
+  Recomendado: Gemini principal + Groq reserva.
+- **Erro 524 nos materiais de teste**: não era leitura de PDF; o link público da Cloudflare desiste depois de 100 s e um
+  PDF com IA ocupada passa disso. Agora a produção roda **em segundo plano** (fora da Vercel): o servidor responde na hora
+  (`processando`), o site acompanha pelo `/api/progresso` e o cartão vira rascunho ou "Deu errado" com o motivo. Material
+  preso em "processando" quando o PRISMA fecha vira "falhou" ao ligar de novo.
+- Leitor de PDF: figuras desenhadas no próprio PDF (gráficos, planos inclinados) viram imagem para ganhar descrição
+  (`regioes_de_desenho`, só com PyMuPDF); hífen mole no fim da linha; frase com começo em negrito não vira subtítulo.
+- Limite de envio pelo link público: 95 MB (a Cloudflare recusa acima de 100 MB); mensagens claras para 413, 524 e 502.

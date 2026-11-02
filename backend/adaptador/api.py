@@ -138,7 +138,13 @@ def _do_professor(id_: str, prof: dict) -> Path:
 
 
 def _resumo(id_: str, pasta: Path) -> dict:
-    estado, revisao = _ler(pasta, "estado.json"), _ler(pasta, "revisao.json")
+    estado = _ler(pasta, "estado.json")
+    if not (pasta / "revisao.json").exists():          # primeira produção ainda em andamento (ou falhou)
+        nome = estado.get("nome") or Path(estado.get("envio", "material")).name
+        return {"id": id_, "material": nome, "titulo": nome, "estado": estado["estado"], "criado": estado["criado"],
+                "turma_id": estado.get("turma_id"), "turma": estado.get("turma_nome"), "pode_publicar": False,
+                "versoes": {}, "erro": estado.get("erro")}
+    revisao = _ler(pasta, "revisao.json")
     nomes = regras.versoes(regras.carregar_manual())
     return {
         "id": id_,
@@ -148,7 +154,8 @@ def _resumo(id_: str, pasta: Path) -> dict:
         "criado": estado["criado"],
         "turma_id": estado.get("turma_id"),
         "turma": estado.get("turma_nome"),
-        "pode_publicar": revisao["pode_publicar"],
+        "pode_publicar": revisao["pode_publicar"] and estado["estado"] != "processando",
+        "erro": estado.get("erro"),
         "versoes": {
             nome: {**v, "nome": nomes.get(nome, {}).get("nome", nome),
                    "rotulo": nomes.get(nome, {}).get("rotulo_aluno", nome),   # P5.3: jeito de estudar, nunca deficiência
@@ -159,6 +166,10 @@ def _resumo(id_: str, pasta: Path) -> dict:
 
 
 def _detalhe(id_: str, pasta: Path) -> dict:
+    if not (pasta / "revisao.json").exists():
+        return {**_resumo(id_, pasta), "transformacoes_aplicadas": [], "pendencias_para_o_professor": [],
+                "bloqueios": [], "imagens": [], "imagens_sem_descricao": [],
+                "conceitos": {"lista": [], "origem": "", "conferencia": []}, "desafios": [], "sinais": {}}
     revisao = _ler(pasta, "revisao.json")
     return {
         **_resumo(id_, pasta),
@@ -175,9 +186,11 @@ def _detalhe(id_: str, pasta: Path) -> dict:
 
 
 def _processar(id_: str, arquivo: Path, perfil: dict | None, descricoes: dict | None,
-               request: Request | None = None, dono: int | None = None, usar_ia: bool = True) -> dict:
+               request: Request | None = None, dono: int | None = None, usar_ia: bool = True,
+               codigo: str | None = None) -> dict:
     # o site manda um código para acompanhar a produção ao vivo (GET /api/progresso/{codigo})
-    codigo = request.headers.get("X-Prisma-Acompanhar") if request is not None else None
+    if codigo is None and request is not None:
+        codigo = request.headers.get("X-Prisma-Acompanhar")
     progresso.comecar(codigo, dono)
     erro_final = None
     try:
@@ -213,6 +226,60 @@ def _ia_usada() -> str:
     return " ".join(partes) or "sem IA"
 
 
+# Produção em segundo plano: o link público (túnel da Cloudflare) desiste de esperar depois de 100 segundos
+# (erro 524), e um PDF com IA ocupada passa disso. Então o servidor responde na hora ("processando") e o site
+# acompanha pelo /api/progresso. Na Vercel não há processo de fundo: lá continua tudo no mesmo pedido.
+EM_FUNDO = not NA_VERCEL
+
+
+def _rodar(id_: str, arquivo: Path, perfil: dict | None, descricoes: dict | None, request: Request | None,
+           dono: int | None, usar_ia: bool = True, novo: bool = False) -> dict | None:
+    """Gera as versões. Com o site acompanhando e fora da Vercel, em segundo plano: devolve None na hora."""
+    codigo = request.headers.get("X-Prisma-Acompanhar") if request is not None else None
+    pasta = SAIDA / id_
+    if not (EM_FUNDO and codigo):
+        try:
+            r = _processar(id_, arquivo, perfil, descricoes, None, dono, usar_ia, codigo)
+            _mudar_estado(pasta, "rascunho", erro=None)
+            return r
+        except HTTPException:
+            if novo:
+                shutil.rmtree(ENVIOS / id_, ignore_errors=True)
+                shutil.rmtree(pasta, ignore_errors=True)
+            raise
+    _mudar_estado(pasta, "processando")
+    progresso.comecar(codigo, dono)          # já existe antes da linha de execução começar: o site não vê "esperando"
+    progresso.soltar()
+
+    def trabalho():
+        try:
+            _processar(id_, arquivo, perfil, descricoes, None, dono, usar_ia, codigo)
+            _mudar_estado(pasta, "rascunho", erro=None)
+        except HTTPException as erro:
+            _mudar_estado(pasta, "falhou", erro=str(erro.detail))
+        except Exception as erro:            # nunca deixa o material preso em "processando"
+            _mudar_estado(pasta, "falhou", erro=f"Erro inesperado: {erro}")
+    import threading
+    threading.Thread(target=trabalho, name=f"prisma-{id_}", daemon=True).start()
+    return None
+
+
+def _mudar_estado(pasta: Path, estado: str, **extra) -> None:
+    arq = pasta / "estado.json"
+    if not arq.exists():
+        return
+    dados = _ler(pasta, "estado.json")
+    if dados.get("estado") == "publicado":
+        return
+    dados["estado"] = estado
+    for k, v in extra.items():
+        if v is None:
+            dados.pop(k, None)
+        else:
+            dados[k] = v
+    _gravar(pasta, "estado.json", dados)
+
+
 def _servir(pasta: Path, caminho: str) -> FileResponse:
     alvo = (pasta / caminho).resolve()
     if pasta.resolve() not in alvo.parents or not alvo.is_file() or alvo.name in ("estado.json", "revisao.json", "descricoes.json"):
@@ -241,11 +308,16 @@ def _limitar_envios(professor_id: int) -> None:
 # ---------- rotas públicas ----------
 
 @app.get("/api/saude")
-def saude() -> dict:
+def saude(request: Request) -> dict:
+    # a Vercel recusa pedidos acima de 4,5 MB e o link público da Cloudflare acima de 100 MB, antes de chegarem
+    # ao PRISMA (erro 413). O site avisa antes de enviar.
+    limite = LIMITE_BYTES // (1024 * 1024)
+    if NA_VERCEL:
+        limite = 4.5
+    elif "cf-ray" in request.headers:
+        limite = 95
     return {"ok": True, "ia_ligada": ia.configurada(), "cadastro_aberto": bool(contas.codigo_escola()) or contas.ha_escolas(),
-            "formatos": sorted(EXTENSOES), "demo_publica": DEMO_PUBLICA,
-            # a Vercel recusa pedidos acima de 4,5 MB antes de chegarem ao PRISMA (erro 413)
-            "limite_envio_mb": 4.5 if NA_VERCEL else LIMITE_BYTES // (1024 * 1024)}
+            "formatos": sorted(EXTENSOES), "demo_publica": DEMO_PUBLICA, "limite_envio_mb": limite}
 
 
 ARQUIVO_COMPARTILHAR = Path(__file__).resolve().parents[2] / "compartilhar.json"   # escrito pelo tunel.py
@@ -295,6 +367,17 @@ def entrar_demo(corpo: EntradaDemo, request: Request, resposta: Response) -> dic
         demo.semear_rapido()           # sem processo de fundo na Vercel: publica os PDFs de teste agora (segundos)
     token, duracao, info = demo.abrir_sessao(corpo.perfil, corpo.aluno)
     return _abrir_sessao(request, resposta, token, duracao, False, info)
+
+
+@app.on_event("startup")
+def _soltar_presos() -> None:
+    """Material que ficou "processando" porque o PRISMA foi fechado no meio: vira "deu errado" (dá para gerar de novo)."""
+    for id_, pasta in _todos_materiais():
+        try:
+            if _ler(pasta, "estado.json").get("estado") == "processando":
+                _mudar_estado(pasta, "falhou", erro="O PRISMA foi fechado no meio da produção. Use \"Gerar as versões de novo\".")
+        except Exception:
+            continue
 
 
 @app.on_event("startup")
@@ -501,19 +584,17 @@ def criar_material(prof_id: int, turma_id: int, perfil_turma: dict, perfil_final
                 raise HTTPException(413, f"Arquivo maior que {LIMITE_BYTES // (1024 * 1024)} MB.")
             saida.write(bloco)
 
-    try:
-        _processar(id_, caminho, perfil_final, None, request, prof_id, usar_ia)
-    except HTTPException:
-        shutil.rmtree(pasta_envio, ignore_errors=True)
-        shutil.rmtree(SAIDA / id_, ignore_errors=True)
-        raise
     pasta = SAIDA / id_
+    pasta.mkdir(parents=True, exist_ok=True)
     _gravar(pasta, "estado.json", {
-        "estado": "rascunho", "criado": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "envio": f"{id_}/{caminho.name}", "perfil": perfil_final,
+        "estado": "processando", "criado": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "envio": f"{id_}/{caminho.name}", "perfil": perfil_final, "nome": nome,
         "professor_id": prof_id, "turma_id": turma_id, "turma_nome": perfil_turma["turma"],
         "ia": _ia_usada() if usar_ia else "sem IA",
     })
+    if _rodar(id_, caminho, perfil_final, None, request, prof_id, usar_ia, novo=True) is None:
+        return {"id": id_, "processando": True, **_resumo(id_, pasta)}
+    _mudar_estado(pasta, "rascunho")
     return _detalhe(id_, pasta)
 
 
@@ -542,7 +623,8 @@ def mudar_conceitos(id_: str, corpo: Conceitos, request: Request) -> dict:
     estado["perfil"] = perfil
     _gravar(pasta, "estado.json", estado)
     descricoes = _ler(pasta, "descricoes.json") if (pasta / "descricoes.json").exists() else None
-    _processar(id_, ENVIOS / estado["envio"], perfil, descricoes, request, prof_id(request))
+    if _rodar(id_, ENVIOS / estado["envio"], perfil, descricoes, request, prof_id(request)) is None:
+        return {"id": id_, "processando": True, **_resumo(id_, pasta)}
     return _detalhe(id_, pasta)
 
 
@@ -569,7 +651,8 @@ def mudar_sinais(id_: str, corpo: Sinais, request: Request) -> dict:
     estado["perfil"] = perfil
     _gravar(pasta, "estado.json", estado)
     descricoes = _ler(pasta, "descricoes.json") if (pasta / "descricoes.json").exists() else None
-    _processar(id_, ENVIOS / estado["envio"], perfil, descricoes, request, prof_id(request))
+    if _rodar(id_, ENVIOS / estado["envio"], perfil, descricoes, request, prof_id(request)) is None:
+        return {"id": id_, "processando": True, **_resumo(id_, pasta)}
     return _detalhe(id_, pasta)
 
 
@@ -609,7 +692,8 @@ def escrever_descricoes(id_: str, corpo: Descricoes, request: Request) -> dict:
     anteriores = _ler(pasta, "descricoes.json") if (pasta / "descricoes.json").exists() else {}
     todas = {**anteriores, **{k: v.strip()[:1000] for k, v in corpo.imagens.items() if v.strip()}}
     _gravar(pasta, "descricoes.json", todas)
-    _processar(id_, ENVIOS / estado["envio"], estado.get("perfil"), todas, request, prof_id(request))
+    if _rodar(id_, ENVIOS / estado["envio"], estado.get("perfil"), todas, request, prof_id(request)) is None:
+        return {"id": id_, "processando": True, **_resumo(id_, pasta)}
     return _detalhe(id_, pasta)
 
 
@@ -658,7 +742,8 @@ def refazer(id_: str, request: Request) -> dict:
     if estado["estado"] == "publicado":
         raise HTTPException(409, "Material já publicado. Envie de novo para alterar.")
     descricoes = _ler(pasta, "descricoes.json") if (pasta / "descricoes.json").exists() else None
-    _processar(id_, ENVIOS / estado["envio"], estado.get("perfil"), descricoes, request, prof_id(request))
+    if _rodar(id_, ENVIOS / estado["envio"], estado.get("perfil"), descricoes, request, prof_id(request)) is None:
+        return {"id": id_, "processando": True, **_resumo(id_, pasta)}
     return _detalhe(id_, pasta)
 
 
@@ -666,6 +751,8 @@ def refazer(id_: str, request: Request) -> dict:
 def aprovar(id_: str, request: Request) -> dict:
     """Aprovação do professor: publica o material para a turma."""
     pasta = _do_professor(id_, exigir(request, "professor"))
+    if _ler(pasta, "estado.json")["estado"] in ("processando", "falhou") or not (pasta / "revisao.json").exists():
+        raise HTTPException(409, "Este material ainda não está pronto. Espere a produção terminar (ou gere de novo).")
     revisao = _ler(pasta, "revisao.json")
     if not revisao["pode_publicar"]:
         raise HTTPException(409, {"erro": "Há pendências que bloqueiam a publicação.", "bloqueios": revisao["bloqueios"]})
@@ -825,6 +912,7 @@ def _admin(request: Request) -> None:
 class EscolhaIA(BaseModel):
     tarefas: dict[str, dict] = {}      # {"texto": {"servico": "groq", "modelo": "..."}, "imagem": {...}, "audio": {...}}
     chaves: dict[str, str] = {}        # {"groq": "gsk_..."}: só as que mudaram
+    reserva: str | None = None         # IA reserva quando a principal falha ("" desliga)
 
 
 class PedidoModelos(BaseModel):
@@ -859,7 +947,7 @@ def admin_ia(corpo: EscolhaIA, request: Request) -> dict:
     _admin(request)
     from . import admin
     try:
-        return admin.gravar_ia(corpo.tarefas, corpo.chaves)
+        return admin.gravar_ia(corpo.tarefas, corpo.chaves, corpo.reserva)
     except PermissionError as erro:
         raise HTTPException(409, str(erro))
     except ValueError as erro:

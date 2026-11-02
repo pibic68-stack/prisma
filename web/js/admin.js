@@ -105,6 +105,19 @@
       ]));
       atualizar();
     });
+    // IA reserva: entra quando a principal falha (por exemplo, Gemini com erro 503)
+    var selR = el("select", { id: "servico-reserva" }, [el("option", { value: "", texto: "Nenhuma" })]);
+    Object.keys(cat).forEach(function (k) { selR.appendChild(el("option", { value: k, texto: cat[k].nome })); });
+    selR.value = info.reserva || "";
+    var chaveR = el("input", { type: "password", id: "chave-reserva", autocomplete: "off", placeholder: "cole a chave só se ainda não estiver guardada" });
+    var notaR = el("p", { classe: "dica", texto: "Quando a IA principal não responder (erro 503, limite do dia), o PRISMA tenta esta. A chave dela precisa estar guardada." });
+    area.appendChild(el("div", { classe: "tarefa" }, [
+      el("h3", { texto: "IA reserva (opcional)" }),
+      el("div", { classe: "linha" }, [
+        el("div", {}, [el("label", { for: "servico-reserva", texto: "Serviço" }), selR]),
+        el("div", {}, [el("label", { for: "chave-reserva", texto: "Chave" }), chaveR])
+      ]), notaR
+    ]));
     if (!info.pode_gravar) {
       $("salvar-ia").disabled = true;
       area.appendChild(el("p", { classe: "erro", texto: "Neste site na nuvem, a IA é escolhida nas variáveis de ambiente do projeto. Veja docs/ia/trocar-de-ia.md." }));
@@ -121,7 +134,9 @@
       if (c && dono) chaves[dono] = c;
     });
     status("Salvando…");
-    pedir("/api/admin/ia", { tarefas: tarefas, chaves: chaves }).then(function (info) {
+    var reserva = $("servico-reserva") ? $("servico-reserva").value : "";
+    if (reserva && $("chave-reserva").value.trim()) chaves[reserva] = $("chave-reserva").value.trim();
+    pedir("/api/admin/ia", { tarefas: tarefas, chaves: chaves, reserva: reserva }).then(function (info) {
       estado.ia = info;
       desenharIA(info);
       status("Escolha salva. Vale a partir do próximo material. Use \"Testar agora\" para conferir.");

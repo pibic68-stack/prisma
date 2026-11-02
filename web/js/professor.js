@@ -8,7 +8,8 @@
     trofeu: ["Troféu", "trophy"], livro: ["Livro", "book-open"], lampada: ["Lâmpada", "lightbulb"],
     carinha: ["Carinha feliz", "mood-happy"], casa: ["Casa", "home"]
   };
-  var ESTADOS = { rascunho: ["etiqueta--sol", "Esperando a sua aprovação"], publicado: ["etiqueta--ok", "Publicado para a turma"] };
+  var ESTADOS = { rascunho: ["etiqueta--sol", "Esperando a sua aprovação"], publicado: ["etiqueta--ok", "Publicado para a turma"],
+    processando: ["etiqueta--sol", "Produzindo…"], falhou: ["etiqueta--erro", "Deu errado"] };
   var opcoes = { necessidades: {}, preferencias: {} };
   var turmas = [];
   var aviso, listaTurmas, listaMateriais, seletorTurma, estaOcupado = false, limiteMb = 0;
@@ -222,7 +223,29 @@
       }).catch(function () { /* segue tentando */ }).then(function () { if (ativo) setTimeout(perguntar, 1000); });
     }
     setTimeout(perguntar, 600);
+    // O servidor pode responder na hora ("processando") e seguir em segundo plano: aí esperamos o fim pelo progresso.
+    function esperarFim(id) {
+      return new Promise(function (ok, falha) {
+        var limite = Date.now() + 40 * 60 * 1000;
+        (function ver() {
+          Prisma.api.progresso(codigo).then(function (p) {
+            if (p.terminou) {
+              ativo = false;
+              desenharProducao(p);
+              if (p.erro) falha(new Error(p.erro)); else ok(Prisma.api.material(id));
+            } else if (Date.now() > limite) {
+              ativo = false;
+              falha(new Error("A produção passou de 40 minutos. Atualize a página: o material aparece em Seus materiais quando ficar pronto."));
+            } else setTimeout(ver, 1500);
+          }).catch(function () { setTimeout(ver, 3000); });
+        })();
+      });
+    }
     return fazer(codigo).then(function (r) {
+      if (r && r.processando) {
+        if (r.id) recarregar(r.id);                  // o cartão aparece já, marcado "Produzindo"
+        return esperarFim(r.id);
+      }
       ativo = false;
       return Prisma.api.progresso(codigo).then(function (p) { desenharProducao(p); return r; }, function () { return r; });
     }, function (e) {
@@ -377,6 +400,8 @@
       el("p", { classe: "dica", texto: "Arquivo: " + m.material + (m.turma ? ". Turma: " + m.turma + "." : ".") }),
       el("ul", {}, versoes)
     ];
+    if (m.estado === "processando") partes.push(el("p", { classe: "dica", texto: "As versões estão sendo produzidas. Acompanhe no quadro de produção; este cartão se atualiza no fim." }));
+    if (m.estado === "falhou" && m.erro) partes.push(el("p", { classe: "erro", texto: "O que deu errado: " + m.erro + " Você pode gerar de novo ou apagar o material." }));
     if (m.transformacoes_aplicadas && m.transformacoes_aplicadas.length) {
       partes.push(el("details", {}, [el("summary", { texto: "O que o PRISMA mudou (" + m.transformacoes_aplicadas.length + ")" }),
         el("ul", {}, m.transformacoes_aplicadas.map(function (t) { return el("li", { texto: t }); }))]));
@@ -396,8 +421,8 @@
     var imagens = (m.imagens || []).filter(function (i) { return !i.alt || i.origem === "ia"; });
     if (imagens.length && m.estado !== "publicado") partes.push(formularioImagens(m, imagens));
     var acoes = el("div", { classe: "acoes-material" });
-    if (m.estado !== "publicado") acoes.appendChild(botaoAprovar(m));
-    var faltou = Object.keys(m.versoes).some(function (k) { return m.versoes[k].status === "pendente_ia" || m.versoes[k].status === "falhou"; });
+    if (m.estado === "rascunho") acoes.appendChild(botaoAprovar(m));
+    var faltou = m.estado === "falhou" || Object.keys(m.versoes).some(function (k) { return m.versoes[k].status === "pendente_ia" || m.versoes[k].status === "falhou"; });
     if (faltou && m.estado !== "publicado") {
       var refazer = el("button", { type: "button", classe: "botao botao--secundario botao--pequeno" }, [icone("reload"), " Gerar as versões de novo"]);
       refazer.addEventListener("click", function () {

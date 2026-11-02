@@ -69,7 +69,7 @@ def preparar(caminho: Path, manual: dict, ia=None, modelo_audio: str = "small",
     quem = ""
     if ia is not None:
         quem = ia_mod._quem(ia, "audio" if caminho.suffix.lower() in leitores.EXT_MIDIA else "imagem")
-    chave = cache.arquivo(caminho, extras=modelo_audio + "|leitor-v4|" + quem)
+    chave = cache.arquivo(caminho, extras=modelo_audio + "|leitor-v5|" + quem)
     pasta = cache.pasta_de(chave)
     guardado = cache.ler(chave, "documento")
     if guardado:

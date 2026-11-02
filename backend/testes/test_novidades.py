@@ -312,3 +312,36 @@ class TestComparador(unittest.TestCase):
         self.assertGreater(ruim["plano_b"], 0)
         self.assertEqual(ruim["conceitos_sumidos"], [])
         self.assertIn("Resumo por IA", texto)
+
+
+class TestReservaEAgente(unittest.TestCase):
+    def test_ia_reserva_entra_quando_a_principal_falha(self):
+        class Quebra:
+            nome, assinatura = "gemini", "gemini:x"
+
+            def gerar(self, *a):
+                raise ia.ErroIA("a IA do Google está sobrecarregada (erro 503)")
+
+        class Boa:
+            nome, assinatura = "groq", "groq:y"
+
+            def gerar(self, *a):
+                return "ok"
+
+        r = ia.Roteador({"texto": Quebra(), "imagem": None, "audio": None}, {"texto": Boa()})
+        self.assertEqual(r.gerar("s", "u"), "ok")
+        with self.assertRaises(ia.ErroIA):
+            ia.Roteador({"texto": Quebra(), "imagem": None, "audio": None}).gerar("s", "u")
+
+    def test_pedido_vai_com_nome_proprio(self):
+        # o Groq (atrás da Cloudflare) recusa o nome padrão do Python com 403 "error code: 1010"
+        visto = {}
+
+        def falso(pedido, timeout=0):
+            visto["ua"] = pedido.get_header("User-agent")
+            return resposta_http({"choices": [{"message": {"content": "oi"}}]})
+
+        p = ia.CompativelOpenAI("groq", "https://api.groq.com/openai/v1", "k", "m")
+        with mock.patch.object(ia.urllib.request, "urlopen", falso):
+            p.gerar("s", "u")
+        self.assertTrue(visto["ua"].startswith("PRISMA/"))

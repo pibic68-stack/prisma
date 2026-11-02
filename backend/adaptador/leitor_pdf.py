@@ -220,8 +220,59 @@ def _ler_pymupdf(caminho: Path) -> list[Pagina]:
                 r = d.get("rect")
                 if cor and r is not None and r.width * r.height > 30:
                     pg.desenhos_cor.append((tuple(cor[:3]) if len(cor) >= 3 else (cor[0],) * 3, (r.x0, r.y0, r.x1, r.y1)))
+            # figuras desenhadas no próprio PDF (gráfico, plano inclinado, circuito): viram imagem para ganhar
+            # descrição (P4). Sem isso, a figura de uma questão sumia das versões.
+            try:
+                tracos = [(d["rect"].x0, d["rect"].y0, d["rect"].x1, d["rect"].y1) for d in page.get_drawings()
+                          if d.get("rect") is not None]
+                for (x0, y0, x1, y1) in regioes_de_desenho(tracos, pg.cars, pg.largura, pg.altura):
+                    clip = fitz.Rect(x0 - 4, y0 - 4, x1 + 4, y1 + 4) & page.rect
+                    png = page.get_pixmap(clip=clip, dpi=150).tobytes("png")
+                    pg.imagens.append(Figura(clip.x0, clip.y0, clip.x1, clip.y1, png, "png"))
+                    # os rótulos de dentro da figura (eixos, "30°", "2 kg") vão junto na imagem, não no texto
+                    pg.cars = [c for c in pg.cars if not (x0 - 2 <= c.cx <= x1 + 2 and y0 - 2 <= c.meio <= y1 + 2)]
+            except Exception:                    # figura estranha: segue sem ela (o professor é avisado pela cor/P4)
+                pass
             paginas.append(pg)
     return paginas
+
+
+def regioes_de_desenho(tracos: list[tuple], cars: list, largura: float, altura: float) -> list[tuple]:
+    """Agrupa os traços vetoriais da página em figuras. Fica de fora: linhas de caderno e de resposta, bordas da
+    página, molduras de texto (caixa com muita letra dentro) e enfeites pequenos."""
+    uteis = []
+    for (x0, y0, x1, y1) in tracos:
+        w, h = x1 - x0, y1 - y0
+        if w > 0.92 * largura or h > 0.92 * altura:
+            continue                                   # borda ou fundo da página
+        if (h < 2.5 and w > 60) or (w < 2.5 and h > 0.5 * altura):
+            continue                                   # linha de caderno, de resposta ou divisória
+        uteis.append([x0, y0, x1, y1, 1])
+    # junta o que se toca ou está a menos de 10 pt (até não mudar mais)
+    mudou = True
+    while mudou:
+        mudou = False
+        saida = []
+        for r in uteis:
+            for g in saida:
+                if r[0] <= g[2] + 10 and r[2] >= g[0] - 10 and r[1] <= g[3] + 10 and r[3] >= g[1] - 10:
+                    g[0], g[1], g[2], g[3] = min(g[0], r[0]), min(g[1], r[1]), max(g[2], r[2]), max(g[3], r[3])
+                    g[4] += r[4]
+                    mudou = True
+                    break
+            else:
+                saida.append(list(r))
+        uteis = saida
+    figuras = []
+    for x0, y0, x1, y1, n in uteis:
+        w, h = x1 - x0, y1 - y0
+        if n < 3 or w < 50 or h < 40 or w * h > 0.7 * largura * altura:
+            continue
+        letras = sum(1 for c in cars if x0 <= c.cx <= x1 and y0 <= c.meio <= y1 and c.c.strip())
+        if letras > 0.004 * w * h + 40:                # moldura de texto (quadro, tabela): não é figura
+            continue
+        figuras.append((x0, y0, x1, y1))
+    return figuras
 
 
 def _ler_pdfminer(caminho: Path) -> list[Pagina]:

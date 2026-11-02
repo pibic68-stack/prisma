@@ -220,6 +220,25 @@ class TestEstrutura(unittest.TestCase):
 
 @unittest.skipIf(Base is None, "fastapi/httpx não instalados")
 class TestAcompanhar(Base if Base else unittest.TestCase):
+    def test_falha_em_segundo_plano_fica_visivel(self):
+        import time
+        from unittest import mock as m_
+        c = self.professor()
+        t, _ = self.turma_com_aluno(c)
+        with m_.patch("adaptador.pipeline.adaptar", side_effect=ValueError("Formato estranho.")):
+            with open(Path(__file__).resolve().parents[1] / "exemplos" / "aula-ciclo-da-agua.txt", "rb") as f:
+                r = c.post("/api/adaptar", files={"arquivo": ("aula.txt", f, "text/plain")},
+                           data={"turma_id": str(t["id"])}, headers={"X-Prisma-Acompanhar": "falha1"})
+            for _ in range(100):
+                if c.get("/api/progresso/falha1").json()["terminou"]:
+                    break
+                time.sleep(0.1)
+        time.sleep(0.2)
+        m = c.get(f"/api/materiais/{r.json()['id']}").json()
+        self.assertEqual(m["estado"], "falhou")
+        self.assertIn("Formato estranho", m["erro"])
+        self.assertEqual(c.post(f"/api/materiais/{m['id']}/aprovar").status_code, 409)
+
     def test_progresso_do_envio_e_teste_da_ia(self):
         c = self.professor()
         t, _ = self.turma_com_aluno(c)
@@ -227,8 +246,17 @@ class TestAcompanhar(Base if Base else unittest.TestCase):
             r = c.post("/api/adaptar", files={"arquivo": ("aula.txt", f, "text/plain")},
                        data={"turma_id": str(t["id"])}, headers={"X-Prisma-Acompanhar": "abc123"})
         self.assertEqual(r.status_code, 201, r.text)
-        p = c.get("/api/progresso/abc123").json()
+        self.assertTrue(r.json()["processando"])               # responde na hora; a produção segue em segundo plano
+        import time
+        for _ in range(100):
+            p = c.get("/api/progresso/abc123").json()
+            if p["terminou"]:
+                break
+            time.sleep(0.1)
         self.assertTrue(p["terminou"])
+        m = c.get(f"/api/materiais/{r.json()['id']}").json()
+        self.assertEqual(m["estado"], "rascunho")
+        self.assertIn("universal", m["versoes"])
         self.assertIsNone(p["erro"])
         self.assertTrue(any("Gerando a versão Padrão" in d["texto"] for d in p["diario"]))
         self.assertEqual(c.get("/api/progresso/nao-existe").json()["terminou"], False)

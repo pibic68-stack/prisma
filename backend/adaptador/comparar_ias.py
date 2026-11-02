@@ -98,10 +98,11 @@ def rodar(servicos: list[str], materiais: list[Path], saida: Path, novas: bool) 
     resultados = []
     for servico in servicos:
         os.environ["PRISMA_IA"] = servico
-        for k in ("PRISMA_IA_IMAGEM", "PRISMA_IA_AUDIO"):
+        for k in ("PRISMA_IA_IMAGEM", "PRISMA_IA_AUDIO", "PRISMA_IA_SEGUNDA"):
             os.environ.pop(k, None)
         try:
             provedor = ia.obter_provedor()
+            provedor.reservas = {}                       # comparar é ver cada IA sozinha
         except RuntimeError as erro:
             print(f"  {servico}: {erro}")
             continue

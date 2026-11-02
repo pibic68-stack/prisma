@@ -196,7 +196,7 @@ def _ler_pdf(caminho: Path, pasta_trabalho: Path) -> Documento:
             if not grupo:
                 return
             texto = " ".join(L.texto for L in grupo)
-            texto = re.sub(r"(\w)- (?=[a-zà-ú])", r"\1", texto)            # palavra quebrada no fim da linha
+            texto = re.sub(r"(\w)[-\u00ad\u2010\u2011] (?=[a-zà-ú])", r"\1", texto)   # palavra quebrada no fim da linha
             tam = max(L.tam for L in grupo)
             negrito = all(L.negrito for L in grupo)
             if re.fullmatch(r"\d{1,3}", texto.strip()):
@@ -242,6 +242,7 @@ def _ler_pdf(caminho: Path, pasta_trabalho: Path) -> Documento:
             figuras_coloridas.append(f"desenho na página {n + 1} ({', '.join(sorted(nomes))})")
 
     blocos = _juntar_itens_de_letra(blocos)
+    blocos = _juntar_titulo_cortado(blocos)
     titulo, blocos = _tirar_titulo(blocos, caminho.stem)
     doc = Documento(titulo, blocos, cores=cores, figuras_coloridas=figuras_coloridas)
     # escaneado = página sem nenhuma letra de verdade (um slide com só título e figura não é escaneado)
@@ -282,6 +283,21 @@ def _ler_escaneado(doc: Documento, pasta_trabalho: Path, ia) -> Documento:
     doc.pendencias.append("PDF escaneado: o texto foi lido da imagem pela IA. Confira palavras, números e fórmulas "
                           "antes de aprovar.")
     return doc
+
+
+def _juntar_titulo_cortado(blocos: list[Bloco]) -> list[Bloco]:
+    """Frase com começo em negrito ("Apresentação do laboratório: foi realizada uma visita") e fim em letra normal
+    ("ao laboratório e..."): o leitor via um subtítulo e um parágrafo. Se o "subtítulo" não termina com pontuação
+    e o parágrafo seguinte começa com minúscula, é uma frase só."""
+    saida: list[Bloco] = []
+    for b in blocos:
+        ant = saida[-1] if saida else None
+        if (ant is not None and ant.tipo == "titulo" and ant.nivel >= 3 and b.tipo == "paragrafo"
+                and not re.search(r"[.!?:;]$", ant.texto.strip()) and re.match(r"[a-zà-ú]", b.texto.strip())):
+            saida[-1] = Bloco("paragrafo", texto=f"{ant.texto.strip()} {b.texto.strip()}")
+            continue
+        saida.append(b)
+    return saida
 
 
 # ---------- PowerPoint ----------

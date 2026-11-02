@@ -17,6 +17,17 @@ escaneado (**imagem**) e transcrição de áudio e vídeo (**áudio**). Dá para
 
 A chave fica só em `backend/.env`, que nunca vai para o GitHub. A página nunca mostra a chave de novo.
 
+## O que o time viu nos testes (02/11)
+
+- **O Gemini é o único grátis de verdade para o uso todo** (texto, imagem, áudio e vídeo), com o defeito do erro 503
+  quando o Google está cheio.
+- **"O Groq recusou a chave" era um erro nosso, não da chave**: o Groq fica atrás da Cloudflare, que bloqueia
+  pedidos com o nome padrão do Python. Corrigido: agora o PRISMA se apresenta com nome próprio. Vale testar de novo.
+- Os outros têm cota pequena (OpenRouter: cerca de 50 pedidos por dia) ou pedem cadastro de pagamento.
+
+**Configuração recomendada:** Gemini como IA principal e **Groq como IA reserva** (campo "IA reserva" na
+Administração). Quando o Gemini der 503, o pedido vai para o Groq e o material não para.
+
 ## Serviços gratuitos que o PRISMA já conhece
 
 | Serviço | Texto | Imagem | Áudio | Treina com o conteúdo? | Onde criar a chave |
