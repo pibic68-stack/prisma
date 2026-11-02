@@ -3,7 +3,7 @@
   "functions": {
     "app.py": {
       "maxDuration": 300,
-      "excludeFiles": "{prompts/**,pitch/**,relatorios/**,docs/pesquisa/**,backend/testes/**,backend/saida/**,backend/envios/**,backend/dados/**,materiais-teste/slides/**,**/__pycache__/**}"
+      "excludeFiles": "{prompts/**,docs/pesquisa/**,docs/negocio/**,docs/pilotos/**,docs/ia/**,docs/manual/*.pdf,backend/testes/**,backend/saida/**,backend/envios/**,backend/dados/**,backend/arquivo/**,backend/comparacoes/**,materiais-teste/listas/**,**/__pycache__/**}"
     }
   }
 }

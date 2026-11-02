@@ -1,7 +1,7 @@
 """Gera o Plano de Negócio do PRISMA em PDF, no formato de slides 16:9, a partir do modelo (modelo.py) e dos dados do manual.
 
-Uso:  python pitch/plano-negocio/gerar_pdf.py
-Saída: pitch/plano-negocio/plano-de-negocio-prisma.pdf   (e o .html, para conferir no navegador)
+Uso:  python docs/negocio/gerar_pdf.py
+Saída: docs/negocio/plano-de-negocio-prisma.pdf   (e o .html, para conferir no navegador)
 Precisa do pacote playwright (pip install playwright). Usa o Microsoft Edge já instalado no Windows;
 em outro sistema, troque CANAL para None e rode "python -m playwright install chromium".
 """
@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import base64
 import html
+import os
 import importlib.util
 import math
 import sys
@@ -25,7 +26,7 @@ BM = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(BM)
 DADOS_MANUAL = BM.D["dados"]
 
-CANAL = "msedge"
+CANAL = "msedge" if os.name == "nt" else None   # Windows: Edge já instalado; Linux: chromium do playwright
 ESC = html.escape
 INK, MUTED, GRID, AZUL, LARANJA, SOFT = "#1E2235", "#4A4F6A", "#D9D3C4", "#1F6FB2", "#A3401F", "#F3EDDF"
 br = M.br
@@ -286,6 +287,7 @@ def fontes_lista():
         "Indicador Criança Alfabetizada": "https://agenciagov.ebc.com.br/noticias/202507/58-dos-municipios-melhoraram-alfabetizacao",
         "Portaria Interministerial nº 14/2025": "https://www.gov.br/fnde/pt-br/acesso-a-informacao/acoes-e-programas/financiamento/fundeb/Valoralunoanoereceitaanualprevista2026.pdf",
         "Gemini": "https://ai.google.dev/gemini-api/docs/pricing",
+        "Claude Haiku": "https://platform.claude.com/docs/en/about-claude/pricing",
         "Melhor Escola": "https://www.melhorescola.com.br/artigos/quanto-custa-uma-escola-particular-no-ensino-fundamental",
         "Censo Demográfico 2022": "https://agenciadenoticias.ibge.gov.br/agencia-noticias/2012-agencia-de-noticias/noticias/43464",
         "Associação Brasileira de Dislexia": "https://www.bemparana.com.br/noticias/parana/dislexia-e-obstaculo-no-aprendizado-escolar/amp/",
@@ -335,7 +337,7 @@ def documento():
 
     # 1. capa: só apresentação
     S.append(f'''<section class="slide capa">
-  <p class="eyebrow">Plano de negócio · Hackathon LEPV 2026 · Liga de Empreendedorismo da Praia Vermelha</p>
+  <p class="eyebrow">Plano de negócio · versão 2 · depois do hackathon LEPV 2026 (finalista)</p>
   <div class="capa-centro">
     {logo_svg()}
     <h1>PRISMA</h1>
@@ -344,7 +346,7 @@ def documento():
   <div class="capa-time">
     {imagem("web/assets/img/carcara.png", "Mascote do time: um carcará pixelado", "carcara")}
     <div><p class="time-nome">Time Carcará 3301</p>
-    <p class="time-info">Instituto Militar de Engenharia (IME) · 31 de outubro de 2026</p></div>
+    <p class="time-info">Instituto Militar de Engenharia (IME) · atualizado em 2 de novembro de 2026</p></div>
   </div>
 </section>''')
 
@@ -375,6 +377,7 @@ def documento():
   <p>Começamos pelas {br(V['escolas_ef_privadas'])} escolas particulares com fundamental ({mi(P['privada'])} de alunos). Nelas, o diretor decide sem licitação, e a lei já obriga a escola a incluir sem cobrar a mais da família. Esse primeiro mercado vale {reais(R['sam'] / 1e6)} milhões por ano.</p></div>
   <div class="bloco"><h3>O modelo</h3>
   <p>A escola assina por tamanho: Essencial (até 200 alunos) {reais(PL['essencial']['anual'])} por ano, Escola (201 a 500) {reais(PL['escola']['anual'])} e Ampliado (501 a 1.000) {reais(PL['ampliado']['anual'])}. Há opção semestral e {M.TESTE_GRATIS_DIAS} dias de teste grátis. Isso dá cerca de R$ 60 por aluno por ano, e o valor volta {br(VAL['retorno'], 1)} vezes em horas de professor.</p>
+  <p>O professor também pode assinar sozinho: plano Grátis (5 materiais por mês) e Professor+ (R$ 24,90 por mês). É a porta de entrada: o professor experimenta, e a escola assina quando vários professores já usam.</p>
   <p>Com {br(R['anos'][-1]['escolas_fim'])} escolas no fim de 2029 ({br(100 * R['som_parte'], 1)}% do mercado), chegamos a {reais(R['anos'][-1]['arr_fim'] / 1e6, 1)} milhões de receita anual recorrente. Buscamos {reais(APORTE)} de investidor-anjo para chegar ao lucro mensal em {mes_ano(e)}.</p></div>
   </div>'''))
 
@@ -463,10 +466,40 @@ def documento():
   <p class="destaque">Para uma família que paga de R$ 500 a R$ 2.000 de mensalidade, o PRISMA custa à escola de R$ 3,75 a R$ 5 por aluno por mês: <b>menos de 1% da mensalidade</b>. Usamos o piso salarial, o valor mais baixo possível. Com o salário real da escola particular, o retorno é maior.</p>
   </div>'''))
 
+
+    PRf = R["professor"]
+    PP = R["planos_professor"]
+    S.append(slide(f'''{cab("4 · Modelo e preço", "Planos para professores: a porta de entrada")}
+  <div class="duas">
+  <div><table class="t"><thead><tr><th>Plano</th><th>Preço</th><th>O que tem</th></tr></thead><tbody>
+    <tr><td><b>Grátis</b></td><td class="num">R$ 0</td><td>{PP['gratis']['materiais']} materiais por mês, {PP['gratis']['turmas']}, todas as versões</td></tr>
+    <tr><td><b>Professor+</b></td><td class="num">{reais(PP['mais']['mensal'], 2)}/mês<span class="sub">ou {reais(PP['mais']['anual'])}/ano</span></td><td>{PP['mais']['materiais']} materiais por mês, turmas {PP['mais']['turmas']}</td></tr>
+    <tr><td><b>Escola</b></td><td class="num">a partir de {reais(PL['essencial']['anual'])}/ano</td><td>todos os professores, painel da coordenação</td></tr>
+  </tbody></table>
+  <p class="nota">O pagamento do Professor+ entra depois do piloto. No piloto, os professores usam um código e têm tudo liberado.</p></div>
+  <div><table class="t compacta"><tbody>
+    <tr><td>Receita média por professor pagante</td><td class="num">{reais(PRf['ticket_mes'], 2)}/mês</td></tr>
+    <tr><td>IA do professor pagante ({M.HIPOTESES['prof_materiais_mes']} materiais por mês)</td><td class="num">{reais(PRf['custo_ia_pagante'], 2)}/mês</td></tr>
+    <tr><td>IA de {M.HIPOTESES['gratis_por_pagante']} professores no Grátis para cada pagante</td><td class="num">{reais(PRf['custo_ia_gratis'], 2)}/mês</td></tr>
+    <tr><td><b>O que sobra por professor pagante</b></td><td class="num"><b>{reais(PRf['margem_mes'], 2)}/mês</b></td></tr>
+    <tr><td>Custo para conquistar um professor</td><td class="num">{reais(M.HIPOTESES['prof_cac'])}</td></tr>
+    <tr><td><b>Esse custo se paga em</b></td><td class="num"><b>{br(PRf['payback_meses'], 1)} meses</b></td></tr>
+  </tbody></table>
+  <p class="destaque">O Grátis cabe no custo porque a IA custa centavos por material. Quem paga a conta grande continua sendo a escola.</p></div>
+  </div>'''))
+    S.append(slide(f'''{cab("4 · Modelo e preço", "Dois caminhos até a escola")}
+  <div class="duas">
+  <div class="bloco"><h3>De cima para baixo</h3>
+  <p>A coordenação conhece o PRISMA (evento, visita, indicação), faz o teste de {M.TESTE_GRATIS_DIAS} dias e assina. É o caminho do plano original, com custo de {reais(M.HIPOTESES['cac'])} por escola.</p></div>
+  <div class="bloco"><h3>De baixo para cima</h3>
+  <p>O professor acha o PRISMA sozinho (rede social, colega, post do hackathon), usa o Grátis e passa para o Professor+. Quando vários professores da mesma escola usam, a coordenação assina. Supomos que {br(100 * M.HIPOTESES['prof_vira_escola'])}% dos professores pagantes, por ano, levam a escola a assinar, sem custo de venda.</p></div>
+  </div>
+  <p class="destaque">No fim de 2029, o cenário base tem {br(R['anos'][-1]['professores_fim'])} professores pagantes ({reais(R['anos'][-1]['receita_prof'])} no ano) e {br(R['anos'][-1]['escolas_fim'])} escolas. A receita dos professores é pequena; o valor deles é abrir a porta da escola. Tudo isso é hipótese até o piloto.</p>'''))
+
     # 17. custos
     S.append(slide(f'''{cab("5 · Quanto custa entregar", "Custo baixo por escola, margem alta")}
   <table class="t compacta"><thead><tr><th>Item</th><th>Valor</th><th>Como calculamos</th></tr></thead><tbody>
-    <tr><td>IA por material adaptado</td><td class="num">{reais(R['ia_material'], 2)}</td><td>Duas páginas, dois níveis de Leitura Fácil, duas imagens descritas e 20% de reenvio, no preço da API Gemini 3.1 Flash-Lite, com dólar a R$ {br(M.HIPOTESES['dolar'], 2)}</td></tr>
+    <tr><td>IA por material adaptado</td><td class="num">{reais(R['ia_material'], 2)}</td><td>2 páginas, 2 níveis de Leitura Fácil, 2 imagens e 20% de reenvio, no Claude Haiku 5.5 (pago, sem treino com o conteúdo). No Gemini pago: {reais(R['ia_material_gemini'], 2)}</td></tr>
     <tr><td>Servidor, IA e suporte por escola ativa</td><td class="num">{reais(M.HIPOTESES['custo_var_escola_mes'])}/mês</td><td>Cobre cerca de 1.000 materiais por mês, muito acima do uso esperado</td></tr>
     <tr><td>Receita média por escola</td><td class="num">{reais(R['ticket_mes'])}/mês</td><td>55% no Essencial, 35% no Escola e 10% no Ampliado, com 40% no semestral</td></tr>
     <tr><td>Impostos e taxas de pagamento</td><td class="num">8% a 13,5%</td><td>Simples Nacional, Anexo III (alíquota efetiva crescente), mais 2% de boleto, PIX e cartão</td></tr>
@@ -479,7 +512,7 @@ def documento():
 
     # 18 e 19. projeção
     S.append(slide(f'''{cab("6 · Projeção de 3 anos (cenário base)", f"Lucro todo mês a partir de {mes_ano(e)}")}
-  <p>Lançamos em fevereiro de 2027, no começo do ano letivo. As vendas se concentram em fevereiro e março e em julho e agosto, quando as escolas planejam o semestre. Metas de novas escolas: {', '.join(br(x) for x in M.NOVAS_POR_ANO)} em 2027, 2028 e 2029. Supomos que 20% das escolas cancelam por ano.</p>
+  <p>Lançamos em fevereiro de 2027, no começo do ano letivo (o plano de professores entra junto). As vendas se concentram em fevereiro e março e em julho e agosto, quando as escolas planejam o semestre. Metas de novas escolas: {', '.join(br(x) for x in M.NOVAS_POR_ANO)} em 2027, 2028 e 2029. Supomos que 20% das escolas cancelam por ano.</p>
   {tabela_anos()}
   <p>A equipe cresce em degraus: 4 fundadores com ajuda de custo nos primeiros meses, 2 contratações em 2028 (vendas e suporte) e 6 em 2029. Por isso os custos sobem em janeiro de cada ano, e a receita alcança depois.</p>'''))
     S.append(slide(f'''{cab("6 · Projeção de 3 anos (cenário base)", "Receita e custos, mês a mês")}
@@ -509,14 +542,15 @@ def documento():
     S.append(slide(f'''{cab("8 · Riscos", "O que pode dar errado e como reduzimos")}
   <table class="t compacta"><thead><tr><th>Risco</th><th>Como reduzimos</th></tr></thead><tbody>
     <tr><td>A escola não ver valor no teste</td><td>{M.TESTE_GRATIS_DIAS} dias de teste com implantação acompanhada e um relatório de horas economizadas no fim do teste.</td></tr>
-    <tr><td>A IA errar</td><td>Nada chega ao aluno sem o professor aprovar. Regras automáticas conferem o texto da IA (frases curtas, sem abreviações) e devolvem para correção.</td></tr>
-    <tr><td>O preço da IA subir ou o fornecedor mudar</td><td>Trocar de fornecedor é mudar uma função no código. O custo atual por material é cerca de {reais(R['ia_material'], 2)}: uma alta de 10 vezes ainda caberia no preço.</td></tr>
+    <tr><td>A IA errar</td><td>Nada chega ao aluno sem o professor aprovar. Regras automáticas conferem o texto da IA (frases curtas, sem abreviações, conceitos-chave que não podem sumir) e devolvem para correção.</td></tr>
+    <tr><td>O preço da IA subir ou o fornecedor mudar</td><td>O PRISMA já troca de IA numa página (Gemini, Groq, Cerebras, OpenRouter e outras) e compara as IAs com os critérios do Manual. O custo atual por material é cerca de {reais(R['ia_material'], 2)}: uma alta de 10 vezes ainda caberia no preço.</td></tr>
     <tr><td>Dados de crianças (LGPD)</td><td>Só registramos necessidades de aprendizagem, nunca diagnóstico. Alunos entram com apelido e figurinhas. No plano pago da IA, os dados não treinam o modelo.</td></tr>
     <tr><td>Vendas sazonais</td><td>Vendas concentradas no início de cada semestre, plano semestral para quem quer testar e caixa para os meses de baixa.</td></tr>
     <tr><td>Um concorrente grande copiar</td><td>Nosso diferencial é o Manual: 51 critérios com evidências, que viram regras no código. Some-se o foco no tempo do professor e o preço de entrada baixo.</td></tr>
   </tbody></table>'''))
     S.append(slide(f'''{cab("9 · Próximos passos", "O que fazemos com o investimento")}
   <ol class="lista grande passos">
+    <li><b>Piloto com professores</b> em novembro e dezembro de 2026: tempo economizado, fidelidade do texto, versões que os alunos usam e qual IA adotar.</li>
     <li><b>Piloto gratuito em 3 escolas particulares</b> no 1º semestre de 2027, medindo as horas economizadas.</li>
     <li><b>Validar com professores e com o AEE</b> os parâmetros do Manual marcados como "a testar".</li>
     <li><b>Rodada anjo de {reais(APORTE)}</b> para contratar vendas e suporte em 2028.</li>
@@ -532,7 +566,8 @@ def documento():
     <li>{M.HIPOTESES['professores_por_200']} professores por escola de 200 alunos.</li>
     <li>{br(M.HIPOTESES['horas_por_professor'])} horas por semana de adaptação manual por professor.</li>
     <li>20% das escolas cancelam por ano.</li>
-    <li>Custo de {reais(M.HIPOTESES['cac'])} para conquistar uma escola.</li>
+    <li>Custo de {reais(M.HIPOTESES['cac'])} para conquistar uma escola e de {reais(M.HIPOTESES['prof_cac'])} para um professor.</li>
+    <li>{br(100 * M.HIPOTESES['prof_churn_mes'])}% dos professores pagantes cancelam por mês; {M.HIPOTESES['gratis_por_pagante']} no Grátis para cada pagante; {br(100 * M.HIPOTESES['prof_vira_escola'])}% levam a escola a assinar por ano.</li>
     <li>Dólar a R$ {br(M.HIPOTESES['dolar'], 2)}. Alíquota efetiva do Simples Nacional de 6% a 11,5%.</li>
   </ul>'''))
 

@@ -1,33 +1,43 @@
-# Site público fixo (Vercel)
+# Colocar o PRISMA no ar
 
-## Vercel (o mais rápido: uns 5 minutos)
+Há dois jeitos, com o mesmo código:
 
-O repositório já tem `app.py`, `requirements.txt` e `vercel.json` na raiz.
+| Onde | Para quê | Como a IA é escolhida |
+|---|---|---|
+| **PC do time** (`publicar.bat`) | desenvolver, apresentar, comparar IAs | página **Administração** (grava em `backend/.env`) |
+| **Nuvem (Vercel)** | link fixo para professores do piloto e para quem quiser experimentar | variáveis de ambiente do projeto |
 
-1. Em **vercel.com**, entre com o GitHub › **Add New… › Project** › importe `hackathon-lep-carcara`.
-2. Deixe tudo como a Vercel sugerir (ela reconhece o FastAPI sozinha). Em **Environment Variables**, crie
-   `GEMINI_API_KEY` (de preferência uma chave de outra conta do Google, para não dividir o limite com o PC).
-3. **Deploy**. O link fixo é o `…vercel.app` que aparece no fim. Coloque no `README.md` e no portal.
-3b. **Obrigatório para o login funcionar:** no projeto, aba **Storage › Create Database › Neon (Postgres)** › plano grátis ›
-   **Connect** a este projeto. A Vercel cria sozinha a variável `DATABASE_URL`. Depois, **Deployments › Redeploy**.
-   Sem isso, cada pedido pode cair numa cópia diferente do servidor e a pessoa entra no painel e volta para a tela
-   de entrada. Com o Postgres, todas as cópias guardam e leem as mesmas contas e materiais (`backend/adaptador/estado_nuvem.py`).
-4. Abra o link › **Entrar** › **Experimentar sem cadastro**.
+Professores do piloto usam **sempre o link da nuvem**, nunca o zip.
 
-Como a Vercel funciona e o que muda lá:
-- Não há disco fixo: sem o Postgres do passo 3b, contas e materiais ficam numa pasta temporária que **zera**.
-  No primeiro clique em "Experimentar sem cadastro", o PRISMA recria as contas e publica os 2 PDFs de teste
-  (em segundos, sem IA): Padrão, Letras grandes, Ouvir e o desenho com símbolos.
-- Áudio e vídeo de teste: entre como Professora e envie `materiais-teste/3-audio-aula.wav` e `4-video-aula.mp4`
-  (a IA transcreve na hora). A Vercel aceita envios de **até 4,5 MB**; arquivos maiores, só no PC.
-- Cada pedido pode durar até 5 minutos (`maxDuration` no `vercel.json`): suficiente para a IA com as novas tentativas.
-- Cada `git push` na `main` atualiza a Vercel sozinho.
-- O projeto que vale é o **`hackathon-lep-carcara-backend`**, com Root Directory vazio (a raiz do repositório).
-  O `hackathon-lep-carcara` tinha Root Directory = `backend` e falhava em todo push (lá não há `app.py`, o
-  `requirements.txt` traz o faster-whisper e o site `web/` fica de fora). Ele foi desconectado do Git em 31/10.
+## Vercel, passo a passo (uns 10 minutos)
 
-## Outro serviço com Docker
+1. Em **vercel.com**, entre com o GitHub › **Add New… › Project** › importe **`prisma`**.
+   **Root Directory: deixe vazio** (a raiz do repositório). A Vercel reconhece o FastAPI pelo `app.py`.
+2. **Storage › Create Database › Neon (Postgres)** › plano grátis › **Connect** ao projeto.
+   A Vercel cria a variável `DATABASE_URL`. Sem ela, o login volta para a tela de Entrar (cada pedido cai numa cópia
+   diferente do servidor; com o Postgres, todas enxergam as mesmas contas e materiais).
+3. **Settings › Environment Variables**, crie:
 
-O `Dockerfile` da raiz roda o PRISMA em qualquer serviço que aceite Docker (servidor único, com disco):
-variável `GEMINI_API_KEY`, volume em `/data` e a porta na variável `PORT`. Lá os 4 materiais de teste são
-publicados sozinhos ao ligar, com a IA, inclusive áudio e vídeo.
+   | Variável | Valor | Para quê |
+   |---|---|---|
+   | `PRISMA_IA` | `groq` (ou `gemini`, `cerebras`...) | a IA do texto |
+   | `GROQ_API_KEY` | a chave | a chave da IA escolhida (o nome muda com a IA: veja `docs/ia/trocar-de-ia.md`) |
+   | `PRISMA_IA_IMAGEM` | opcional, ex.: `gemini` | outra IA só para imagens |
+   | `GEMINI_API_KEY` | opcional | se usar o Gemini em alguma tarefa |
+   | `PRISMA_ADMIN_SENHA` | uma senha longa, só do time | abre a página Administração pelo link (zerar, códigos de piloto, planilha) |
+
+   Use **chaves de outra conta** que não a do PC, para não dividir a cota gratuita.
+4. **Deploy**. O link fixo é o `…vercel.app` do fim. Cada `git push` na `main` atualiza sozinho.
+5. Abra `…vercel.app/admin.html`, digite a `PRISMA_ADMIN_SENHA` e:
+   - clique em **Testar agora** (a IA responde?);
+   - crie os **códigos do piloto** (um por professor);
+   - se testou antes, use **Começar do zero** para entregar o site limpo.
+
+O que muda na Vercel:
+- envios de **até 4,5 MB** (vídeos maiores só no PC); cada pedido pode durar até 5 minutos;
+- a escolha de IA da página Administração não grava lá: mude as variáveis e faça **Redeploy**;
+- "Experimentar sem cadastro" cria as contas de demonstração e publica os 2 PDFs de teste no primeiro clique.
+
+## Docker (qualquer serviço com disco fixo)
+
+`Dockerfile` na raiz: volume em `/data`, porta na variável `PORT`, as mesmas variáveis de IA da tabela acima.

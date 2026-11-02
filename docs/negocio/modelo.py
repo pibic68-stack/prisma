@@ -1,6 +1,6 @@
 """Modelo do plano de negócio do PRISMA: público, mercado, preço e finanças (36 meses).
 
-Uso:  python pitch/plano-negocio/modelo.py        (imprime o resumo)
+Uso:  python docs/negocio/modelo.py        (imprime o resumo)
 Todo número de entrada está em DADOS (com fonte) ou em HIPOTESES (decisão do time, a validar).
 Mudou uma hipótese? Rode de novo: o PDF (gerar_pdf.py) lê tudo daqui.
 """
@@ -30,6 +30,9 @@ DADOS = {
     "mensalidade_ef": ((500, 2_000), "Melhor Escola (2026): faixa típica do fundamental"),
     "gemini_entrada_usd_m": (0.25, "Google, preços da API Gemini 3.1 Flash-Lite (por milhão de tokens)"),
     "gemini_saida_usd_m": (1.50, "Google, preços da API Gemini 3.1 Flash-Lite (por milhão de tokens)"),
+    "claude_haiku_entrada_usd_m": (0.10, "Anthropic, preços da API Claude Haiku 5.5, pedidos até 100 mil tokens (nov/2026)"),
+    "claude_haiku_saida_usd_m": (0.50, "Anthropic, preços da API Claude Haiku 5.5, pedidos até 100 mil tokens (nov/2026)"),
+    "professores_eb": (2_400_000, "INEP, Censo Escolar: cerca de 2,4 milhões de docentes na educação básica"),
 }
 V = {k: v[0] for k, v in DADOS.items()}
 
@@ -47,7 +50,23 @@ HIPOTESES = {
     "cac": 6_000,                  # custo para conquistar uma escola: comissão, eventos, visita, demonstração e acompanhamento do teste
     "custo_var_escola_mes": 80,    # IA, armazenamento e suporte por escola ativa
     "taxa_pagamento": 0.02,        # boleto, PIX e cartão
+    # IA paga e sem treino com o conteúdo (obrigatório com aluno real): Claude Haiku como referência de custo
+    "ia_referencia": "claude_haiku",
+    # ---- professores (02/11): porta de entrada antes da escola assinar ----
+    "prof_parte_anual": 0.35,      # professores pagantes que escolhem o anual
+    "prof_churn_mes": 0.06,        # professor individual cancela mais que escola
+    "prof_cac": 35,                # conteúdo, redes sociais, indicação de colegas: barato, mas não zero
+    "prof_materiais_mes": 25,      # materiais por mês de um professor pagante (limite do plano: 40)
+    "gratis_por_pagante": 6,       # professores no plano Grátis para cada pagante (conversão de cerca de 14%)
+    "gratis_materiais_mes": 3,     # o Grátis permite 5; a média usa menos
+    "prof_vira_escola": 0.04,      # a cada ano, parte dos professores pagantes leva a escola a assinar
 }
+
+PLANOS_PROFESSOR = {
+    "gratis": {"nome": "Grátis", "mensal": 0, "anual": 0, "materiais": 5, "turmas": "1 turma"},
+    "mais": {"nome": "Professor+", "mensal": 24.90, "anual": 249, "materiais": 40, "turmas": "sem limite"},
+}
+NOVOS_PROFESSORES_POR_ANO = [150, 600, 1_500]     # pagantes novos (o Grátis é 6 vezes isso)
 
 PLANOS = {  # preço anual com âncora de R$ 60 por aluno por ano (na faixa central de cada plano)
     "essencial": {"nome": "Essencial", "faixa": "até 200 alunos", "ref": 150, "anual": 9_000},
@@ -106,11 +125,26 @@ def ticket_medio_anual() -> float:
     return base * (1 + HIPOTESES["parte_semestral"] * HIPOTESES["acrescimo_semestral"])
 
 
-def custo_ia_por_material() -> float:
-    """Material de 2 páginas: Leitura Fácil I e II, duas imagens descritas e 20% de reenvio."""
+def custo_ia_por_material(ia: str | None = None) -> float:
+    """Material de 2 páginas: Leitura Fácil I e II, conceitos-chave, duas imagens descritas e 20% de reenvio."""
+    ia = ia or HIPOTESES["ia_referencia"]
     entrada, saida = 8_000 * 1.2, 5_500 * 1.2
-    usd = entrada / 1e6 * V["gemini_entrada_usd_m"] + saida / 1e6 * V["gemini_saida_usd_m"]
+    usd = entrada / 1e6 * V[f"{ia}_entrada_usd_m"] + saida / 1e6 * V[f"{ia}_saida_usd_m"]
     return usd * HIPOTESES["dolar"]
+
+
+def professor() -> dict:
+    """Plano Professor+: quanto entra e quanto custa por professor pagante, por mês."""
+    p = PLANOS_PROFESSOR["mais"]
+    ticket = (1 - HIPOTESES["prof_parte_anual"]) * p["mensal"] + HIPOTESES["prof_parte_anual"] * p["anual"] / 12
+    ia = custo_ia_por_material()
+    custo_pagante = HIPOTESES["prof_materiais_mes"] * ia
+    custo_gratis = HIPOTESES["gratis_por_pagante"] * HIPOTESES["gratis_materiais_mes"] * ia
+    margem = ticket * (1 - IMPOSTO[1] - HIPOTESES["taxa_pagamento"]) - custo_pagante - custo_gratis
+    return {"ticket_mes": ticket, "custo_ia_pagante": custo_pagante, "custo_ia_gratis": custo_gratis,
+            "margem_mes": margem, "payback_meses": HIPOTESES["prof_cac"] / margem,
+            "vida_meses": 1 / HIPOTESES["prof_churn_mes"], "ltv": margem / HIPOTESES["prof_churn_mes"],
+            "ltv_cac": margem / HIPOTESES["prof_churn_mes"] / HIPOTESES["prof_cac"]}
 
 
 def valor_para_escola() -> dict:
@@ -133,28 +167,41 @@ CENARIOS = {  # multiplicadores sobre a base: novas escolas, cancelamento e cust
 def projecao(cenario: str = "base") -> list[dict]:
     c = CENARIOS[cenario]
     ticket_mes = ticket_medio_anual() / 12
+    pr = professor()
     ativas, caixa, linhas = 0.0, 0.0, []
+    profs = 0.0
     for m in range(MESES):
         ano, mes = divmod(m, 12)
+        novos_prof = NOVOS_PROFESSORES_POR_ANO[ano] * c["novas"] / 12
+        profs = profs + novos_prof - profs * HIPOTESES["prof_churn_mes"] * c["churn"]
+        # professores pagantes que levam a escola a assinar (vira venda de escola sem custo de conquista)
+        indicadas = profs * HIPOTESES["prof_vira_escola"] / 12
         novas = NOVAS_POR_ANO[ano] * c["novas"] * SAZONAL[mes] / sum(SAZONAL)
         saidas = ativas * HIPOTESES["churn_mes"] * c["churn"]
-        ativas = ativas + novas - saidas
-        receita = ativas * ticket_mes
+        ativas = ativas + novas + indicadas - saidas
+        receita_prof = profs * pr["ticket_mes"]
+        receita_escolas = ativas * ticket_mes
+        receita = receita_escolas + receita_prof
         fixos = dict(CUSTOS_FIXOS[ano])
         fixos["equipe"] = EQUIPE_ANO1[mes] if ano == 0 else fixos["equipe"]
+        custo_prof = (profs * (pr["custo_ia_pagante"] + pr["custo_ia_gratis"])
+                      + novos_prof * HIPOTESES["prof_cac"] * c["cac"])
         variaveis = (receita * (IMPOSTO[ano] + HIPOTESES["taxa_pagamento"])
-                     + ativas * HIPOTESES["custo_var_escola_mes"] + novas * HIPOTESES["cac"] * c["cac"])
+                     + ativas * HIPOTESES["custo_var_escola_mes"] + novas * HIPOTESES["cac"] * c["cac"] + custo_prof)
         custo = sum(fixos.values()) + variaveis
         resultado = receita - custo
         caixa += resultado
         detalhe = {
             "Equipe": fixos["equipe"],
-            "Conquista de escolas": novas * HIPOTESES["cac"] * c["cac"] + fixos["marketing"],
+            "Conquista de escolas e professores": novas * HIPOTESES["cac"] * c["cac"] + fixos["marketing"]
+                                                  + novos_prof * HIPOTESES["prof_cac"] * c["cac"],
             "Impostos e taxas": receita * (IMPOSTO[ano] + HIPOTESES["taxa_pagamento"]),
-            "Servidores, IA e suporte": fixos["infra"] + ativas * HIPOTESES["custo_var_escola_mes"],
+            "Servidores, IA e suporte": fixos["infra"] + ativas * HIPOTESES["custo_var_escola_mes"]
+                                        + profs * (pr["custo_ia_pagante"] + pr["custo_ia_gratis"]),
             "Administração e jurídico": fixos["admin"],
         }
         linhas.append({"m": m + 1, "ano": INICIO_ANO + ano, "mes": mes + 1, "novas": novas, "ativas": ativas,
+                       "professores": profs, "receita_prof": receita_prof, "receita_escolas": receita_escolas,
                        "receita": receita, "custo": custo, "fixos": sum(fixos.values()), "variaveis": variaveis,
                        "resultado": resultado, "caixa": caixa, "detalhe": detalhe})
     return linhas
@@ -176,13 +223,15 @@ def resumo() -> dict:
     for a in range(3):
         bloco = lin[a * 12:(a + 1) * 12]
         anos.append({"ano": INICIO_ANO + a, "receita": sum(l["receita"] for l in bloco), "custo": sum(l["custo"] for l in bloco),
+                     "receita_prof": sum(l["receita_prof"] for l in bloco), "professores_fim": bloco[-1]["professores"],
                      "resultado": sum(l["resultado"] for l in bloco), "escolas_fim": bloco[-1]["ativas"],
                      "arr_fim": bloco[-1]["receita"] * 12})
     return {
         "publico": p, "planos": planos(), "ticket_anual": ticket, "ticket_mes": ticket / 12,
         "margem_contrib_mes": mes_cm, "payback_meses": HIPOTESES["cac"] / mes_cm,
         "ltv_36": mes_cm * 36, "ltv_cac": mes_cm * 36 / HIPOTESES["cac"],
-        "ia_material": custo_ia_por_material(), "valor": valor_para_escola(),
+        "ia_material": custo_ia_por_material(), "ia_material_gemini": custo_ia_por_material("gemini"),
+        "valor": valor_para_escola(), "professor": professor(), "planos_professor": PLANOS_PROFESSOR,
         "tam": p["ef"] * 60, "sam": p["privada"] * 60,
         "som_escolas": anos[-1]["escolas_fim"], "som_parte": anos[-1]["escolas_fim"] / V["escolas_ef_privadas"],
         "anos": anos, "equilibrio": equilibrio, "investimento": -min(l["caixa"] for l in lin),
@@ -210,12 +259,14 @@ if __name__ == "__main__":
         print(f"  {x['nome']:9s} {x['faixa']:18s} anual R$ {br(x['anual'])} | semestre R$ {br(x['semestre'])} | mês equiv. R$ {br(x['mes_equivalente'])} | R$ {br(x['por_aluno_ano_ref'])}/aluno/ano em {x['ref']} alunos")
     print(f"TICKET médio anual R$ {br(r['ticket_anual'])} | mensal R$ {br(r['ticket_mes'])}")
     print(f"UNIDADE margem/mês R$ {br(r['margem_contrib_mes'])} | CAC R$ {br(HIPOTESES['cac'])} | payback {br(r['payback_meses'],1)} meses | LTV 36m R$ {br(r['ltv_36'])} | LTV/CAC {br(r['ltv_cac'],1)}")
-    print(f"IA por material R$ {br(r['ia_material'],2)}")
+    print(f"IA por material R$ {br(r['ia_material'],3)} (Claude Haiku) | R$ {br(r['ia_material_gemini'],3)} (Gemini pago)")
+    pr = r["professor"]
+    print(f"PROFESSOR+ ticket R$ {br(pr['ticket_mes'],2)}/mês | IA R$ {br(pr['custo_ia_pagante'],2)} + grátis R$ {br(pr['custo_ia_gratis'],2)} | margem R$ {br(pr['margem_mes'],2)} | payback {br(pr['payback_meses'],1)} meses | LTV/CAC {br(pr['ltv_cac'],1)}")
     v = r["valor"]
     print(f"VALOR escola Essencial: {br(v['horas_mes'])} h/mês × R$ {br(v['hora'],2)} = R$ {br(v['economia_mes'])} contra R$ {br(v['preco_mes'])} → {br(v['retorno'],1)}x")
     print(f"MERCADO TAM R$ {br(r['tam']/1e6,1)} mi/ano | SAM (privadas) R$ {br(r['sam']/1e6,1)} mi/ano | fim do ano 3: {br(r['som_escolas'])} escolas = {br(100*r['som_parte'],2)}% das privadas com fundamental")
     for a in r["anos"]:
-        print(f"  {a['ano']}: receita R$ {br(a['receita'])} | custo R$ {br(a['custo'])} | resultado R$ {br(a['resultado'])} | escolas no fim {br(a['escolas_fim'])} | receita anual recorrente R$ {br(a['arr_fim'])}")
+        print(f"  {a['ano']}: professores pagantes {br(a['professores_fim'])} (receita R$ {br(a['receita_prof'])}) | receita R$ {br(a['receita'])} | custo R$ {br(a['custo'])} | resultado R$ {br(a['resultado'])} | escolas no fim {br(a['escolas_fim'])} | receita anual recorrente R$ {br(a['arr_fim'])}")
     e = r["equilibrio"]
     print(f"EQUILÍBRIO: mês {e['m']} ({e['mes']:02d}/{e['ano']}) com {br(e['ativas'])} escolas" if e else "EQUILÍBRIO: não atinge em 36 meses")
     print(f"INVESTIMENTO necessário (pior caixa acumulado): R$ {br(r['investimento'])} em {r['pior_mes']['mes']:02d}/{r['pior_mes']['ano']}")
