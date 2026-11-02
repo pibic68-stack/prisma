@@ -115,6 +115,19 @@
       "para": "Toda a turma. É a versão que abre primeiro."
     },
     {
+      "id": "combinada",
+      "nome": "Do meu jeito",
+      "rotulo_aluno": "Do meu jeito",
+      "aplica": [
+        "P1",
+        "P2",
+        "P3",
+        "P5",
+        "P6"
+      ],
+      "para": "Toda a turma. Junta numa página só o texto mais direto, ouvir, um pedaço por vez, mais espaço, letra grande, contraste, símbolos nas cores e Libras (VLibras). Cada aluno liga o que ajuda."
+    },
+    {
       "id": "ampliada",
       "nome": "Ampliada e alto contraste",
       "rotulo_aluno": "Letras grandes",

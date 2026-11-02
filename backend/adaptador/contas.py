@@ -40,6 +40,12 @@ NECESSIDADES = {
     "daltonismo": "Cor sempre com símbolo",
     "instrucoes_em_etapas": "Instruções em etapas",
     "leitura_facil": "Texto mais direto",
+    # 02/11: expansão (sempre barreira ou apoio, nunca diagnóstico)
+    "um_pedaco_por_vez": "Um pedaço por vez",
+    "mais_espaco": "Mais espaço entre linhas e letras",
+    "libras": "Apoio em Libras",
+    "braille": "Material em braille (para o CAP ou o AEE)",
+    "desafio": "Desafios para ir além",
 }
 PREFERENCIAS = {"audio": "Ouvir o material"}
 
@@ -228,7 +234,7 @@ PLANOS_PROFESSOR = {
     "gratis": {"nome": "Grátis", "mensal": 0, "anual": 0, "materiais_por_mes": 5, "turmas": 1,
                "resumo": "5 materiais por mês, 1 turma, todas as versões"},
     "mais": {"nome": "Professor+", "mensal": 24.90, "anual": 249, "materiais_por_mes": 40, "turmas": None,
-             "resumo": "40 materiais por mês, turmas sem limite, braille e Libras"},
+             "resumo": "40 materiais por mês, turmas sem limite, todas as versões"},
     "piloto": {"nome": "Piloto", "mensal": 0, "anual": 0, "materiais_por_mes": None, "turmas": None,
                "resumo": "tudo liberado durante o piloto, sem custo"},
 }

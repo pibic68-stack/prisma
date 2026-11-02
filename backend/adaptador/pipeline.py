@@ -18,14 +18,31 @@ PEDE_VERSAO = {
     "baixa_visao": "ampliada", "fonte_ampliada": "ampliada",
     "leitura_facil": "lf2", "alfabetizacao": "lf2",
     "audio": "audio",
+    "braille": "braille",
 }
 PRECISA_IA = {"lf1", "lf2"}
 ROTULO_VERSAO = {"lf1": "Leitura Fácil I", "lf2": "Leitura Fácil II"}
-NOME_VERSAO = {**ROTULO_VERSAO, "universal": "Padrão", "ampliada": "Ampliada", "audio": "Ouvir"}
+NOME_VERSAO = {**ROTULO_VERSAO, "universal": "Padrão", "ampliada": "Ampliada", "audio": "Ouvir",
+               "combinada": "Do meu jeito", "braille": "Braille"}
+# Que ajuste da página "Do meu jeito" cada necessidade liga na primeira vez (o aluno muda quando quiser).
+AJUSTE_DA_NECESSIDADE = {
+    "baixa_visao": ["grande", "contraste"], "daltonismo": ["simbolos"], "leitura_facil": ["direto"],
+    "audio": ["ouvir"], "instrucoes_em_etapas": ["passos"], "um_pedaco_por_vez": ["passos"],
+    "mais_espaco": ["espaco"], "libras": ["libras"],
+}
+
+
+def ajustes_do_perfil(perfil: dict | None) -> list[str]:
+    saida: list[str] = []
+    for item in (perfil or {}).get("necessidades", []) + (perfil or {}).get("preferencias", []):
+        for a in AJUSTE_DA_NECESSIDADE.get(item, []):
+            if a not in saida:
+                saida.append(a)
+    return saida
 
 
 def versoes_do_perfil(perfil: dict | None) -> list[str]:
-    pedidas = ["universal"]
+    pedidas = ["universal", "combinada"]
     if perfil:
         for item in perfil.get("necessidades", []) + perfil.get("preferencias", []):
             v = PEDE_VERSAO.get(item)
@@ -48,7 +65,11 @@ def preparar(caminho: Path, manual: dict, ia=None, modelo_audio: str = "small",
              descricoes: dict | None = None, perfil: dict | None = None) -> tuple[Documento, Path]:
     """Lê o arquivo (usando o cache se já foi lido) e aplica as regras comuns a todos."""
     # "leitor-v2": leitor de PDF com matemática e cor (31/10). Mudou o leitor, o cache antigo não serve mais.
-    chave = cache.arquivo(caminho, extras=modelo_audio + "|leitor-v3")
+    # a leitura de áudio, vídeo e PDF escaneado depende da IA: cada IA tem a sua leitura guardada
+    quem = ""
+    if ia is not None:
+        quem = ia_mod._quem(ia, "audio" if caminho.suffix.lower() in leitores.EXT_MIDIA else "imagem")
+    chave = cache.arquivo(caminho, extras=modelo_audio + "|leitor-v4|" + quem)
     pasta = cache.pasta_de(chave)
     guardado = cache.ler(chave, "documento")
     if guardado:
@@ -147,7 +168,10 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
         progresso.etapa("Listando os conceitos-chave que não podem sumir")
         lista_conceitos, origem_conceitos = conceitos_mod.escolher(doc, (perfil or {}).get("conceitos"), ia)
 
+    docs_diretos: dict[str, Documento] = {}
     for v in versoes_do_perfil(perfil):
+        if v in ("combinada", "braille"):
+            continue                                   # saem no fim, juntando as outras
         progresso.etapa(f"Gerando a versão {NOME_VERSAO.get(v, v)}")
         if v in PRECISA_IA:
             if not ia:
@@ -167,6 +191,7 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
                 continue
             extra_aplicados += versao_doc.aplicados[len(doc.aplicados):]
             extra_pendencias += versao_doc.pendencias[len(doc.pendencias):]
+            docs_diretos[v] = versao_doc
             html = renderizador.para_html(versao_doc, "padrao", manual, pasta_trabalho, pasta, versao=v)
         elif v == "audio":
             html = renderizador.para_html(doc, "padrao", manual, pasta_trabalho, pasta, audio=True, versao=v)
@@ -176,6 +201,39 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
                                           manual, pasta_trabalho, pasta, versao=v)
         (pasta / f"{v}.html").write_text(html, encoding="utf-8")
         versoes[v] = {"status": "gerada", "arquivo": f"{v}.html"}
+
+    # Desafios para ir além (altas habilidades): "diferencie, não acrescente"
+    desafios: list[dict] = []
+    if ia and "desafio" in (perfil or {}).get("necessidades", []):
+        progresso.etapa("Propondo desafios para ir além")
+        try:
+            texto = "\n".join(b.texto if b.tipo in ("titulo", "paragrafo") else " ".join(b.itens)
+                              for b in doc.blocos if b.tipo in ("titulo", "paragrafo", "lista", "etapas"))
+            desafios = ia_mod.desafios(ia, texto)
+        except ia_mod.ErroIA as erro:
+            extra_pendencias.append(f"Desafios para ir além: a IA não respondeu ({erro}). Gere de novo mais tarde.")
+        if desafios:
+            extra_pendencias.append(f"Desafios para ir além: a IA propôs {len(desafios)}. Leia antes de aprovar.")
+
+    # Do meu jeito: junta tudo numa página, e cada aluno liga o que ajuda
+    progresso.etapa("Gerando a versão Do meu jeito")
+    direto = docs_diretos.get("lf2") or docs_diretos.get("lf1")
+    extras = _extras_html((perfil or {}).get("sinais") or {}, desafios)
+    html = renderizador.para_html_combinado(doc, direto, manual, pasta_trabalho, pasta, extras)
+    (pasta / "combinada.html").write_text(html, encoding="utf-8")
+    versoes = {"universal": versoes.pop("universal"), "combinada": {"status": "gerada", "arquivo": "combinada.html"}, **versoes}
+    extra_aplicados.append("P5: versão Do meu jeito criada (texto direto, ouvir, um pedaço por vez, mais espaço, "
+                           "letra grande, contraste e Libras numa página só; cada aluno liga o que ajuda).")
+
+    # Braille: arquivo para o Braille Fácil + prévia
+    if "braille" in versoes_do_perfil(perfil):
+        from . import braille
+        progresso.etapa("Preparando o arquivo para o Braille Fácil")
+        (pasta / "braille.txt").write_bytes(braille.para_braille_facil(doc).encode("cp1252", errors="replace"))
+        (pasta / "braille.html").write_text(braille.pagina_previa(doc, "braille.txt"), encoding="utf-8")
+        versoes["braille"] = {"status": "gerada", "arquivo": "braille.html"}
+        extra_pendencias.append("Braille: o arquivo está pronto para o Braille Fácil. A transcrição final e a "
+                                "impressão são do CAP ou do AEE; confira as anotações de fórmulas e imagens.")
 
     aplicados = doc.aplicados + extra_aplicados
     pendencias = doc.pendencias + extra_pendencias
@@ -191,6 +249,8 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
         "versoes": versoes,
         "imagens": [{"arquivo": b.arquivo, "alt": b.alt or "", "origem": _origem_imagem(b)}
                     for b in doc.blocos if b.tipo == "imagem"],
+        "ajustes": ajustes_do_perfil(perfil),
+        "desafios": desafios,
         "conceitos": {"lista": lista_conceitos, "origem": origem_conceitos,
                       "conferencia": [{"termo": k, "versoes": vs} for k, vs in conferencia.items()]},
         "transformacoes_aplicadas": aplicados,
@@ -201,3 +261,19 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
     )
     revisao["pasta"] = str(pasta)
     return revisao
+
+
+def _extras_html(sinais: dict, desafios: list[dict]) -> str:
+    """Quadros que entram no fim da página Do meu jeito: sinais em Libras (links do professor) e desafios."""
+    import html as h
+    partes = []
+    links = [(t, u) for t, u in sinais.items() if isinstance(u, str) and u.startswith(("https://", "http://"))]
+    if links:
+        partes.append('<aside class="quadro" aria-labelledby="t-sinais"><h2 id="t-sinais">Sinais em Libras</h2><ul>'
+                      + "".join(f'<li><a href="{h.escape(u)}" target="_blank" rel="noopener">{h.escape(t)}</a></li>'
+                                for t, u in links) + "</ul></aside>")
+    if desafios:
+        partes.append('<aside class="quadro desafios" aria-labelledby="t-desafios"><h2 id="t-desafios">Para ir além</h2>'
+                      + "".join(f"<h3>{h.escape(d['titulo'])}</h3><p>{h.escape(d['proposta'])}</p>" for d in desafios)
+                      + "</aside>")
+    return "\n".join(partes)

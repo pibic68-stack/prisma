@@ -429,8 +429,12 @@ class TestPipelineComIA(IsolaCache):
         self.assertIn("evaporação", r["conceitos"]["lista"])
         self.assertTrue(all(all(c["versoes"].values()) for c in r["conceitos"]["conferencia"]), r["conceitos"])
         self.assertEqual({k: v["status"] for k, v in r["versoes"].items()},
-                         {"universal": "gerada", "lf2": "gerada", "audio": "gerada"})
+                         {"universal": "gerada", "combinada": "gerada", "lf2": "gerada", "audio": "gerada"})
         html = (Path(r["pasta"]) / "lf2.html").read_text(encoding="utf-8")
+        junta = (Path(r["pasta"]) / "combinada.html").read_text(encoding="utf-8")
+        self.assertIn('id="v-direto"', junta)                  # Do meu jeito traz o texto mais direto junto
+        self.assertIn("Frase curta 0.", junta)
+        self.assertEqual(r["ajustes"], ["direto", "ouvir"])
         self.assertIn("Frase curta 0.", html)
         self.assertTrue(any("Leitura Fácil II" in p for p in r["pendencias_para_o_professor"]))
 

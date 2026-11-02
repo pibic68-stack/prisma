@@ -679,6 +679,12 @@ def painel_escola(request: Request) -> dict:
 
 # ---------- biblioteca (aluno e família) ----------
 
+def _hash_ajustes(u: dict) -> str:
+    """"Do meu jeito" já abre com os ajustes que o perfil do aluno sugere (ele muda quando quiser)."""
+    a = pipeline.ajustes_do_perfil({"necessidades": u.get("necessidades", []), "preferencias": u.get("preferencias", [])})
+    return "#ajustes=" + ",".join(a) if a else ""
+
+
 def _recomendadas(u: dict) -> set[str]:
     return set(pipeline.versoes_do_perfil({"necessidades": u.get("necessidades", []),
                                            "preferencias": u.get("preferencias", [])})) - {"universal"}
@@ -705,9 +711,9 @@ def biblioteca(request: Request) -> list[dict]:
             "id": id_, "material": item["material"], "titulo": item["titulo"], "publicado": estado.get("publicado"),
             "oculto": id_ in ocultos,
             **({"avaliacao": avaliacoes.get(id_)} if u["perfil"] == "aluno" else {}),
-            "versoes": {n: {"url": f"/api/biblioteca/{id_}/{v['arquivo']}", "rotulo": v["rotulo"],
-                            "recomendada": n in recomendadas}
-                        for n, v in item["versoes"].items() if v["status"] == "gerada"},
+            "versoes": {n: {"url": f"/api/biblioteca/{id_}/{v['arquivo']}" + (_hash_ajustes(u) if n == "combinada" else ""),
+                            "rotulo": v["rotulo"], "recomendada": n in recomendadas or (n == "combinada" and bool(_hash_ajustes(u)))}
+                        for n, v in item["versoes"].items() if v["status"] == "gerada" and n != "braille"},
         })
     return sorted(saida, key=lambda i: i.get("publicado") or "", reverse=True)
 

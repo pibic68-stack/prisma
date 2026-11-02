@@ -32,6 +32,8 @@ def ler(caminho: Path, pasta_trabalho: Path, modelo_audio: str = "small", ia=Non
         doc = _ler_texto(caminho)
     elif ext in EXT_PDF:
         doc = _ler_pdf(caminho, pasta_trabalho)
+        if ia is not None and any("escaneada" in p for p in doc.pendencias):
+            doc = _ler_escaneado(doc, pasta_trabalho, ia)
     elif ext in EXT_PPT:
         doc = _ler_pptx(caminho, pasta_trabalho)
     elif ext in EXT_MIDIA:
@@ -251,6 +253,34 @@ def _ler_pdf(caminho: Path, pasta_trabalho: Path) -> Documento:
             doc.pendencias.append(
                 "Quase todo o conteúdo deste material está dentro de imagem. Na descrição, escreva também os textos "
                 "que aparecem na figura: é o único jeito de eles chegarem à versão Ouvir e ao leitor de tela.")
+    return doc
+
+
+def _ler_escaneado(doc: Documento, pasta_trabalho: Path, ia) -> Documento:
+    """PDF escaneado (só imagem): a IA lê cada página como uma pessoa leria (OCR) e devolve o texto em blocos.
+    As figuras que estavam na página viram descrições para o professor conferir."""
+    from . import ia as ia_mod
+    paginas = [b for b in doc.blocos if b.tipo == "imagem"]
+    if not paginas:
+        return doc
+    novos: list[Bloco] = []
+    falhou = []
+    for n, b in enumerate(paginas, 1):
+        try:
+            dados = ia_mod.ler_pagina_escaneada(ia, pasta_trabalho / b.arquivo)
+        except ia_mod.ErroIA as erro:
+            falhou.append(str(erro))
+            novos.append(b)
+            continue
+        novos.extend(dados)
+    if falhou and len(falhou) == len(paginas):
+        doc.pendencias.append(f"PDF escaneado: a IA não conseguiu ler as páginas ({falhou[0]}).")
+        return doc
+    titulo, blocos = _tirar_titulo(novos, doc.titulo)
+    doc.titulo, doc.blocos = titulo, blocos
+    doc.pendencias = [p for p in doc.pendencias if "escaneada" not in p]
+    doc.pendencias.append("PDF escaneado: o texto foi lido da imagem pela IA. Confira palavras, números e fórmulas "
+                          "antes de aprovar.")
     return doc
 
 

@@ -224,3 +224,48 @@ class TestDemoEAdmin(Base):
         copia = admin.ver_arquivo(estado["arquivos"][0]["nome"])
         self.assertIn("prof@escola.br", [p["email"] for p in copia["lista_professores"]])
         self.assertEqual(c.get("/api/eu").json(), None)                  # sessões antigas foram junto
+
+
+class TestBraille(unittest.TestCase):
+    def test_grafia_braille_exemplos_do_mec(self):
+        from adaptador.braille import para_braille
+        # exemplos da Grafia Braille para a Língua Portuguesa (MEC, 2018): 17a, 4,5, 1º, A, ONU
+        self.assertEqual(para_braille("17a"), "⠼⠁⠛⠐⠁")
+        self.assertEqual(para_braille("4,5"), "⠼⠙⠂⠑")
+        self.assertEqual(para_braille("1º"), "⠼⠂⠕")
+        self.assertEqual(para_braille("A"), "⠨⠁")
+        self.assertEqual(para_braille("ONU"), "⠨⠨⠕⠝⠥")
+        self.assertEqual(para_braille("ação"), "⠁⠯⠜⠕")
+
+    def test_arquivo_do_braille_facil(self):
+        from adaptador.braille import para_braille_facil
+        doc = Documento("Ciclo da água", [
+            Bloco("titulo", texto="Ciclo da água", nivel=1),
+            Bloco("paragrafo", texto="1. Observe a figura e responda."),
+            Bloco("imagem", arquivo="img.png", alt="Sol aquecendo o mar."),
+            Bloco("lista", itens=["a) evaporação ▲ (vermelho)", "b) chuva"]),
+            Bloco("resposta", nivel=3)])
+        txt = para_braille_facil(doc)
+        self.assertIn("\r\n" + " " * 10 + "Ciclo da água\r\n", txt)            # 10 espaços centralizam
+        self.assertIn("Descrição da imagem: Sol aquecendo o mar.", txt)
+        self.assertIn("desenho em relevo", txt)                                # imagem de exercício: o transcritor decide
+        self.assertIn("\r\n a) evaporação (vermelho)\r\n", txt)                # item começa com espaço; sem símbolo de cor
+        txt.encode("cp1252")                                                   # o Braille Fácil lê ANSI
+
+
+@unittest.skipIf(TestClient is None, "fastapi/httpx não instalados")
+class TestDoMeuJeitoNaBiblioteca(Base):
+    def test_aluno_recebe_do_meu_jeito_com_os_ajustes_do_perfil(self):
+        c = self.professor()
+        t, a = self.turma_com_aluno(c, necessidades=("baixa_visao", "um_pedaco_por_vez", "braille"))
+        m = self.enviar_aula(c, t["id"]).json()
+        self.assertIn("braille", m["versoes"])
+        self.assertEqual(c.post(f"/api/materiais/{m['id']}/aprovar").status_code, 200)
+        aluno = self.cliente()
+        r = aluno.post("/api/entrar", json={"perfil": "aluno", "turma": t["codigo"], "figuras": a["figuras"]})
+        self.assertEqual(r.status_code, 200, r.text)
+        item = aluno.get("/api/biblioteca").json()[0]
+        jeito = item["versoes"]["combinada"]
+        self.assertTrue(jeito["url"].endswith("#ajustes=grande,contraste,passos,ouvir"))
+        self.assertTrue(jeito["recomendada"])
+        self.assertNotIn("braille", item["versoes"])                      # o braille é para o CAP, não para a tela
