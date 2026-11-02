@@ -122,7 +122,8 @@ def _linear(texto: str) -> tuple[str, bool]:
 
 
 def para_braille_facil(doc: Documento) -> str:
-    linhas: list[str] = [f"<*** Preparado pelo PRISMA para o Braille Fácil. Confira as anotações antes de imprimir. ***>", ""]
+    linhas: list[str] = ["<*** Preparado pelo PRISMA para o Braille Fácil. Confira as anotações antes de imprimir. ***>", "",
+                         " " * 10 + _linear(doc.titulo)[0], ""]
     formulas = 0
     ultimo_era_exercicio = False
 
@@ -204,6 +205,7 @@ ele transcreve, formata a página e imprime. As linhas entre &lt;*** e ***&gt; s
 são impressas. Fórmulas e imagens de exercício precisam da decisão de uma pessoa.</p>
 <p><a class="botao" href="{html.escape(arquivo_txt)}" download>Baixar o arquivo para o Braille Fácil (.txt)</a></p>
 <h2>Prévia em braille (grau 1), para conferência</h2>
+<div class="par"><p class="tinta"><strong>{html.escape(_linear(doc.titulo)[0])}</strong></p><p class="braille" aria-hidden="true">{para_braille(_linear(doc.titulo)[0])}</p></div>
 {''.join(blocos)}
 </main></body></html>
 """

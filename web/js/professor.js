@@ -333,12 +333,32 @@
         .catch(function (e) { avisar(e.message, "erro"); b.disabled = false; });
     });
     var origem = cc.origem ? " Vieram de: " + cc.origem + "." : "";
+    // Sinais em Libras: o professor (ou o intérprete) cola o link do vídeo do sinal de cada conceito
+    var sinais = m.sinais || {};
+    var camposSinal = (cc.lista || []).slice(0, 15).map(function (t, k) {
+      var id = "sinal-" + m.id + "-" + k;
+      return el("div", { classe: "campo" }, [el("label", { for: id, texto: t }),
+        el("input", { type: "url", id: id, "data-termo": t, value: sinais[t] || "", placeholder: "https://… (vídeo do sinal)" })]);
+    });
+    var salvarSinais = el("button", { type: "button", classe: "botao botao--secundario botao--pequeno", texto: "Salvar os sinais" });
+    salvarSinais.addEventListener("click", function () {
+      var mapa = {};
+      camposSinal.forEach(function (c) { var i = c.querySelector("input"); if (i.value.trim()) mapa[i.getAttribute("data-termo")] = i.value.trim(); });
+      salvarSinais.disabled = true;
+      Prisma.api.sinais(m.id, mapa).then(function () { avisar("Sinais salvos. Eles aparecem no fim da versão Do meu jeito."); return recarregar(m.id); })
+        .catch(function (e) { avisar(e.message, "erro"); salvarSinais.disabled = false; });
+    });
+    var caixaSinais = camposSinal.length && m.estado !== "publicado" ? el("details", {}, [
+      el("summary", { texto: "Sinais em Libras para estes conceitos (opcional)" }),
+      el("p", { classe: "dica", texto: "Os sinais mudam de região para região. Cole o link do vídeo que a sua escola ou o intérprete usa (sinalário, dicionário do INES, vídeo da turma)." })
+    ].concat(camposSinal, [salvarSinais])) : null;
     return el("details", { open: "", classe: "conceitos" }, [
       el("summary", { texto: "Conceitos-chave conferidos (" + (cc.conferencia || []).length + ")" }),
       el("p", { classe: "dica", texto: "O PRISMA confere se cada conceito continua no texto mais direto. Se algum sumir, ele pede de novo à IA; se ainda faltar, avisa aqui." + origem }),
       linhas.length ? el("ul", {}, linhas) : el("p", { texto: "Nenhum conceito foi conferido nesta versão." }),
       m.estado !== "publicado" ? el("div", { classe: "campo" }, [
-        el("label", { for: "conceitos-" + m.id, texto: "Ajustar a lista (separe com vírgula)" }), campo, b]) : null
+        el("label", { for: "conceitos-" + m.id, texto: "Ajustar a lista (separe com vírgula)" }), campo, b]) : null,
+      caixaSinais
     ].filter(Boolean));
   }
 
@@ -363,6 +383,10 @@
     }
     var cc = m.conceitos || {};
     if ((cc.conferencia || []).length || (cc.lista || []).length) partes.push(caixaConceitos(m, cc));
+    if ((m.desafios || []).length) {
+      partes.push(el("details", {}, [el("summary", { texto: "Desafios para ir além, propostos pela IA (" + m.desafios.length + ")" }),
+        el("ul", {}, m.desafios.map(function (d) { return el("li", {}, [el("strong", { texto: d.titulo + ": " }), d.proposta]); }))]));
+    }
     var pend = (m.pendencias_para_o_professor || []);
     if (pend.length) {
       partes.push(el("details", { open: "" }, [el("summary", { texto: "Para você conferir (" + pend.length + ")" }),

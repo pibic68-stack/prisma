@@ -169,6 +169,8 @@ def _detalhe(id_: str, pasta: Path) -> dict:
         "imagens": revisao.get("imagens", []),
         "imagens_sem_descricao": [i["arquivo"] for i in revisao.get("imagens", []) if not i["alt"]],
         "conceitos": revisao.get("conceitos") or {"lista": [], "origem": "", "conferencia": []},
+        "desafios": revisao.get("desafios") or [],
+        "sinais": (_ler(pasta, "estado.json").get("perfil") or {}).get("sinais") or {},
     }
 
 
@@ -522,6 +524,33 @@ def mudar_conceitos(id_: str, corpo: Conceitos, request: Request) -> dict:
         raise HTTPException(409, "Material já publicado. Envie de novo para alterar.")
     perfil = dict(estado.get("perfil") or {})
     perfil["conceitos"] = _lista_conceitos(corpo.conceitos)
+    estado["perfil"] = perfil
+    _gravar(pasta, "estado.json", estado)
+    descricoes = _ler(pasta, "descricoes.json") if (pasta / "descricoes.json").exists() else None
+    _processar(id_, ENVIOS / estado["envio"], perfil, descricoes, request, prof_id(request))
+    return _detalhe(id_, pasta)
+
+
+class Sinais(BaseModel):
+    sinais: dict[str, str]     # {"evaporação": "https://..."} vídeo do sinal (sinalário, dicionário do INES...)
+
+
+@app.post("/api/materiais/{id_}/sinais")
+def mudar_sinais(id_: str, corpo: Sinais, request: Request) -> dict:
+    """Links de vídeos de sinais em Libras para os conceitos (os sinais variam por região: o professor escolhe)."""
+    pasta = _do_professor(id_, exigir(request, "professor"))
+    estado = _ler(pasta, "estado.json")
+    if estado["estado"] == "publicado":
+        raise HTTPException(409, "Material já publicado. Envie de novo para alterar.")
+    limpos = {}
+    for termo, url in list(corpo.sinais.items())[:30]:
+        url = (url or "").strip()
+        if url and not re.match(r"^https?://[^\s<>\"]+$", url):
+            raise HTTPException(422, f"O link de \"{termo}\" precisa começar com https://")
+        if url:
+            limpos[str(termo).strip()[:60]] = url[:300]
+    perfil = dict(estado.get("perfil") or {})
+    perfil["sinais"] = limpos
     estado["perfil"] = perfil
     _gravar(pasta, "estado.json", estado)
     descricoes = _ler(pasta, "descricoes.json") if (pasta / "descricoes.json").exists() else None

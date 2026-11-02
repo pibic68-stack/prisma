@@ -26,6 +26,11 @@
     .acoes { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
     .perigo { border-color: var(--laranja-escuro); }
     #senha-admin-caixa[hidden] { display: none; }
+    .admin input[type=text], .admin input[type=password], .admin input[type=number], .admin input[type=url], .admin select {
+      font: inherit; font-size: max(var(--letra-min), 1rem); min-height: 44px; padding: 6px 10px; color: var(--tinta);
+      background: var(--branco, #fff); border: 3px solid var(--tinta); border-radius: 0; }
+    .admin input[type=checkbox] { width: 1.3em; height: 1.3em; accent-color: var(--ceu-escuro); vertical-align: middle; }
+    .admin label { font-weight: 700; }
   </style>
 </head>
 <body>
