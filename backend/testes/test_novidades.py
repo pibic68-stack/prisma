@@ -269,6 +269,14 @@ class TestDoMeuJeitoNaBiblioteca(Base):
         self.assertTrue(jeito["url"].endswith("#ajustes=grande,contraste,passos,ouvir"))
         self.assertTrue(jeito["recomendada"])
         self.assertNotIn("braille", item["versoes"])                      # o braille é para o CAP, não para a tela
+        self.assertEqual(aluno.get(jeito["url"].split("#")[0]).status_code, 200)
+        fb = c.get("/api/feedbacks").json()[0]
+        self.assertEqual(fb["aberturas"]["combinada"]["alunos"], 1)
+        with mock.patch.object(api, "_do_proprio_computador", return_value=True):
+            csv = self.cliente().get("/api/admin/dados-piloto.csv")
+        self.assertEqual(csv.status_code, 200)
+        self.assertIn("combinada: 1 (1 alunos)", csv.text)
+        self.assertNotIn(a["apelido"], csv.text)                          # planilha sem nome de aluno
 
 
 class TestComparador(unittest.TestCase):

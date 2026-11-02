@@ -164,6 +164,19 @@
       .catch(function (e) { status(e.message, true); });
   });
 
+  $("baixar-dados").addEventListener("click", function () {
+    var o = { credentials: "same-origin", headers: {} };
+    if (senha) o.headers["X-Prisma-Admin"] = senha;
+    fetch("/api/admin/dados-piloto.csv", o).then(function (r) {
+      if (!r.ok) throw new Error("Não consegui gerar a planilha (erro " + r.status + ").");
+      return r.blob();
+    }).then(function (b) {
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(b); a.download = "prisma-dados-piloto.csv";
+      document.body.appendChild(a); a.click(); a.remove();
+    }).catch(function (e) { status(e.message, true); });
+  });
+
   /* ---------- zerar e cópias ---------- */
   function desenharArquivos(lista) {
     var area = $("lista-arquivos");

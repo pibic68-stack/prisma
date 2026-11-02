@@ -482,6 +482,9 @@
 
   /* ---------------- feedbacks dos alunos ---------------- */
 
+  var NOMES_VERSAO = { universal: "Padrão", combinada: "Do meu jeito", ampliada: "Letras grandes", lf2: "Texto mais direto",
+    lf1: "Pouco texto", audio: "Ouvir", braille: "Braille" };
+
   function estrelasTexto(media) {
     var cheias = Math.round(media || 0), s = "";
     for (var i = 1; i <= 5; i++) s += i <= cheias ? "★" : "☆";
@@ -515,6 +518,8 @@
           lista.appendChild(el("li", { classe: "cartao" }, [
             el("h3", { texto: m.titulo }),
             el("p", { classe: "dica", texto: (m.turma ? "Turma " + m.turma + ". " : "") + m.total + (m.total === 1 ? " avaliação." : " avaliações.") }),
+            Object.keys(m.aberturas || {}).length ? el("p", { classe: "dica", texto: "Versões que os alunos abriram: " +
+              Object.keys(m.aberturas).map(function (k) { var a = m.aberturas[k]; return (NOMES_VERSAO[k] || k) + " (" + a.alunos + (a.alunos === 1 ? " aluno)" : " alunos)"); }).join(", ") + "." }) : null,
             m.media ? el("p", { classe: "media-estrelas", "aria-label": "Média " + String(m.media).replace(".", ",") + " de 5" },
               [estrelasTexto(m.media), el("strong", { texto: "média " + String(m.media).replace(".", ",") + " de 5" })]) : null,
             corpo

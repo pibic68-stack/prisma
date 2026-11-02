@@ -87,6 +87,9 @@ CREATE TABLE IF NOT EXISTS avaliacoes (
   aluno_id INTEGER NOT NULL REFERENCES alunos(id) ON DELETE CASCADE, material_id TEXT NOT NULL,
   estrelas INTEGER, sugestao TEXT NOT NULL DEFAULT '', pulou INTEGER NOT NULL DEFAULT 0, quando REAL NOT NULL,
   PRIMARY KEY (aluno_id, material_id));
+CREATE TABLE IF NOT EXISTS aberturas (
+  aluno_id INTEGER NOT NULL REFERENCES alunos(id) ON DELETE CASCADE, material_id TEXT NOT NULL,
+  versao TEXT NOT NULL, quando REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS pilotos (
   codigo TEXT PRIMARY KEY, descricao TEXT NOT NULL DEFAULT '', criado REAL NOT NULL,
   valido_ate REAL, limite INTEGER NOT NULL DEFAULT 50, usos INTEGER NOT NULL DEFAULT 0);
@@ -632,6 +635,21 @@ def avaliacoes_do_material(material_id: str) -> list[dict]:
         return [{"aluno": r["apelido"], "estrelas": r["estrelas"], "sugestao": r["sugestao"], "quando": r["quando"]}
                 for r in con.execute("""SELECT a.apelido, v.* FROM avaliacoes v JOIN alunos a ON a.id = v.aluno_id
                                         WHERE v.material_id = ? AND v.pulou = 0 ORDER BY v.quando DESC""", (material_id,))]
+
+
+def registrar_abertura(aluno_id: int, material_id: str, versao: str) -> None:
+    """Qual versão o aluno abriu (sem nome: só o id interno). Serve para o piloto saber o que é usado de verdade."""
+    with conexao() as con:
+        con.execute("INSERT INTO aberturas (aluno_id, material_id, versao, quando) VALUES (?, ?, ?, ?)",
+                    (aluno_id, material_id, versao[:30], time.time()))
+
+
+def aberturas_do_material(material_id: str) -> dict[str, dict]:
+    """{versao: {"vezes": n, "alunos": n}}"""
+    with conexao() as con:
+        return {r["versao"]: {"vezes": r["vezes"], "alunos": r["alunos"]} for r in con.execute(
+            "SELECT versao, COUNT(*) AS vezes, COUNT(DISTINCT aluno_id) AS alunos FROM aberturas "
+            "WHERE material_id = ? GROUP BY versao", (material_id,))}
 
 
 def apagar_avaliacoes(material_id: str) -> None:

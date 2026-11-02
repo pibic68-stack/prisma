@@ -199,6 +199,20 @@ def _processar(id_: str, arquivo: Path, perfil: dict | None, descricoes: dict | 
         progresso.terminar(erro_final)
 
 
+def _ia_usada() -> str:
+    """"groq:llama-3.3-70b-versatile" (texto) + imagem/áudio se forem outras: para comparar IAs no piloto."""
+    try:
+        t = ia.descricao_config()["tarefas"]
+    except Exception:
+        return ""
+    partes = []
+    for tarefa in ("texto", "imagem", "audio"):
+        x = t.get(tarefa)
+        if x and (tarefa == "texto" or x != t.get("texto")):
+            partes.append((f"{tarefa}=" if tarefa != "texto" else "") + f"{x['servico']}:{x['modelo']}")
+    return " ".join(partes) or "sem IA"
+
+
 def _servir(pasta: Path, caminho: str) -> FileResponse:
     alvo = (pasta / caminho).resolve()
     if pasta.resolve() not in alvo.parents or not alvo.is_file() or alvo.name in ("estado.json", "revisao.json", "descricoes.json"):
@@ -498,6 +512,7 @@ def criar_material(prof_id: int, turma_id: int, perfil_turma: dict, perfil_final
         "estado": "rascunho", "criado": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "envio": f"{id_}/{caminho.name}", "perfil": perfil_final,
         "professor_id": prof_id, "turma_id": turma_id, "turma_nome": perfil_turma["turma"],
+        "ia": _ia_usada() if usar_ia else "sem IA",
     })
     return _detalhe(id_, pasta)
 
@@ -682,7 +697,7 @@ def feedbacks(request: Request) -> list[dict]:
         saida.append({"id": id_, "titulo": _resumo(id_, pasta)["titulo"], "turma": estado.get("turma_nome"),
                       "estado": estado["estado"], "publicado": estado.get("publicado"),
                       "media": round(sum(notas) / len(notas), 1) if notas else None,
-                      "total": len(lista), "avaliacoes": lista})
+                      "total": len(lista), "avaliacoes": lista, "aberturas": contas.aberturas_do_material(id_)})
     return sorted(saida, key=lambda m: m.get("publicado") or "", reverse=True)
 
 
@@ -791,6 +806,11 @@ def arquivo_publicado(id_: str, caminho: str, request: Request) -> FileResponse:
     da_turma = u["perfil"] in ("aluno", "familia") and estado.get("turma_id") == u.get("turma_id")
     if estado["estado"] != "publicado" or not (dono or da_turma):
         raise HTTPException(404, "Material não encontrado.")   # rascunho e outra turma não vazam
+    if u["perfil"] == "aluno" and caminho.endswith(".html") and "/" not in caminho:
+        try:
+            contas.registrar_abertura(u["aluno_id"], id_, caminho[:-5])
+        except Exception:                      # contar não pode impedir o aluno de abrir
+            pass
     return _servir(pasta, caminho)
 
 
@@ -881,6 +901,35 @@ def admin_arquivo(nome: str, request: Request) -> dict:
         return admin.ver_arquivo(nome)
     except FileNotFoundError:
         raise HTTPException(404, "Arquivo não encontrado.")
+
+
+@app.get("/api/admin/dados-piloto.csv")
+def admin_dados_piloto(request: Request):
+    """Uma linha por material: IA usada, versões abertas pelos alunos, estrelas e sugestões. Sem nome de aluno."""
+    _admin(request)
+    import csv
+    import io
+    with contas.conexao() as con:
+        profs = {r["id"]: (r["email"], r["plano"] or "escola") for r in con.execute("SELECT id, email, plano FROM professores")}
+    saida = io.StringIO()
+    w = csv.writer(saida, delimiter=";")
+    w.writerow(["material", "titulo", "professor", "plano", "turma", "ia", "estado", "criado", "versoes_geradas",
+                "aberturas_por_versao", "avaliacoes", "media_estrelas", "sugestoes"])
+    for id_, pasta in _todos_materiais():
+        estado, revisao = _ler(pasta, "estado.json"), _ler(pasta, "revisao.json")
+        lista = contas.avaliacoes_do_material(id_)
+        notas = [a["estrelas"] for a in lista if a["estrelas"]]
+        abre = contas.aberturas_do_material(id_)
+        email, plano = profs.get(estado.get("professor_id"), ("", ""))
+        w.writerow([id_, revisao.get("titulo") or revisao["material"], email, plano, estado.get("turma_nome", ""),
+                    estado.get("ia", ""), estado["estado"], estado.get("criado", ""),
+                    ", ".join(k for k, v in revisao["versoes"].items() if v["status"] == "gerada"),
+                    ", ".join(f"{k}: {v['vezes']} ({v['alunos']} alunos)" for k, v in abre.items()),
+                    len(lista), str(round(sum(notas) / len(notas), 1)).replace(".", ",") if notas else "",
+                    " | ".join(a["sugestao"].replace("\n", " ") for a in lista if a.get("sugestao"))])
+    from fastapi.responses import Response as Resposta
+    return Resposta("\ufeff" + saida.getvalue(), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": "attachment; filename=prisma-dados-piloto.csv"})
 
 
 @app.post("/api/admin/pilotos")

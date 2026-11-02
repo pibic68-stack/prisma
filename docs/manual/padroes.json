@@ -1142,7 +1142,7 @@
         "P5"
       ],
       "registros_2024": 6857,
-      "limite_da_plataforma": "A PRISMA prepara o texto e as descrições. A transcrição em braile, principalmente de matemática, é feita pelo Centro de Apoio Pedagógico (CAP) ou pelo AEE."
+      "limite_da_plataforma": "A PRISMA prepara o texto e as descrições e gera o arquivo para o Braille Fácil, com anotações para o transcritor. A transcrição final e a impressão, principalmente de matemática (Código Matemático Unificado), são feitas pelo Centro de Apoio Pedagógico (CAP) ou pelo AEE."
     },
     {
       "id": "surdez",
@@ -1159,7 +1159,7 @@
         "P5"
       ],
       "registros_2024": 61001,
-      "limite_da_plataforma": "A PRISMA não gera Libras. Ela simplifica o português escrito, exige legenda e permite anexar vídeo em Libras feito por intérprete. A Lei 14.191/2021 garante a educação bilíngue de surdos."
+      "limite_da_plataforma": "A PRISMA não traduz para Libras. Ela simplifica o português escrito (segunda língua para o surdo), transcreve áudio e vídeo, oferece o VLibras (avatar gratuito do governo, só como apoio) e deixa o professor ligar cada conceito ao vídeo do sinal usado na região (sinalário). Intérprete e professor bilíngue continuam indispensáveis. A Lei 14.191/2021 garante a educação bilíngue de surdos."
     },
     {
       "id": "surdocegueira",
