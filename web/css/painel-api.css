@@ -17,7 +17,13 @@
 .descricoes { display: grid; gap: 16px; padding-top: 8px; }
 .descricoes .campo { gap: 8px; }
 .miniatura { max-width: 12rem; height: auto; box-shadow: 0 0 0 3px var(--cor-borda); }
-details > summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+details > summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; gap: .5em; }
+/* a setinha mostra que abre e fecha (com display:flex o navegador some com ela) */
+details > summary::-webkit-details-marker { display: none; }
+details:not(.sanfona details) > summary::before { content: "▸"; display: inline-block; transition: transform .15s; color: var(--ceu-escuro); }
+details[open]:not(.sanfona details) > summary::before { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { details > summary::before { transition: none; } }
+details > summary:hover { text-decoration: underline; }
 details ul { margin-top: 0; }
 [role="status"] { margin-block: 12px; }
 
@@ -30,7 +36,7 @@ details ul { margin-top: 0; }
 .cartao-aluno h4 { margin: 0; font-size: max(var(--letra-min), 1.3rem); }
 .cartao-aluno p { margin: 0; }
 /* códigos e números sempre na fonte de texto: na fonte pixel o 5 parece S e o 0 parece 8 */
-.codigo { font-family: var(--fonte-texto); font-weight: 700; font-size: max(var(--letra-min), 1.25rem); letter-spacing: .06em; background: var(--cor-fundo-2); padding: 0 .4em; box-shadow: 0 0 0 2px var(--cor-borda); }
+.codigo { white-space: nowrap; display: inline-block; font-family: var(--fonte-texto); font-weight: 700; font-size: max(var(--letra-min), 1.25rem); letter-spacing: .06em; background: var(--cor-fundo-2); padding: 0 .4em; box-shadow: 0 0 0 2px var(--cor-borda); }
 .figuras-cartao { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
 .figuras-cartao li { display: inline-flex; align-items: center; gap: 6px; padding: .3rem .6rem; background: var(--cor-superficie); box-shadow: 0 0 0 2px var(--cor-borda); font-weight: 700; }
 .form-nova-turma, .form-novo-aluno, .form-aluno-editar { display: grid; gap: 16px; max-width: 46rem; }

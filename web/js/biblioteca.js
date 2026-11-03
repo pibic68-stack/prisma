@@ -128,14 +128,18 @@
   }
 
   function cartaoMaterial(m, u, aoMudar) {
+    // UMA sugestão só (02/11: duas estrelas confundiam). Se existe a "Do meu jeito", é ela: já abre com os
+    // ajustes do aluno. Sem ela, vale a primeira versão sugerida pelo perfil.
+    var sugerida = m.versoes.combinada && m.versoes.combinada.recomendada ? "combinada" :
+      Object.keys(m.versoes).filter(function (k) { return m.versoes[k].recomendada; })[0];
     var chaves = Object.keys(m.versoes).sort(function (a, b) {
-      return (m.versoes[b].recomendada ? 1 : 0) - (m.versoes[a].recomendada ? 1 : 0);
+      return (b === sugerida ? 1 : 0) - (a === sugerida ? 1 : 0);
     });
     var botoes = chaves.map(function (k) {
-      var v = m.versoes[k];
+      var v = m.versoes[k], eSugerida = k === sugerida;
       return el("li", {}, [el("a", {
-        classe: "botao botao--pequeno " + (v.recomendada ? "" : "botao--secundario"), href: Prisma.api.url(v.url),
-        target: "_blank", rel: "noopener", texto: v.recomendada ? "★ " + v.rotulo + (k === "combinada" ? "" : " (sugerida para você)") : v.rotulo
+        classe: "botao botao--pequeno " + (eSugerida ? "" : "botao--secundario"), href: Prisma.api.url(v.url),
+        target: "_blank", rel: "noopener", texto: eSugerida ? "★ " + v.rotulo + " (sugerida para você)" : v.rotulo
       })]);
     });
     var linha = el("div", { classe: "linha-material" }, [el("ul", { classe: "botoes-versoes" }, botoes)]);

@@ -6,7 +6,7 @@ seus arquivos aqui, no mesmo formato.
 
 | Arquivo | Para quem | O que é |
 |---|---|---|
-| [`guia-do-professor.md`](guia-do-professor.md) | professor | Como entrar, criar a conta e usar o PRISMA, passo a passo |
+| [`guia-do-professor.md`](guia-do-professor.md) | professor | O guia passo a passo com imagens: página `/guia-professor.html` no site e [`guia-do-professor.pdf`](guia-do-professor.pdf) para o WhatsApp. Tem a mensagem pronta para mandar |
 | [`checklist-do-professor.md`](checklist-do-professor.md) | professor | As tarefas do teste, para marcar uma a uma (✓) |
 | [`questionario.md`](questionario.md) | professor | As perguntas do fim do teste (dá para copiar num Google Forms) |
 | [`termo-de-participacao.md`](termo-de-participacao.md) | professor e escola | O que o professor aceita ao participar; regras de dados |
