@@ -1,5 +1,7 @@
-# Dependências do site na nuvem (Railway). Sem faster-whisper: lá a IA (Gemini) transcreve áudio e vídeo.
+# Dependências do site na nuvem (Vercel; também serve para Railway/Render). Sem faster-whisper: lá a IA (Gemini) transcreve áudio e vídeo.
 pymupdf>=1.24
+pdfminer.six>=20231228   # segundo leitor de PDF: entra quando o PyMuPDF tropeça num arquivo
+Pillow>=10              # conferir imagens do PDF (pauta, imagem vazia) e símbolos nas cores
 python-pptx>=1.0
 fastapi>=0.110
 uvicorn>=0.29

@@ -89,6 +89,8 @@ class Pagina:
     barras: list[Barra] = field(default_factory=list)
     imagens: list[Figura] = field(default_factory=list)
     desenhos_cor: list[tuple] = field(default_factory=list)   # (cor RGB, (x0, y0, x1, y1)) de formas preenchidas
+    zonas: list[tuple] = field(default_factory=list)   # ordem de leitura: (x0, y0, x1, y1) de cada coluna/faixa
+    verticais: list[tuple] = field(default_factory=list)   # traços verticais finos (x, y0, y1): bordas de tabela
 
 
 @dataclass
@@ -102,6 +104,7 @@ class Linha:
     fundo: float
     pagina: int
     cores: list[str] = field(default_factory=list)   # nomes das cores de texto colorido nesta linha
+    zona: int = 0                                    # em que pedaço da ordem de leitura está (colunas)
 
 
 # ---------------------------------------------------------------- glifos de fontes TeX e afins
@@ -187,6 +190,71 @@ def _rgb_tupla(cor) -> tuple:
     return (0, 0, 0)
 
 
+def _quase_lisa(dados: bytes, so_branca: bool = False) -> bool:
+    """A imagem é praticamente de uma cor só? Com `so_branca`, só conta se essa cor for o branco do papel
+    (imagem invisível na página: não há o que descrever)."""
+    try:
+        import io
+        from PIL import Image, ImageStat
+        with Image.open(io.BytesIO(dados)) as im:
+            im = im.convert("L")
+            im.thumbnail((200, 200))
+            st = ImageStat.Stat(im)
+            return max(st.stddev) < 4 and (not so_branca or st.mean[0] > 240)
+    except Exception:
+        return False
+
+
+def _linhas_de_pauta(dados: bytes) -> int:
+    """A imagem é só pauta (linhas horizontais para escrever a resposta)? Devolve quantas linhas; 0 se não for.
+    Muitos editores salvam a pauta como imagem transparente: sem isto ela virava "imagem para descrever"."""
+    try:
+        import io
+        from PIL import Image
+        with Image.open(io.BytesIO(dados)) as im:
+            im = im.convert("RGBA")
+            fundo = Image.new("RGBA", im.size, (255, 255, 255, 255))
+            cinza = Image.alpha_composite(fundo, im).convert("L")
+        w, h = cinza.size
+        if w < 3 * h // 2 or w < 60:
+            return 0                                   # pauta é larga e baixa
+        px = cinza.load()
+        linhas, dentro = 0, False
+        for y in range(h):
+            valores = [px[x, y] for x in range(0, w, max(1, w // 120))]
+            media = sum(valores) / len(valores)
+            if max(valores) - min(valores) > 40:
+                return 0                               # a linha muda ao longo da largura: desenho, letra ou foto
+            if media < 235:                            # linha que atravessa a imagem
+                if not dentro:
+                    linhas += 1
+                dentro = True
+            else:                                      # papel em branco entre as linhas
+                dentro = False
+        return linhas if 1 <= linhas <= 30 else 0
+    except Exception:
+        return 0
+
+
+def _desfazer_ligaduras(caixas: list[list[float]], letras: list[str] | None = None) -> list[list[float]]:
+    """Ligadura ("fi", "fl", "ffi" num desenho só): o PyMuPDF dá a largura toda para a 1ª letra e largura zero
+    para as outras. Sem dividir, o "i" ia para depois do "c" e "fica" virava "fci a" (02/11). Aqui a largura
+    do desenho é repartida igualmente entre as letras da ligadura, na ordem."""
+    k = 0
+    while k < len(caixas):
+        fim = k + 1
+        while (fim < len(caixas) and caixas[fim][2] - caixas[fim][0] < 0.05 and abs(caixas[fim][0] - caixas[k][2]) < 0.6
+               and not (letras and unicodedata.combining(letras[fim][:1] or " "))):   # acento (vetor) não é ligadura
+            fim += 1
+        if fim > k + 1:
+            x0, x1 = caixas[k][0], caixas[k][2]
+            passo = (x1 - x0) / (fim - k)
+            for j in range(k, fim):
+                caixas[j][0], caixas[j][2] = x0 + passo * (j - k), x0 + passo * (j - k + 1)
+        k = fim
+    return caixas
+
+
 def _ler_pymupdf(caminho: Path) -> list[Pagina]:
     import pymupdf as fitz
     paginas = []
@@ -202,18 +270,41 @@ def _ler_pymupdf(caminho: Path) -> list[Pagina]:
                         continue
                     for s in linha["spans"]:
                         negrito = bool(s["flags"] & 16) or "bold" in s["font"].lower()
-                        for ch in s["chars"]:
+                        caixas = _desfazer_ligaduras([list(ch["bbox"]) for ch in s["chars"]], [ch["c"] for ch in s["chars"]])
+                        for ch, (x0, _, x1, _) in zip(s["chars"], caixas):
                             c = _limpar_glifo(ch["c"], s["font"])
                             if not c:
                                 continue
-                            x0, _, x1, _ = ch["bbox"]
                             pg.cars.append(Car(c, x0, x1, ch["origin"][1], s["size"], s["font"],
                                                _rgb_int(s["color"]), negrito))
             # imagens, na ordem e no lugar em que aparecem
+            vistas = set()
             for b in page.get_text("dict")["blocks"]:
                 if b.get("type") == 1 and b.get("image"):
                     x0, y0, x1, y1 = b["bbox"]
-                    pg.imagens.append(Figura(x0, y0, x1, y1, b["image"], b.get("ext", "png")))
+                    chave = tuple(round(v) for v in b["bbox"])
+                    if chave in vistas or (x1 - x0) < 8 or (y1 - y0) < 8:
+                        continue                       # a mesma imagem duas vezes (imagem + máscara) ou um pontinho
+                    vistas.add(chave)
+                    if (x1 - x0) * (y1 - y0) > 0.6 * pg.largura * pg.altura and sum(
+                            1 for c in pg.cars if x0 <= c.cx <= x1 and y0 <= c.meio <= y1 and c.c.strip()) > 150:
+                        continue                       # fundo da página (papel pautado, marca-d'água) com texto por cima
+                    dados, ext = b["image"], b.get("ext", "png")
+                    if _quase_lisa(dados):
+                        # imagem lisa (toda preta): o desenho está na transparência, que o PyMuPDF não manda junto.
+                        # Fotografa o pedaço da página como o aluno o vê; se continuar liso, é só espaço vazio.
+                        try:
+                            clip = fitz.Rect(x0, y0, x1, y1) & page.rect
+                            foto = page.get_pixmap(clip=clip, dpi=150).tobytes("png")
+                        except Exception:
+                            continue
+                        if _quase_lisa(foto, so_branca=True):
+                            continue
+                        dados, ext = foto, "png"
+                    pauta = _linhas_de_pauta(dados)
+                    if pauta:                          # espaço para escrever: vira o bloco "resposta", não imagem
+                        dados, ext = str(pauta).encode(), "pauta"
+                    pg.imagens.append(Figura(x0, y0, x1, y1, dados, ext))
             # traços horizontais finos (fração, raiz) e formas coloridas
             for d in page.get_drawings():
                 for item in d.get("items", []):
@@ -221,10 +312,14 @@ def _ler_pymupdf(caminho: Path) -> list[Pagina]:
                         p1, p2 = item[1], item[2]
                         if abs(p1.y - p2.y) < 0.8 and abs(p2.x - p1.x) > 2:
                             pg.barras.append(Barra(min(p1.x, p2.x), max(p1.x, p2.x), (p1.y + p2.y) / 2))
+                        elif abs(p1.x - p2.x) < 0.8 and abs(p2.y - p1.y) > 6:
+                            pg.verticais.append(((p1.x + p2.x) / 2, min(p1.y, p2.y), max(p1.y, p2.y)))
                     elif item[0] == "re":
                         r = item[1]
                         if r.height < 1.6 and r.width > 2:
                             pg.barras.append(Barra(r.x0, r.x1, (r.y0 + r.y1) / 2))
+                        elif r.width < 1.6 and r.height > 6:
+                            pg.verticais.append(((r.x0 + r.x1) / 2, r.y0, r.y1))
                 cor = d.get("fill") or d.get("color")
                 r = d.get("rect")
                 if cor and r is not None and r.width * r.height > 30:
@@ -246,17 +341,81 @@ def _ler_pymupdf(caminho: Path) -> list[Pagina]:
     return paginas
 
 
+def _tem_texto_corrido(cars: list, x0: float, y0: float, x1: float, y1: float) -> bool:
+    """Dentro do retângulo há texto de verdade (enunciado, alternativas), e não só rótulos de figura?
+
+    É texto quando: (a) uma linha passa de 25 letras e ocupa boa parte da largura; OU (b) há 3 linhas ou mais com
+    um pedaço de pelo menos 3 palavras (caixa de questão em duas colunas, faixa de cabeçalho com "Nome: ___").
+    Rótulos de figura são curtos ("80+", "30°", "Período I") ou poucos ("Sacerdotes e nobres")."""
+    dentro = sorted((c for c in cars if x0 <= c.cx <= x1 and y0 <= c.meio <= y1), key=lambda c: (c.meio, c.x0))
+    linhas: list[list] = []
+    for c in dentro:                                   # agrupa por altura (tolerância de 3 pt)
+        if linhas and abs(c.meio - linhas[-1][0].meio) <= 3:
+            linhas[-1].append(c)
+        else:
+            linhas.append([c])
+    com_frase = 0
+    for lin in linhas:
+        lin.sort(key=lambda c: c.x0)
+        pedacos, atual, ant = [], [], None
+        for c in lin:
+            if ant is not None and c.x0 - ant.x1 > 2.5 * max(c.tam, 4):
+                pedacos.append(atual)
+                atual = []
+            atual.append(c)
+            ant = c
+        pedacos.append(atual)
+        tem_frase = False
+        for p in pedacos:
+            letras = [c for c in p if c.c.strip()]
+            if not letras:
+                continue
+            if len(letras) >= 25 and max(c.x1 for c in letras) - min(c.x0 for c in letras) > 0.45 * (x1 - x0):
+                return True
+            palavras, antc, fora = 0, None, True
+            for c in p:
+                if not c.c.strip():
+                    fora = True
+                    continue
+                if fora or (antc is not None and c.x0 - antc.x1 > 0.25 * max(c.tam, 4)):
+                    palavras += 1
+                fora, antc = False, c
+            if palavras >= 3 and len(letras) >= 12:
+                tem_frase = True
+        com_frase += tem_frase
+    return com_frase >= 3
+
+
 def regioes_de_desenho(tracos: list[tuple], cars: list, largura: float, altura: float) -> list[tuple]:
-    """Agrupa os traços vetoriais da página em figuras. Fica de fora: linhas de caderno e de resposta, bordas da
-    página, molduras de texto (caixa com muita letra dentro) e enfeites pequenos."""
-    uteis = []
+    """Agrupa os traços vetoriais da página em figuras (gráfico, linha do tempo, plano inclinado, circuito).
+
+    Fica de fora (02/11, testado com o PyMuPDF de verdade nas 34 listas):
+    - bordas e fundo da página; linhas de caderno, de resposta e divisórias;
+    - MOLDURAS DE TEXTO: caixa da questão, faixa do cabeçalho, quadro de "Saiba mais". Se a caixa tem uma linha de
+      texto corrido dentro, ela é moldura, e não figura. Sem esta regra, as caixas tracejadas das questões se juntavam
+      numa "figura" do tamanho da página e o TEXTO das questões virava imagem;
+    - enfeites: desenho sem nenhuma letra que sai para fora de uma moldura (estrela e bolinhas do cabeçalho) ou que
+      fica dentro do cabeçalho; figura com texto corrido dentro; figura pequena demais."""
+    molduras, uteis, compridas = [], [], []
     for (x0, y0, x1, y1) in tracos:
         w, h = x1 - x0, y1 - y0
         if w > 0.92 * largura or h > 0.92 * altura:
             continue                                   # borda ou fundo da página
-        if (h < 2.5 and w > 60) or (w < 2.5 and h > 0.5 * altura):
-            continue                                   # linha de caderno, de resposta ou divisória
+        if w < 2.5 and h > 0.5 * altura:
+            continue                                   # divisória vertical
+        if h < 2.5 and w > 60:
+            compridas.append([x0, y0, x1, y1, 1])      # linha comprida: pauta OU fio de um desenho (circuito)
+            continue
+        if w > 100 and h > 25 and _tem_texto_corrido(cars, x0, y0, x1, y1):
+            molduras.append((x0, y0, x1, y1))          # caixa de texto: o texto continua sendo texto
+            continue
         uteis.append([x0, y0, x1, y1, 1])
+    # linha comprida que encosta em outro traço faz parte do desenho (o fio do circuito encosta no resistor);
+    # linha comprida sozinha é pauta de resposta ou divisória
+    curtos = list(uteis)
+    for L in compridas:
+        if any(t[0] <= L[2] + 3 and t[2] >= L[0] - 3 and t[1] <= L[3] + 3 and t[3] >= L[1] - 3 for t in curtos):
+            uteis.append(L)
     # junta o que se toca ou está a menos de 10 pt (até não mudar mais)
     mudou = True
     while mudou:
@@ -272,16 +431,77 @@ def regioes_de_desenho(tracos: list[tuple], cars: list, largura: float, altura: 
             else:
                 saida.append(list(r))
         uteis = saida
+
+    def toca(a, m):
+        return a[0] < m[2] and a[2] > m[0] and a[1] < m[3] and a[3] > m[1]
+
+    def dentro(a, m):
+        return a[0] >= m[0] - 1 and a[2] <= m[2] + 1 and a[1] >= m[1] - 1 and a[3] <= m[3] + 1
+
     figuras = []
     for x0, y0, x1, y1, n in uteis:
         w, h = x1 - x0, y1 - y0
-        if n < 3 or w < 50 or h < 40 or w * h > 0.7 * largura * altura:
+        if n < 3 or w < 50 or h < 40 or w * h > 0.5 * largura * altura:
             continue
         letras = sum(1 for c in cars if x0 <= c.cx <= x1 and y0 <= c.meio <= y1 and c.c.strip())
-        if letras > 0.004 * w * h + 40:                # moldura de texto (quadro, tabela): não é figura
-            continue
-        figuras.append((x0, y0, x1, y1))
+        if letras > 0.004 * w * h + 40 or _tem_texto_corrido(cars, x0, y0, x1, y1):
+            continue                                   # é texto com moldura, não figura
+        # tabela desenhada (grade com palavras em 3 linhas ou mais): continua texto, lido linha por linha
+        verticais = sum(1 for t in tracos if t[2] - t[0] < 2.5 and t[3] - t[1] > 6
+                        and x0 - 1 <= t[0] and t[2] <= x1 + 1 and y0 - 1 <= t[1] and t[3] <= y1 + 1)
+        if verticais >= 4:
+            # linhas com palavra de verdade (3 letras ou mais); eixo de gráfico tem número e "t (s)"
+            por_altura: dict[int, list] = {}
+            for c in cars:
+                if x0 <= c.cx <= x1 and y0 <= c.meio <= y1:
+                    por_altura.setdefault(round(c.meio / 4), []).append(c)
+            def celulas(g):
+                """Pedaços de texto separados na mesma altura (células de uma linha da tabela)."""
+                g = sorted((c for c in g if c.c.strip()), key=lambda c: c.x0)
+                n = 1 if g else 0
+                for a, b in zip(g, g[1:]):
+                    n += b.x0 - a.x1 > 1.5 * max(b.tam, 4)
+                return n
+
+            linhas_de_tabela = sum(1 for g in por_altura.values() if celulas(g) >= 2 and
+                                   re.search(r"[^\W\d_]{3,}", "".join(c.c for c in sorted(g, key=lambda c: c.x0))))
+            if linhas_de_tabela >= 3:
+                continue
+        if letras == 0:
+            perto = [m for m in molduras if toca((x0, y0, x1, y1), m)]
+            if any(not dentro((x0, y0, x1, y1), m) or m[1] < 0.2 * altura for m in perto):
+                continue                               # enfeite do cabeçalho ou saindo da caixa
+        figuras.append(_com_rotulos_da_borda(cars, x0, y0, x1, y1))
     return figuras
+
+
+def _com_rotulos_da_borda(cars: list, x0: float, y0: float, x1: float, y1: float) -> tuple:
+    """Rótulos curtos colados na borda do desenho ("12 V" ao lado da pilha, "R₂ = 3 Ω" depois do resistor) vão
+    junto na imagem; sem isso, a imagem cortava o rótulo ao meio e o resto sobrava solto no texto."""
+    for _ in range(3):
+        linhas: dict[int, list] = {}
+        for c in cars:
+            if y0 <= c.meio <= y1 and x0 - 80 <= c.cx <= x1 + 80 and c.c.strip():
+                linhas.setdefault(round(c.meio / 3), []).append(c)
+        mudou = False
+        for g in linhas.values():
+            g.sort(key=lambda c: c.x0)
+            pedacos, atual = [], [g[0]]
+            for a, b in zip(g, g[1:]):
+                if b.x0 - a.x1 > 1.5 * max(b.tam, 4):
+                    pedacos.append(atual)
+                    atual = []
+                atual.append(b)
+            pedacos.append(atual)
+            for p in pedacos:
+                px0, px1 = min(c.x0 for c in p), max(c.x1 for c in p)
+                fora = px0 < x0 - 0.5 or px1 > x1 + 0.5
+                encosta = px1 >= x0 - 1.5 * p[0].tam and px0 <= x1 + 1.5 * p[0].tam
+                if fora and encosta and len(p) <= 14:
+                    x0, x1, mudou = min(x0, px0), max(x1, px1), True
+        if not mudou:
+            break
+    return (x0, y0, x1, y1)
 
 
 def _ler_pdfminer(caminho: Path) -> list[Pagina]:
@@ -311,6 +531,8 @@ def _ler_pdfminer(caminho: Path) -> list[Pagina]:
             elif isinstance(o, (LTLine, LTRect, LTCurve)):
                 if o.height < 1.6 and o.width > 2:
                     pg.barras.append(Barra(o.x0, o.x1, H - (o.y0 + o.y1) / 2))
+                elif o.width < 1.6 and o.height > 6:
+                    pg.verticais.append(((o.x0 + o.x1) / 2, H - o.y1, H - o.y0))
                 elif getattr(o, "fill", False) and o.width * o.height > 30:
                     pg.desenhos_cor.append((_rgb_tupla(getattr(o, "non_stroking_color", None)), (o.x0, H - o.y1, o.x1, H - o.y0)))
             elif isinstance(o, LTImage):
@@ -427,6 +649,13 @@ def _acentos(cars: list[Car]) -> None:
             s = _sobrepoe(L.x0, L.x1, a.x0, a.x1) / largura
             if s > cobre:
                 melhor, cobre = L, s
+        if not melhor and a.x1 - a.x0 < 0.5:
+            # o PyMuPDF dá largura zero ao acento e o põe logo ANTES da letra (o "⃗" de \vec{F} do LaTeX):
+            # vale a primeira letra que começa logo depois, na mesma linha
+            depois = [L for L in cars if L is not a and not L.usado and L.c.isalnum()
+                      and abs(L.base - a.base) < 0.35 * L.tam and -0.3 <= L.x0 - a.x0 < 0.6 * L.tam]
+            if depois:
+                melhor, cobre = min(depois, key=lambda L: L.x0), 1.0
         if not melhor or cobre < 0.4:
             # "~" e "^" soltos no meio do texto são só caracteres
             if len(a.c) == 1 and unicodedata.combining(a.c):
@@ -496,13 +725,19 @@ def _raizes(cars: list[Car], barras: list[Barra], usadas: set[int], corpo: float
     return novos
 
 
-def _fracoes(cars: list[Car], barras: list[Barra], usadas: set[int], corpo: float, largura_pagina: float) -> list[Car]:
+def _fracoes(cars: list[Car], barras: list[Barra], usadas: set[int], corpo: float, largura_pagina: float,
+             verticais: list[tuple] = ()) -> list[Car]:
     """Barra com algo em cima e algo embaixo, alinhados com ela, é fração. As menores primeiro (frações dentro de frações)."""
     novos: list[Car] = []
+
+    def de_tabela(b):
+        """Linha de tabela: a ponta encosta numa borda vertical (traço de fração nunca encosta)."""
+        return any(min(abs(x - b.x0), abs(x - b.x1)) < 2.5 and y0 - 2.5 <= b.y <= y1 + 2.5 for x, y0, y1 in verticais)
+
     ordem = sorted((k for k in range(len(barras)) if k not in usadas), key=lambda k: barras[k].x1 - barras[k].x0)
     for k in ordem:
         b = barras[k]
-        if b.x1 - b.x0 > 0.45 * largura_pagina:
+        if b.x1 - b.x0 > 0.45 * largura_pagina or de_tabela(b):
             continue           # linha de tabela, sublinhado longo
         todos = [c for c in cars + novos if not c.usado and b.x0 - 1 <= c.cx <= b.x1 + 1]
         # medido em PDFs do Word e do LaTeX: o numerador fica com a base 0,2 a 0,6 letra acima da barra;
@@ -513,6 +748,27 @@ def _fracoes(cars: list[Car], barras: list[Barra], usadas: set[int], corpo: floa
             continue
         # o numerador e o denominador cabem na barra (sobra pouco para os lados)
         if min(c.x0 for c in cima + baixo) < b.x0 - 3 or max(c.x1 for c in cima + baixo) > b.x1 + 3:
+            continue
+        # e a barra tem quase a largura da parte mais larga (linha de tabela é bem mais comprida que o texto)
+        largo = max(max(c.x1 for c in g) - min(c.x0 for c in g) for g in (cima, baixo))
+        if largo < 0.7 * (b.x1 - b.x0) - 2:
+            continue
+        # SUBLINHADO não é fração (02/11: "não" sublinhado virava "não/de a"). Numa fração de verdade, o
+        # numerador e o denominador ficam sozinhos na altura deles; no sublinhado, a palavra de cima e a de baixo
+        # continuam a linha de texto dos dois lados (letras coladas, a menos de 0,6 letra da barra).
+        def colado(grupo):
+            base = statistics.median(c.base for c in grupo)
+            t = statistics.median(c.tam for c in grupo)
+            return any(c.c.isalpha() and abs(c.base - base) < 0.2 * t and
+                       (b.x0 - 0.6 * t < c.x1 <= b.x0 + 1 or b.x1 - 1 <= c.x0 < b.x1 + 0.6 * t)
+                       for c in cars if c not in grupo and not c.usado)
+        if colado(cima) and colado(baixo):
+            continue
+        # célula de tabela ("Onde fica" em cima da linha, "Norte e parte do..." embaixo) não é fração:
+        # fração de verdade tem no máximo uma palavra comprida em cada parte ("massa" sobre "volume")
+        def palavras(grupo):
+            return len(re.findall(r"[^\W\d_]{3,}", _texto_de(grupo, corpo)))
+        if palavras(cima) >= 2 or palavras(baixo) >= 2:
             continue
         num, den = _texto_de(cima, corpo), _texto_de(baixo, corpo)
         for c in cima + baixo:
@@ -623,6 +879,19 @@ def _cores_da_linha(g: list[Car], corpo: float) -> tuple[str, list[str]]:
     principais = [c for c in g if not c.papel and c.c.strip()]
     if principais and statistics.median(c.tam for c in principais) >= 1.15 * corpo:
         return _texto_linha(g), []
+    # número da questão colorido no começo da linha ("01" amarelo no selo preto) é estilo, não informação
+    inicio = [c for c in g if c.c.strip()][:4]
+    selo = []
+    for c in inicio:
+        if c.c.isdigit() and nome_da_cor(c.cor):
+            selo.append(c)
+        else:
+            break
+    if selo and len(selo) <= 3:
+        resto = [c for c in g if c.c.strip() and c not in selo]
+        if not resto or nome_da_cor(resto[0].cor) != nome_da_cor(selo[0].cor):
+            g = [Car(c.c, c.x0, c.x1, c.base, c.tam, c.fonte, (0, 0, 0), c.negrito, c.usado, c.papel, c.ancora)
+                 if c in selo else c for c in g]
     usadas = []
     for c in g:
         if c.papel or not c.c.strip():
@@ -647,6 +916,127 @@ def _cores_da_linha(g: list[Car], corpo: float) -> tuple[str, list[str]]:
     return _texto_linha(marcado), usadas
 
 
+def _zonas_de_leitura(cars: list[Car], largura: float, corpo: float, barras: list | None = None,
+                      verticais: list | None = None) -> list[list[Car]]:
+    """Separa a página na ordem em que se lê: faixas de largura inteira e, onde houver, DUAS COLUNAS (primeiro a
+    coluna da esquerda inteira, depois a da direita).
+
+    Por que (02/11): nas listas em duas colunas o leitor juntava a linha 1 da questão 01 com a linha 1 da questão 05
+    e o texto saía embaralhado. Como funciona:
+    1. cada linha de base vira "pedaços" (texto separado por um buraco grande);
+    2. o corredor entre as colunas é o ponto do meio da página (entre 30% e 70% da largura) que menos pedaços
+       atravessam. De cima para baixo, um pedaço que atravessa o corredor (título, enunciado de largura inteira)
+       separa as faixas;
+    3. só vira duas colunas se houver pelo menos 3 pedaços de cada lado, lado a lado na altura. Texto de uma
+       coluna só (o caso comum) não muda nada."""
+    letras = [c for c in cars if c.c.strip()]
+    if len(letras) < 40:
+        return [cars]
+    passo = 2.0
+    xs = [largura * 0.3 + passo * k for k in range(int(largura * 0.4 / passo) + 1)]
+    # pedaços: mesma linha de base, sem buraco maior que 1,5 letra
+    pedacos = []
+    for g in _linhas_de_base(cars):
+        g = sorted(g, key=lambda c: c.x0)
+        atual = [g[0]]
+        for c in g[1:]:
+            ant = atual[-1]
+            # lacuna de completar ("eles ______ na biblioteca") é uma linha desenhada: o texto continua
+            lacuna = any(bb.x0 <= ant.x1 + 3 and bb.x1 >= c.x0 - 3 and ant.base - 0.4 * c.tam <= bb.y <= ant.base + 0.6 * c.tam
+                         for bb in (barras or []))
+            if c.x0 - ant.x1 > 1.5 * max(corpo, c.tam) and not lacuna:
+                pedacos.append(atual)
+                atual = []
+            atual.append(c)
+        pedacos.append(atual)
+    pedacos = [p for p in pedacos if any(c.c.strip() for c in p)] + [p for p in pedacos if not any(c.c.strip() for c in p)]
+    caixa = [(min(c.x0 for c in p), min(c.topo for c in p), max(c.x1 for c in p), max(c.fundo for c in p), p)
+             for p in pedacos]
+    caixa.sort(key=lambda t: (t[1], t[0]))
+    com_letra = [b for b in caixa if any(c.c.strip() for c in b[4])]
+    # o corredor: o ponto do meio da página que MENOS pedaços atravessam (empate: o mais perto do centro)
+    meio = min(xs, key=lambda x: (sum(1 for b in com_letra if b[0] < x < b[2]), abs(x - largura / 2)))
+    # de cima para baixo: quem atravessa o corredor é largura inteira e separa as faixas
+    # pedaços na mesma altura de um que atravessa (o "LISTA" na ponta do cabeçalho) vão junto com ele
+    cruzam = [b for b in caixa if b[0] < meio < b[2]]
+
+    def na_linha_de_quem_cruza(b):
+        return any(_sobrepoe(b[1], b[3], q[1], q[3]) > 0.5 * min(b[3] - b[1], q[3] - q[1]) for q in cruzam)
+
+    faixas, atual, linha_cheia = [], [], []
+    for b in caixa:
+        if b[0] < meio < b[2] or na_linha_de_quem_cruza(b):
+            if atual:
+                faixas.append(atual)
+                atual = []
+            linha_cheia.append(b)
+        else:
+            if linha_cheia:
+                faixas.append(linha_cheia)
+                linha_cheia = []
+            atual.append(b)
+    for resto in (linha_cheia, atual):
+        if resto:
+            faixas.append(resto)
+
+    def e_tabela(itens):
+        """Tabela: 3 linhas ou mais com 3 células ou mais, e as células começam nas MESMAS posições de uma linha
+        para outra (as colunas da tabela). Lê linha por linha, sem dividir.
+        Os anos no eixo de um gráfico também são 3 pedaços lado a lado, mas cada um começa num lugar diferente."""
+        linhas = []
+        for b in sorted(itens, key=lambda b: b[1]):
+            for L in linhas:
+                if _sobrepoe(b[1], b[3], L[0][1], L[0][3]) > 0.5 * min(b[3] - b[1], L[0][3] - L[0][1]):
+                    L.append(b)
+                    break
+            else:
+                linhas.append([b])
+        # tabela desenhada: bordas verticais dos dois lados do corredor, na altura destes pedaços
+        topo, fundo = min(b[1] for b in itens), max(b[3] for b in itens)
+        bordas = [x for x, y0, y1 in (verticais or []) if y1 > topo and y0 < fundo]
+        if any(x < meio for x in bordas) and any(x > meio for x in bordas) and len(bordas) >= 4:
+            return True
+        inicios = Counter(round(b[0] / 6) for L in linhas for b in L)
+        fixas = {x for x, n in inicios.items() if n >= 3}
+        return sum(1 for L in linhas if sum(1 for b in L if round(b[0] / 6) in fixas) >= 3) >= 3
+
+    zonas: list[list[Car]] = []
+    corrida: list[Car] = []                       # faixas de uma coluna seguidas ficam juntas
+    for nf, itens in enumerate(faixas):
+        esq = [b for b in itens if b[2] <= meio and any(c.c.strip() for c in b[4])]
+        dir_ = [b for b in itens if b[0] >= meio and any(c.c.strip() for c in b[4])]
+        divide = False
+        if len(esq) >= 3 and len(dir_) >= 3 and not e_tabela(itens):
+            ae, be = min(b[1] for b in esq), max(b[3] for b in esq)
+            ad, bd = min(b[1] for b in dir_), max(b[3] for b in dir_)
+            divide = min(be, bd) - max(ae, ad) > 0.3 * min(be - ae, bd - ad)
+        if divide and nf + 1 < len(faixas):
+            # rótulo curto ("QUESTÃO 04") abaixo do fim da outra coluna e colado na faixa larga seguinte:
+            # pertence à faixa seguinte, não ao fim da coluna
+            proxima = min(b[1] for b in faixas[nf + 1])
+            for lado, outro in ((esq, dir_), (dir_, esq)):
+                fundo_outro = max(b[3] for b in outro)
+                for b in sorted(lado, key=lambda b: -b[1]):
+                    if b[1] > fundo_outro and proxima - b[3] < 2.5 * corpo:
+                        itens.remove(b)
+                        faixas[nf + 1].insert(0, b)
+                        proxima = b[1]
+                    else:
+                        break
+        if not divide:
+            for b in itens:
+                corrida.extend(b[4])
+            continue
+        if corrida:
+            zonas.append(corrida)
+            corrida = []
+        zonas.append([c for b in itens if (b[0] + b[2]) / 2 < meio for c in b[4]])
+        zonas.append([c for b in itens if (b[0] + b[2]) / 2 >= meio for c in b[4]])
+    if corrida:
+        zonas.append(corrida)
+    return [z for z in zonas if z] or [cars]
+
+
 def linhas_da_pagina(pg: Pagina, n: int) -> list[Linha]:
     cars = [c for c in pg.cars if c.c]
     if not cars:
@@ -656,33 +1046,52 @@ def linhas_da_pagina(pg: Pagina, n: int) -> list[Linha]:
     _operadores_grandes(cars)
     usadas: set[int] = set()
     novos = _raizes(cars, pg.barras, usadas, corpo)
-    novos += _fracoes(cars, pg.barras, usadas, corpo, pg.largura)
+    novos += _fracoes(cars, pg.barras, usadas, corpo, pg.largura, pg.verticais)
     vivos = [c for c in cars if not c.usado] + novos
-    saida = []
-    for texto, g in _montar_linhas(vivos, corpo):
-        principais = [c for c in g if not c.papel] or g
-        texto_cor, cores = _cores_da_linha(g, corpo)
-        if not texto_cor.strip():
-            continue
-        saida.append(Linha(
-            texto_cor, statistics.median(c.tam for c in principais),
-            sum(c.negrito for c in principais) > len(principais) / 2,
-            min(c.x0 for c in g), max(c.x1 for c in g),
-            min(c.topo for c in g), max(c.fundo for c in g), n, cores))
-    saida.sort(key=lambda L: (L.topo, L.x0))
-    # linhas que se sobrepõem na vertical e estão lado a lado (ex.: "a)" e a fração) viram uma só
-    juntas: list[Linha] = []
-    for L in saida:
-        if juntas:
-            J = juntas[-1]
-            if _sobrepoe(J.topo, J.fundo, L.topo, L.fundo) > 0.45 * min(J.fundo - J.topo, L.fundo - L.topo):
-                esq, dir_ = (J, L) if J.x0 <= L.x0 else (L, J)
-                juntas[-1] = Linha(esq.texto + " " + dir_.texto, max(J.tam, L.tam), J.negrito and L.negrito,
-                                   min(J.x0, L.x0), max(J.x1, L.x1), min(J.topo, L.topo), max(J.fundo, L.fundo),
-                                   n, J.cores + [c for c in L.cores if c not in J.cores])
+    zonas = _zonas_de_leitura(vivos, pg.largura, corpo, pg.barras, pg.verticais)
+    pg.zonas = [(min(c.x0 for c in z), min(c.topo for c in z), max(c.x1 for c in z), max(c.fundo for c in z))
+                for z in zonas]
+    todas: list[Linha] = []
+    for iz, zona in enumerate(zonas):
+        saida = []
+        for texto, g in _montar_linhas(zona, corpo):
+            principais = [c for c in g if not c.papel] or g
+            texto_cor, cores = _cores_da_linha(g, corpo)
+            if not texto_cor.strip():
                 continue
-        juntas.append(L)
-    return juntas
+            saida.append(Linha(
+                texto_cor, statistics.median(c.tam for c in principais),
+                sum(c.negrito for c in principais) > len(principais) / 2,
+                min(c.x0 for c in g), max(c.x1 for c in g),
+                min(c.topo for c in g), max(c.fundo for c in g), n, cores, iz))
+        saida.sort(key=lambda L: (L.topo, L.x0))
+        # linhas que se sobrepõem na vertical e estão lado a lado (ex.: "a)" e a fração) viram uma só
+        juntas: list[Linha] = []
+        for L in saida:
+            if juntas:
+                J = juntas[-1]
+                if _sobrepoe(J.topo, J.fundo, L.topo, L.fundo) > 0.45 * min(J.fundo - J.topo, L.fundo - L.topo):
+                    esq, dir_ = (J, L) if J.x0 <= L.x0 else (L, J)
+                    juntas[-1] = Linha(esq.texto + " " + dir_.texto, max(J.tam, L.tam), J.negrito and L.negrito,
+                                       min(J.x0, L.x0), max(J.x1, L.x1), min(J.topo, L.topo), max(J.fundo, L.fundo),
+                                       n, J.cores + [c for c in L.cores if c not in J.cores], iz)
+                    continue
+            juntas.append(L)
+        todas.extend(juntas)
+    return todas
+
+
+def zona_do_ponto(pg: Pagina, x: float, y: float) -> int:
+    """Em que pedaço da ordem de leitura fica uma imagem (pelo centro dela). Fora de todos: o mais próximo acima."""
+    melhor, dist = 0, None
+    for k, (x0, y0, x1, y1) in enumerate(pg.zonas):
+        if x0 - 6 <= x <= x1 + 6 and y0 - 6 <= y <= y1 + 6:
+            return k
+        d = abs(x - (x0 + x1) / 2) + (0 if y >= y0 else 3 * (y0 - y))
+        if x0 - 6 <= x <= x1 + 6 or dist is None:
+            if dist is None or d < dist:
+                melhor, dist = k, d
+    return melhor
 
 
 # ---------------------------------------------------------------- da marcação para HTML, MathML e fala

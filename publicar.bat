@@ -38,10 +38,10 @@ if not defined PY (
 echo  Python: %PY%
 
 rem --- 2. bibliotecas (instala sozinho se faltar) ---
-%PY% -c "import fastapi, uvicorn, multipart" >nul 2>nul
+%PY% -c "import fastapi, uvicorn, multipart, pymupdf, pdfminer, PIL, pptx" >nul 2>nul
 if errorlevel 1 (
   echo.
-  echo  Instalando as bibliotecas do PRISMA ^(so na primeira vez, 1 a 3 minutos^)...
+  echo  Instalando as bibliotecas do PRISMA ^(na primeira vez ou quando chega uma nova; 1 a 3 minutos^)...
   %PY% -m pip install --disable-pip-version-check -r backend\requirements-nuvem.txt
   if errorlevel 1 (
     echo.

@@ -106,7 +106,10 @@ def _ler_texto(caminho: Path) -> Documento:
 
 QUESTAO = re.compile(r"(?:(?<=\s)|^)(\d{1,2})\s*-?\s*\)\s*")
 ITEM_LETRA = re.compile(r"(?:(?<=\s)|^)\(?([a-h])\)\s*")
-COMECA_MARCA = re.compile(r"^\s*(?:\d{1,2}\s*-?\s*[).]|\(?[a-h]\)|[-•–*▪●○◦‣⁃■□➢✓]\s)", re.I)
+# número de página: "3", "1 / 2", "1/2", "Página 2 de 5", "pág. 2", "- 3 -"
+NUMERO_DE_PAGINA = re.compile(r"(?i)(p[áa]g(ina)?\.?\s*)?[-–]?\s*\d{1,3}\s*([/|]\s*\d{1,3}|de\s+\d{1,3})?\s*[-–]?")
+# começo de item: "1)", "a)", "•", "( )" de verdadeiro ou falso e "01 " de questão numerada
+COMECA_MARCA = re.compile(r"^\s*(?:\d{1,2}\s*-?\s*[).]|\(?[a-h]\)|[-•–*▪●○◦‣⁃■□➢✓]\s|\(\s*[VFvf]?\s*\)\s|0\d\s)", re.I)
 
 
 def _cortes_em_sequencia(texto: str, padrao: re.Pattern, primeiro, proximo) -> list[int]:
@@ -183,11 +186,16 @@ def _ler_pdf(caminho: Path, pasta_trabalho: Path) -> Documento:
     figuras_coloridas: list[str] = []
 
     for n, (pg, linhas) in enumerate(zip(paginas, linhas_pg)):
-        itens = [("linha", L.topo, L) for L in linhas]
+        # ordem de leitura: primeiro o pedaço (coluna da esquerda antes da direita), depois a altura
+        itens = [("linha", (L.zona, L.topo), L) for L in linhas]
         for f in pg.imagens:
+            z = lp.zona_do_ponto(pg, (f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2)
+            if f.ext == "pauta":
+                itens.append(("pauta", (z, f.y0), f))
+                continue
             if min(f.x1 - f.x0, f.y1 - f.y0) < 40:
                 continue                      # ícones e enfeites minúsculos
-            itens.append(("imagem", f.y0, f))
+            itens.append(("imagem", (z, f.y0), f))
         itens.sort(key=lambda x: x[1])
 
         grupo: list = []
@@ -199,8 +207,10 @@ def _ler_pdf(caminho: Path, pasta_trabalho: Path) -> Documento:
             texto = re.sub(r"(\w)[-\u00ad\u2010\u2011] (?=[a-zà-ú])", r"\1", texto)   # palavra quebrada no fim da linha
             tam = max(L.tam for L in grupo)
             negrito = all(L.negrito for L in grupo)
-            if re.fullmatch(r"\d{1,3}", texto.strip()):
-                pass                                                          # número de página
+            sem_simbolo = re.sub(r"\s*\([^\w\s()]\)", "", texto).strip()      # "1 / 1 (■)" → "1 / 1"
+            if NUMERO_DE_PAGINA.fullmatch(sem_simbolo):
+                grupo.clear()                                                 # número de página: nem a cor dele conta
+                return
             elif len(texto) <= 120 and tam >= corpo * 1.2:
                 blocos.append(Bloco("titulo", lp.para_texto_simples(texto).strip() if lp.tem_matematica(texto) else texto,
                                     nivel=1 if tam >= corpo * 1.6 else 2))
@@ -217,6 +227,14 @@ def _ler_pdf(caminho: Path, pasta_trabalho: Path) -> Documento:
             grupo.clear()
 
         for tipo, _, x in itens:
+            if tipo == "pauta":                       # linhas para responder desenhadas como imagem
+                fechar_grupo()
+                n_linhas = int(x.dados.decode() or 1)
+                if blocos and blocos[-1].tipo == "resposta":
+                    blocos[-1].nivel = min(12, blocos[-1].nivel + n_linhas)
+                else:
+                    blocos.append(Bloco("resposta", nivel=min(12, n_linhas)))
+                continue
             if tipo == "imagem":
                 fechar_grupo()
                 n_img += 1
@@ -230,7 +248,8 @@ def _ler_pdf(caminho: Path, pasta_trabalho: Path) -> Documento:
             L = x
             if grupo:
                 ant = grupo[-1]
-                mesma = (L.topo - ant.fundo < 0.9 * L.tam and 0.85 <= L.tam / ant.tam <= 1.18
+                mesma = (L.zona == ant.zona and -0.5 * L.tam < L.topo - ant.fundo < 0.9 * L.tam
+                         and 0.85 <= L.tam / ant.tam <= 1.18
                          and L.negrito == ant.negrito and not COMECA_MARCA.match(L.texto))
                 if not mesma:
                     fechar_grupo()
