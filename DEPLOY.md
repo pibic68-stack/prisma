@@ -20,13 +20,12 @@ Professores do piloto usam **sempre o link da nuvem**, nunca o zip.
 
    | Variável | Valor | Para quê |
    |---|---|---|
-   | `PRISMA_IA` | `groq` (ou `gemini`, `cerebras`...) | a IA do texto |
-   | `GROQ_API_KEY` | a chave | a chave da IA escolhida (o nome muda com a IA: veja `docs/ia/trocar-de-ia.md`) |
-   | `PRISMA_IA_IMAGEM` | opcional, ex.: `gemini` | outra IA só para imagens |
-   | `GEMINI_API_KEY` | opcional | se usar o Gemini em alguma tarefa |
+   | `GEMINI_API_KEY` | a chave do Google AI Studio | a IA (hoje só o Gemini: veja `docs/ia/trocar-de-ia.md`) |
+   | `PRISMA_GEMINI_MODELO` | opcional, ex.: `gemini-3.1-flash-lite` | o modelo principal |
+   | `PRISMA_IA_RESERVA` | opcional, modelos separados por vírgula, ou `nenhum` | os modelos reserva do Gemini |
    | `PRISMA_ADMIN_SENHA` | uma senha longa, só do time | abre a página Administração pelo link (zerar, códigos de piloto, planilha) |
 
-   Use **chaves de outra conta** que não a do PC, para não dividir a cota gratuita.
+   Use **uma chave de outra conta Google** que não a do PC, para não dividir a cota gratuita.
 4. **Deploy**. O link fixo é o `…vercel.app` do fim. Cada `git push` na `main` atualiza sozinho.
 5. Abra `…vercel.app/admin.html`, digite a `PRISMA_ADMIN_SENHA` e:
    - clique em **Testar agora** (a IA responde?);

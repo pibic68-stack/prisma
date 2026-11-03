@@ -3,57 +3,68 @@
 > **Uma aula entra e várias versões saem, para todos.** O professor envia o material, o PRISMA cria versões
 > acessíveis, o professor aprova e a turma estuda do jeito que aprende melhor.
 
-Time **Carcará 3301** (alunos do IME). Finalista do hackathon de educação da Liga de Empreendedorismo da Praia
-Vermelha (**LEPV**, out/2026), com nota máxima em Educação. Este repositório é a continuação do projeto; o do evento
-(`hackathon-lep-carcara`) fica congelado como registro.
+Time **Carcará 3301** (alunos do IME): Gabriel Szpigel, Ricardo Coelho, Marianna Nunes e Raphael Bechtinger.
+Finalista do hackathon de educação da Liga de Empreendedorismo da Praia Vermelha (**LEPV**, out/2026), com nota
+máxima em Educação. Este repositório é a continuação do projeto; o do evento (`hackathon-lep-carcara`) fica
+congelado como registro.
+
+## Comece por aqui
+
+| Você quer… | Vá para |
+|---|---|
+| **mandar o PRISMA para um professor testar** | [`docs/pilotos/guia-do-professor.md`](docs/pilotos/guia-do-professor.md) (link, PDF e mensagem pronta) |
+| saber o que fazer agora e quem faz | [`docs/pos-evento/README.md`](docs/pos-evento/README.md) (as 8 fases) |
+| ligar o PRISMA no seu computador | "Como rodar", logo abaixo |
+| colocar o site no ar | [`DEPLOY.md`](DEPLOY.md) |
+| entender o código | [`backend/adaptador/LEIA-ME.md`](backend/adaptador/LEIA-ME.md) e [`web/README.md`](web/README.md) |
+| ver todas as decisões do time, com data | [`CLAUDE.md`](CLAUDE.md) |
 
 ## O que o PRISMA faz
 
-- **Lê o material como ele é**: PDF (inclusive fórmulas e PDF escaneado), PowerPoint, texto, áudio e vídeo.
+- **Lê o material como ele é**: PDF (inclusive em duas colunas, com tabelas, fórmulas e figuras, e PDF
+  escaneado), PowerPoint, texto, áudio e vídeo.
 - **Aplica o Manual PRISMA** (`docs/manual/padroes.json`: 10 padrões, 51 critérios) e cria as versões:
   - **Padrão** acessível, **Letras grandes** (alto contraste), **Ouvir**, **Texto mais direto** (Leitura Fácil);
   - **Do meu jeito**: uma página só, onde cada aluno liga o que ajuda (texto direto, ouvir, um pedaço por vez,
-    mais espaço, letra grande, contraste, símbolos nas cores, Libras pelo VLibras);
-  - **Braille**: arquivo pronto para o Braille Fácil (CAP/AEE), com anotações para o transcritor;
-  - **Desafios para ir além** (altas habilidades) e **sinais em Libras** por conceito.
-- **Confere a IA**: frases curtas, fórmulas protegidas e **conceitos-chave que não podem sumir**; se falhar, plano B
-  sem IA e aviso ao professor. **Nada chega ao aluno sem o professor aprovar.**
-- **IA trocável**: Gemini, Groq, Cerebras, OpenRouter, GitHub Models, Mistral ou Ollama, uma por tarefa, escolhidas na
-  página **Administração**; `comparar-ias.bat` compara as IAs com os critérios do Manual.
-- **Contas**: escola, professor (com código da escola, código de piloto, plano Grátis ou Professor+), aluno (código da
-  turma + figurinhas, avalia com estrelas) e família.
-- **Administração**: escolher a IA, testar, criar códigos de piloto, baixar os dados do piloto e **começar do zero**
-  guardando uma cópia.
+    mais espaço, letra grande, contraste, Libras pelo VLibras);
+  - **Braille**: arquivo pronto para o Braille Fácil (CAP/AEE);
+  - **Desafios para ir além** e **sinais em Libras** por conceito.
+- **Confere a IA**: frases curtas, fórmulas protegidas e **conceitos-chave que não podem sumir**. Se a IA falhar,
+  plano B sem IA e aviso ao professor. **Nada chega ao aluno sem o professor aprovar.**
+- **IA**: hoje só o **Gemini** (o único grátis que faz tudo). Escolhida e testada na página **Administração**.
+- **Contas**: escola, professor (código da escola, código de piloto, plano Grátis ou Professor+), aluno (código da
+  turma + 3 figurinhas, avalia com estrelas) e família.
 
 ## Como rodar
 
 **Windows, sem terminal:** dois cliques em `publicar.bat`. Ele instala o que faltar, liga o site e cria um link
-público. Na primeira vez, abre a página **Administração** para escolher a IA (veja `docs/ia/trocar-de-ia.md`).
+público. Na primeira vez, abre a página **Administração** para ligar a IA (veja `docs/ia/trocar-de-ia.md`).
 
 **Terminal (Python 3.10 ou mais novo):**
 ```bash
 cd backend
 python -m pip install -r requirements-nuvem.txt
-python -m adaptador.api            # http://127.0.0.1:8000  (Administração: /admin.html)
-python -m pytest testes            # testes automáticos
+python -m adaptador.api                       # http://127.0.0.1:8000  (Administração: /admin.html)
+python -m unittest discover -s testes         # testes automáticos: tem de terminar com OK
 ```
 
-**Nuvem (link fixo para os professores do piloto):** `DEPLOY.md`.
+## Mapa do repositório
 
-## Onde está cada coisa
-
-| Pasta | Conteúdo |
-|---|---|
-| `backend/adaptador/` | servidor (FastAPI): leitores, regras do Manual, IA, braille, conceitos, contas, administração |
-| `web/` | site (HTML, CSS e JS puros), painéis, Administração e aba Instruções |
-| `docs/manual/` | Manual PRISMA: `padroes.json` (fonte única) e o PDF gerado |
-| `docs/pesquisa/` | fontes, lacunas, matriz de barreiras e `acessibilidade-ampliada.md` (braille, Libras, outras) |
-| `docs/negocio/` | plano de negócio (v2, com planos de professor), modelo dos números e passos curtos e longos |
-| `docs/pilotos/` | o que entregamos a quem testa de fora (hoje: professores) e o que queremos medir |
-| `docs/ia/` | como trocar de IA e como comparar as IAs |
-| `materiais-teste/` | materiais do time (ciclo da água) e `listas/` (34 listas e fichas, 5 disciplinas) |
-| `prompts/` | as conversas com a IA, exportadas sozinhas |
-| `CLAUDE.md` | memória do projeto: cada decisão do time, com data |
+| Pasta ou arquivo | O que é | Quem mais mexe |
+|---|---|---|
+| `backend/adaptador/` | o servidor: lê o arquivo, aplica o Manual, chama a IA, gera as versões, contas | Gabriel |
+| `backend/testes/` | testes automáticos (rodar antes de qualquer entrega) | Gabriel |
+| `backend/cache/` | respostas da IA guardadas (de propósito no Git: a demo funciona sem internet) | ninguém à mão |
+| `backend/dados/` | banco de contas e materiais **(fora do Git: tem dados de uso)** | ninguém à mão |
+| `web/` | o site: página inicial, Entrar, painéis, Administração, **guia do professor**, aba Instruções | Ricardo (visual), Gabriel |
+| `docs/` | Manual, pilotos, pós-evento, negócio, ideias, IA, pesquisa (veja `docs/LEIA-ME.md`) | todos |
+| `materiais-teste/` | aulas do time (ciclo da água) e 34 listas de 5 disciplinas, para testar | todos |
+| `prompts/` | as conversas com a IA, exportadas sozinhas (registro) | ninguém à mão |
+| `publicar.bat` | liga o PRISMA no Windows e cria o link público | — |
+| `comparar-ias.bat` | compara modelos de IA com os mesmos materiais | Gabriel |
+| `app.py`, `vercel.json`, `requirements.txt` | o site na Vercel | Gabriel |
+| `Dockerfile` | o site em qualquer serviço com disco fixo | Gabriel |
+| `CLAUDE.md` | memória do projeto: cada decisão do time, com data | todos |
 
 ## Princípios
 
@@ -62,4 +73,4 @@ python -m pytest testes            # testes automáticos
 - **Mesmo conteúdo para todos**: muda a forma, não o objetivo de aprendizagem.
 - **LGPD**: IA gratuita só com material sem dado de aluno; alunos com apelido; dado real de aluno só com IA paga que
   não treina com o conteúdo.
-- **A própria interface é acessível.**
+- **A própria interface é acessível** (letra mínima de 14 pt, linhas de até 60 letras, frases de até 20 palavras).

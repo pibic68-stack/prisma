@@ -1,60 +1,57 @@
-# Trocar de IA (sem janela preta)
+# A IA do PRISMA (hoje: só o Gemini)
 
-O PRISMA usa IA em quatro tarefas: Leitura Fácil e conceitos-chave (**texto**), descrição de imagens e leitura de PDF
-escaneado (**imagem**) e transcrição de áudio e vídeo (**áudio**). Dá para usar uma IA diferente em cada tarefa.
+## O que a IA faz e o que ela NÃO faz
 
-## No PC do time (página Administração)
+A IA entra em poucas tarefas, sempre conferida pelo PRISMA e aprovada pelo professor:
 
-1. Abra o `publicar.bat`. Se nenhuma IA estiver escolhida, ele já abre a página **Administração**.
-   (Ou abra `http://127.0.0.1:8000/admin.html`. Ela só abre no próprio computador.)
-2. Em **Texto**, escolha o serviço. Clique em **Onde criar a chave**, crie a chave no site do serviço e cole no campo
-   **Chave**.
-3. (Opcional) **Buscar modelos** mostra os modelos que a sua chave pode usar; escolha um ou deixe vazio para o padrão.
-4. Em **Imagens** e **Áudio e vídeo**, deixe "A mesma do texto" ou escolha outra (ex.: texto no Cerebras, imagens no
-   Groq ou no Gemini, porque o Cerebras só faz texto).
-5. **Salvar a escolha** e **Testar agora**. O teste mostra o tempo, uma amostra de Leitura Fácil (e se manteve o
-   conceito "condensação") e a resposta sobre uma imagem.
+| Tarefa | Exemplo | Quem confere |
+|---|---|---|
+| Texto mais direto (Leitura Fácil) | reescrever um parágrafo em frases curtas | o PRISMA (frases, fórmulas, conceitos-chave) e o professor |
+| Descrever imagens | "gráfico de barras: chuva por mês em Manaus" | o professor (sem descrição, não publica) |
+| Ler PDF escaneado | foto da página vira texto | o professor |
+| Transcrever áudio e vídeo | aula gravada vira texto | o professor |
+| Achar conceitos-chave e desafios | "evaporação, condensação" | o professor pode editar a lista |
 
-A chave fica só em `backend/.env`, que nunca vai para o GitHub. A página nunca mostra a chave de novo.
+Todo o resto (ler o PDF, as regras do Manual, as cores, o braille, a página de cada versão) é feito **sem IA**.
 
-## O que o time viu nos testes (02/11)
+## Por que só o Gemini (decisão de 02/11)
 
-- **O Gemini é o único grátis de verdade para o uso todo** (texto, imagem, áudio e vídeo), com o defeito do erro 503
-  quando o Google está cheio.
-- **"O Groq recusou a chave" era um erro nosso, não da chave**: o Groq fica atrás da Cloudflare, que bloqueia
-  pedidos com o nome padrão do Python. Corrigido: agora o PRISMA se apresenta com nome próprio. Vale testar de novo.
-- Os outros têm cota pequena (OpenRouter: cerca de 50 pedidos por dia) ou pedem cadastro de pagamento.
+Testamos os serviços com plano grátis. Na prática:
+- **Gemini (Google AI Studio)**: o único grátis que faz texto, imagem, PDF escaneado e áudio, sem cartão.
+- Os outros ou recusaram a chave, ou só fazem texto, ou têm cota de poucos pedidos por dia, ou pedem cartão.
 
-**Configuração recomendada:** Gemini como IA principal e **Groq como IA reserva** (campo "IA reserva" na
-Administração). Quando o Gemini der 503, o pedido vai para o Groq e o material não para.
+Por isso a Administração mostra só o Gemini. O código para outros serviços continua guardado (`CompativelOpenAI`
+em `backend/adaptador/ia.py`) para o dia em que houver uma IA paga.
 
-## Serviços gratuitos que o PRISMA já conhece
+## Como ligar a IA (uma vez por computador)
 
-| Serviço | Texto | Imagem | Áudio | Treina com o conteúdo? | Onde criar a chave |
-|---|---|---|---|---|---|
-| Groq | sim | sim (Llama 4 Scout) | sim (Whisper) | não | console.groq.com/keys |
-| Cerebras | sim | não | não | não | cloud.cerebras.ai |
-| OpenRouter | sim (modelos `:free`) | depende do modelo | não | não | openrouter.ai/keys |
-| GitHub Models | sim | sim | não | não | token do GitHub com a permissão Models |
-| Gemini | sim | sim | sim (inclusive vídeo com a tela) | **sim, no plano grátis** | aistudio.google.com/apikey |
-| Mistral | sim | sim | não | **sim, no plano Experiment** | console.mistral.ai/api-keys |
-| Ollama | sim | depende do modelo | não | não (roda no seu PC) | ollama.com/download, sem chave |
+1. Abra a chave em **aistudio.google.com/apikey** (conta Google; não pede cartão).
+2. Clique em **Create API key** e copie a chave.
+3. No PRISMA, abra a página **Administração** (`/admin.html`). O `publicar.bat` abre sozinho na primeira vez.
+4. Cole a chave em **Chave** e clique em **Salvar**. Depois, **Testar agora**.
 
-Os limites dos planos grátis mudam com frequência (abril/2026: Groq cerca de 1.000 pedidos por dia, OpenRouter
-50 por dia). Os nomes de modelo também mudam: por isso existe o botão **Buscar modelos**.
+A chave fica só em `backend/.env`, que não vai para o GitHub. **Nunca cole a chave no chat nem num documento.**
 
-**Áudio com Whisper (Groq):** transcreve só a fala. Num vídeo, o que aparece na tela (slides, fórmulas) não entra;
-o professor é avisado. Para isso, use o Gemini na tarefa de áudio.
+## Quando o Gemini está ocupado (erro 503 ou 429)
+
+O plano grátis às vezes fica sem capacidade. O PRISMA:
+1. espera um pouco e tenta de novo (2 s, depois 6 s);
+2. tenta os **modelos reserva** do próprio Gemini (campo "Modelos reserva" na Administração);
+3. se nada responder, faz o **plano B sem IA** (só divide as frases) e avisa o professor no cartão do material.
+
+O material nunca sai "pela metade". O professor pode clicar em **Gerar as versões de novo** depois.
+
+Para desligar os modelos reserva, escreva `nenhum` no campo (ou `PRISMA_IA_RESERVA=nenhum` no `.env`).
+
+## LGPD: o que pode ir para a IA grátis
+
+O plano grátis do Gemini **pode usar o conteúdo para treinar**. Por isso:
+- só material de aula sem dado de aluno, e alunos com **apelido**;
+- dado real de aluno (nome, laudo, nota) **nunca** vai para a IA grátis;
+- quando houver aluno real, a IA tem de ser **paga e sem treino com o conteúdo**, com acordo com a escola
+  (Fase 3 do plano pós-evento).
 
 ## Na nuvem (Vercel)
 
-A página Administração não grava a escolha lá. Use as variáveis de ambiente (veja `DEPLOY.md`):
-`PRISMA_IA=groq`, `GROQ_API_KEY=...`, e opcionalmente `PRISMA_IA_IMAGEM`, `PRISMA_IA_AUDIO` e
-`PRISMA_<SERVIÇO>_MODELO` (ex.: `PRISMA_GROQ_MODELO=llama-3.3-70b-versatile`). Depois, **Redeploy**.
-
-## Para programadores
-
-Tudo está em `backend/adaptador/ia.py`: o `CATALOGO` (serviços), `CompativelOpenAI` (todos menos o Gemini falam o
-formato da OpenAI), `Gemini` e o `Roteador` (uma IA por tarefa). Para pôr um serviço novo no formato da OpenAI
-(inclusive o Claude, quando houver orçamento, pela camada compatível ou por uma classe própria), basta uma linha
-no `CATALOGO`. As respostas guardadas (cache) levam o nome do serviço e do modelo: IAs diferentes nunca se misturam.
+A Administração não grava na Vercel. Use as variáveis do projeto: `GEMINI_API_KEY` (obrigatória) e, se quiser,
+`PRISMA_GEMINI_MODELO` e `PRISMA_IA_RESERVA`. Depois, **Redeploy**. Veja `DEPLOY.md`.

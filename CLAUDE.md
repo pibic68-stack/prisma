@@ -15,7 +15,9 @@ congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon
 - Registrar aqui toda decisão nova importante do time (com data).
 - Toda conversa é exportada para `prompts/conversas/` pelos hooks em `.claude/settings.json`. Não remover.
 - Nunca commitar segredos (chaves de IA, códigos de escola, senhas) nem dados reais de alunos.
-- Nunca editar à mão arquivos gerados: PDFs do manual e do plano de negócio, `web/prisma-instrucoes/index.html`.
+- Nunca editar à mão arquivos gerados: PDFs do manual, do plano de negócio e do guia do professor,
+  `web/prisma-instrucoes/index.html`.
+- Antes de dizer que algo está pronto: rodar os testes (com o PyMuPDF de verdade) e OLHAR a versão gerada.
 - A cada sessão: `git fetch` e revisar o que os colegas subiram; manter o repositório organizado.
 
 ## Princípios (não mudam)
@@ -36,7 +38,12 @@ congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon
 - `docs/pesquisa/`: fontes, lacunas, matriz de barreiras. `docs/pesquisa/acessibilidade-ampliada.md`: braille, Libras e outras.
 - `docs/negocio/`: plano de negócio (modelo em `modelo.py`, PDF por `gerar_pdf.py`) e explicação dos passos.
 - `docs/pilotos/`: tudo o que vai para pessoas de fora testarem (hoje: professores). Instruções, checklist, questionário.
-- `docs/ia/`: como trocar de IA e como comparar as IAs.
+- `docs/ia/`: a IA (hoje só o Gemini) e como comparar modelos.
+- `docs/pos-evento/`: relatório do Ricardo, as 8 fases com a situação de cada uma, modelo da planilha de custos.
+- `docs/ideias/`: ideias desenhadas e ainda não construídas (biblioteca de professores, relatório PEI, atividade com
+  resposta, modo sem internet), cada uma com perguntas para o time.
+- `web/guia-professor.html`: guia do professor com telas reais (fonte única; o PDF em `docs/pilotos/` é gerado).
+- Mapa de pastas: `README.md`, `docs/LEIA-ME.md`, `backend/adaptador/LEIA-ME.md`, `backend/testes/LEIA-ME.md`.
 - `materiais-teste/`: materiais do time (ciclo da água) e `listas/` (34 listas e fichas de 5 disciplinas, 6º ano ao EM,
   algumas escaneadas). Todos criados pelo time ou de domínio público.
 
@@ -130,3 +137,14 @@ congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon
   segurança (Szpigel) → 3 IA paga 24 h (Szpigel) → 4 piloto em escolas → 5 propaganda → 6 escala → 7 rede de
   professores. Regras: nada de gastar antes de saber os custos; nada de propaganda antes de 24 h no ar; nada de rede
   social antes do piloto. Relatório em `docs/pos-evento/`.
+
+## Decisões de 02/11 (noite, 22h–23h): leitor de PDF testado de verdade e guia do professor
+- O PyMuPDF (2.1) foi instalado aqui a partir do arquivo baixado pelo Gabriel (`hack/pymupdf-linux/`). Os testes com
+  ele mostraram erros que o pdfminer escondia. Corrigido e coberto por testes em `test_materiais_teste.py`:
+  caixas tracejadas viravam "figura" e o texto das questões virava imagem; **duas colunas** eram lidas linha a linha
+  misturando as questões; tabela virava fração; sublinhado virava fração; ligadura "fi" trocava letras ("fci a");
+  pauta em imagem pedia descrição; fundo de papel pautado; circuito sumia (fios longos); número de página "1 / 2".
+- `pdfminer.six` e `Pillow` entraram nas dependências (o segundo leitor não existia na instalação do time).
+- Na biblioteca do aluno, **uma** versão sugerida só (a "Do meu jeito", quando existe).
+- Guia do professor com 15 telas reais em `web/guia-professor.html` (+ PDF para o WhatsApp e mensagem pronta).
+- Repositório organizado: README novo com mapa, LEIA-ME por pasta, `docs/pos-evento/`, `docs/ideias/`.

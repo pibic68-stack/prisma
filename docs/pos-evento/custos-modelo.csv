@@ -1,0 +1,12 @@
+item,para que serve,servico hoje,plano hoje,custo hoje (R$/mes),opcao paga considerada,custo pago (R$/mes),como o custo cresce,fonte do preco (link),data da consulta,quem levantou,observacoes
+IA (texto e imagens),Leitura Facil; descricao de imagens; PDF escaneado,Gemini (Google AI Studio),gratis (pode treinar com o conteudo),0,,,por material enviado,,,,obrigatoria paga e sem treino quando houver aluno real
+IA (audio e video),transcrever aula gravada,Gemini,gratis,0,,,por minuto de audio,,,,
+Servidor do site,o PRISMA no ar,Vercel,Hobby (gratis),0,,,por acesso e tempo de processamento,,,,limite de 4.5 MB por envio no plano gratis
+Servidor fixo (fase 3),IA rodando 24 h sem o tunel do PC,nenhum,,,,,,,,,
+Banco de dados,contas; turmas; materiais,Neon (Postgres),gratis,0,,,por GB guardado,,,,
+Armazenamento de arquivos,PDFs e versoes geradas,junto com o banco,,0,,,por GB guardado,,,,
+Copias de seguranca,recuperar se algo der errado,nenhum,,,,,,,,,
+Dominio,endereco proprio (ex.: prisma.com.br),nenhum,,,,,por ano,,,,
+E-mail,contato com escolas; recuperar senha,nenhum,,,,,por pessoa,,,,
+Pagamento (Pix e cartao),receber das escolas,nenhum,,,,,porcentagem por cobranca,,,,
+Impostos,MEI ou Simples,nenhum,,,,,porcentagem da receita,,,,

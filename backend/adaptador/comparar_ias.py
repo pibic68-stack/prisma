@@ -1,4 +1,4 @@
-"""Compara IAs gratuitas com os mesmos materiais e os critérios do Manual. Gera um relatório HTML.
+"""Compara modelos de IA com os mesmos materiais e os critérios do Manual. Gera um relatório HTML.
 
 Uso (de dentro de backend/):
     python -m adaptador.comparar_ias                          # todas as IAs com chave no backend/.env

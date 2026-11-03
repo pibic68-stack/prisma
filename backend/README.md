@@ -1,4 +1,4 @@
-# Backend: IA e Backend (Pessoa 2)
+# Backend: o servidor do PRISMA
 
 Recebe o material da aula + o perfil do aluno e devolve versões adaptadas em HTML acessível,
 mais um arquivo `revisao.json` para o professor aprovar (critério P10.1 do Manual).

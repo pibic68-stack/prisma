@@ -1,4 +1,6 @@
-# Divisão de tarefas
+# Divisão de tarefas (do hackathon, out/2026; guardado como registro)
+
+> Hoje a divisão oficial está em `docs/pos-evento/README.md` (fases e quem faz o quê). Este arquivo é só histórico.
 
 Regra de ouro: **ninguém espera ninguém.** Cada frente começa agora com dados de exemplo
 e se conecta às outras depois. A pesquisa *melhora* o trabalho dos outros, mas não o *bloqueia*.
