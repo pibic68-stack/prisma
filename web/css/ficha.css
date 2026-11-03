@@ -77,5 +77,5 @@
 .ficha.com-barreiras [data-barreira]::before {
   content: attr(data-barreira); position: absolute; z-index: 1; left: -14px; top: -12px;
   width: 24px; height: 24px; display: grid; place-items: center;
-  font: 700 13px/1 var(--fonte-mono); color: #FFFFFF; background: #A3401F; box-shadow: 0 0 0 2px #FFFFFF;
+  font: 700 max(var(--letra-min), 13px)/1 var(--fonte-mono); color: #FFFFFF; background: #A3401F; box-shadow: 0 0 0 2px #FFFFFF;
 }

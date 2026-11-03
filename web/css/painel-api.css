@@ -60,7 +60,8 @@ details ul { margin-top: 0; }
 .linha-material { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
 .lado-estrelas { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .rotulo-estrelas { font-weight: 700; }
-.estrelas { display: inline-flex; align-items: center; gap: 2px; }
+.estrelas { display: inline-flex; align-items: center; gap: 2px; flex-wrap: wrap; max-width: 100%; }
+.lista-materiais > .cartao > *, .linha-material > * { min-width: 0; max-width: 100%; }
 .estrela {
   font: inherit; font-size: max(var(--letra-min), 2rem); line-height: 1; width: 48px; height: 48px; padding: 0;
   background: none; border: 0; cursor: pointer; color: var(--cor-linha);
@@ -71,7 +72,7 @@ details ul { margin-top: 0; }
 :root[data-contraste="alto"] .estrela.acesa { color: #FFE600; }
 :root[data-contraste="alto"] .estrela { -webkit-text-stroke: 1.5px #fff; color: #000; }
 .estrela:focus-visible { outline: 3px solid var(--cor-foco); outline-offset: 2px; }
-.estrelas-valor { margin-left: 8px; font-weight: 700; min-width: 5.5em; }
+.estrelas-valor { margin-left: 8px; font-weight: 700; }
 .avaliacao { display: grid; gap: 10px; max-width: 46rem; }
 .avaliacao textarea {
   width: 100%; padding: .6rem .8rem; font: inherit; font-size: max(var(--letra-min), 1.125rem);
@@ -123,3 +124,14 @@ details ul { margin-top: 0; }
 .conceito--ok span { color: var(--grama-escuro, #2E7D32); font-weight: 700; }
 .conceito--faltou span, .conceito--faltou { color: var(--laranja-escuro, #A3401F); }
 .conceito--faltou span { font-weight: 700; }
+
+/* telas estreitas (320 px): nada passa da borda */
+.lista-materiais > li, .lista-feedbacks > li, .painel > * { min-width: 0; }
+.botoes-versoes .botao { white-space: normal; text-align: left; }
+/* caixas de marcar com alvo de pelo menos 24 px (WCAG 2.2, 2.5.8) */
+input[type="checkbox"], input[type="radio"] { width: 24px; height: 24px; flex: none; }
+/* tempo do diário da produção numa linha só */
+.diario-tempo { white-space: nowrap; display: inline-block; min-width: 4.8em; }
+
+/* Campo do link do sinal de Libras: alvo de toque de pelo menos 44 px */
+input[type="url"] { min-height: 44px; padding: .4rem .6rem; font: inherit; font-size: max(var(--letra-min), 1rem); width: 100%; max-width: 100%; box-sizing: border-box; }

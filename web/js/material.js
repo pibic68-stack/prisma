@@ -95,7 +95,7 @@
 
   function cabecalho(extra) {
     return '<header class="ficha-cab"><span>Ciências · 5º ano</span><span>' + (extra || "Ficha 7") + "</span></header>" +
-      '<h4 class="ficha-titulo">O caminho da água</h4>';
+      '<h3 class="ficha-titulo">O caminho da água</h3>';
   }
 
   function opcoes(lista, tipo) {

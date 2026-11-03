@@ -13,6 +13,7 @@ from __future__ import annotations
 import hmac
 import json
 import os
+import re
 import shutil
 import time
 from datetime import datetime
@@ -124,7 +125,7 @@ def estado_ia() -> dict:
     return {**ia.descricao_config(), "catalogo": catalogo, "pode_gravar": not NA_VERCEL}
 
 
-def gravar_ia(escolhas: dict, chaves: dict, reserva: str | None = None) -> dict:
+def gravar_ia(escolhas: dict, chaves: dict, reserva: str | None = None, modelos_reserva: str | None = None) -> dict:
     """escolhas = {"texto": {"servico", "modelo"}, "imagem": {...}, "audio": {...}}; chaves = {"groq": "..."}."""
     if NA_VERCEL:
         raise PermissionError("No site da nuvem, a IA é escolhida nas variáveis de ambiente do projeto (veja docs/ia).")
@@ -142,6 +143,9 @@ def gravar_ia(escolhas: dict, chaves: dict, reserva: str | None = None) -> dict:
         if servico:
             sufixo = "" if tarefa == "texto" else "_" + tarefa.upper()
             valores[f"PRISMA_{servico.upper()}_MODELO{sufixo}"] = (e.get("modelo") or "").strip()
+    if modelos_reserva is not None:
+        lista = [m.strip() for m in re.split(r"[,\s]+", modelos_reserva) if m.strip()]
+        valores["PRISMA_IA_RESERVA"] = ",".join(lista)
     if reserva is not None:
         reserva = reserva.strip().lower()
         if reserva and reserva not in ia.CATALOGO:

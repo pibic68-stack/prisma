@@ -12,12 +12,16 @@
   <script src="js/acessibilidade.js"></script>
   <style>
     .admin { display: grid; gap: 28px; padding-block: 32px 64px; }
+    .admin > *, .admin section.cartao > * { min-width: 0; }
+    .admin input, .admin select { max-width: 100%; }
+    .tabela-rolavel { overflow-x: auto; }
     .admin section.cartao { display: grid; gap: 14px; }
     .numeros { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 0; padding: 0; list-style: none; }
     .numeros strong { font-size: max(var(--letra-min), 1.5rem); display: block; }
-    .tarefa { display: grid; gap: 10px; padding: 14px; border: 3px solid var(--tinta); background: var(--papel); }
+    .tarefa { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px; border: 3px solid var(--tinta); background: var(--papel); }
+    .tarefa a { overflow-wrap: anywhere; }
     .tarefa .linha { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
-    .tarefa .linha > div { display: grid; gap: 4px; min-width: 220px; flex: 1; }
+    .tarefa .linha > div { display: grid; gap: 4px; min-width: min(220px, 100%); flex: 1; }
     .tarefa input, .tarefa select, .admin input[type=text], .admin input[type=password], .admin input[type=number] { width: 100%; }
     .aviso-treina { color: var(--laranja-escuro); font-weight: 700; }
     .resultado-teste li { margin: 6px 0; }
@@ -29,7 +33,7 @@
     .admin input[type=text], .admin input[type=password], .admin input[type=number], .admin input[type=url], .admin select {
       font: inherit; font-size: max(var(--letra-min), 1rem); min-height: 44px; padding: 6px 10px; color: var(--tinta);
       background: var(--branco, #fff); border: 3px solid var(--tinta); border-radius: 0; }
-    .admin input[type=checkbox] { width: 1.3em; height: 1.3em; accent-color: var(--ceu-escuro); vertical-align: middle; }
+    .admin input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--ceu-escuro); vertical-align: middle; }
     .admin label { font-weight: 700; }
   </style>
 </head>
@@ -74,9 +78,9 @@
     </section>
 
     <section class="cartao" aria-labelledby="t-ia" id="caixa-ia" hidden>
-      <h2 id="t-ia">Qual IA o PRISMA usa</h2>
-      <p>Dá para usar uma IA para o texto e outra para imagens e áudio. A chave fica só neste computador, no arquivo
-        <code>backend/.env</code>. Ela nunca aparece de novo nesta página.</p>
+      <h2 id="t-ia">A IA do PRISMA</h2>
+      <p>O PRISMA usa o Google Gemini. Ele faz o texto mais direto, descreve imagens e transcreve áudio e vídeo.
+        A chave fica só neste computador, no arquivo <code>backend/.env</code>. Ela nunca aparece de novo nesta página.</p>
       <div id="tarefas"></div>
       <div class="acoes">
         <button type="button" class="botao" id="salvar-ia">Salvar a escolha</button>
@@ -89,25 +93,25 @@
       <h2 id="t-piloto">Códigos do piloto com professores</h2>
       <p>Cada professor do piloto cria a própria conta com um código. Ele ganha tudo liberado, sem custo.</p>
       <div class="acoes">
-        <label for="qtd-piloto">Quantos códigos</label><input type="number" id="qtd-piloto" min="1" max="50" value="5" style="width:6rem">
+        <label for="qtd-piloto">Quantos códigos</label><input type="number" id="qtd-piloto" min="1" max="50" value="5" style="width:7rem">
         <label for="desc-piloto">Para quem (opcional)</label><input type="text" id="desc-piloto" maxlength="80" style="max-width:20rem" placeholder="Exemplo: professores da escola X">
         <button type="button" class="botao" id="criar-piloto">Criar códigos</button>
       </div>
-      <div id="lista-pilotos"></div>
+      <div id="lista-pilotos" class="tabela-rolavel"></div>
       <p><button type="button" class="botao botao--secundario" id="baixar-dados">Baixar os dados do piloto (planilha CSV)</button></p>
       <p class="dica">Uma linha por material: a IA que gerou, as versões que os alunos abriram, as estrelas e as sugestões. Sem nome de aluno.</p>
     </section>
 
     <section class="cartao perigo" aria-labelledby="t-zerar" id="caixa-zerar" hidden>
       <h2 id="t-zerar">Começar do zero</h2>
-      <p>Guarda tudo (contas, turmas, materiais e avaliações) numa pasta com a data e deixa o PRISMA vazio, só com as
-        contas de demonstração novas. Nada é apagado: a cópia fica na lista abaixo.</p>
+      <p>Guarda tudo numa pasta com a data: contas, turmas, materiais e avaliações. Depois deixa o PRISMA vazio, só
+        com as contas de demonstração novas. Nada é apagado: a cópia fica na lista abaixo.</p>
       <div class="campo"><label for="motivo">Por que zerar (opcional)</label><input type="text" id="motivo" maxlength="200" placeholder="Exemplo: antes da apresentação para a escola X"></div>
       <label><input type="checkbox" id="limpar-cache"> Apagar também as respostas guardadas da IA (a próxima vez gasta cota de novo)</label>
       <div class="campo"><label for="confirmar">Para confirmar, escreva ZERAR</label><input type="text" id="confirmar" autocomplete="off" style="max-width:12rem"></div>
       <div class="acoes"><button type="button" class="botao" id="zerar">Guardar uma cópia e zerar</button></div>
       <h3>Cópias guardadas</h3>
-      <div id="lista-arquivos"></div>
+      <div id="lista-arquivos" class="tabela-rolavel"></div>
       <div id="detalhe-arquivo" aria-live="polite"></div>
     </section>
   </main>

@@ -24,6 +24,6 @@ comuns. A inclusão já aconteceu na matrícula, mas ainda não chegou ao materi
 
 Agora vamos testar com professores de verdade. Se você dá aula e quer participar do piloto, fale com a gente.
 
-Time Carcará 3301 (IME): Adler, Ricardo, Gabriel Batista Szpigel e João Paulo Rodrigues Ribeiro.
+Time Carcará 3301 (IME): Gabriel Szpigel, Ricardo Coelho, Raphael Bechtinger e Marianna Nunes.
 
 #educação #inclusão #acessibilidade #edtech

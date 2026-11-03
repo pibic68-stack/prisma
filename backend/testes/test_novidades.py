@@ -79,19 +79,20 @@ class TestServicosDeIA(unittest.TestCase):
     def tearDown(self):
         self.env.stop()
 
-    def test_groq_no_texto_e_gemini_na_imagem(self):
-        with mock.patch.dict(os.environ, {"PRISMA_IA": "groq", "GROQ_API_KEY": "g", "PRISMA_IA_IMAGEM": "gemini",
-                                          "GEMINI_API_KEY": "k"}, clear=False):
-            r = ia.obter_provedor()
-        self.assertEqual(r.para("texto").nome, "groq")
-        self.assertEqual(r.para("texto").modelo, ia.CATALOGO["groq"]["modelo"])
-        self.assertEqual(r.para("imagem").nome, "gemini")
-        self.assertEqual(r.para("audio").nome, "groq")          # sem escolha própria: a mesma do texto
+    def test_so_o_gemini_no_catalogo(self):
+        # decisão de 02/11: só o Gemini funcionou de graça; os outros saíram
+        self.assertEqual(list(ia.CATALOGO), ["gemini"])
+        with mock.patch.dict(os.environ, {"PRISMA_IA": "groq"}, clear=False):
+            with self.assertRaises(RuntimeError):
+                ia.obter_provedor()
 
-    def test_servico_so_de_texto_nao_descreve_imagem(self):
-        with mock.patch.dict(os.environ, {"PRISMA_IA": "cerebras", "CEREBRAS_API_KEY": "c"}, clear=False):
-            r = ia.obter_provedor()
-        self.assertIsNone(r.para("imagem"))
+    def test_roteador_sem_ia_de_imagem_explica(self):
+        class Texto:
+            nome, assinatura = "x", "x"
+
+            def gerar(self, *a):
+                return "ok"
+        r = ia.Roteador({"texto": Texto(), "imagem": None, "audio": None})
         with self.assertRaises(ia.ErroIA) as c:
             r.gerar("s", "u", (b"x", "image/png"))
         self.assertIn("Administração", str(c.exception))

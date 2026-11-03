@@ -135,7 +135,7 @@
       var v = m.versoes[k];
       return el("li", {}, [el("a", {
         classe: "botao botao--pequeno " + (v.recomendada ? "" : "botao--secundario"), href: Prisma.api.url(v.url),
-        target: "_blank", rel: "noopener", texto: v.recomendada ? "★ " + v.rotulo + " (do seu jeito)" : v.rotulo
+        target: "_blank", rel: "noopener", texto: v.recomendada ? "★ " + v.rotulo + (k === "combinada" ? "" : " (sugerida para você)") : v.rotulo
       })]);
     });
     var linha = el("div", { classe: "linha-material" }, [el("ul", { classe: "botoes-versoes" }, botoes)]);

@@ -48,8 +48,12 @@ def _materiais(caminhos: list[Path], maximo: int) -> list[Path]:
 
 
 def _ias_com_chave() -> list[str]:
-    return [s for s, info in ia.CATALOGO.items()
-            if s != "ollama" and info["chave"] and ia._config(info["chave"])]
+    """Hoje só o Gemini: compara o modelo principal com os dois primeiros modelos reserva."""
+    if not ia._config("GEMINI_API_KEY"):
+        return []
+    principal = ia._config("PRISMA_GEMINI_MODELO") or ia._config("PRISMA_IA_MODELO") or ia.MODELO_PADRAO
+    reservas = [m.strip() for m in ia._config("PRISMA_IA_RESERVA").split(",") if m.strip()] or ia.MODELOS_RESERVA
+    return [f"gemini:{m}" for m in dict.fromkeys([principal] + reservas[:2])]
 
 
 def _frases(texto: str) -> list[str]:
@@ -96,13 +100,19 @@ def rodar(servicos: list[str], materiais: list[Path], saida: Path, novas: bool) 
     manual = regras.carregar_manual()
     limite = int(regras.limites(manual, "P3.1")[1])
     resultados = []
-    for servico in servicos:
+    for item in servicos:
+        # "gemini" ou "gemini:modelo" (compara modelos do mesmo serviço)
+        servico, _, modelo = item.partition(":")
         os.environ["PRISMA_IA"] = servico
         for k in ("PRISMA_IA_IMAGEM", "PRISMA_IA_AUDIO", "PRISMA_IA_SEGUNDA"):
             os.environ.pop(k, None)
+        if modelo:
+            os.environ[f"PRISMA_{servico.upper()}_MODELO"] = modelo
+        os.environ["PRISMA_IA_RESERVA"] = "nenhum"           # cada modelo sozinho, sem pular para um reserva
         try:
             provedor = ia.obter_provedor()
             provedor.reservas = {}                       # comparar é ver cada IA sozinha
+            servico = item.replace(":", "_")
         except RuntimeError as erro:
             print(f"  {servico}: {erro}")
             continue
@@ -143,13 +153,13 @@ def relatorio(resultados: list[dict], saida: Path) -> Path:
         ok = [l for l in linhas if not l.get("erro") and l.get("lf2") == "gerada"]
         soma = lambda k: sum(l.get(k) or 0 for l in linhas)
         resumo.append({
-            "ia": ia.CATALOGO.get(servico, {}).get("nome", servico), "modelo": linhas[0]["modelo"],
+            "ia": ia.CATALOGO.get(servico.split("_")[0], {}).get("nome", servico), "modelo": linhas[0]["modelo"],
             "materiais": len(linhas), "leitura_facil_ok": len(ok), "segundos": round(soma("segundos"), 1),
             "falhas": soma("falhas"), "tentativas": soma("tentativas_extras"), "plano_b": soma("plano_b"),
             "frases_longas": soma("frases_longas"), "conceitos_sumidos": sum(len(l.get("conceitos_sumidos") or []) for l in linhas),
             "palavras_por_frase": round(sum(l.get("palavras_por_frase") or 0 for l in ok) / len(ok), 1) if ok else "-",
             "parecido": round(sum(l.get("parecido_com_original") or 0 for l in ok) / len(ok), 2) if ok else "-",
-            "imagens_sem_descricao": soma("imagens_sem_descricao"), "treina": ia.CATALOGO.get(servico, {}).get("treina")})
+            "imagens_sem_descricao": soma("imagens_sem_descricao"), "treina": ia.CATALOGO.get(servico.split("_")[0], {}).get("treina")})
 
     def tabela(cab, linhas):
         return ("<table><thead><tr>" + "".join(f"<th>{html.escape(c)}</th>" for c in cab) + "</tr></thead><tbody>"

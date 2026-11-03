@@ -8,7 +8,10 @@ Este repositório é a **continuação** do projeto. O repositório do evento (`
 congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon e o site da Vercel usado na final.
 
 ## Regras para o Claude
-- Responder em português. Adler é o responsável pela pesquisa e pelo repositório.
+- Responder em português. Quem conversa com o Claude é o Gabriel Szpigel (backend e repositório).
+- Time: Gabriel Szpigel (backend), Ricardo Coelho, "RC" (design e divulgação), Marianna Nunes e Raphael Bechtinger
+  (negócios). Nomes antigos que apareciam aqui ("Adler", "João Paulo") estavam errados: "adler" é só o nome da
+  pasta de usuário do computador.
 - Registrar aqui toda decisão nova importante do time (com data).
 - Toda conversa é exportada para `prompts/conversas/` pelos hooks em `.claude/settings.json`. Não remover.
 - Nunca commitar segredos (chaves de IA, códigos de escola, senhas) nem dados reais de alunos.
@@ -69,7 +72,7 @@ congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon
   Cache separado por serviço:modelo. Áudio no Groq = Whisper (só a fala; o professor é avisado).
 - **Nada de colar chave na janela preta**: a IA se escolhe na página **Administração** (`web/admin.html`, só no próprio
   computador ou com `PRISMA_ADMIN_SENHA`). O `publicar.bat` abre essa página se nenhuma IA estiver escolhida.
-- **Testes de IA só com IAs gratuitas por enquanto** (decisão do Adler). Claude fica como referência de custo para
+- **Testes de IA só com IAs gratuitas por enquanto** (decisão do time). Claude fica como referência de custo para
   quando houver aluno real (IA paga e sem treino é obrigatória nesse caso).
 - `comparar-ias.bat` / `python -m adaptador.comparar_ias`: mesmos materiais em várias IAs, relatório com os critérios do
   Manual (falhas, plano B, frases longas, conceitos sumidos, palavras por frase, parecido com o original).
@@ -97,7 +100,7 @@ congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon
   referência. Cenário base: equilíbrio em abr/2029, investimento necessário ~R$ 245 mil (o pedido de R$ 500 mil
   precisa ser revisto pelo time).
 
-## Decisões de 02/11 (noite): testes do Adler
+## Decisões de 02/11 (noite): testes do Gabriel
 - Na prática só o Gemini serve de graça para tudo; os outros têm cota curta. O "Groq recusou a chave" era o nome
   padrão do Python (Cloudflare, erro 1010): agora todo pedido vai com `User-Agent: PRISMA/1.0`.
 - **IA reserva** (`PRISMA_IA_SEGUNDA`, campo na Administração): se a principal falhar, o `Roteador` tenta a reserva.
@@ -109,3 +112,21 @@ congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon
 - Leitor de PDF: figuras desenhadas no próprio PDF (gráficos, planos inclinados) viram imagem para ganhar descrição
   (`regioes_de_desenho`, só com PyMuPDF); hífen mole no fim da linha; frase com começo em negrito não vira subtítulo.
 - Limite de envio pelo link público: 95 MB (a Cloudflare recusa acima de 100 MB); mensagens claras para 413, 524 e 502.
+
+## Decisões de 02/11 (noite, 21h30): pedido do Gabriel e relatório do Ricardo
+- **Só o Gemini** no `CATALOGO` (os outros serviços ou recusam a chave ou são pagos). O que fica: modelos reserva do
+  próprio Gemini (`PRISMA_IA_RESERVA`; "nenhum" desliga). A classe `CompativelOpenAI` continua no código para a IA
+  paga do futuro, mas não aparece na Administração. Isso substitui a recomendação "Gemini + Groq" acima.
+- **PDFs de teste**: o erro era o braille com H₂O e m/s² (dígito pequeno), que derrubava o material inteiro. Agora
+  cada etapa opcional (Do meu jeito, braille, desafios, conceitos, cada versão menos a Padrão) falha sozinha, com
+  aviso. Erros completos vão para `backend/dados/erros.log` (`diario_erros.py`).
+- **Rede de segurança**: `backend/testes/test_materiais_teste.py` passa TODOS os materiais de teste por TODAS as
+  versões com uma IA de mentira. Rodar antes de qualquer entrega.
+- Acessibilidade (auditoria automática com Playwright em 320 px): nada estoura a tela no painel do aluno, na
+  Administração e no Compartilhar; caixas de marcar com 24 px; títulos das versões sem pular nível (h1 → h2).
+- **Quem paga** (relatório do Ricardo): a escola particular paga; professor, aluno e família usam sem pagar. O
+  Professor+ continua como porta de entrada (decisão do Gabriel).
+- **Fases do relatório** (Ricardo, 02/11): 0 arrumar a casa → 1 custos (Nunes, Bechtinger) → 2 base, login e
+  segurança (Szpigel) → 3 IA paga 24 h (Szpigel) → 4 piloto em escolas → 5 propaganda → 6 escala → 7 rede de
+  professores. Regras: nada de gastar antes de saber os custos; nada de propaganda antes de 24 h no ar; nada de rede
+  social antes do piloto. Relatório em `docs/pos-evento/`.

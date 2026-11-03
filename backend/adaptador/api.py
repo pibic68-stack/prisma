@@ -936,6 +936,7 @@ class EscolhaIA(BaseModel):
     tarefas: dict[str, dict] = {}      # {"texto": {"servico": "groq", "modelo": "..."}, "imagem": {...}, "audio": {...}}
     chaves: dict[str, str] = {}        # {"groq": "gsk_..."}: só as que mudaram
     reserva: str | None = None         # IA reserva quando a principal falha ("" desliga)
+    modelos_reserva: str | None = None # Gemini: modelos tentados quando o principal está ocupado ("a,b,c")
 
 
 class PedidoModelos(BaseModel):
@@ -970,7 +971,7 @@ def admin_ia(corpo: EscolhaIA, request: Request) -> dict:
     _admin(request)
     from . import admin
     try:
-        return admin.gravar_ia(corpo.tarefas, corpo.chaves, corpo.reserva)
+        return admin.gravar_ia(corpo.tarefas, corpo.chaves, corpo.reserva, corpo.modelos_reserva)
     except PermissionError as erro:
         raise HTTPException(409, str(erro))
     except ValueError as erro:

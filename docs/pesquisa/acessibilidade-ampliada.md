@@ -1,6 +1,6 @@
 # Braille, Libras e outras necessidades (02/11/2026)
 
-O que o PRISMA passou a fazer, por quê, e onde para. Base: os documentos que o Adler juntou na pasta `hack`
+O que o PRISMA passou a fazer, por quê, e onde para. Base: os documentos que o time juntou na pasta `hack`
 (lista no fim).
 
 ## Braille

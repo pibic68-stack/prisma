@@ -1,6 +1,6 @@
 # Piloto com professores: guia do time
 
-## Zip ou link? (respondendo à dúvida do Adler)
+## Zip ou link? (respondendo à dúvida do time)
 
 **Link na nuvem.** Com o zip, o professor teria de extrair a pasta, instalar o Python, escolher a IA e colar uma chave,
 e o PC dele viraria o servidor (os alunos só entrariam com o PC ligado). Isso derruba qualquer piloto. O zip fica

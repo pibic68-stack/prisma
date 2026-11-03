@@ -236,6 +236,10 @@ def _corpo(doc: Documento, audio: bool, pasta_imagens: Path | None, pasta_saida:
 
     partes: list[str] = []
     abertura = False
+    # Níveis de título sem pular degrau (h1 → h2 → h3): leitor de tela navega pelos títulos.
+    # Se o material só usa os níveis 2 e 3, eles viram h2 e h3 (e não h3 e h4).
+    usados = sorted({min(max(b.nivel, 1), 3) for b in doc.blocos if b.tipo == "titulo"})
+    degrau = {nv: k + 2 for k, nv in enumerate(usados)}
     for i, b in enumerate(doc.blocos):
         if b.tipo == "titulo" and b.nivel <= 2:
             if abertura:
@@ -247,7 +251,7 @@ def _corpo(doc: Documento, audio: bool, pasta_imagens: Path | None, pasta_saida:
             abertura = True
 
         if b.tipo == "titulo":
-            n = min(max(b.nivel, 1), 3) + 1  # h1 é o título do documento
+            n = degrau[min(max(b.nivel, 1), 3)]  # h1 é o título do documento
             partes.append(f"<h{n}{marca(b.texto)}>{_html(b.texto)}</h{n}>")
         elif b.tipo == "paragrafo":
             partes.append(f"<p{marca(b.texto)}>{_html(b.texto)}</p>")
@@ -365,7 +369,7 @@ CSS_MEU_JEITO = """
 .meu-jeito legend { font-weight:700; padding:0 .3rem; }
 .meu-jeito .opcoes { display:flex; flex-wrap:wrap; gap:.5rem 1.2rem; }
 .meu-jeito label { display:inline-flex; gap:.4rem; align-items:center; min-height:44px; font-size:max(14pt, .8em); cursor:pointer; }
-.meu-jeito input { width:1.3em; height:1.3em; accent-color:var(--destaque); }
+.meu-jeito input { width:max(24px, 1.2em); height:max(24px, 1.2em); accent-color:var(--destaque); flex:none; }
 .meu-jeito .explica { font-size:max(14pt, .7em); margin:.3rem 0 0; }
 body.espaco { line-height:2.1; word-spacing:.2em; letter-spacing:.04em; }
 body.espaco p, body.espaco li { margin:1em 0; }

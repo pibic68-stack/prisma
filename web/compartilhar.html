@@ -12,6 +12,9 @@
   <script src="js/acessibilidade.js"></script>
   <style>
     .compartilhar { display: grid; gap: 24px; padding-block: 32px 64px; }
+    .compartilhar > *, .compartilhar section > * { min-width: 0; }
+    .contas { overflow-x: auto; }
+    .link-grande { overflow-wrap: anywhere; }
     .qr-cartao { display: grid; gap: 16px; justify-items: start; }
     .qr { background: #fff; padding: 16px; border: 3px solid var(--tinta); line-height: 0; }
     .qr img { width: min(320px, 70vw); height: auto; image-rendering: pixelated; }

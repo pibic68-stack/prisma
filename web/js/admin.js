@@ -49,97 +49,60 @@
   }
 
   /* ---------- IA ---------- */
+  // Só o Gemini (decisão de 02/11): chave, modelo principal e modelos reserva para quando o Google estiver ocupado.
   function desenharIA(info) {
     var area = $("tarefas");
     area.textContent = "";
-    var cat = info.catalogo;
-    Object.keys(TAREFAS).forEach(function (t) {
-      var atual = info.tarefas[t] || {};
-      var sel = el("select", { id: "servico-" + t });
-      if (t !== "texto") sel.appendChild(el("option", { value: "", texto: "A mesma do texto" }));
-      else sel.appendChild(el("option", { value: "", texto: "Nenhuma (só versões sem IA)" }));
-      Object.keys(cat).forEach(function (k) {
-        var pode = t === "texto" || (t === "imagem" ? cat[k].modelo_imagem : cat[k].modelo_audio);
-        if (pode) sel.appendChild(el("option", { value: k, texto: cat[k].nome }));
-      });
-      var escolhido = t === "texto" ? (atual.servico || "") : (info.tarefas.texto && atual.servico === info.tarefas.texto.servico ? "" : (atual.servico || ""));
-      sel.value = escolhido;
-      var modelo = el("input", { type: "text", id: "modelo-" + t, list: "modelos-" + t, value: escolhido || t === "texto" ? (atual.modelo || "") : "", placeholder: "nome do modelo (deixe vazio para o padrão)" });
-      var lista = el("datalist", { id: "modelos-" + t });
-      var buscar = el("button", { type: "button", classe: "botao botao--secundario botao--pequeno", texto: "Buscar modelos" });
-      var chave = el("input", { type: "password", id: "chave-" + t, autocomplete: "off" });
-      var nota = el("p", { classe: "dica" });
-      var caixaChave = el("div", {}, [el("label", { for: "chave-" + t, texto: "Chave" }), chave]);
-      function atualizar() {
-        var s = sel.value || (t !== "texto" ? $("servico-texto").value : "");
-        var c = cat[s];
-        nota.textContent = "";
-        caixaChave.hidden = !c || !c.variavel_chave;
-        if (!c) return;
-        chave.placeholder = info.chaves[s] ? "já guardada; cole outra só para trocar" : "cole a chave aqui";
-        nota.appendChild(document.createTextNode(c.nota + " "));
-        nota.appendChild(el("a", { href: c.site, target: "_blank", rel: "noopener", texto: "Onde criar a chave" }));
-        if (c.treina) nota.appendChild(el("span", { classe: "aviso-treina", texto: " Atenção: o plano grátis pode usar o conteúdo para treinar. Nunca envie dados reais de alunos." }));
-        if (!modelo.value) modelo.placeholder = "padrão: " + (t === "texto" ? c.modelo : c["modelo_" + t]);
-      }
-      sel.addEventListener("change", function () { modelo.value = ""; atualizar(); });
-      buscar.addEventListener("click", function () {
-        var s = sel.value || $("servico-texto").value;
-        if (!s) { status("Escolha o serviço primeiro.", true); return; }
-        buscar.disabled = true;
-        status("Perguntando ao serviço quais modelos a sua chave pode usar…");
-        pedir("/api/admin/ia/modelos", { servico: s, chave: chave.value.trim() }).then(function (r) {
-          lista.textContent = "";
-          r.modelos.forEach(function (m) { lista.appendChild(el("option", { value: m })); });
-          status(r.modelos.length + " modelos encontrados. Clique no campo do modelo para ver a lista.");
-        }).catch(function (e) { status(e.message, true); }).then(function () { buscar.disabled = false; });
-      });
-      area.appendChild(el("div", { classe: "tarefa" }, [
-        el("h3", { texto: TAREFAS[t] }),
-        el("div", { classe: "linha" }, [
-          el("div", {}, [el("label", { for: "servico-" + t, texto: "Serviço" }), sel]),
-          el("div", {}, [el("label", { for: "modelo-" + t, texto: "Modelo" }), modelo, lista]),
-          el("div", { style: "flex:0" }, [buscar])
-        ]),
-        caixaChave, nota
-      ]));
-      atualizar();
+    var g = info.catalogo.gemini;
+    var atual = (info.tarefas && info.tarefas.texto) || {};
+    var chave = el("input", { type: "password", id: "chave-gemini", autocomplete: "off",
+      placeholder: info.chaves.gemini ? "já guardada; cole outra só para trocar" : "cole a chave aqui" });
+    var modelo = el("input", { type: "text", id: "modelo-gemini", list: "modelos-gemini", value: atual.modelo || "",
+      placeholder: "padrão: " + g.modelo });
+    var lista = el("datalist", { id: "modelos-gemini" });
+    var reservas = el("input", { type: "text", id: "reservas-gemini", value: (info.modelos_reserva || []).join(", ") });
+    var buscar = el("button", { type: "button", classe: "botao botao--secundario botao--pequeno", texto: "Buscar modelos" });
+    buscar.addEventListener("click", function () {
+      buscar.disabled = true;
+      status("Perguntando ao Google quais modelos a sua chave pode usar…");
+      pedir("/api/admin/ia/modelos", { servico: "gemini", chave: chave.value.trim() }).then(function (r) {
+        lista.textContent = "";
+        r.modelos.filter(function (m) { return /gemini/.test(m); }).forEach(function (m) { lista.appendChild(el("option", { value: m })); });
+        status(r.modelos.length + " modelos encontrados. Clique no campo Modelo para ver a lista.");
+      }).catch(function (e) { status(e.message, true); }).then(function () { buscar.disabled = false; });
     });
-    // IA reserva: entra quando a principal falha (por exemplo, Gemini com erro 503)
-    var selR = el("select", { id: "servico-reserva" }, [el("option", { value: "", texto: "Nenhuma" })]);
-    Object.keys(cat).forEach(function (k) { selR.appendChild(el("option", { value: k, texto: cat[k].nome })); });
-    selR.value = info.reserva || "";
-    var chaveR = el("input", { type: "password", id: "chave-reserva", autocomplete: "off", placeholder: "cole a chave só se ainda não estiver guardada" });
-    var notaR = el("p", { classe: "dica", texto: "Quando a IA principal não responder (erro 503, limite do dia), o PRISMA tenta esta. A chave dela precisa estar guardada." });
+    var passos = el("ol", {}, [
+      el("li", {}, ["Abra ", el("a", { href: g.site, target: "_blank", rel: "noopener", texto: "aistudio.google.com/apikey" }), " e entre com uma conta Google."]),
+      el("li", { texto: "Clique em \"Create API key\" e copie a chave (começa com AIza)." }),
+      el("li", { texto: "Cole no campo Chave abaixo, clique em Salvar e depois em Testar agora." })
+    ]);
     area.appendChild(el("div", { classe: "tarefa" }, [
-      el("h3", { texto: "IA reserva (opcional)" }),
+      el("h3", { texto: "Google Gemini" }), passos,
+      el("div", { classe: "campo" }, [el("label", { for: "chave-gemini", texto: "Chave" }), chave]),
       el("div", { classe: "linha" }, [
-        el("div", {}, [el("label", { for: "servico-reserva", texto: "Serviço" }), selR]),
-        el("div", {}, [el("label", { for: "chave-reserva", texto: "Chave" }), chaveR])
-      ]), notaR
+        el("div", {}, [el("label", { for: "modelo-gemini", texto: "Modelo principal (deixe vazio para o padrão)" }), modelo, lista]),
+        el("div", { style: "flex:0" }, [buscar])
+      ]),
+      el("div", { classe: "campo" }, [el("label", { for: "reservas-gemini", texto: "Modelos reserva, separados por vírgula" }), reservas,
+        el("p", { classe: "dica", texto: "Quando o principal estiver ocupado (erro 503), o PRISMA tenta estes, nesta ordem, e depois volta ao principal." })]),
+      el("p", { classe: "dica aviso-treina", texto: "Atenção: o plano grátis do Gemini pode usar o conteúdo enviado para treinar. Nunca envie dados reais de alunos." })
     ]));
     if (!info.pode_gravar) {
       $("salvar-ia").disabled = true;
-      area.appendChild(el("p", { classe: "erro", texto: "Neste site na nuvem, a IA é escolhida nas variáveis de ambiente do projeto. Veja docs/ia/trocar-de-ia.md." }));
+      area.appendChild(el("p", { classe: "erro", texto: "Neste site na nuvem, a chave fica nas variáveis de ambiente do projeto (GEMINI_API_KEY). Veja o DEPLOY.md." }));
     }
   }
 
   $("salvar-ia").addEventListener("click", function () {
-    var tarefas = {}, chaves = {};
-    Object.keys(TAREFAS).forEach(function (t) {
-      var s = $("servico-" + t).value;
-      tarefas[t] = { servico: s, modelo: $("modelo-" + t).value.trim() };
-      var c = $("chave-" + t).value.trim();
-      var dono = s || $("servico-texto").value;
-      if (c && dono) chaves[dono] = c;
-    });
+    var c = $("chave-gemini").value.trim();
     status("Salvando…");
-    var reserva = $("servico-reserva") ? $("servico-reserva").value : "";
-    if (reserva && $("chave-reserva").value.trim()) chaves[reserva] = $("chave-reserva").value.trim();
-    pedir("/api/admin/ia", { tarefas: tarefas, chaves: chaves, reserva: reserva }).then(function (info) {
+    pedir("/api/admin/ia", {
+      tarefas: { texto: { servico: "gemini", modelo: $("modelo-gemini").value.trim() }, imagem: { servico: "" }, audio: { servico: "" } },
+      chaves: c ? { gemini: c } : {}, reserva: "", modelos_reserva: $("reservas-gemini").value
+    }).then(function (info) {
       estado.ia = info;
       desenharIA(info);
-      status("Escolha salva. Vale a partir do próximo material. Use \"Testar agora\" para conferir.");
+      status("Salvo. Vale a partir do próximo material. Clique em \"Testar agora\" para conferir.");
     }).catch(function (e) { status(e.message, true); });
   });
 

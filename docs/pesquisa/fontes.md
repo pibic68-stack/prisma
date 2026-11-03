@@ -1,4 +1,4 @@
-# Catálogo das fontes (pasta de pesquisa do Adler)
+# Catálogo das fontes (pasta de pesquisa do time)
 
 17 PDFs lidos em 30/10/2026. Seis eram escaneados e passaram por OCR. Os PDFs ficam fora do repositório por direitos autorais; aqui está só o que cada um contribuiu.
 

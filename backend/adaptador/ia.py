@@ -92,30 +92,12 @@ def _config(nome: str) -> str:
 CATALOGO: dict[str, dict] = {
     "gemini": {"nome": "Google Gemini", "chave": "GEMINI_API_KEY", "site": "https://aistudio.google.com/apikey",
                "modelo": MODELO_PADRAO, "modelo_imagem": MODELO_PADRAO, "modelo_audio": MODELO_PADRAO,
-               "treina": True, "nota": "Lê texto, imagem, áudio e vídeo. Plano grátis com limites e instável (erro 503)."},
-    "groq": {"nome": "Groq", "url": "https://api.groq.com/openai/v1", "chave": "GROQ_API_KEY",
-             "site": "https://console.groq.com/keys", "modelo": "llama-3.3-70b-versatile",
-             "modelo_imagem": "meta-llama/llama-4-scout-17b-16e-instruct", "modelo_audio": "whisper-large-v3",
-             "treina": False, "nota": "Muito rápido. Lê imagem (Llama 4 Scout) e transcreve áudio e vídeo (Whisper)."},
-    "cerebras": {"nome": "Cerebras", "url": "https://api.cerebras.ai/v1", "chave": "CEREBRAS_API_KEY",
-                 "site": "https://cloud.cerebras.ai", "modelo": "gpt-oss-120b", "modelo_imagem": "", "modelo_audio": "",
-                 "treina": False, "nota": "Muito rápido e com cota diária alta. Só texto."},
-    "openrouter": {"nome": "OpenRouter", "url": "https://openrouter.ai/api/v1", "chave": "OPENROUTER_API_KEY",
-                   "site": "https://openrouter.ai/keys", "modelo": "meta-llama/llama-3.3-70b-instruct:free",
-                   "modelo_imagem": "", "modelo_audio": "", "treina": False,
-                   "nota": "Vários modelos grátis (os que terminam em :free). Cota pequena: cerca de 50 pedidos por dia."},
-    "github": {"nome": "GitHub Models", "url": "https://models.github.ai/inference", "chave": "GITHUB_MODELS_TOKEN",
-               "site": "https://github.com/settings/personal-access-tokens", "modelo": "openai/gpt-4.1-mini",
-               "modelo_imagem": "openai/gpt-4.1-mini", "modelo_audio": "", "treina": False,
-               "nota": "Modelos da OpenAI e outros, grátis para testes. A chave é um token do GitHub com a permissão Models."},
-    "mistral": {"nome": "Mistral", "url": "https://api.mistral.ai/v1", "chave": "MISTRAL_API_KEY",
-                "site": "https://console.mistral.ai/api-keys", "modelo": "mistral-small-latest",
-                "modelo_imagem": "mistral-small-latest", "modelo_audio": "", "treina": True,
-                "nota": "Plano grátis (Experiment) generoso, mas pode usar o conteúdo para treinar."},
-    "ollama": {"nome": "Ollama (no próprio computador)", "url": "http://localhost:11434/v1", "chave": "",
-               "site": "https://ollama.com/download", "modelo": "qwen2.5:7b", "modelo_imagem": "", "modelo_audio": "",
-               "treina": False, "nota": "Roda no seu PC, sem internet e sem cota. Precisa de um computador bom; é lento."},
+               "treina": True, "nota": "Lê texto, imagem, áudio e vídeo. Plano grátis com limites; às vezes fica "
+                                       "ocupado (erro 503) e o PRISMA passa para um modelo reserva."},
 }
+# Decisão do time (02/11, noite): só o Gemini funcionou de graça para tudo. Groq, Cerebras, OpenRouter, GitHub Models,
+# Mistral e Ollama saíram do catálogo. A classe CompativelOpenAI fica: é por ela que entra uma IA paga no futuro
+# (a maioria fala o "formato OpenAI"), com uma linha nova aqui.
 TAREFAS = ("texto", "imagem", "audio")
 
 
@@ -152,7 +134,8 @@ def _criar(servico: str, tarefa: str):
     if not modelo:
         return None                                   # este serviço não faz esta tarefa
     if servico == "gemini":
-        reservas = [m.strip() for m in _config("PRISMA_IA_RESERVA").split(",") if m.strip()] or None
+        bruto = _config("PRISMA_IA_RESERVA").strip()
+        reservas = [] if bruto.lower() == "nenhum" else ([m.strip() for m in bruto.split(",") if m.strip()] or None)
         return Gemini(chave, modelo, reservas)
     return CompativelOpenAI(servico, info["url"], chave, modelo, transcricao=(tarefa == "audio"))
 
@@ -189,7 +172,9 @@ def descricao_config() -> dict:
                     "modelo": _modelo(s, t) if s in CATALOGO else ""} if s else None
     chaves = {s: bool(_config(i["chave"])) if i["chave"] else True for s, i in CATALOGO.items()}
     segunda = _config("PRISMA_IA_SEGUNDA").lower()
-    return {"tarefas": saida, "chaves": chaves, "reserva": segunda if segunda in CATALOGO else ""}
+    reservas = [m.strip() for m in _config("PRISMA_IA_RESERVA").split(",") if m.strip()] or MODELOS_RESERVA
+    return {"tarefas": saida, "chaves": chaves, "reserva": segunda if segunda in CATALOGO else "",
+            "modelos_reserva": reservas}
 
 
 def salvar_config(valores: dict[str, str]) -> None:
