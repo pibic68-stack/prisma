@@ -145,14 +145,23 @@ def _limpar_glifo(c: str, fonte: str) -> str:
 # ---------------------------------------------------------------- leitura (duas bibliotecas)
 
 def ler_paginas(caminho: Path) -> list[Pagina]:
+    """PyMuPDF primeiro (mais completo). Se ele não estiver instalado OU tropeçar neste arquivo, tenta o pdfminer:
+    um PDF só é dado como ilegível se os dois leitores falharem."""
+    erro_pymupdf = None
     try:
         import pymupdf  # noqa: F401
         return _ler_pymupdf(caminho)
     except ImportError:
         pass
+    except Exception as erro:                # arquivo estranho para o PyMuPDF: o outro leitor ainda pode ler
+        erro_pymupdf = erro
+        from . import diario_erros
+        diario_erros.registrar(f"PyMuPDF não leu {Path(caminho).name}; tentando o pdfminer", erro)
     try:
         import pdfminer  # noqa: F401
     except ImportError as erro:
+        if erro_pymupdf is not None:
+            raise erro_pymupdf
         raise RuntimeError("Para ler PDF instale: pip install pymupdf") from erro
     return _ler_pdfminer(caminho)
 

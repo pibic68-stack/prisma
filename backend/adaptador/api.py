@@ -22,6 +22,7 @@ import json
 import os
 import re
 import shutil
+import threading
 import time
 import uuid
 from collections import defaultdict, deque
@@ -127,7 +128,12 @@ def _ler(pasta: Path, nome: str) -> dict:
 
 
 def _gravar(pasta: Path, nome: str, dados: dict) -> None:
-    (pasta / nome).write_text(json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
+    """Grava num arquivo temporário e troca de uma vez: quem lê ao mesmo tempo (a produção corre em segundo plano)
+    nunca encontra o arquivo pela metade."""
+    alvo = pasta / nome
+    tmp = alvo.with_name(f".{nome}.{os.getpid()}.{threading.get_ident()}.tmp")
+    tmp.write_text(json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp, alvo)
 
 
 def _do_professor(id_: str, prof: dict) -> Path:
@@ -187,7 +193,7 @@ def _detalhe(id_: str, pasta: Path) -> dict:
 
 def _processar(id_: str, arquivo: Path, perfil: dict | None, descricoes: dict | None,
                request: Request | None = None, dono: int | None = None, usar_ia: bool = True,
-               codigo: str | None = None) -> dict:
+               codigo: str | None = None, ao_terminar=None) -> dict:
     # o site manda um código para acompanhar a produção ao vivo (GET /api/progresso/{codigo})
     if codigo is None and request is not None:
         codigo = request.headers.get("X-Prisma-Acompanhar")
@@ -205,10 +211,21 @@ def _processar(id_: str, arquivo: Path, perfil: dict | None, descricoes: dict | 
     except RuntimeError as erro:               # biblioteca opcional não instalada
         erro_final = str(erro)
         raise HTTPException(501, str(erro))
-    except Exception:                          # arquivo corrompido, protegido etc.
-        erro_final = "Não consegui ler este arquivo. Ele pode estar corrompido ou protegido por senha."
+    except Exception as erro:                  # erro inesperado: o motivo real vai para o diário e para a tela
+        from . import diario_erros
+        resumo = diario_erros.registrar(f"produção do material {id_} ({Path(arquivo).name})", erro)
+        if type(erro).__name__ in ("FileDataError", "PDFSyntaxError", "PSEOF", "EmptyFileError") or "password" in str(erro).lower():
+            erro_final = "Não consegui ler este arquivo. Ele pode estar corrompido ou protegido por senha."
+        else:
+            erro_final = (f"Erro do PRISMA ao produzir as versões ({resumo}). O detalhe ficou em backend/dados/erros.log: "
+                          "mande esse arquivo para o time.")
         raise HTTPException(422, erro_final)
     finally:
+        if ao_terminar is not None:             # o estado do material muda ANTES de o site saber que terminou
+            try:
+                ao_terminar(erro_final)
+            except Exception:
+                pass
         progresso.terminar(erro_final)
 
 
@@ -251,14 +268,20 @@ def _rodar(id_: str, arquivo: Path, perfil: dict | None, descricoes: dict | None
     progresso.comecar(codigo, dono)          # já existe antes da linha de execução começar: o site não vê "esperando"
     progresso.soltar()
 
+    def fim(erro_final):
+        if erro_final:
+            _mudar_estado(pasta, "falhou", erro=erro_final)
+        else:
+            _mudar_estado(pasta, "rascunho", erro=None)
+
     def trabalho():
         try:
-            _processar(id_, arquivo, perfil, descricoes, None, dono, usar_ia, codigo)
-            _mudar_estado(pasta, "rascunho", erro=None)
-        except HTTPException as erro:
-            _mudar_estado(pasta, "falhou", erro=str(erro.detail))
+            _processar(id_, arquivo, perfil, descricoes, None, dono, usar_ia, codigo, ao_terminar=fim)
+        except HTTPException:
+            pass                             # o motivo já foi gravado por fim()
         except Exception as erro:            # nunca deixa o material preso em "processando"
-            _mudar_estado(pasta, "falhou", erro=f"Erro inesperado: {erro}")
+            from . import diario_erros
+            _mudar_estado(pasta, "falhou", erro=f"Erro inesperado: {diario_erros.registrar('produção em segundo plano', erro)}")
     import threading
     threading.Thread(target=trabalho, name=f"prisma-{id_}", daemon=True).start()
     return None

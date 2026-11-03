@@ -166,18 +166,21 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
     if ia and any(v in PRECISA_IA for v in versoes_do_perfil(perfil)):
         from . import conceitos as conceitos_mod
         progresso.etapa("Listando os conceitos-chave que não podem sumir")
-        lista_conceitos, origem_conceitos = conceitos_mod.escolher(doc, (perfil or {}).get("conceitos"), ia)
+        try:
+            lista_conceitos, origem_conceitos = conceitos_mod.escolher(doc, (perfil or {}).get("conceitos"), ia)
+        except Exception as erro:              # a lista é uma ajuda: sem ela, a Leitura Fácil sai mesmo assim
+            from . import diario_erros
+            diario_erros.registrar("conceitos-chave", erro)
 
     docs_diretos: dict[str, Documento] = {}
-    for v in versoes_do_perfil(perfil):
-        if v in ("combinada", "braille"):
-            continue                                   # saem no fim, juntando as outras
-        progresso.etapa(f"Gerando a versão {NOME_VERSAO.get(v, v)}")
+    def _gerar_versao(v: str):
+        """Gera o HTML de uma versão (ou None quando ela fica pendente ou falhou com aviso)."""
+        nonlocal extra_aplicados, extra_pendencias
         if v in PRECISA_IA:
             if not ia:
                 versoes[v] = {"status": "pendente_ia",
                               "motivo": "Esta versão precisa da IA, e nenhuma IA foi escolhida neste computador."}
-                continue
+                return None
             maximo = int(limites_p31[1] if v == "lf2" else limites_p31[2])
             try:
                 versao_doc = t.leitura_facil(
@@ -188,17 +191,34 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
             except ia_mod.ErroIA as erro:
                 versoes[v] = {"status": "falhou", "motivo": str(erro)}
                 progresso.anotar(f"{NOME_VERSAO.get(v, v)} não saiu: {erro}", "erro")
-                continue
+                return None
             extra_aplicados += versao_doc.aplicados[len(doc.aplicados):]
             extra_pendencias += versao_doc.pendencias[len(doc.pendencias):]
             docs_diretos[v] = versao_doc
-            html = renderizador.para_html(versao_doc, "padrao", manual, pasta_trabalho, pasta, versao=v)
+            return renderizador.para_html(versao_doc, "padrao", manual, pasta_trabalho, pasta, versao=v)
         elif v == "audio":
-            html = renderizador.para_html(doc, "padrao", manual, pasta_trabalho, pasta, audio=True, versao=v)
             extra_aplicados.append("P5: versão para ouvir criada (lê o texto em voz alta pelo navegador).")
+            return renderizador.para_html(doc, "padrao", manual, pasta_trabalho, pasta, audio=True, versao=v)
         else:
-            html = renderizador.para_html(doc, "ampliada" if v == "ampliada" else "padrao",
+            return renderizador.para_html(doc, "ampliada" if v == "ampliada" else "padrao",
                                           manual, pasta_trabalho, pasta, versao=v)
+
+    for v in versoes_do_perfil(perfil):
+        if v in ("combinada", "braille"):
+            continue                                   # saem no fim, juntando as outras
+        progresso.etapa(f"Gerando a versão {NOME_VERSAO.get(v, v)}")
+        try:
+            html = _gerar_versao(v)
+        except Exception as erro:              # uma versão com problema não derruba as outras (a Padrão sim)
+            if v == "universal":
+                raise
+            from . import diario_erros
+            resumo = diario_erros.registrar(f"versão {v} de {caminho.name}", erro)
+            versoes[v] = {"status": "falhou", "motivo": f"Erro ao gerar esta versão ({resumo}). Use \"Gerar as versões de novo\"."}
+            progresso.anotar(f"{NOME_VERSAO.get(v, v)} não saiu: {resumo}", "erro")
+            continue
+        if html is None:
+            continue
         (pasta / f"{v}.html").write_text(html, encoding="utf-8")
         versoes[v] = {"status": "gerada", "arquivo": f"{v}.html"}
 
@@ -210,30 +230,41 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
             texto = "\n".join(b.texto if b.tipo in ("titulo", "paragrafo") else " ".join(b.itens)
                               for b in doc.blocos if b.tipo in ("titulo", "paragrafo", "lista", "etapas"))
             desafios = ia_mod.desafios(ia, texto)
-        except ia_mod.ErroIA as erro:
-            extra_pendencias.append(f"Desafios para ir além: a IA não respondeu ({erro}). Gere de novo mais tarde.")
+        except Exception as erro:
+            from . import diario_erros
+            extra_pendencias.append(f"Desafios para ir além: não saíram ({diario_erros.registrar('desafios', erro)}). "
+                                    "Gere de novo mais tarde.")
         if desafios:
             extra_pendencias.append(f"Desafios para ir além: a IA propôs {len(desafios)}. Leia antes de aprovar.")
 
     # Do meu jeito: junta tudo numa página, e cada aluno liga o que ajuda
     progresso.etapa("Gerando a versão Do meu jeito")
     direto = docs_diretos.get("lf2") or docs_diretos.get("lf1")
-    extras = _extras_html((perfil or {}).get("sinais") or {}, desafios)
-    html = renderizador.para_html_combinado(doc, direto, manual, pasta_trabalho, pasta, extras)
-    (pasta / "combinada.html").write_text(html, encoding="utf-8")
-    versoes = {"universal": versoes.pop("universal"), "combinada": {"status": "gerada", "arquivo": "combinada.html"}, **versoes}
-    extra_aplicados.append("P5: versão Do meu jeito criada (texto direto, ouvir, um pedaço por vez, mais espaço, "
-                           "letra grande, contraste e Libras numa página só; cada aluno liga o que ajuda).")
+    try:
+        extras = _extras_html((perfil or {}).get("sinais") or {}, desafios)
+        html = renderizador.para_html_combinado(doc, direto, manual, pasta_trabalho, pasta, extras)
+        (pasta / "combinada.html").write_text(html, encoding="utf-8")
+        combinada = {"status": "gerada", "arquivo": "combinada.html"}
+        extra_aplicados.append("P5: versão Do meu jeito criada (texto direto, ouvir, um pedaço por vez, mais espaço, "
+                               "letra grande, contraste e Libras numa página só; cada aluno liga o que ajuda).")
+    except Exception as erro:
+        from . import diario_erros
+        combinada = {"status": "falhou", "motivo": f"Erro ao gerar ({diario_erros.registrar('Do meu jeito', erro)})."}
+    versoes = {"universal": versoes.pop("universal"), "combinada": combinada, **versoes}
 
     # Braille: arquivo para o Braille Fácil + prévia
     if "braille" in versoes_do_perfil(perfil):
         from . import braille
         progresso.etapa("Preparando o arquivo para o Braille Fácil")
-        (pasta / "braille.txt").write_bytes(braille.para_braille_facil(doc).encode("cp1252", errors="replace"))
-        (pasta / "braille.html").write_text(braille.pagina_previa(doc, "braille.txt"), encoding="utf-8")
-        versoes["braille"] = {"status": "gerada", "arquivo": "braille.html"}
-        extra_pendencias.append("Braille: o arquivo está pronto para o Braille Fácil. A transcrição final e a "
-                                "impressão são do CAP ou do AEE; confira as anotações de fórmulas e imagens.")
+        try:
+            (pasta / "braille.txt").write_bytes(braille.para_braille_facil(doc).encode("cp1252", errors="replace"))
+            (pasta / "braille.html").write_text(braille.pagina_previa(doc, "braille.txt"), encoding="utf-8")
+            versoes["braille"] = {"status": "gerada", "arquivo": "braille.html"}
+            extra_pendencias.append("Braille: o arquivo está pronto para o Braille Fácil. A transcrição final e a "
+                                    "impressão são do CAP ou do AEE; confira as anotações de fórmulas e imagens.")
+        except Exception as erro:
+            from . import diario_erros
+            versoes["braille"] = {"status": "falhou", "motivo": f"Erro ao gerar ({diario_erros.registrar('braille', erro)})."}
 
     aplicados = doc.aplicados + extra_aplicados
     pendencias = doc.pendencias + extra_pendencias
@@ -256,9 +287,10 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
         "transformacoes_aplicadas": aplicados,
         "pendencias_para_o_professor": pendencias,
     }
-    (pasta / "revisao.json").write_text(
-        json.dumps(revisao, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
+    tmp = pasta / ".revisao.json.tmp"                 # troca de uma vez: o site pode estar lendo agora
+    tmp.write_text(json.dumps(revisao, ensure_ascii=False, indent=2), encoding="utf-8")
+    import os
+    os.replace(tmp, pasta / "revisao.json")
     revisao["pasta"] = str(pasta)
     return revisao
 

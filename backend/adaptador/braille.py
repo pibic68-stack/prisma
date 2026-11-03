@@ -58,7 +58,11 @@ def _celas(sequencia: str) -> str:
 
 
 def para_braille(texto: str) -> str:
-    """Texto comum -> braille Unicode (grau 1). Caractere sem tabela vira o sinal fundamental (123456)."""
+    """Texto comum -> braille Unicode (grau 1). Caractere sem tabela vira o sinal fundamental (123456).
+    Nunca levanta erro: índices e expoentes (H₂O, m/s²) viram algarismos comuns; qualquer outro símbolo
+    desconhecido vira a cela cheia, para o transcritor ver que ali há algo a conferir."""
+    # ₂ ² ½ e afins: "isdigit" diz que são números, mas não estão na tabela. Viram os algarismos comuns.
+    texto = "".join(unicodedata.normalize("NFKC", c) if (c.isdigit() and c not in DIGITOS) else c for c in texto)
     saida = []
     for palavra in re.split(r"(\s+)", texto):
         if not palavra or palavra.isspace():
@@ -70,7 +74,7 @@ def para_braille(texto: str) -> str:
             saida.append(_celas(f"{MAIUSCULA} {MAIUSCULA}"))
         em_numero = False
         for i, c in enumerate(palavra):
-            if c.isdigit():
+            if c in DIGITOS:
                 if not em_numero:
                     saida.append(_cela(NUMERO))
                     em_numero = True
@@ -84,7 +88,7 @@ def para_braille(texto: str) -> str:
                 k = len(saida)
                 while k > 0 and saida[k - 1] != _cela(NUMERO):
                     k -= 1
-                digitos = [d for d in palavra[:i] if d.isdigit()][-(len(saida) - k):]
+                digitos = [d for d in palavra[:i] if d in DIGITOS][-(len(saida) - k):]
                 saida[k:] = [_cela(INFERIORES[d]) for d in digitos]
                 saida.append(_cela(LETRAS["o" if c == "º" else "a"]))
                 em_numero = False

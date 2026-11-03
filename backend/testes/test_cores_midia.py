@@ -233,8 +233,11 @@ class TestAcompanhar(Base if Base else unittest.TestCase):
                 if c.get("/api/progresso/falha1").json()["terminou"]:
                     break
                 time.sleep(0.1)
-        time.sleep(0.2)
-        m = c.get(f"/api/materiais/{r.json()['id']}").json()
+            for _ in range(100):                           # o estado muda logo depois do fim do progresso
+                m = c.get(f"/api/materiais/{r.json()['id']}").json()
+                if m["estado"] != "processando":
+                    break
+                time.sleep(0.1)
         self.assertEqual(m["estado"], "falhou")
         self.assertIn("Formato estranho", m["erro"])
         self.assertEqual(c.post(f"/api/materiais/{m['id']}/aprovar").status_code, 409)
@@ -254,7 +257,11 @@ class TestAcompanhar(Base if Base else unittest.TestCase):
                 break
             time.sleep(0.1)
         self.assertTrue(p["terminou"])
-        m = c.get(f"/api/materiais/{r.json()['id']}").json()
+        for _ in range(100):
+            m = c.get(f"/api/materiais/{r.json()['id']}").json()
+            if m["estado"] != "processando":
+                break
+            time.sleep(0.1)
         self.assertEqual(m["estado"], "rascunho")
         self.assertIn("universal", m["versoes"])
         self.assertIsNone(p["erro"])

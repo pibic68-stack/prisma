@@ -38,6 +38,10 @@ class Base(unittest.TestCase):
             p.start()
 
     def tearDown(self):
+        import threading
+        for t in threading.enumerate():          # produções em segundo plano terminam antes de apagar a pasta do teste
+            if t.name.startswith("prisma-") and t is not threading.current_thread():
+                t.join(timeout=15)
         for p in self._patches:
             p.stop()
         api.SAIDA, api.ENVIOS, cache.PASTA, contas.BANCO = self._antigos
