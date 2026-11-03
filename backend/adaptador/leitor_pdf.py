@@ -91,6 +91,7 @@ class Pagina:
     desenhos_cor: list[tuple] = field(default_factory=list)   # (cor RGB, (x0, y0, x1, y1)) de formas preenchidas
     zonas: list[tuple] = field(default_factory=list)   # ordem de leitura: (x0, y0, x1, y1) de cada coluna/faixa
     verticais: list[tuple] = field(default_factory=list)   # traços verticais finos (x, y0, y1): bordas de tabela
+    caixas: list[tuple] = field(default_factory=list)      # caixas largas desenhadas (cartão de cada questão)
 
 
 @dataclass
@@ -266,16 +267,22 @@ def _ler_pymupdf(caminho: Path) -> list[Pagina]:
                 if b.get("type") != 0:
                     continue
                 for linha in b["lines"]:
-                    if abs(linha.get("dir", (1, 0))[1]) > 0.1:      # texto girado: fora
+                    # texto girado de lado (eixo de gráfico, carimbo): fora. Inclinação pequena (o "01" num selo
+                    # inclinado 6°, 02/11) é só enfeite: o texto entra.
+                    if abs(linha.get("dir", (1, 0))[1]) > 0.2:
                         continue
                     for s in linha["spans"]:
                         negrito = bool(s["flags"] & 16) or "bold" in s["font"].lower()
                         caixas = _desfazer_ligaduras([list(ch["bbox"]) for ch in s["chars"]], [ch["c"] for ch in s["chars"]])
+                        inclinada = abs(linha.get("dir", (1, 0))[1]) > 0.02
+                        base_reta = s["chars"][0]["origin"][1] if s["chars"] else 0
                         for ch, (x0, _, x1, _) in zip(s["chars"], caixas):
                             c = _limpar_glifo(ch["c"], s["font"])
                             if not c:
                                 continue
-                            pg.cars.append(Car(c, x0, x1, ch["origin"][1], s["size"], s["font"],
+                            # linha um pouco inclinada: todas as letras na mesma base (senão "01" virava "0 1")
+                            base = base_reta if inclinada else ch["origin"][1]
+                            pg.cars.append(Car(c, x0, x1, base, s["size"], s["font"],
                                                _rgb_int(s["color"]), negrito))
             # imagens, na ordem e no lugar em que aparecem
             vistas = set()
@@ -320,8 +327,10 @@ def _ler_pymupdf(caminho: Path) -> list[Pagina]:
                             pg.barras.append(Barra(r.x0, r.x1, (r.y0 + r.y1) / 2))
                         elif r.width < 1.6 and r.height > 6:
                             pg.verticais.append(((r.x0 + r.x1) / 2, r.y0, r.y1))
-                cor = d.get("fill") or d.get("color")
                 r = d.get("rect")
+                if r is not None and r.width > 0.5 * pg.largura and 20 < r.height < 0.9 * pg.altura:
+                    pg.caixas.append((r.x0, r.y0, r.x1, r.y1))
+                cor = d.get("fill") or d.get("color")
                 if cor and r is not None and r.width * r.height > 30:
                     pg.desenhos_cor.append((tuple(cor[:3]) if len(cor) >= 3 else (cor[0],) * 3, (r.x0, r.y0, r.x1, r.y1)))
             # figuras desenhadas no próprio PDF (gráfico, plano inclinado, circuito): viram imagem para ganhar
@@ -533,6 +542,8 @@ def _ler_pdfminer(caminho: Path) -> list[Pagina]:
                     pg.barras.append(Barra(o.x0, o.x1, H - (o.y0 + o.y1) / 2))
                 elif o.width < 1.6 and o.height > 6:
                     pg.verticais.append(((o.x0 + o.x1) / 2, H - o.y1, H - o.y0))
+                if o.width > 0.5 * page.width and 20 < o.height < 0.9 * H:
+                    pg.caixas.append((o.x0, H - o.y1, o.x1, H - o.y0))
                 elif getattr(o, "fill", False) and o.width * o.height > 30:
                     pg.desenhos_cor.append((_rgb_tupla(getattr(o, "non_stroking_color", None)), (o.x0, H - o.y1, o.x1, H - o.y0)))
             elif isinstance(o, LTImage):
@@ -917,7 +928,7 @@ def _cores_da_linha(g: list[Car], corpo: float) -> tuple[str, list[str]]:
 
 
 def _zonas_de_leitura(cars: list[Car], largura: float, corpo: float, barras: list | None = None,
-                      verticais: list | None = None) -> list[list[Car]]:
+                      verticais: list | None = None, caixas: list | None = None) -> list[list[Car]]:
     """Separa a página na ordem em que se lê: faixas de largura inteira e, onde houver, DUAS COLUNAS (primeiro a
     coluna da esquerda inteira, depois a da direita).
 
@@ -954,8 +965,22 @@ def _zonas_de_leitura(cars: list[Car], largura: float, corpo: float, barras: lis
              for p in pedacos]
     caixa.sort(key=lambda t: (t[1], t[0]))
     com_letra = [b for b in caixa if any(c.c.strip() for c in b[4])]
-    # o corredor: o ponto do meio da página que MENOS pedaços atravessam (empate: o mais perto do centro)
-    meio = min(xs, key=lambda x: (sum(1 for b in com_letra if b[0] < x < b[2]), abs(x - largura / 2)))
+    # o corredor: o ponto do meio da página com MAIS pedaços lado a lado (um à esquerda e outro à direita, na mesma
+    # altura) e menos pedaços atravessando. Só "o que menos atravessa" falhava quando a página tinha muito texto de
+    # largura inteira e um "Associe" em duas colunas.
+    alcance = []                                   # para cada pedaço da esquerda: até onde vai o vizinho da direita
+    for p in com_letra:
+        h = p[3] - p[1]
+        dir_ = [q[0] for q in com_letra if q[0] > p[2] + 2 and
+                _sobrepoe(p[1], p[3], q[1], q[3]) > 0.3 * min(h, q[3] - q[1])]
+        if dir_:
+            alcance.append((p[2], max(dir_)))
+
+    def nota(x):
+        lado = sum(1 for a, b in alcance if a <= x <= b)
+        cruza = sum(1 for b in com_letra if b[0] < x < b[2])
+        return (lado - cruza, -abs(x - largura / 2))
+    meio = max(xs, key=nota)
     # de cima para baixo: quem atravessa o corredor é largura inteira e separa as faixas
     # pedaços na mesma altura de um que atravessa (o "LISTA" na ponta do cabeçalho) vão junto com ele
     cruzam = [b for b in caixa if b[0] < meio < b[2]]
@@ -963,8 +988,18 @@ def _zonas_de_leitura(cars: list[Car], largura: float, corpo: float, barras: lis
     def na_linha_de_quem_cruza(b):
         return any(_sobrepoe(b[1], b[3], q[1], q[3]) > 0.5 * min(b[3] - b[1], q[3] - q[1]) for q in cruzam)
 
+    def caixa_de(b):
+        """Em que cartão desenhado (caixa larga de uma questão) o pedaço está; -1 se em nenhum."""
+        cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+        dentro = [k for k, (x0, y0, x1, y1) in enumerate(caixas or []) if x0 <= cx <= x1 and y0 <= cy <= y1]
+        return min(dentro, key=lambda k: (caixas[k][3] - caixas[k][1])) if dentro else -1
+
     faixas, atual, linha_cheia = [], [], []
     for b in caixa:
+        # texto de outro cartão (outra questão) nunca entra na mesma faixa
+        if atual and caixa_de(b) != caixa_de(atual[-1]):
+            faixas.append(atual)
+            atual = []
         if b[0] < meio < b[2] or na_linha_de_quem_cruza(b):
             if atual:
                 faixas.append(atual)
@@ -994,11 +1029,25 @@ def _zonas_de_leitura(cars: list[Car], largura: float, corpo: float, barras: lis
         # tabela desenhada: bordas verticais dos dois lados do corredor, na altura destes pedaços
         topo, fundo = min(b[1] for b in itens), max(b[3] for b in itens)
         bordas = [x for x, y0, y1 in (verticais or []) if y1 > topo and y0 < fundo]
-        if any(x < meio for x in bordas) and any(x > meio for x in bordas) and len(bordas) >= 4:
+        # e as linhas da tabela ATRAVESSAM o corredor (caixas de questão em duas colunas também têm bordas dos dois
+        # lados, mas cada caixa fica do seu lado)
+        # (uma linha de tabela costuma vir em pedaços, um por célula: junta os pedaços na mesma altura que se tocam)
+        juntas: list[list[float]] = []
+        for b in sorted((b for b in (barras or []) if topo - 4 <= b.y <= fundo + 4), key=lambda b: (round(b.y), b.x0)):
+            if juntas and abs(juntas[-1][2] - b.y) < 1 and b.x0 <= juntas[-1][1] + 3:
+                juntas[-1][1] = max(juntas[-1][1], b.x1)
+            else:
+                juntas.append([b.x0, b.x1, b.y])
+        atravessam = [j for j in juntas if j[0] < meio - 20 and j[1] > meio + 20]
+        if any(x < meio for x in bordas) and any(x > meio for x in bordas) and len(bordas) >= 4 and len(atravessam) >= 2:
             return True
         inicios = Counter(round(b[0] / 6) for L in linhas for b in L)
         fixas = {x for x, n in inicios.items() if n >= 3}
-        return sum(1 for L in linhas if sum(1 for b in L if round(b[0] / 6) in fixas) >= 3) >= 3
+        # sem linhas desenhadas: célula em coluna fixa, pelo menos 2 de CADA lado do corredor, em 3 linhas ou mais
+        # (um gráfico numa coluna, ao lado do texto da outra, tem rótulos de um lado só)
+        def celulas_fixas(L, lado):
+            return sum(1 for b in L if round(b[0] / 6) in fixas and (b[2] <= meio if lado == "esq" else b[0] >= meio))
+        return sum(1 for L in linhas if celulas_fixas(L, "esq") >= 2 and celulas_fixas(L, "dir") >= 2) >= 3
 
     zonas: list[list[Car]] = []
     corrida: list[Car] = []                       # faixas de uma coluna seguidas ficam juntas
@@ -1017,7 +1066,8 @@ def _zonas_de_leitura(cars: list[Car], largura: float, corpo: float, barras: lis
             for lado, outro in ((esq, dir_), (dir_, esq)):
                 fundo_outro = max(b[3] for b in outro)
                 for b in sorted(lado, key=lambda b: -b[1]):
-                    if b[1] > fundo_outro and proxima - b[3] < 2.5 * corpo:
+                    curto = sum(1 for c in b[4] if c.c.strip()) <= 15     # "QUESTÃO 04", não um item da lista
+                    if curto and b[1] > fundo_outro and proxima - b[3] < 2.5 * corpo:
                         itens.remove(b)
                         faixas[nf + 1].insert(0, b)
                         proxima = b[1]
@@ -1048,7 +1098,7 @@ def linhas_da_pagina(pg: Pagina, n: int) -> list[Linha]:
     novos = _raizes(cars, pg.barras, usadas, corpo)
     novos += _fracoes(cars, pg.barras, usadas, corpo, pg.largura, pg.verticais)
     vivos = [c for c in cars if not c.usado] + novos
-    zonas = _zonas_de_leitura(vivos, pg.largura, corpo, pg.barras, pg.verticais)
+    zonas = _zonas_de_leitura(vivos, pg.largura, corpo, pg.barras, pg.verticais, pg.caixas)
     pg.zonas = [(min(c.x0 for c in z), min(c.topo for c in z), max(c.x1 for c in z), max(c.fundo for c in z))
                 for z in zonas]
     todas: list[Linha] = []

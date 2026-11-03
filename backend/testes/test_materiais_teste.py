@@ -148,6 +148,21 @@ class TestOrdemDeLeitura(unittest.TestCase):
         self.assertNotIn("220,00 05", t)
         self.assertNotIn("sul. (", t)
 
+    def test_numero_em_selo_inclinado_aparece(self):
+        t = self._texto("historia_6ano_lista.pdf")
+        self.assertIn("01 Para estudar o passado", t)
+
+    def test_caixas_de_questao_em_duas_colunas_nao_viram_tabela(self):
+        t = self._texto("geografia_2em_lista.pdf")
+        self.assertLess(t.index("A população urbana superou"), t.index("Cite dois fatores"))
+
+    def test_associe_nao_mistura_com_a_questao_seguinte(self):
+        t = self._texto("portugues_7ano_lista.pdf")
+        self.assertLess(t.index("Uma segunda-feira chuvosa"), t.index("O narrador do texto é"))
+        t = self._texto("historia_1em_lista.pdf")
+        self.assertLess(t.index("Governo de reis"), t.index("Senado forte"))
+        self.assertLess(t.index("Senado forte"), t.index("Cite dois fatores"))
+
     def test_associe_le_a_lista_da_esquerda_e_depois_a_da_direita(self):
         t = self._texto("portugues_9ano_lista.pdf")
         self.assertLess(t.index("(4) Conclusão"), t.index("Economizou água"))
