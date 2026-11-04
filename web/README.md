@@ -20,12 +20,14 @@ e abra http://localhost:8765.
 
 | Arquivo | O que é |
 |---|---|
-| `index.html` | Página inicial: escola pixel, diagrama radial, antes e depois, públicos, princípios |
+| `index.html` | Página inicial: escola pixel, **prisma animado "É isso que fazemos"** (`css/vitrine.css`, `js/vitrine.js`, imagens em `assets/vitrine/`), diagrama radial, antes e depois, públicos, princípios |
+| `raio-x.html` | **Raio-x de acessibilidade** grátis (página ou material), com nota, o que corrigir e selo (`js/raiox.js`, `css/fora.css`) |
+| `parceiros.html` | **PRISMA para plataformas**: o que oferecemos, a API em três pedidos, cuidados (`css/fora.css`) |
 | `entrar.html` | Login: escolher perfil → formulário (professor, família, aluno com senha de figurinhas) |
 | `painel/escola.html` | Painel da escola (só leitura): professores, turmas, alunos e materiais |
 | `painel/professor.html`, `aluno.html`, `familia.html` | Painel de cada perfil (turmas, envio, aprovação, biblioteca, estrelas, feedbacks) |
 | `guia-professor.html` | **Guia do professor**, passo a passo, com telas reais (`assets/guia/`). O PDF em `docs/pilotos/` sai desta página |
-| `admin.html` | **Administração** (só no computador do time ou com senha): IA, códigos de piloto, começar do zero, planilha do piloto |
+| `admin.html` | **Administração** (só no computador do time ou com senha): IA, códigos de piloto, **chaves de parceiros**, começar do zero, planilha do piloto |
 | `compartilhar.html` | QR code e link para abrir o PRISMA em outro aparelho; contas de demonstração (só no próprio computador) |
 | `prisma-instrucoes/index.html` | Aba **Instruções**: mini curso interativo + manual com PDF para baixar. Usa o CSS e a barra de acessibilidade do site. Gerada por `prisma-instrucoes/build.py` a partir de `docs/manual/padroes.json` (ver `prisma-instrucoes/LEIA-ME.md`) |
 

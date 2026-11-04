@@ -243,9 +243,11 @@ class TestConfiguracao(unittest.TestCase):
         self.assertIn("GEMINI_API_KEY", str(c.exception))
 
     def test_provedor_desconhecido(self):
+        # serviço que saiu do catálogo (ex.: Groq de 02/11) não derruba o PRISMA: sem chave do Gemini, fica sem IA
         self._com({"PRISMA_IA": "xyz"})
-        with self.assertRaises(RuntimeError):
-            ia.obter_provedor()
+        self.assertIsNone(ia.obter_provedor())
+        self._com({"PRISMA_IA": "groq", "GEMINI_API_KEY": "k"})
+        self.assertEqual(ia._servico("texto"), "gemini")
 
 
 class TestTarefas(IsolaCache):

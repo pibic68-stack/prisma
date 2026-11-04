@@ -20,6 +20,7 @@ Coordenadas sempre com a origem no canto de cima, à esquerda, em pontos.
 from __future__ import annotations
 
 import io
+import json
 import re
 import statistics
 import unicodedata
@@ -244,7 +245,10 @@ def _desfazer_ligaduras(caixas: list[list[float]], letras: list[str] | None = No
     k = 0
     while k < len(caixas):
         fim = k + 1
-        while (fim < len(caixas) and caixas[fim][2] - caixas[fim][0] < 0.05 and abs(caixas[fim][0] - caixas[k][2]) < 0.6
+        # a letra sem largura fica no fim do desenho ou DENTRO dele (fonte Type3 do LaTeX: "fi" com o "i" em
+        # x1 - 2, e "Filosofia" virava "Filosofai", 04/11)
+        while (fim < len(caixas) and caixas[fim][2] - caixas[fim][0] < 0.05
+               and caixas[k][0] < caixas[fim][0] < caixas[k][2] + 0.6
                and not (letras and unicodedata.combining(letras[fim][:1] or " "))):   # acento (vetor) não é ligadura
             fim += 1
         if fim > k + 1:
@@ -284,6 +288,53 @@ def _ler_pymupdf(caminho: Path) -> list[Pagina]:
                             base = base_reta if inclinada else ch["origin"][1]
                             pg.cars.append(Car(c, x0, x1, base, s["size"], s["font"],
                                                _rgb_int(s["color"]), negrito))
+            # tabelas desenhadas (com linhas): cada célula vira texto, e a tabela vira tabela de verdade nas versões
+            # (o leitor de tela anda linha e coluna). Antes, "Lei | Ideia central | Fórmula" virava um parágrafo
+            # misturado (04/11). O texto da célula sai do nosso leitor (espaços, índices, ligaduras), não do PyMuPDF.
+            try:
+                tabelas = page.find_tables().tables
+            except Exception:
+                tabelas = []
+            lidas: list[tuple] = []
+            for t in tabelas:
+                if t.row_count < 2 or t.col_count < 2:
+                    continue
+                linhas = []
+                for row in t.rows:
+                    celulas = []
+                    for cel in row.cells:
+                        if cel is None:
+                            celulas.append("")
+                            continue
+                        cx0, cy0, cx1, cy1 = cel
+                        dentro = [c for c in pg.cars if cx0 - 1 <= c.cx <= cx1 + 1 and cy0 - 1 <= c.meio <= cy1 + 1]
+                        celulas.append(_texto_de_celula(dentro))
+                    linhas.append(celulas)
+                # linha sem a 1ª célula é continuação da de cima ("Norte e parte do Centro-" / "Oeste e Maranhão")
+                juntas: list[list[str]] = []
+                for lin in linhas:
+                    if juntas and len(juntas) > 1 and not lin[0] and any(lin[1:]):
+                        juntas[-1] = [_juntar_celula(a, b) for a, b in zip(juntas[-1], lin)]
+                    else:
+                        juntas.append(lin)
+                linhas = juntas
+                if sum(1 for lin in linhas for c in lin if c) < 4:
+                    continue
+                # linha do tempo e faixa de "Nome: ___ Nº" são desenho e cabeçalho, não tabela
+                todas = [c for lin in linhas for c in lin]
+                if sum(1 for c in todas if not c) > 0.4 * len(todas) or any(
+                        re.match(r"(nome|turma|data|n\.?º)\s*:", c, re.I) for c in todas):
+                    continue
+                # duas caixas lado a lado de "Associe" ou "V ou F" não são tabela: o "( )" é para o aluno marcar
+                if sum(1 for lin in linhas for c in lin if re.search(r"\(\s*[VFvf]?\s*\)", c)) >= 2:
+                    continue
+                x0, y0, x1, y1 = t.bbox
+                pg.cars = [c for c in pg.cars if not (x0 - 1 <= c.cx <= x1 + 1 and y0 - 1 <= c.meio <= y1 + 1)]
+                pg.imagens.append(Figura(x0, y0, x1, y1, json.dumps(linhas, ensure_ascii=False).encode(), "tabela"))
+                # a grade inteira (as células passam um pouco da caixa do texto)
+                cels = [c for c in t.cells if c]
+                lidas.append((min([x0] + [c[0] for c in cels]) - 3, min([y0] + [c[1] for c in cels]) - 3,
+                              max([x1] + [c[2] for c in cels]) + 3, max([y1] + [c[3] for c in cels]) + 3))
             # imagens, na ordem e no lugar em que aparecem
             vistas = set()
             for b in page.get_text("dict")["blocks"]:
@@ -338,16 +389,93 @@ def _ler_pymupdf(caminho: Path) -> list[Pagina]:
             try:
                 tracos = [(d["rect"].x0, d["rect"].y0, d["rect"].x1, d["rect"].y1) for d in page.get_drawings()
                           if d.get("rect") is not None]
+                # a grade de uma tabela já lida não é figura
+                tracos = [t for t in tracos if not any(a - 8 <= t[0] and t[2] <= c + 8 and b - 8 <= t[1] and t[3] <= e + 8
+                                                       for a, b, c, e in lidas)]
                 for (x0, y0, x1, y1) in regioes_de_desenho(tracos, pg.cars, pg.largura, pg.altura):
                     clip = fitz.Rect(x0 - 4, y0 - 4, x1 + 4, y1 + 4) & page.rect
+                    cortadas = _linhas_que_atravessam(pg.cars, x0 - 2, y0 - 2, x1 + 2, y1 + 2)
                     png = page.get_pixmap(clip=clip, dpi=150).tobytes("png")
+                    if cortadas:
+                        png = _apagar_letras(png, clip, cortadas, 150 / 72)
                     pg.imagens.append(Figura(clip.x0, clip.y0, clip.x1, clip.y1, png, "png"))
-                    # os rótulos de dentro da figura (eixos, "30°", "2 kg") vão junto na imagem, não no texto
-                    pg.cars = [c for c in pg.cars if not (x0 - 2 <= c.cx <= x1 + 2 and y0 - 2 <= c.meio <= y1 + 2)]
+                    # os rótulos de dentro da figura (eixos, "30°", "2 kg") vão junto na imagem, não no texto.
+                    # Um título que só passa por cima da caixa da figura ("Plano inclinado sem atrito", com o
+                    # triângulo começando no meio dele) continua texto inteiro e é apagado da imagem (04/11).
+                    pg.cars = [c for c in pg.cars if id(c) in cortadas
+                               or not (x0 - 2 <= c.cx <= x1 + 2 and y0 - 2 <= c.meio <= y1 + 2)]
             except Exception:                    # figura estranha: segue sem ela (o professor é avisado pela cor/P4)
                 pass
             paginas.append(pg)
     return paginas
+
+
+def _juntar_celula(a: str, b: str) -> str:
+    if not b:
+        return a
+    if not a:
+        return b
+    if a.endswith("-") and b[:1].isupper():
+        return a + b                                   # "Centro-" + "Oeste"
+    if re.search(r"\w[-\u00ad]$", a) and b[:1].islower():
+        return a[:-1] + b                              # palavra quebrada
+    return a + " " + b
+
+
+def _texto_de_celula(cars: list) -> str:
+    """Texto de uma célula de tabela: linhas juntas, com índices e expoentes (F⟦_{R}⟧)."""
+    _compor_acentos(cars)
+    cars = [c for c in cars if c.c]
+    letras = [c for c in cars if c.c.strip()]
+    if not letras:
+        return ""
+    corpo = statistics.median(c.tam for c in letras)
+    texto = " ".join(t for t, _ in _montar_linhas(cars, corpo))
+    texto = re.sub(r"(\w)- (?=[A-ZÀ-Ú])", r"\1-", texto)                 # "Centro-\nOeste" → "Centro-Oeste"
+    texto = re.sub(r"(\w)[-\u00ad] (?=[a-zà-ú])", r"\1", texto)          # palavra quebrada na célula
+    return re.sub(r"\s+", " ", texto).strip()
+
+
+def _linhas_que_atravessam(cars: list, x0: float, y0: float, x1: float, y1: float) -> dict:
+    """Letras de dentro da figura que pertencem a uma linha comprida que continua do lado de fora.
+    Devolve {id(letra): letra}. Rótulo curto ("30°", "R₁ = 6 Ω") não entra: esse vai junto na imagem."""
+    linhas: dict[int, list] = {}
+    for c in cars:
+        if y0 <= c.meio <= y1 and c.c.strip():
+            linhas.setdefault(round(c.base / 2), []).append(c)
+    saida = {}
+    for g in linhas.values():
+        # pedaços da linha (a outra coluna, na mesma altura, é outro pedaço e não conta)
+        g.sort(key=lambda c: c.x0)
+        pedacos, atual = [], [g[0]]
+        for a, b in zip(g, g[1:]):
+            if b.x0 - a.x1 > 1.5 * max(b.tam, 4):
+                pedacos.append(atual)
+                atual = []
+            atual.append(b)
+        pedacos.append(atual)
+        for p in pedacos:
+            dentro = [c for c in p if x0 <= c.cx <= x1]
+            fora = [c for c in p if not (x0 <= c.cx <= x1)]
+            if dentro and len(fora) >= 4 and len(p) > 14:
+                saida.update({id(c): c for c in dentro})
+    return saida
+
+
+def _apagar_letras(png: bytes, clip, letras: dict, escala: float) -> bytes:
+    """Cobre as letras indicadas com a cor do papel ao lado delas (a imagem não repete o texto)."""
+    import io
+    from PIL import Image, ImageDraw
+    im = Image.open(io.BytesIO(png)).convert("RGB")
+    desenho = ImageDraw.Draw(im)
+    for c in letras.values():
+        a = ((c.x0 - clip.x0) * escala - 2, (c.base - c.tam - clip.y0) * escala - 2,
+             (c.x1 - clip.x0) * escala + 2, (c.base + 0.3 * c.tam - clip.y0) * escala + 2)
+        px = (min(max(int(a[0]) - 2, 0), im.width - 1), min(max(int(a[1]) - 2, 0), im.height - 1))
+        desenho.rectangle(a, fill=im.getpixel(px))
+    saida = io.BytesIO()
+    im.save(saida, "PNG")
+    return saida.getvalue()
 
 
 def _tem_texto_corrido(cars: list, x0: float, y0: float, x1: float, y1: float) -> bool:
@@ -645,6 +773,36 @@ def _corpo(cars: list[Car]) -> float:
     return pesos.most_common(1)[0][0] if pesos else 11.0
 
 
+ACENTO_SOLTO = {"´": "\u0301", "`": "\u0300", "˜": "\u0303", "~": "\u0303", "ˆ": "\u0302", "^": "\u0302",
+                "¨": "\u0308", "¸": "\u0327", "˚": "\u030a", "ˇ": "\u030c"}
+
+
+def _compor_acentos(cars: list[Car]) -> None:
+    """PDF de LaTeX sem fontenc T1 (comum!) desenha o acento como letra separada por cima da letra: "Fra¸c˜oes",
+    "s˜ao", "´e". Junta acento e letra numa letra só ("ç", "ã", "é"), desde que exista a letra pronta em Unicode.
+    Sem esta etapa, o "~" do "são" virava seta de vetor (04/11, matemática do 7º ano)."""
+    import unicodedata as ud
+    for a in cars:
+        if a.usado or a.c not in ACENTO_SOLTO:
+            continue
+        melhor, cobre = None, 0.0
+        for L in cars:
+            if L is a or L.usado or not L.c.isalpha() or len(L.c) != 1 or abs(L.base - a.base) > 0.35 * L.tam:
+                continue
+            largura = (L.x1 - L.x0) or 1
+            s = _sobrepoe(L.x0, L.x1, a.x0, a.x1) / largura
+            if s > cobre:
+                melhor, cobre = L, s
+        if not melhor or cobre < 0.5:
+            continue
+        base = {"ı": "i", "ȷ": "j"}.get(melhor.c, melhor.c)
+        junto = ud.normalize("NFC", base + ACENTO_SOLTO[a.c])
+        if len(junto) == 1:                      # existe a letra pronta (ã, ç, é…); "F" com til fica para o vetor
+            melhor.c = junto
+            a.usado = True
+            a.c = ""
+
+
 def _acentos(cars: list[Car]) -> None:
     """Acento solto em cima de uma letra (vetor, chapéu, barra) vira marcação na letra.
     A altura do acento não é confiável (cada fonte guarda de um jeito); vale a letra que ele cobre na horizontal."""
@@ -796,7 +954,9 @@ def _linhas_de_base(cars: list[Car]) -> list[list[Car]]:
     for c in sorted(cars, key=lambda c: (round(c.base, 1), c.x0)):
         for L in linhas:
             ref = L[0]
-            if abs(c.base - ref.base) <= 0.3 * min(c.tam, ref.tam) and 0.8 <= c.tam / ref.tam <= 1.25:
+            mesma_base = abs(c.base - ref.base) <= 0.08 * min(c.tam, ref.tam)     # versalete ("2ª série") 
+            if abs(c.base - ref.base) <= 0.3 * min(c.tam, ref.tam) and (
+                    0.8 <= c.tam / ref.tam <= 1.25 or (mesma_base and 0.6 <= c.tam / ref.tam <= 1.6)):
                 L.append(c)
                 break
         else:
@@ -819,6 +979,16 @@ def _montar_linhas(cars: list[Car], corpo: float):
     grupos = _linhas_de_base(cars)
     # linhas "principais": tamanho de texto normal para a vizinhança
     principais = [g for g in grupos if statistics.median(c.tam for c in g) >= 0.86 * corpo or len(grupos) == 1]
+    # legenda de figura em letra pequena (8,6 pt num texto de 11 pt) também é linha principal quando não há
+    # letra maior colada nela; sem isso, o "x" de Pₓ ia para o fim da frase (04/11)
+    med = {id(g): statistics.median(c.tam for c in g) for g in grupos}
+    base = {id(g): statistics.median(c.base for c in g) for g in grupos}
+    for g in grupos:
+        if g not in principais and not any(
+                med[id(G)] >= 1.2 * med[id(g)] and abs(base[id(G)] - base[id(g)]) < 0.8 * med[id(G)]
+                and min(c.x0 for c in G) - med[id(G)] <= max(c.x1 for c in g) and min(c.x0 for c in g) <= max(c.x1 for c in G) + med[id(G)]
+                for G in grupos if G is not g):
+            principais.append(g)
     if not principais:
         principais = [max(grupos, key=len)]
     pequenos = [g for g in grupos if g not in principais]
@@ -890,15 +1060,19 @@ def _cores_da_linha(g: list[Car], corpo: float) -> tuple[str, list[str]]:
     principais = [c for c in g if not c.papel and c.c.strip()]
     if principais and statistics.median(c.tam for c in principais) >= 1.15 * corpo:
         return _texto_linha(g), []
+    # subtítulo curto, em negrito e todo de uma cor ("O que são", em laranja) também é estilo (04/11)
+    if (principais and len(principais) <= 40 and all(c.negrito for c in principais)
+            and len({nome_da_cor(c.cor) for c in principais}) == 1):
+        return _texto_linha(g), []
     # número da questão colorido no começo da linha ("01" amarelo no selo preto) é estilo, não informação
     inicio = [c for c in g if c.c.strip()][:4]
     selo = []
     for c in inicio:
-        if c.c.isdigit() and nome_da_cor(c.cor):
-            selo.append(c)
+        if (c.c.isdigit() or (selo and c.c in ").-–:")) and nome_da_cor(c.cor):
+            selo.append(c)                        # "01)" e "3." coloridos também são selo (04/11)
         else:
             break
-    if selo and len(selo) <= 3:
+    if selo and len([c for c in selo if c.c.isdigit()]) <= 3:
         resto = [c for c in g if c.c.strip() and c not in selo]
         if not resto or nome_da_cor(resto[0].cor) != nome_da_cor(selo[0].cor):
             g = [Car(c.c, c.x0, c.x1, c.base, c.tam, c.fonte, (0, 0, 0), c.negrito, c.usado, c.papel, c.ancora)
@@ -1092,6 +1266,7 @@ def linhas_da_pagina(pg: Pagina, n: int) -> list[Linha]:
     if not cars:
         return []
     corpo = _corpo(cars)
+    _compor_acentos(cars)
     _acentos(cars)
     _operadores_grandes(cars)
     usadas: set[int] = set()
@@ -1348,7 +1523,8 @@ def para_html(texto: str) -> str:
 
 
 FALA_OPERADOR = {"+": " mais ", "=": " igual a ", "−": " menos ", "×": " vezes ", "÷": " dividido por ",
-                 "≤": " menor ou igual a ", "≥": " maior ou igual a ", "∫": " integral ", "·": " vezes ", "√": " raiz de "}
+                 "≤": " menor ou igual a ", "≥": " maior ou igual a ", "∫": " integral ", "·": " vezes ", "√": " raiz de ",
+                 "⇒": " então ", "≈": " aproximadamente ", "≠": " diferente de "}
 
 
 def para_fala(texto: str) -> str:

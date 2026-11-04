@@ -55,3 +55,20 @@ Fontes de fora da pasta usadas no manual: Instituto Rodrigo Mendes, *Panorama da
 | Onohara (UNESP, 2024), adaptação de leitura e escrita | Dissertação | Insegurança docente na adaptação para DI | P3 |
 
 **Fontes da web (não estão na pasta):** Lei 15.263/2025 (Linguagem Simples, 18 técnicas); Decreto 12.686/2025 alterado pelo 12.773/2025 (PEI obrigatório; apoio sem laudo); Lei 14.254/2021 (dislexia e TDAH); Lei 14.191/2021 (educação bilíngue de surdos); MEC, Temas Contemporâneos Transversais (2019); Panorama 2025 do Instituto Rodrigo Mendes (registros por tipo); Minholi & Rocha (2026), materiais para surdos; Oliveira (2026), do concreto ao abstrato.
+
+## Terceira rodada (04/11): Libras, fórmulas, Linguagem Simples e a web
+
+Buscadas para os recursos novos (Libras em todo o site, fórmulas desenhadas, raio-x de páginas). Cada linha diz
+também o limite da fonte, para ninguém usar o número além do que ele prova.
+
+| Fonte | Tipo | O que aproveitamos | Limite | Padrões |
+|---|---|---|---|---|
+| LAViD/UFPB (2015). *Avaliação da solução VLibras pela comunidade surda* (relatório) | Teste com 20 surdos (2012) | Com a tradução do VLibras, 79,4% de acertos; só com legenda, 25,6% | Amostra pequena e de conveniência; a gramática e a naturalidade do avatar NÃO foram aprovadas (sinais como CAFÉ e MERCADO dividem os usuários) | P5.5 |
+| Oliveira, Gediel & Pires (2021). A tradução do VLibras e a acessibilidade de surdos no ensino superior. *Entrepalavras* | Análise qualitativa de artigos traduzidos | A tradução automática segue a estrutura do português e erra flexão verbal, sintaxe e pontuação da Libras | Textos acadêmicos, não materiais da educação básica | P5.5 |
+| Frankel, Brownstein & Soiffer (2017). *Expanding audio access to mathematics expressions via MathML*. ETS RR-17-13 | Piloto com professores e alunos cegos ou com baixa visão | Com fórmula em MathML e voz, os alunos acertaram tanto quanto com braille ou impressão ampliada | Não informa o tamanho da amostra no resumo | P2.8, P5 |
+| Lei 15.263, de 14/11/2025 (Política Nacional de Linguagem Simples) e Agência Senado (17/11/2025) | Lei federal | 18 técnicas (frases curtas e diretas, palavras comuns, listas e tabelas, escrita acessível para pessoas com deficiência); vale para todos os órgãos públicos | Obriga órgãos públicos; escolas particulares não são obrigadas, mas a lei vira referência | P3 |
+| WebAIM Million 2026 (resumo em Priority Pixels) | Análise automática de 1 milhão de páginas iniciais | 95,9% das páginas com falha detectável da WCAG; 56,1 erros por página. Mais comuns: contraste baixo (83,9%), imagem sem texto alternativo (53,1%), campo sem rótulo (51%), link vazio (46,3%), botão vazio (30,6%), página sem idioma (13,5%) | Só o que um programa detecta; páginas iniciais, não plataformas de curso | raio-x |
+
+**Como isso mudou o PRISMA (04/11):** o Libras entrou como botão que a pessoa liga (P5.5), com o aviso de que o
+avatar ajuda mas não substitui intérprete; as fórmulas viraram MathML (P2.8); o raio-x confere cinco das seis falhas
+mais comuns da web e diz com todas as letras que não confere o contraste.

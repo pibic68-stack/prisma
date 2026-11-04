@@ -34,7 +34,7 @@ congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon
   números nunca na fonte pixel), Atkinson Hyperlegible Next (texto e números), Departure Mono (rótulos); céu #1F6FB2,
   laranja-escuro #A3401F, papel #FBF7EE, tinta #1E2235. Mascotes: coruja = professor, preguiça = aluno, urso = família,
   carcará = mascote do time.
-- `docs/manual/padroes.json`: Manual PRISMA (10 padrões, 51 critérios), fonte única das regras. `build_manual.py` gera o PDF.
+- `docs/manual/padroes.json`: Manual PRISMA (10 padrões, 58 critérios), fonte única das regras. `build_manual.py` gera o PDF.
 - `docs/pesquisa/`: fontes, lacunas, matriz de barreiras. `docs/pesquisa/acessibilidade-ampliada.md`: braille, Libras e outras.
 - `docs/negocio/`: plano de negócio (modelo em `modelo.py`, PDF por `gerar_pdf.py`) e explicação dos passos.
 - `docs/pilotos/`: tudo o que vai para pessoas de fora testarem (hoje: professores). Instruções, checklist, questionário.
@@ -148,3 +148,31 @@ congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon
 - Na biblioteca do aluno, **uma** versão sugerida só (a "Do meu jeito", quando existe).
 - Guia do professor com 15 telas reais em `web/guia-professor.html` (+ PDF para o WhatsApp e mensagem pronta).
 - Repositório organizado: README novo com mapa, LEIA-ME por pasta, `docs/pos-evento/`, `docs/ideias/`.
+
+## Decisões de 04/11 (pedido do time: versões bonitas, Libras, "para fora", inovar)
+- **Visual das versões** (escolha do time: "misturar" editorial e pixel): capa com rótulo de disciplina e série
+  (Departure Mono) e faixa do prisma; títulos com quadradinho pixel; **fórmulas como LaTeX** (MathML com a fonte
+  Latin Modern Math, `web/assets/fontes/latinmodern-math.woff`, licença GUST/livre); **questões em cartões** com selo do
+  número e alternativas em caixas; **caixas** de Definição, Exemplo, Atenção, Dica (com a preguiça) e Dados;
+  **tabelas de verdade**; figuras numeradas; rodapé "Feito com a PRISMA". Nos temas de alto contraste, todo enfeite
+  vira a cor do texto. Código: `backend/adaptador/tipografia.py` + `renderizador.py`. Regra: na dúvida, não mexe.
+- Linha das versões: `0,47em` por letra (o "60ch" dava 68 letras na Atkinson).
+- **Leitor**: tabela (PyMuPDF `find_tables`, texto pelo nosso leitor; Associe, linha do tempo e "Nome:" não são
+  tabela); faixa do cabeçalho e linha de disciplina/série viram `Documento.rotulo`; ligadura dentro da letra;
+  acento solto de LaTeX sem T1 ("Fra¸c˜oes"); "Atenção:" e equação centralizada abrem bloco próprio; subtítulo menor
+  vira nível 3; índice da legenda pequena; PowerPoint com tabela e capa. Cache de leitura: `leitor-v9`.
+- **Libras no site inteiro**: botão "Libras" na barra de acessibilidade e na barra de cada versão; carrega o VLibras só
+  quando a pessoa liga; a escolha vale para as próximas páginas. O avatar ajuda, mas não substitui intérprete.
+- **Página inicial**: seção "É isso que fazemos" com o **prisma animado** (a aula entra, seis versões saem) e uma
+  produção de verdade (o PDF de Física e a versão padrão). Sem movimento quando a pessoa pede menos movimento.
+- **Para fora da escola** (o time quer estudar isso como foco): **Raio-x** grátis como vitrine (página ou material,
+  15 por dia, sem conta, endereço interno recusado), **selo** do raio-x (nota 80 ou mais; diz que é automático, com
+  data), **API de parceiros** (`/api/v1/…`, chave criada na Administração, limite por mês, versões como rascunho) e
+  **envio em lote** no painel do professor (um de cada vez). Páginas `raio-x.html` e `parceiros.html`.
+  O e-mail de contato para parceiros ainda falta (o time decide).
+- **Manual v1.2**: 58 critérios (P2.8 fórmulas, P4.6 tabelas, P5.5 Libras, P5.6 braille, P5.7 Do meu jeito, P5.8
+  desafios, P6.5 questões em cartões). O curso continua com 10 passos (o certificado não muda); os passos 3 e 5
+  falam de fórmulas, tabelas, Libras e braille.
+- **"Banco de dados"** = fontes de pesquisa e materiais de teste (resposta do time). Terceira rodada de fontes em
+  `docs/pesquisa/fontes.md` (VLibras, MathML, Lei 15.263, WebAIM 2026). Materiais novos em `materiais-teste/novos/`.
+- Serviço de IA que saiu do catálogo (Groq escolhido em 02/11) não derruba mais o PRISMA: vira Gemini ou sem IA.

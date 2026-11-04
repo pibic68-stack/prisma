@@ -3,7 +3,7 @@
 Esta pasta é a aba **Instruções** do site. Ela já está ligada ao menu da página inicial e usa o mesmo visual do resto do site (logo pixel, fontes, cores e barra de acessibilidade). Tem duas partes:
 
 - **Mini curso**: 10 passos interativos, em três trilhas (professor, família, estudante).
-- **Manual**: os 10 padrões, os 51 critérios, as necessidades, o mapa, o glossário, as referências e o botão para baixar o PDF.
+- **Manual**: os 10 padrões, os 58 critérios, as necessidades, o mapa, o glossário, as referências e o botão para baixar o PDF.
 
 ## Como abrir
 

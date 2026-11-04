@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Raio-x de acessibilidade · PRISMA</title>
+  <meta name="description" content="Grátis e sem cadastro: cole o link de uma página ou envie um material de aula e veja as barreiras de acessibilidade, com o que corrigir, pelo Manual PRISMA.">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/componentes.css">
+  <link rel="stylesheet" href="css/painel-api.css">
+  <link rel="stylesheet" href="css/fora.css">
+  <script src="js/acessibilidade.js"></script>
+</head>
+<body>
+  <a class="pular-link" href="#conteudo">Pular para o conteúdo</a>
+  <div id="barra-acessibilidade"></div>
+  <header class="topo">
+    <div class="conteiner">
+      <a class="marca" href="index.html" aria-label="PRISMA, página inicial">
+        <img class="pixel" src="assets/img/prisma-logo.svg" alt="" width="45" height="27">
+        <span>PRISMA</span>
+      </a>
+      <nav class="menu" id="menu" aria-label="Principal">
+        <ul>
+          <li><a href="index.html">Início</a></li>
+          <li><a href="raio-x.html" aria-current="page">Raio-x</a></li>
+          <li><a href="parceiros.html">Para plataformas</a></li>
+          <li><a href="entrar.html">Entrar</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo" class="conteiner fora">
+    <div class="leitura">
+      <p class="rotulo">Raio-x de acessibilidade · grátis</p>
+      <h1>Sua aula é para todos?</h1>
+      <p class="suave">Cole o link de uma página ou envie um material. Em segundos, o PRISMA mostra as barreiras,
+        com o que corrigir. Cada item vem de um critério do nosso Manual de Acessibilidade.</p>
+    </div>
+
+    <section class="cartao forma-raiox" aria-labelledby="t-forma">
+      <h2 id="t-forma" class="so-leitor">O que analisar</h2>
+      <div class="abas" role="tablist" aria-label="O que analisar">
+        <button type="button" role="tab" id="aba-pagina" aria-selected="true" aria-controls="painel-pagina">Uma página da internet</button>
+        <button type="button" role="tab" id="aba-material" aria-selected="false" aria-controls="painel-material" tabindex="-1">Um material de aula</button>
+      </div>
+      <form id="painel-pagina" role="tabpanel" aria-labelledby="aba-pagina" class="campos">
+        <label for="url">Link da página</label>
+        <input type="url" id="url" name="url" placeholder="https://www.exemplo.com.br/aula" required autocomplete="url" inputmode="url">
+        <button type="submit" class="botao"><span data-icone="search"></span> Fazer o raio-x</button>
+      </form>
+      <form id="painel-material" role="tabpanel" aria-labelledby="aba-material" class="campos" hidden>
+        <label for="arquivo">Arquivo (PDF, PowerPoint ou texto, até 15 MB)</label>
+        <input type="file" id="arquivo" name="arquivo" accept=".pdf,.pptx,.txt,.md" required>
+        <p class="dica">Use material sem dados de alunos. O raio-x de material não usa IA e não guarda o arquivo.</p>
+        <button type="submit" class="botao"><span data-icone="search"></span> Fazer o raio-x</button>
+      </form>
+      <p class="aviso" id="estado" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="resultado" class="resultado" hidden aria-labelledby="t-resultado" tabindex="-1">
+      <div class="placar cartao">
+        <div class="nota" id="nota" aria-hidden="true"></div>
+        <div>
+          <h2 id="t-resultado">Resultado</h2>
+          <p id="resumo"></p>
+          <p class="suave" id="sobre"></p>
+        </div>
+      </div>
+
+      <h3>O que corrigir primeiro</h3>
+      <ul class="itens-raiox" id="falhas"></ul>
+      <details class="cartao ok-lista">
+        <summary><span>O que já está bom (<span id="n-ok">0</span>)</span></summary>
+        <ul class="itens-raiox" id="acertos"></ul>
+      </details>
+
+      <div class="cartao limites">
+        <h3>O que o raio-x não confere</h3>
+        <ul id="nao-conferido"></ul>
+      </div>
+
+      <div class="cartao selo-caixa" id="selo-caixa" hidden>
+        <h3>Selo do raio-x</h3>
+        <p>Esta página passou no raio-x automático. Você pode mostrar o selo no seu site. Quem clicar vê a nota e a
+          data. O selo diz o que é: uma conferência automática, e não um certificado.</p>
+        <p><img id="selo-img" alt="" width="196" height="40"></p>
+        <label for="selo-codigo">Código para colar no seu site</label>
+        <textarea id="selo-codigo" rows="3" readonly></textarea>
+        <button type="button" class="botao botao--secundario" id="copiar-selo">Copiar o código</button>
+        <p class="dica" id="selo-copiado" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="cartao chamada-fora">
+        <h3>O PRISMA corrige isso sozinho</h3>
+        <p>Para escolas: envie a aula e receba versões prontas (padrão acessível, letras grandes, ouvir, texto mais
+          direto, Libras e braille). Para plataformas: use a nossa API.</p>
+        <p class="acoes-linha"><a class="botao" href="entrar.html">Criar conta de professor</a>
+          <a class="botao botao--secundario" href="parceiros.html">PRISMA para plataformas</a></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/icones.js"></script>
+  <script src="js/raiox.js"></script>
+</body>
+</html>

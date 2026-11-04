@@ -16,3 +16,13 @@ e para a apresentação.
 2. **Deixar a IA pronta:** dois cliques em `preparar-para-apresentacao.bat`. Ele passa os 4 materiais pela IA
    com paciência (até 20 minutos, tentando de novo quando o Google está ocupado) e guarda as respostas.
    Na apresentação, enviar estes mesmos arquivos faz as versões saírem em segundos, sem depender do Google.
+
+## `novos/` (04/11): materiais que acharam defeitos de verdade
+
+Feitos pelo time com `novos/gerar_novos.py` (precisa de pdflatex e python-pptx). Entram sozinhos na rede de
+segurança (`backend/testes/test_materiais_teste.py`).
+
+| Arquivo | O que testa | Defeito que achou (corrigido) |
+|---|---|---|
+| `matematica_7ano_fracoes.pdf` | LaTeX com frações, equações em destaque, tabela com linhas, figura colorida, questões com alternativas na mesma linha | acentos soltos ("Fra¸c˜oes", o til virava vetor); "Atenção:" e a equação grudavam no parágrafo; alternativas "A) … B) …" numa caixa só |
+| `ciencias_6ano_slides.pptx` | slide de capa, tópicos, tabela, texto colorido | título saía como nome do arquivo; tabela virava lista com travessões |

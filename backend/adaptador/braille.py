@@ -163,6 +163,16 @@ def para_braille_facil(doc: Documento) -> str:
             linhas.append(_linear(b.texto)[0] + ":")
             linhas.extend(" " + _linear(x)[0] for x in b.itens)
             linhas.append("")
+        elif b.tipo == "tabela":
+            # tabela em braille: linha por linha, com o nome da coluna antes de cada dado (forma linear)
+            linhas_t = [x.split("\t") for x in b.itens]
+            nomes = linhas_t[0] if b.nivel >= 1 and linhas_t else []
+            linhas.append("<*** Tabela em forma linear: cada linha da tabela traz o nome da coluna antes do dado. ***>")
+            for lin in linhas_t[1 if nomes else 0:]:
+                partes_l = [(f"{_linear(nomes[k])[0]}: " if k < len(nomes) and nomes[k] else "") + _linear(c)[0]
+                            for k, c in enumerate(lin) if c]
+                linhas.append(" " + "; ".join(partes_l) + ".")
+            linhas.append("")
         elif b.tipo == "resposta":
             linhas.extend(["<*** Espaço para resposta no original: o aluno responde na reglete ou na máquina braille. ***>", ""])
         elif b.tipo == "imagem":
@@ -184,6 +194,7 @@ def pagina_previa(doc: Documento, arquivo_txt: str) -> str:
     blocos = []
     for b in doc.blocos:
         textos = [b.texto] if b.tipo in ("titulo", "paragrafo") else list(b.itens) if b.tipo in ("lista", "etapas", "quadro") else \
+            [x.replace("\t", "; ") for x in b.itens] if b.tipo == "tabela" else \
             [f"Descrição da imagem: {b.alt}"] if b.tipo == "imagem" and b.alt else []
         for t in textos:
             limpo, _ = _linear(t)

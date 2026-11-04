@@ -1051,6 +1051,10 @@ def admin_pilotos(corpo: NovosPilotos, request: Request) -> dict:
     return {"codigos": codigos, "pilotos": contas.listar_pilotos()}
 
 
+# Raio-x, selo e API de parceiros (04/11): as rotas "para fora" ficam em api_fora.py
+from . import api_fora  # noqa: E402
+app.include_router(api_fora.rotas)
+
 # O mesmo servidor entrega o site: um endereço só, sem problema de CORS nem de cookie.
 if SITE.exists():
     app.mount("/", StaticFiles(directory=SITE, html=True), name="site")

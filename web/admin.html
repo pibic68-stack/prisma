@@ -102,6 +102,20 @@
       <p class="dica">Uma linha por material: a IA que gerou, as versões que os alunos abriram, as estrelas e as sugestões. Sem nome de aluno.</p>
     </section>
 
+    <section class="cartao" aria-labelledby="t-parceiros" id="caixa-parceiros" hidden>
+      <h2 id="t-parceiros">Parceiros (outras plataformas pela API)</h2>
+      <p>Cada plataforma parceira recebe uma chave. Ela manda materiais pela API e recebe as versões como rascunho.
+        A chave aparece uma vez só: copie e mande ao parceiro por um canal seguro.</p>
+      <div class="linha-form">
+        <label for="nome-parceiro">Nome do parceiro</label><input type="text" id="nome-parceiro" maxlength="80" style="max-width:20rem" placeholder="Exemplo: Cursinho X">
+        <label for="limite-parceiro">Materiais por mês</label><input type="number" id="limite-parceiro" min="1" max="100000" value="100" style="width:8rem">
+        <button type="button" class="botao" id="criar-parceiro">Criar chave</button>
+      </div>
+      <p class="aviso-chave" id="chave-nova" role="status" aria-live="polite"></p>
+      <div id="lista-parceiros" class="tabela-rolavel"></div>
+      <p class="dica">Como a API funciona: página <a href="parceiros.html">PRISMA para plataformas</a>.</p>
+    </section>
+
     <section class="cartao perigo" aria-labelledby="t-zerar" id="caixa-zerar" hidden>
       <h2 id="t-zerar">Começar do zero</h2>
       <p>Guarda tudo numa pasta com a data: contas, turmas, materiais e avaliações. Depois deixa o PRISMA vazio, só

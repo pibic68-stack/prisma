@@ -1,0 +1,77 @@
+/* Páginas "para fora" (04/11): Raio-x e PRISMA para plataformas. Mesma identidade do site (pixel + Atkinson). */
+.fora { padding-block: 32px 80px; display: grid; gap: 32px; }
+.fora > * { min-width: 0; }
+.leitura { max-width: 28em; }                 /* até 60 letras por linha (P2) */
+.so-leitor, .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.forma-raiox { padding: 20px 24px; display: grid; gap: 16px; max-width: 760px; }
+.abas { display: flex; flex-wrap: wrap; gap: 8px; }
+.abas [role="tab"] {
+  font: inherit; font-weight: 700; min-height: 48px; padding: 8px 16px; cursor: pointer;
+  background: var(--cor-fundo); color: var(--cor-texto); border: var(--b) solid var(--cor-borda);
+}
+.abas [aria-selected="true"] { background: var(--cor-destaque); box-shadow: var(--sombra) var(--sombra) 0 var(--cor-sombra); }
+.campos { display: grid; gap: 10px; }
+.campos input[type="url"], .campos input[type="file"], .selo-caixa textarea, .campos input[type="text"], .campos input[type="number"] {
+  font: inherit; min-height: 48px; padding: 8px 12px; border: var(--b) solid var(--cor-borda); background: var(--cor-superficie);
+  width: 100%; max-width: 100%;
+}
+.campos .botao { justify-self: start; }
+.aviso:empty { display: none; }
+.aviso.erro { color: var(--cor-erro); font-weight: 700; }
+
+.resultado { display: grid; gap: 20px; max-width: 860px; }
+.resultado:focus { outline: none; }
+.placar { display: flex; gap: 24px; align-items: center; padding: 20px 24px; flex-wrap: wrap; }
+.placar h2 { margin: 0 0 6px; }
+.placar p { margin: 4px 0; }
+.nota {
+  flex: none; width: 112px; height: 112px; display: grid; place-items: center; font-family: var(--fonte-texto);
+  font-weight: 700; font-size: max(var(--letra-min), 2.6rem); border: var(--b) solid var(--cor-borda);
+  box-shadow: var(--sombra) var(--sombra) 0 var(--cor-sombra); background: var(--cor-superficie);
+}
+.nota.faixa-boa { background: var(--grama-claro); }
+.nota.faixa-media { background: var(--sol-claro); }
+.nota.faixa-baixa { background: var(--cor-erro-fundo); }
+
+.itens-raiox { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.itens-raiox li {
+  display: grid; grid-template-columns: auto 1fr; gap: 12px; padding: 14px 18px; background: var(--cor-superficie);
+  border: var(--b) solid var(--cor-borda);
+}
+.itens-raiox li.falha { border-left-width: 10px; border-left-color: var(--laranja-escuro); }
+.itens-raiox p { margin: 4px 0; }
+.itens-raiox .codigos { font-family: var(--fonte-mono); font-size: max(var(--letra-min), .9rem); color: var(--cor-texto-suave); }
+.marca-ok, .marca-falha {
+  display: grid; place-items: center; width: 32px; height: 32px; font-weight: 700; border: 2px solid var(--cor-borda);
+}
+.marca-ok { background: var(--grama-claro); }
+.marca-falha { background: var(--cor-erro-fundo); color: var(--cor-erro); }
+.ok-lista, .limites, .selo-caixa, .chamada-fora { padding: 16px 22px; }
+.ok-lista summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.ok-lista[open] .itens-raiox { margin-top: 12px; }
+.limites ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.selo-caixa { display: grid; gap: 10px; }
+.selo-caixa textarea { font-family: var(--fonte-mono); resize: vertical; }
+.selo-caixa .botao { justify-self: start; }
+.chamada-fora { background: var(--ceu-claro); }
+.acoes-linha { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* PRISMA para plataformas */
+.ofertas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 20px; }
+.ofertas .cartao { padding: 20px 22px; display: grid; gap: 8px; align-content: start; }
+.ofertas h3 { margin: 0; }
+.ofertas p { margin: 0; }
+.ofertas .estado-oferta { font-family: var(--fonte-mono); font-size: max(var(--letra-min), .9rem); }
+.codigo-api {
+  font-family: var(--fonte-mono); font-size: max(var(--letra-min), .95rem); background: var(--tinta); color: #FBF7EE;
+  padding: 16px 18px; overflow-x: auto; white-space: pre; max-width: 100%; border: var(--b) solid var(--cor-borda);
+}
+.tabela-api { border-collapse: collapse; width: 100%; background: var(--cor-superficie); border: var(--b) solid var(--cor-borda); }
+.tabela-api th, .tabela-api td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 2px solid var(--cor-linha); }
+.tabela-api code { font-family: var(--fonte-mono); white-space: nowrap; }
+.rolar { overflow-x: auto; max-width: 100%; }
+.passos-fora { padding-left: 1.4em; display: grid; gap: 8px; max-width: 34em; }
+
+/* até 60 letras por linha também nas caixas do resultado (auditoria de 04/11) */
+.resultado .cartao p, .resultado .cartao li, .itens-raiox p { max-width: 28em; }

@@ -2,7 +2,7 @@
 
 | Pasta | O que tem | Quem mais usa |
 |---|---|---|
-| [`manual/`](manual/) | **Manual PRISMA**: `padroes.json` (10 padrões, 51 critérios) é a fonte única das regras; o PDF é gerado por `build_manual.py` | todos; o código lê o JSON |
+| [`manual/`](manual/) | **Manual PRISMA**: `padroes.json` (10 padrões, 58 critérios) é a fonte única das regras; o PDF é gerado por `build_manual.py` | todos; o código lê o JSON |
 | [`pilotos/`](pilotos/) | o que vai para quem testa de fora: **guia do professor** (com imagens), checklist, questionário, termo, mensagem pronta | negócios, time todo |
 | [`pos-evento/`](pos-evento/) | relatório do Ricardo sobre o hackathon, **as 8 fases e quem faz o quê**, modelo de planilha de custos | time todo |
 | [`negocio/`](negocio/) | plano de negócio (preços, planos, projeção); o PDF é gerado por `gerar_pdf.py` a partir de `modelo.py` | Marianna e Raphael |

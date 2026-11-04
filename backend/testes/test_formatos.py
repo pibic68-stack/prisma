@@ -82,7 +82,9 @@ class TestPDF(unittest.TestCase):
         pdf.save(f)
         doc = leitores.ler(f, self.dir / "t3")
         self.assertEqual(doc.titulo, "O ciclo da água")
-        self.assertEqual((doc.blocos[0].tipo, doc.blocos[0].texto), ("paragrafo", "Ciências - 5º ano"))
+        # a linha de disciplina e série vira o rótulo de cima da página (04/11)
+        self.assertEqual(doc.rotulo, "Ciências - 5º ano")
+        self.assertEqual(doc.blocos[0].tipo, "paragrafo")
 
     def test_marcador_do_word_vira_lista(self):
         marca = chr(0xF0B7)
@@ -129,7 +131,8 @@ class TestPPTX(unittest.TestCase):
         textos = [(b.tipo, b.texto or b.itens) for b in doc.blocos]
         self.assertIn(("titulo", "Evaporação"), textos)
         self.assertIn(("lista", ["O sol aquece a água", "Ela sobe como vapor"]), textos)
-        self.assertIn(("lista", ["Estado — Exemplo", "Gasoso — Vapor"]), textos)
+        self.assertIn(("tabela", ["Estado\tExemplo", "Gasoso\tVapor"]), textos)   # tabela de verdade (04/11)
+        self.assertEqual(doc.titulo, "Evaporação")             # sem título na apresentação: o do 1º slide
         img = next(b for b in doc.blocos if b.tipo == "imagem")
         self.assertIsNone(img.alt)
         self.assertTrue((self.dir / "trab" / img.arquivo).exists())

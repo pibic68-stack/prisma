@@ -103,10 +103,20 @@ TAREFAS = ("texto", "imagem", "audio")
 
 def _servico(tarefa: str) -> str:
     """Qual serviço faz a tarefa. PRISMA_IA vale para tudo; PRISMA_IA_IMAGEM e PRISMA_IA_AUDIO trocam só uma parte."""
-    geral = _config("PRISMA_IA").lower() or ("gemini" if _config("GEMINI_API_KEY") else "")
+    geral = _conhecido(_config("PRISMA_IA").lower() or ("gemini" if _config("GEMINI_API_KEY") else ""))
     if tarefa == "texto":
         return geral
-    return _config(f"PRISMA_IA_{tarefa.upper()}").lower() or geral
+    return _conhecido(_config(f"PRISMA_IA_{tarefa.upper()}").lower()) or geral
+
+
+def _conhecido(servico: str) -> str:
+    """Um serviço que saiu do catálogo (ex.: Groq, escolhido na versão de 02/11) não pode derrubar o PRISMA:
+    vira o Gemini, se houver chave, ou "sem IA". "nenhuma" desliga a IA de propósito."""
+    if not servico or servico in CATALOGO:
+        return servico
+    if servico in ("nenhuma", "nenhum", "sem", "off"):
+        return ""
+    return "gemini" if _config("GEMINI_API_KEY") else ""
 
 
 def _modelo(servico: str, tarefa: str) -> str:

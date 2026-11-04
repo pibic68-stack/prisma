@@ -9,8 +9,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field, asdict
 from typing import Optional
 
-# Tipos de bloco: titulo, paragrafo, lista, etapas, imagem, quadro
-TIPOS = {"titulo", "paragrafo", "lista", "etapas", "imagem", "quadro"}
+# Tipos de bloco: titulo, paragrafo, lista, etapas, imagem, quadro, resposta, tabela
+# tabela (04/11): itens = uma linha por item, células separadas por TAB; nivel = quantas linhas são cabeçalho
+TIPOS = {"titulo", "paragrafo", "lista", "etapas", "imagem", "quadro", "resposta", "tabela"}
 
 
 @dataclass
@@ -37,6 +38,7 @@ class Documento:
     cores: list[str] = field(default_factory=list)       # P1: cores de TEXTO colorido no original (já marcadas com símbolo)
     figuras_coloridas: list[str] = field(default_factory=list)  # P1: imagens/desenhos coloridos (arquivo ou "desenho")
     conceitos: list[dict] = field(default_factory=list)  # P3.7: [{"termo", "ok"}] conferidos nesta versão
+    rotulo: str = ""                     # linha de cima da capa ("Física · 1ª série – EM"), quando o original tem
 
     def para_dict(self) -> dict:
         return asdict(self)
@@ -46,4 +48,5 @@ class Documento:
         blocos = [Bloco(**b) for b in d.get("blocos", [])]
         return cls(d["titulo"], blocos, d.get("origem", ""),
                    d.get("aplicados", []), d.get("pendencias", []),
-                   d.get("cores", []), d.get("figuras_coloridas", []), d.get("conceitos", []))
+                   d.get("cores", []), d.get("figuras_coloridas", []), d.get("conceitos", []),
+                   d.get("rotulo", ""))

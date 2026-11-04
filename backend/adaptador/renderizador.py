@@ -12,7 +12,7 @@ import re
 import shutil
 from pathlib import Path
 
-from . import leitor_pdf
+from . import leitor_pdf, tipografia
 from .modelo import Documento
 from .regras import parametros_p2
 
@@ -20,7 +20,10 @@ FONTE = "'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', Verdana, Arial, 
 FONTES_SITE = """
 @font-face { font-family: "Atkinson Hyperlegible Next"; src: url("/assets/fontes/atkinson-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Atkinson Hyperlegible Next"; src: url("/assets/fontes/atkinson-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Departure Mono"; src: url("/assets/fontes/departure-mono.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "PRISMA Math"; src: url("/assets/fontes/latinmodern-math.woff") format("woff"); font-display: swap; }
 """
+MONO = "'Departure Mono', ui-monospace, 'Cascadia Mono', monospace"
 
 # Cores do site (tokens.css). Os testes conferem o contraste contra o manual (P2.1).
 ESTILOS = {
@@ -74,7 +77,7 @@ body {{ margin:0; background:var(--fundo); color:var(--texto); font-family:{FONT
         text-align:left; hyphens:none; font-style:normal; {"font-weight:700; letter-spacing:.01em;" if estilo == "ampliada" else ""} }}
 a {{ color:var(--link); text-decoration-thickness:2px; text-underline-offset:3px; }}
 /* fórmulas (MathML): mesma cor do texto, fonte de matemática do sistema */
-math {{ font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math; font-size:1.1em; color:inherit; math-style:normal; }}
+math {{ font-family:"PRISMA Math","Latin Modern Math","STIX Two Math","Cambria Math",math; font-size:1.15em; color:inherit; math-style:normal; }}
 mfrac {{ padding:0 .1em; }}
 sup, sub {{ font-size:.75em; line-height:0; }}
 ul.itens {{ list-style:none; padding-left:0; }}
@@ -86,6 +89,8 @@ ul.itens li {{ padding-left:2.2em; text-indent:-2.2em; }}
 .ajustes select, .ajustes button {{ font:inherit; font-weight:700; min-height:44px; padding:.2rem .7rem; color:var(--texto);
   background:var(--fundo); border:3px solid var(--borda); border-radius:0; cursor:pointer; }}
 .ajustes .grupo {{ display:inline-flex; gap:.4rem; align-items:center; }}
+.ajustes button[aria-pressed="true"] {{ background:var(--destaque); color:var(--fundo); }}
+.aviso-libras:empty {{ display:none; }}
 figure img {{ border:3px solid var(--borda); background:#fff; }}
 .legenda-cores {{ display:flex; flex-wrap:wrap; gap:.3rem 1.1rem; margin:.5rem 0; padding:.5rem .8rem;
   border:3px solid var(--borda); background:var(--quadro); }}
@@ -95,7 +100,9 @@ details.sem-simbolos {{ margin:.5rem 0; }} details.sem-simbolos summary {{ curso
 .resposta {{ height:calc(var(--linhas) * 2.2em); margin:.6em 0 1.2em;
   background:repeating-linear-gradient(to bottom, transparent 0, transparent calc(2.2em - 2px), var(--borda) calc(2.2em - 2px), var(--borda) 2.2em); opacity:.55; }}
 
-main {{ max-width:{params['caracteres_por_linha']}ch; margin:0 auto; padding:1.5rem 1rem 4rem; }}
+/* P2.4: até 60 letras por linha. "60ch" mede o zero, e a Atkinson é mais estreita (dava 68 letras, 04/11):
+   0,47em por letra foi medido na auditoria. */
+main {{ max-width:{params['caracteres_por_linha'] * 0.47:.1f}em; margin:0 auto; padding:1.5rem 1rem 4rem; }}
 h1, h2, h3 {{ line-height:1.25; color:var(--destaque); }}
 h1 {{ font-size:1.7em; }} h2 {{ font-size:1.35em; margin-top:2rem; }} h3 {{ font-size:1.15em; }}
 p, li {{ margin:.6em 0; }}
@@ -110,8 +117,103 @@ figure {{ margin:1.2rem 0; }} img {{ max-width:100%; height:auto; }} figure img 
 .pular {{ position:absolute; left:-999px; }} .pular:focus {{ left:1rem; top:1rem; background:#fff; padding:.5rem; }}
 :focus-visible {{ outline:4px solid var(--destaque); outline-offset:2px; }}
 @media print {{ section.pagina {{ break-before:page; }} }}
+{CSS_DESENHO.replace("__MONO__", MONO)}
 """
 
+
+# ---------- o desenho das versões (04/11): editorial com toques de pixel ----------
+# Pedido do time: "não só transcrever; tornar bonito de ver, algo parecido com LaTeX, até para quem não tem
+# deficiência". Escolha do time: misturar o caderno editorial (fórmulas, caixas de definição e exemplo, figura
+# numerada) com o pixel do site (selo das questões, quadradinho nos títulos, faixa do prisma).
+# Nos temas de alto contraste (amarelo, branco no preto, preto no branco) TODO enfeite vira a cor do texto:
+# cor de enfeite nunca atrapalha quem precisa de contraste.
+CSS_DESENHO = """
+:root { --px:4px; --sub:#A3401F; --ceu-c:#E3F1FC; --sol-c:#FFF1C7; --grama-c:#E3F5E6; --laranja-c:#FDEDE4;
+        --lilas-c:#EFE8FC; --e1:#1F6FB2; --e2:#2E7D32; --e3:#C99A06; --e4:#A3401F; --e5:#7E57C2; --e6:#57B3F9; }
+:root:not([data-tema="creme"]) { --sub:var(--destaque); --ceu-c:var(--quadro); --sol-c:var(--quadro);
+        --grama-c:var(--quadro); --laranja-c:var(--quadro); --lilas-c:var(--quadro);
+        --e1:var(--borda); --e2:var(--borda); --e3:var(--borda); --e4:var(--borda); --e5:var(--borda); --e6:var(--borda); }
+body { counter-reset: figura; }
+p, li { text-wrap:pretty; }
+/* capa */
+.capa { margin:0 0 1.6rem; }
+.capa .rotulo { font-family:__MONO__; font-size:max(14pt, .8em); margin:0 0 .4rem; color:var(--texto); }
+.capa h1 { font-size:2em; line-height:1.15; margin:0 0 .7rem; color:var(--texto); letter-spacing:-.01em; }
+.espectro { display:flex; height:10px; max-width:16rem; }
+.espectro span { flex:1; background:var(--e1); } .espectro span:nth-child(2) { background:var(--e6); }
+.espectro span:nth-child(3) { background:var(--e2); } .espectro span:nth-child(4) { background:var(--e3); }
+.espectro span:nth-child(5) { background:var(--e4); } .espectro span:nth-child(6) { background:var(--e5); }
+/* títulos: quadradinho de pixel */
+main h2 { display:flex; gap:.55em; align-items:baseline; color:var(--texto); font-size:1.4em; margin:2.4rem 0 .8rem;
+  padding-bottom:.3rem; border-bottom:3px solid var(--borda); }
+main h2::before { content:""; flex:none; width:.55em; height:.55em; background:var(--destaque);
+  box-shadow:.16em .16em 0 var(--sub); transform:translateY(-.05em); }
+main h3 { color:var(--sub); font-size:1.18em; margin:1.8rem 0 .5rem; }
+/* fórmula em destaque, como equação de livro */
+.equacao { text-align:center; margin:1.1rem 0; padding:.6rem .5rem; overflow-x:auto; }
+.equacao math { font-size:1.3em; }
+math.conta { padding:0 .08em; }
+/* caixas: definição, exemplo, atenção, dica, dados */
+.caixa { margin:1.4rem 0; padding:.8rem 1.1rem 1rem; background:var(--cx-fundo, var(--quadro)); border:3px solid var(--borda);
+  box-shadow:var(--px) var(--px) 0 var(--borda); }
+.caixa > p { margin:.35rem 0; }
+.caixa .rotulo-caixa { display:flex; gap:.5em; align-items:center; margin:0 0 .35rem; font-family:__MONO__;
+  font-size:max(14pt, .8em); font-weight:400; }
+.caixa .rotulo-caixa::before { content:""; flex:none; width:.75em; height:.75em; background:var(--cx-cor, var(--destaque)); }
+.caixa-definicao { --cx-fundo:var(--ceu-c); --cx-cor:var(--e1); }
+.caixa-exemplo { --cx-fundo:var(--grama-c); --cx-cor:var(--e2); }
+.caixa-atencao { --cx-fundo:var(--laranja-c); --cx-cor:var(--e4); }
+.caixa-dica { --cx-fundo:var(--sol-c); --cx-cor:var(--e3); }
+.caixa-dado { --cx-fundo:var(--lilas-c); --cx-cor:var(--e5); }
+.caixa-roteiro { --cx-fundo:var(--quadro); }
+.caixa-dica.com-mascote { display:grid; grid-template-columns:1fr auto; column-gap:1rem; }
+.caixa-dica.com-mascote > * { grid-column:1; }
+.caixa-dica .mascote { grid-column:2; grid-row:1 / span 3; width:56px; height:56px; image-rendering:pixelated;
+  border:3px solid var(--borda); background:#fff; align-self:start; }
+aside.quadro { box-shadow:var(--px) var(--px) 0 var(--borda); }
+aside.quadro h2 { border:0; padding:0; margin:.3rem 0; font-size:1.05em; font-family:__MONO__; font-weight:400; }
+aside.quadro h2::before { width:.7em; height:.7em; box-shadow:none; }
+/* questões: cartão com selo do número */
+.questao { margin:1.8rem 0; padding:1rem 1.2rem 1.1rem; background:var(--fundo); border:3px solid var(--borda);
+  box-shadow:var(--px) var(--px) 0 var(--borda); break-inside:avoid; }
+.questao > .q-cab { display:flex; gap:.6em; align-items:center; margin:-.2rem 0 .6rem; padding:0; border:0;
+  font-size:1em; color:var(--texto); }
+.questao > .q-cab::before { display:none; }
+.q-cab .selo { order:-1; display:inline-grid; place-items:center; min-width:2.4em; height:2.1em; padding:0 .4em;
+  background:var(--destaque); color:var(--fundo); font-weight:700; box-shadow:.14em .14em 0 var(--sub); }
+.q-cab .q-nome { font-family:__MONO__; font-weight:400; font-size:max(14pt, .8em); }
+.questao > p:first-of-type { margin-top:0; }
+ol.alternativas, ul.vf { list-style:none; padding:0; margin:.8rem 0 .2rem; display:grid; gap:.55rem; }
+ol.alternativas.curtas { grid-template-columns:repeat(auto-fill, minmax(9rem, 1fr)); }
+ol.alternativas li, ul.vf li { display:flex; gap:.7em; align-items:baseline; margin:0; padding:0; text-indent:0; }
+ol.alternativas .letra { flex:none; display:inline-grid; place-items:center; width:1.9em; height:1.9em;
+  border:2px solid var(--borda); font-weight:700; background:var(--quadro); }
+ul.vf .marcar { flex:none; width:1.6em; height:1.4em; border:2px solid var(--borda); background:var(--quadro);
+  transform:translateY(.25em); }
+/* tabelas */
+.tabela-rolar { overflow-x:auto; margin:1.4rem 0; border:3px solid var(--borda); box-shadow:var(--px) var(--px) 0 var(--borda);
+  background:var(--fundo); }
+.tabela-rolar table { border-collapse:collapse; width:100%; min-width:28rem; }
+.tabela-rolar th, .tabela-rolar td { text-align:left; vertical-align:top; padding:.55rem .75rem; border-bottom:2px solid var(--borda); }
+.tabela-rolar thead th { background:var(--quadro); font-family:__MONO__; font-weight:400; font-size:max(14pt, .85em);
+  border-bottom:3px solid var(--borda); }
+.tabela-rolar tbody th { font-weight:700; }
+.tabela-rolar tbody tr:nth-child(even) { background:var(--ceu-c); }
+.tabela-rolar tbody tr:last-child th, .tabela-rolar tbody tr:last-child td { border-bottom:0; }
+/* figuras numeradas */
+figure { counter-increment: figura; }
+figure figcaption { margin-top:.5rem; }
+figure figcaption::before { content:"figura " counter(figura) " · "; font-family:__MONO__; font-size:.85em; }
+figure img { box-shadow:var(--px) var(--px) 0 var(--borda); }
+/* rodapé */
+.colofao { display:flex; gap:.8rem; align-items:center; margin:3.5rem 0 0; padding-top:1rem; border-top:3px dotted var(--borda);
+  font-family:__MONO__; font-size:max(14pt, .75em); }
+.colofao img { width:44px; height:auto; image-rendering:pixelated; border:0; box-shadow:none; background:transparent; }
+.colofao p { margin:0; }
+@media print { .ajustes, .barra-audio, .navegar, .meu-jeito { display:none !important; }
+  .questao, .caixa, figure { box-shadow:none; } }
+@media (max-width: 30rem) { .caixa-dica.com-mascote { display:block; } .caixa-dica .mascote { float:right; margin:0 0 .4rem .6rem; } }
+"""
 
 FALA_SIMBOLOS = {"▲": "triângulo", "●": "círculo", "■": "quadrado", "◆": "losango", "★": "estrela",
                  "✚": "cruz", "♥": "coração", "▼": "triângulo para baixo", "○": "círculo vazio",
@@ -178,13 +280,15 @@ def _fala(texto: str) -> str:
     return texto
 
 
-def _barra_ajustes(estilo: str) -> str:
+def _barra_ajustes(estilo: str, libras: bool = True) -> str:
     opcoes = "".join(f'<option value="{k}">{_esc(t["nome"])}</option>' for k, t in TEMAS.items())
     return (f'<div class="ajustes" role="group" aria-label="Ajustes de leitura">'
             f'<span class="grupo"><label for="tema">Cores da página</label><select id="tema">{opcoes}</select></span>'
             f'<span class="grupo" role="group" aria-label="Tamanho da letra">'
             f'<button type="button" id="letra-menor" aria-label="Diminuir a letra">A−</button>'
-            f'<button type="button" id="letra-maior" aria-label="Aumentar a letra">A+</button></span></div>')
+            f'<button type="button" id="letra-maior" aria-label="Aumentar a letra">A+</button></span>'
+            + (f'<button type="button" id="libras" aria-pressed="false" aria-label="Libras: o VLibras traduz o texto">Libras</button>'
+               f'<span class="aviso-libras" role="status"></span>' if libras else "") + '</div>')
 
 
 SCRIPT_AJUSTES = r"""<script>
@@ -203,9 +307,59 @@ SCRIPT_AJUSTES = r"""<script>
   document.getElementById("tema").addEventListener("change", function (e) { pref.tema = e.target.value; salvar(); });
   document.getElementById("letra-maior").addEventListener("click", function () { pref.escala = Math.min((pref.escala || 0) + 1, ESCALAS.length - 1); salvar(); });
   document.getElementById("letra-menor").addEventListener("click", function () { pref.escala = Math.max((pref.escala || 0) - 1, 0); salvar(); });
+  // Libras (04/11): o mesmo VLibras do site, só quando o aluno liga; a escolha vale para os próximos materiais
+  var LIB = "prisma-libras", botaoLibras = document.getElementById("libras");
+  function libras(ligar) {
+    botaoLibras.setAttribute("aria-pressed", ligar ? "true" : "false");
+    var caixa = document.querySelector("[vw]");
+    if (!ligar) { if (caixa) caixa.hidden = true; return; }
+    if (caixa) { caixa.hidden = false; return; }
+    caixa = document.createElement("div"); caixa.setAttribute("vw", ""); caixa.className = "enabled";
+    caixa.innerHTML = '<div vw-access-button class="active"></div><div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>';
+    document.body.appendChild(caixa);
+    var sc = document.createElement("script"); sc.src = "https://vlibras.gov.br/app/vlibras-plugin.js";
+    sc.onload = function () { try { new window.VLibras.Widget("https://vlibras.gov.br/app"); window.dispatchEvent(new Event("load")); } catch (e) { /* segue */ } };
+    sc.onerror = function () { document.querySelector(".aviso-libras").textContent = "O VLibras precisa de internet."; };
+    document.body.appendChild(sc);
+  }
+  var comLibras = false;
+  try { comLibras = localStorage.getItem(LIB) === "1"; } catch (e) { /* segue */ }
+  botaoLibras.addEventListener("click", function () {
+    comLibras = !comLibras;
+    try { localStorage.setItem(LIB, comLibras ? "1" : "0"); } catch (e) { /* segue */ }
+    libras(comLibras);
+  });
+  if (comLibras) libras(true);
   aplicar();
 })();
 </script>"""
+
+
+COLOFAO = ('<footer class="colofao"><img src="/assets/img/prisma-logo.svg" alt="" width="44" height="26" '
+           'onerror="this.remove()"><p>Feito com a PRISMA: a mesma aula, em várias versões.</p></footer>')
+
+SIGLAS = {"EM", "EF", "EJA", "ENEM", "IBGE", "SI", "PRISMA"}
+
+
+def _sem_maiusculas(texto: str) -> str:
+    """Rótulo todo em maiúsculas é mais difícil de ler (P2): "PRÉ-VESTIBULAR FÍSICA" → "Pré-vestibular física".
+    Siglas conhecidas (EM, EF, IBGE) continuam como estão."""
+    letras = [c for c in texto if c.isalpha()]
+    if not letras or sum(c.isupper() for c in letras) < 0.8 * len(letras):
+        return texto
+    saida = []
+    for k, palavra in enumerate(re.split(r"(\s+)", texto)):
+        saida.append(palavra if palavra.strip(".,;:–—•·()") in SIGLAS else palavra.lower())
+    junto = "".join(saida)
+    return junto[:1].upper() + junto[1:]
+
+
+def _capa(doc: Documento) -> str:
+    """Topo da página: rótulo de cima (disciplina e série), título e a faixa do prisma (enfeite)."""
+    rotulo = f'<p class="rotulo">{_esc(_sem_maiusculas(doc.rotulo))}</p>' if getattr(doc, "rotulo", "") else ""
+    return (f'<header class="capa">{rotulo}<h1>{_html(doc.titulo)}</h1>'
+            '<div class="espectro" aria-hidden="true"><span></span><span></span><span></span><span></span>'
+            '<span></span><span></span></div></header>')
 
 
 def _esc(t: str) -> str:
@@ -218,6 +372,20 @@ def _html(t: str) -> str:
 
 
 ITEM_LETRA = re.compile(r"^\(?[a-h]\)\s")
+
+_MASCOTE: list[str] = []
+
+
+def _mascote() -> str:
+    """A preguiça (mascote do aluno) dentro da própria página, para a versão abrir até sem internet."""
+    if not _MASCOTE:
+        import base64
+        arq = Path(__file__).resolve().parents[2] / "web" / "assets" / "img" / "aluno.png"
+        try:
+            _MASCOTE.append("data:image/png;base64," + base64.b64encode(arq.read_bytes()).decode())
+        except OSError:
+            _MASCOTE.append("")
+    return _MASCOTE[0]
 
 
 def _corpo(doc: Documento, audio: bool, pasta_imagens: Path | None, pasta_saida: Path | None,
@@ -240,7 +408,39 @@ def _corpo(doc: Documento, audio: bool, pasta_imagens: Path | None, pasta_saida:
     # Se o material só usa os níveis 2 e 3, eles viram h2 e h3 (e não h3 e h4).
     usados = sorted({min(max(b.nivel, 1), 3) for b in doc.blocos if b.tipo == "titulo"})
     degrau = {nv: k + 2 for k, nv in enumerate(usados)}
+    nivel_q = min(max(degrau.values(), default=1) + 1, 6)       # o título de cada questão
+    # cartões de questão só quando o material é mesmo uma lista (duas questões numeradas ou mais)
+    modo_lista = sum(1 for b in doc.blocos if b.tipo == "paragrafo" and tipografia.numero_de_questao(b.texto)) >= 2
+    estado = {"questao": False, "n": 0}
+    alts: list[tuple[str, str]] = []
+    vfs: list[str] = []
+
+    def fechar_alternativas():
+        if alts:
+            curtas = all(len(leitor_pdf.para_texto_simples(t)) <= 18 for _, t in alts)
+            falado = "Alternativas. " + " ".join(f"{l}) {t}." for l, t in alts)
+            partes.append(f'<ol class="alternativas{" curtas" if curtas else ""}"{marca(falado)}>'
+                          + "".join(f'<li><span class="letra">{_esc(l)}</span><span>{tipografia.realcar(t)}</span></li>'
+                                    for l, t in alts) + "</ol>")
+            alts.clear()
+        if vfs:
+            falado = " ".join(f"Espaço para marcar: {t}." for t in vfs)
+            partes.append(f'<ul class="vf"{marca(falado)}>'
+                          + "".join(f'<li><span class="marcar" role="img" aria-label="espaço para marcar"></span>'
+                                    f'<span>{tipografia.realcar(t)}</span></li>' for t in vfs) + "</ul>")
+            vfs.clear()
+
+    def fechar_questao():
+        fechar_alternativas()
+        if estado["questao"]:
+            partes.append("</article>")
+            estado["questao"] = False
+
     for i, b in enumerate(doc.blocos):
+        if b.tipo == "titulo":
+            fechar_questao()
+        elif b.tipo not in ("paragrafo", "lista"):
+            fechar_alternativas()
         if b.tipo == "titulo" and b.nivel <= 2:
             if abertura:
                 partes.append("</section>")
@@ -254,23 +454,78 @@ def _corpo(doc: Documento, audio: bool, pasta_imagens: Path | None, pasta_saida:
             n = degrau[min(max(b.nivel, 1), 3)]  # h1 é o título do documento
             partes.append(f"<h{n}{marca(b.texto)}>{_html(b.texto)}</h{n}>")
         elif b.tipo == "paragrafo":
-            partes.append(f"<p{marca(b.texto)}>{_html(b.texto)}</p>")
+            questao = tipografia.numero_de_questao(b.texto) if modo_lista else None
+            alt = tipografia.alternativa(b.texto) if (estado["questao"] or modo_lista) else None
+            vf = tipografia.PARENTESES_VAZIO.match(b.texto) if (estado["questao"] or modo_lista) else None
+            cx = tipografia.caixa(b.texto)
+            if questao:
+                fechar_questao()
+                estado["n"] += 1
+                num, enunciado = questao
+                rotulo = f"q-{prefixo}{estado['n']}"
+                partes.append(f'<article class="questao" aria-labelledby="{rotulo}">'
+                              f'<h{nivel_q} class="q-cab" id="{rotulo}"><span class="q-nome">Questão</span> '
+                              f'<span class="selo">{_esc(num)}</span></h{nivel_q}>'
+                              f'<p{marca(f"Questão {int(num)}. {enunciado}")}>{tipografia.realcar(enunciado)}</p>')
+                estado["questao"] = True
+            elif alt and not vfs:
+                alts.extend(tipografia.alternativas_na_linha(b.texto) or [alt])   # "A) … B) … C)" na mesma linha
+            elif vf and not alts:
+                vfs.append(vf.group(2))
+            else:
+                fechar_alternativas()
+                if cx:
+                    tipo, nome, resto = cx
+                    mascote = ' com-mascote' if tipo == "dica" and _mascote() else ""
+                    img = (f'<img class="mascote" src="{_mascote()}" alt="" width="56" height="56">' if mascote else "")
+                    partes.append(f'<aside class="caixa caixa-{tipo}{mascote}"{marca(nome + ". " + resto)}>{img}'
+                                  f'<p class="rotulo-caixa">{_esc(nome)}</p><p>{tipografia.realcar(resto)}</p></aside>')
+                elif tipografia.so_formula(b.texto):
+                    formula = tipografia.realcar(b.texto.strip().rstrip(".;,")).replace(
+                        '<math class="conta"', '<math class="conta" display="block"', 1)
+                    partes.append(f'<div class="equacao"{marca(b.texto)}>{formula}</div>')
+                else:
+                    partes.append(f"<p{marca(b.texto)}>{tipografia.realcar(b.texto)}</p>")
         elif b.tipo == "resposta":
+            fechar_alternativas()
             linhas = min(max(b.nivel, 1), 12)
             partes.append(f'<div class="resposta" role="img" aria-label="Espaço para escrever a resposta"'
                           f'{marca("Espaço para escrever a resposta.")} style="--linhas:{linhas}"></div>')
         elif b.tipo == "lista":
+            fechar_alternativas()
             letras = all(ITEM_LETRA.match(x) for x in b.itens)
-            partes.append(f"<ul{' class=\"itens\"' if letras else ''}{marca(('' if letras else 'Lista. ') + '. '.join(b.itens))}>"
-                          + "".join(f"<li>{_html(x)}</li>" for x in b.itens) + "</ul>")
+            if letras and (estado["questao"] or modo_lista) and all(tipografia.alternativa(x) for x in b.itens):
+                alts.extend(tipografia.alternativa(x) for x in b.itens)
+                fechar_alternativas()
+            else:
+                partes.append(f"<ul{' class=\"itens\"' if letras else ''}{marca(('' if letras else 'Lista. ') + '. '.join(b.itens))}>"
+                              + "".join(f"<li>{tipografia.realcar(x)}</li>" for x in b.itens) + "</ul>")
         elif b.tipo == "etapas":
             falado = " ".join(f"Passo {k}. {x}." for k, x in enumerate(b.itens, 1))
-            partes.append(f'<ol class="etapas"{marca(falado)}>' + "".join(f"<li>{_html(x)}</li>" for x in b.itens) + "</ol>")
+            partes.append(f'<ol class="etapas"{marca(falado)}>' + "".join(f"<li>{tipografia.realcar(x)}</li>" for x in b.itens) + "</ol>")
+        elif b.tipo == "tabela":
+            linhas_t = [x.split("\t") for x in b.itens]
+            cab = max(0, min(b.nivel, len(linhas_t) - 1))
+            topo, resto = linhas_t[:cab], linhas_t[cab:]
+            nomes = topo[-1] if topo else []
+            # o Ouvir lê linha por linha, dizendo o nome da coluna: "Bioma: Amazônia; Clima: equatorial"
+            falado = "Tabela. " + " ".join(
+                "; ".join(f"{nomes[k] if k < len(nomes) and nomes[k] else ''}{': ' if k < len(nomes) and nomes[k] else ''}{c}"
+                          for k, c in enumerate(lin) if c) + "." for lin in resto)
+            html_t = ['<div class="tabela-rolar" tabindex="0" role="region" aria-label="Tabela (dá para rolar para o lado)">'
+                      f'<table{marca(falado)}>']
+            if topo:
+                html_t.append("<thead>" + "".join("<tr>" + "".join(f'<th scope="col">{tipografia.realcar(c)}</th>' for c in lin)
+                                                  + "</tr>" for lin in topo) + "</thead>")
+            html_t.append("<tbody>" + "".join(
+                "<tr>" + "".join((f'<th scope="row">{tipografia.realcar(c)}</th>' if k == 0 else f"<td>{tipografia.realcar(c)}</td>")
+                                 for k, c in enumerate(lin)) + "</tr>" for lin in resto) + "</tbody></table></div>")
+            partes.append("".join(html_t))
         elif b.tipo == "quadro":
-            rotulo = f"quadro-{i}"
+            rotulo = f"quadro-{prefixo}{i}"
             partes.append(
                 f'<aside class="quadro" aria-labelledby="{rotulo}"{marca(b.texto + ". " + ". ".join(b.itens))}><h2 id="{rotulo}">{_esc(b.texto)}</h2>'
-                + "<ul>" + "".join(f"<li>{_html(x)}</li>" for x in b.itens) + "</ul></aside>"
+                + "<ul>" + "".join(f"<li>{tipografia.realcar(x)}</li>" for x in b.itens) + "</ul></aside>"
             )
         elif b.tipo == "imagem":
             com_cores = bool(b.arquivo_cores and b.cores_imagem)
@@ -306,6 +561,7 @@ def _corpo(doc: Documento, audio: bool, pasta_imagens: Path | None, pasta_saida:
                     destino.parent.mkdir(parents=True, exist_ok=True)
                     if (pasta_imagens / arq).exists():
                         shutil.copyfile(pasta_imagens / arq, destino)
+    fechar_questao()
     if abertura:
         partes.append("</section>")
 
@@ -338,9 +594,10 @@ def para_html(doc: Documento, estilo: str = "padrao", manual: dict | None = None
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <main id="conteudo">
 {_barra_ajustes(estilo)}
-<h1>{_html(doc.titulo)}</h1>
+{_capa(doc)}
 {BARRA_AUDIO if audio else ""}
 {chr(10).join(partes)}
+{COLOFAO}
 </main>
 {SCRIPT_AJUSTES.replace("__VERSAO__", versao or estilo).replace("__TEMA__", tema)}
 {SCRIPT_AUDIO.replace("__FALAS__", falas_json) if audio else ""}
@@ -527,8 +784,8 @@ def para_html_combinado(doc: Documento, doc_direto: Documento | None, manual: di
 <p class="explica">Pode ligar quantos quiser. A escolha fica guardada neste aparelho para os próximos materiais.</p>
 <p class="explica" id="aviso-libras" role="status"></p>
 </fieldset>
-{_barra_ajustes("padrao")}
-<h1>{_html(doc.titulo)}</h1>
+{_barra_ajustes("padrao", libras=False)}
+{_capa(doc)}
 {BARRA_AUDIO}
 <div id="v-padrao">
 {padrao}
@@ -541,6 +798,7 @@ def para_html_combinado(doc: Documento, doc_direto: Documento | None, manual: di
 <button type="button" id="prox">Próxima parte</button>
 </nav>
 {extras}
+{COLOFAO}
 </main>
 {SCRIPT_MEU_JEITO.replace("__FALAS__", falas).replace("__TEM__", json.dumps(tem))}
 </body>

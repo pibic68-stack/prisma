@@ -83,8 +83,7 @@ class TestServicosDeIA(unittest.TestCase):
         # decisão de 02/11: só o Gemini funcionou de graça; os outros saíram
         self.assertEqual(list(ia.CATALOGO), ["gemini"])
         with mock.patch.dict(os.environ, {"PRISMA_IA": "groq"}, clear=False):
-            with self.assertRaises(RuntimeError):
-                ia.obter_provedor()
+            self.assertIsNone(ia.obter_provedor())     # Groq escolhido antes e sem chave do Gemini: fica sem IA
 
     def test_roteador_sem_ia_de_imagem_explica(self):
         class Texto:

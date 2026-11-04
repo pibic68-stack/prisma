@@ -279,15 +279,19 @@
   /* ---------------- envio de material ---------------- */
 
   function formulario() {
-    var arq = el("input", { type: "file", id: "arquivo", required: "", accept: ".pdf,.pptx,.txt,.md,.mp4,.mov,.mkv,.webm,.mp3,.wav,.m4a,.ogg", "aria-describedby": "dica-arquivo" });
+    var arq = el("input", { type: "file", id: "arquivo", required: "", multiple: "", accept: ".pdf,.pptx,.txt,.md,.mp4,.mov,.mkv,.webm,.mp3,.wav,.m4a,.ogg", "aria-describedby": "dica-arquivo" });
+    // envio em lote (04/11): a fila mostra cada arquivo; a produção é um de cada vez (protege a cota da IA)
+    var fila = el("ol", { classe: "fila-envio", "aria-label": "Fila de materiais" });
+    fila.hidden = true;
     seletorTurma = el("select", { id: "turma-envio", "aria-describedby": "dica-turma-envio" });
     var conceitos = el("input", { type: "text", id: "conceitos-envio", "aria-describedby": "dica-conceitos", maxlength: "400",
       placeholder: "Exemplo: evaporação, condensação, lençóis freáticos" });
     var botao = el("button", { type: "submit", classe: "botao" }, [icone("upload"), " Adaptar material"]);
     var f = el("form", { classe: "cartao form-envio", novalidate: "" }, [
       el("div", { classe: "campo" }, [
-        el("label", { for: "arquivo", texto: "Material da aula" }), arq,
-        el("p", { id: "dica-arquivo", classe: "dica", texto: "Pode ser PDF, PowerPoint, texto, vídeo ou áudio. Use só materiais sem dados reais de alunos." })
+        el("label", { for: "arquivo", texto: "Material da aula (pode escolher vários)" }), arq,
+        el("p", { id: "dica-arquivo", classe: "dica", texto: "Pode ser PDF, PowerPoint, texto, vídeo ou áudio. Use só materiais sem dados reais de alunos. Com vários arquivos, o PRISMA faz um de cada vez." }),
+        fila
       ]),
       el("div", { classe: "campo" }, [
         el("label", { for: "turma-envio", texto: "Para qual turma" }), seletorTurma,
@@ -304,19 +308,45 @@
       if (estaOcupado) return;
       if (!arq.files.length) { avisar("Escolha o arquivo da aula primeiro.", "erro"); arq.focus(); return; }
       if (!seletorTurma.value) { avisar("Crie uma turma antes de enviar o material.", "erro"); return; }
-      var mb = arq.files[0].size / (1024 * 1024);
-      if (limiteMb && mb > limiteMb) {
-        avisar("Este arquivo tem " + mb.toFixed(1).replace(".", ",") + " MB e o limite aqui é de " + String(limiteMb).replace(".", ",") +
-          " MB. Envie um arquivo menor (um trecho do vídeo, por exemplo) ou use o PRISMA no computador do time.", "erro");
+      var arquivos = Array.prototype.slice.call(arq.files);
+      var grandes = arquivos.filter(function (a) { return limiteMb && a.size / (1024 * 1024) > limiteMb; });
+      if (grandes.length) {
+        avisar((grandes.length === 1 ? "O arquivo " + grandes[0].name + " tem " : grandes.length + " arquivos têm ") +
+          "mais de " + String(limiteMb).replace(".", ",") + " MB, o limite aqui. Envie arquivos menores (um trecho do vídeo, por exemplo) " +
+          "ou use o PRISMA no computador do time.", "erro");
         return;
       }
-      ocupar(botao, true, "Adaptando… Acompanhe logo abaixo cada etapa e o tempo da IA.");
-      acompanhar("Acompanhar a produção: " + arq.files[0].name, function (codigo) {
-        return Prisma.api.adaptar(arq.files[0], seletorTurma.value, null, codigo, conceitos.value.trim());
-      }).then(function (m) {
+      var turma = seletorTurma.value, palavras = conceitos.value.trim();
+      var itens = arquivos.map(function (a) {
+        var li = el("li", {}, [el("span", { texto: a.name }), " ", el("span", { classe: "fila-estado", texto: "na fila" })]);
+        return { arquivo: a, li: li };
+      });
+      fila.textContent = "";
+      itens.forEach(function (i) { fila.appendChild(i.li); });
+      fila.hidden = arquivos.length < 2;
+      ocupar(botao, true, arquivos.length > 1
+        ? "Adaptando " + arquivos.length + " materiais, um de cada vez. Acompanhe a fila e cada etapa logo abaixo."
+        : "Adaptando… Acompanhe logo abaixo cada etapa e o tempo da IA.");
+      var certos = 0, ultimo = null;
+      itens.reduce(function (antes, item, k) {
+        return antes.then(function () {
+          item.li.querySelector(".fila-estado").textContent = "adaptando…";
+          var titulo = "Acompanhar a produção: " + item.arquivo.name + (itens.length > 1 ? " (" + (k + 1) + " de " + itens.length + ")" : "");
+          return acompanhar(titulo, function (codigo) {
+            return Prisma.api.adaptar(item.arquivo, turma, null, codigo, palavras);
+          }).then(function (m) {
+            certos++; ultimo = m;
+            item.li.querySelector(".fila-estado").textContent = "✓ pronto para revisar";
+          }, function (e) {
+            item.li.querySelector(".fila-estado").textContent = "✗ " + e.message;
+          });
+        });
+      }, Promise.resolve()).then(function () {
         f.reset();
-        avisar("Pronto! O material está em Seus materiais, esperando a sua revisão.");
-        return recarregar(m.id);
+        if (certos === itens.length) avisar(itens.length > 1 ? "Pronto! Os " + certos + " materiais estão em Seus materiais, esperando a sua revisão."
+          : "Pronto! O material está em Seus materiais, esperando a sua revisão.");
+        else avisar(certos + " de " + itens.length + " materiais ficaram prontos. Veja na fila o que deu errado.", "erro");
+        return recarregar(ultimo && ultimo.id);
       }).catch(function (e) { avisar(e.message, "erro"); })
         .then(function () { ocupar(botao, false); });
     });

@@ -141,3 +141,7 @@ input[type="checkbox"], input[type="radio"] { width: 24px; height: 24px; flex: n
 
 /* Campo do link do sinal de Libras: alvo de toque de pelo menos 44 px */
 input[type="url"] { min-height: 44px; padding: .4rem .6rem; font: inherit; font-size: max(var(--letra-min), 1rem); width: 100%; max-width: 100%; box-sizing: border-box; }
+.aviso-chave { word-break: break-all; font-family: var(--fonte-mono); }
+.aviso-chave:empty { display: none; }
+.fila-envio { margin: 8px 0 0; padding-left: 1.4em; display: grid; gap: 6px; }
+.fila-envio .fila-estado { font-weight: 700; }

@@ -6,10 +6,12 @@ então dá para usar .txt sem instalar nada.
 from __future__ import annotations
 
 import logging
+import json
 import re
 from collections import Counter
 from pathlib import Path
 
+from . import tipografia
 from .modelo import Bloco, Documento
 
 logging.getLogger("pdfminer").setLevel(logging.ERROR)   # avisos de fonte do pdfminer não interessam ao professor
@@ -48,6 +50,34 @@ def ler(caminho: Path, pasta_trabalho: Path, modelo_audio: str = "small", ia=Non
 
 # ---------- utilidades ----------
 
+SERIE = re.compile(r"\d+\s*[ºª°]\s*([Aa][Nn][Oo]|[Ss][ÉéEe][Rr][Ii][Ee])|\b(EF|EM)\b|[Ee]nsino ([Ff]undamental|[Mm]édio)")
+
+
+def _sem_espacamento(texto: str) -> str:
+    """Letras espaçadas de enfeite ("Q U Í M I C A · 2 ª S É R I E") viram palavras ("QUÍMICA · 2ª SÉRIE")."""
+    if not re.search(r"(?:^|\s)(?:\S ){4,}\S(?:\s|$)", texto):
+        return texto
+    junto = re.sub(r"(?<=\S) (?=\S(?: |$))|(?<=\S) (?=\S$)", "", texto)
+    junto = re.sub(r"\s*([·–—•|])\s*", r" \1 ", junto)
+    return re.sub(r"(\d[ºª])(?=[^\W\d_])", r"\1 ", junto).strip()
+
+
+def _equacao_destacada(L, pg) -> bool:
+    """Linha que é só uma conta, centralizada na página (\\[ … \\] do LaTeX, equação do Word)."""
+    meio = (L.x0 + L.x1) / 2
+    return (abs(meio - pg.largura / 2) < 0.08 * pg.largura and (L.x1 - L.x0) < 0.6 * pg.largura
+            and tipografia.so_formula(L.texto))
+
+
+def _sobre_faixa(pg, L) -> bool:
+    """A linha está escrita sobre uma faixa colorida larga (cabeçalho de apostila)?"""
+    for cor, (x0, y0, x1, y1) in pg.desenhos_cor:
+        clara = cor and min(cor) > 0.9                  # papel branco não é faixa
+        if not clara and x1 - x0 > 0.5 * pg.largura and y0 - 2 <= L.topo and L.fundo <= y1 + 2:
+            return True
+    return False
+
+
 def _tirar_titulo(blocos: list[Bloco], padrao: str) -> tuple[str, list[Bloco]]:
     """O título principal (nível mais alto entre os 3 primeiros blocos) vira o título do documento.
     Cobre apostilas com cabeçalho pequeno antes do título ("Ciências - 5º ano")."""
@@ -56,7 +86,9 @@ def _tirar_titulo(blocos: list[Bloco], padrao: str) -> tuple[str, list[Bloco]]:
     if not candidatos:
         return padrao, blocos
     _, i = min(candidatos)
-    return blocos[i].texto, blocos[:i] + blocos[i + 1:]
+    # "Leitura e tirinhas  Data: ___/___/___": o campo de preencher não faz parte do título (04/11)
+    titulo = re.sub(r"\s+(data|nome|turma|n\.?º)\s*(:\s*[_/.\s]*|\s*_{2,}[_/.\s]*)$", "", blocos[i].texto, flags=re.I).strip()
+    return titulo or blocos[i].texto, blocos[:i] + blocos[i + 1:]
 
 
 def _bloco_de_linhas(linhas: list[str]) -> Bloco | None:
@@ -184,6 +216,8 @@ def _ler_pdf(caminho: Path, pasta_trabalho: Path) -> Documento:
     blocos: list[Bloco] = []
     cores: list[str] = []
     figuras_coloridas: list[str] = []
+    no_topo: set[int] = set()
+    tam_titulo: dict[int, float] = {}
 
     for n, (pg, linhas) in enumerate(zip(paginas, linhas_pg)):
         # ordem de leitura: primeiro o pedaço (coluna da esquerda antes da direita), depois a altura
@@ -193,9 +227,12 @@ def _ler_pdf(caminho: Path, pasta_trabalho: Path) -> Documento:
             if f.ext == "pauta":
                 itens.append(("pauta", (z, f.y0), f))
                 continue
+            if f.ext == "tabela":
+                itens.append(("tabela", (z, f.y0), f))
+                continue
             if min(f.x1 - f.x0, f.y1 - f.y0) < 40:
                 continue                      # ícones e enfeites minúsculos
-            itens.append(("imagem", (z, f.y0), f))
+            itens.append(("imagem", (z, (f.y0 + f.y1) / 2), f))   # pelo meio: o título que passa por cima vem antes
         itens.sort(key=lambda x: x[1])
 
         grupo: list = []
@@ -208,10 +245,18 @@ def _ler_pdf(caminho: Path, pasta_trabalho: Path) -> Documento:
             tam = max(L.tam for L in grupo)
             negrito = all(L.negrito for L in grupo)
             sem_simbolo = re.sub(r"\s*\([^\w\s()]\)", "", texto).strip()      # "1 / 1 (■)" → "1 / 1"
+            if not re.search(r"[^\W_]", sem_simbolo) and len(sem_simbolo) <= 3 and not re.search(r"_{3,}", sem_simbolo):
+                grupo.clear()                                                 # enfeite sozinho ("❦", "* * *")
+                return
             if NUMERO_DE_PAGINA.fullmatch(sem_simbolo):
                 grupo.clear()                                                 # número de página: nem a cor dele conta
                 return
-            elif len(texto) <= 120 and tam >= corpo * 1.2:
+            if n == 0 and grupo[0].topo < 0.15 * pg.altura and len(texto) <= 80 and _sobre_faixa(pg, grupo[0]):
+                no_topo.add(len(blocos))          # faixa do cabeçalho ("Física · 1ª série"): talvez rótulo
+                tam_titulo[len(blocos)] = tam
+            if (len(texto) <= 120 and tam >= corpo * 1.2) or (
+                    len(texto) <= 60 and tam >= corpo * 1.12 and not texto.endswith((".", ":", ";", ","))):
+                tam_titulo[len(blocos)] = tam
                 blocos.append(Bloco("titulo", lp.para_texto_simples(texto).strip() if lp.tem_matematica(texto) else texto,
                                     nivel=1 if tam >= corpo * 1.6 else 2))
             elif len(texto) <= 80 and negrito and not texto.endswith(".") and not COMECA_MARCA.match(texto):
@@ -235,6 +280,14 @@ def _ler_pdf(caminho: Path, pasta_trabalho: Path) -> Documento:
                 else:
                     blocos.append(Bloco("resposta", nivel=min(12, n_linhas)))
                 continue
+            if tipo == "tabela":
+                fechar_grupo()
+                linhas_tab = json.loads(x.dados.decode())
+                # a 1ª linha é cabeçalho quando tem nome em todas as colunas e não começa com número ("01 | C" é dado)
+                cabecalho = all(c and not re.match(r"^\d", c) and len(c) <= 40 for c in linhas_tab[0])
+                blocos.append(Bloco("tabela", itens=["\t".join(c.replace("\t", " ") for c in lin) for lin in linhas_tab],
+                                    nivel=1 if cabecalho else 0))
+                continue
             if tipo == "imagem":
                 fechar_grupo()
                 n_img += 1
@@ -249,8 +302,12 @@ def _ler_pdf(caminho: Path, pasta_trabalho: Path) -> Documento:
             if grupo:
                 ant = grupo[-1]
                 mesma = (L.zona == ant.zona and -0.5 * L.tam < L.topo - ant.fundo < 0.9 * L.tam
-                         and 0.85 <= L.tam / ant.tam <= 1.18
-                         and L.negrito == ant.negrito and not COMECA_MARCA.match(L.texto))
+                         and 0.9 <= L.tam / ant.tam <= 1.11   # "Peso" (12,9 pt) em cima do texto (11 pt) é subtítulo
+                         and L.negrito == ant.negrito and not COMECA_MARCA.match(L.texto)
+                         # "Atenção:" ou "Exemplo:" no começo da linha abrem outro bloco (vira caixa na versão);
+                         # fórmula sozinha e centralizada é equação em destaque, não pedaço do parágrafo (04/11)
+                         and not tipografia.caixa(L.texto)
+                         and not _equacao_destacada(L, pg) and not _equacao_destacada(ant, pg))
                 if not mesma:
                     fechar_grupo()
             grupo.append(L)
@@ -260,10 +317,46 @@ def _ler_pdf(caminho: Path, pasta_trabalho: Path) -> Documento:
         if nomes:
             figuras_coloridas.append(f"desenho na página {n + 1} ({', '.join(sorted(nomes))})")
 
+    # dois tamanhos de título no mesmo nível ("2ª Lei" em 15 pt e "Peso" em 12,9 pt): o menor vira nível 3
+    nivel2 = {i: t for i, t in tam_titulo.items() if blocos[i].tipo == "titulo" and blocos[i].nivel == 2}
+    if nivel2 and max(nivel2.values()) >= 1.12 * min(nivel2.values()):
+        for i, t in nivel2.items():
+            if t < 0.92 * max(nivel2.values()):
+                blocos[i].nivel = 3
+    # faixa do cabeçalho seguida do título de verdade: a faixa vira o rótulo de cima ("Física · 1ª série – EM"),
+    # e não o título da aula (04/11)
+    rotulo = ""
+    # linha curta logo no começo com disciplina e série ("História — 8º ano – EF") também é rótulo
+    serie = set()
+    for i, b in enumerate(blocos[:3]):
+        limpo = re.sub(r"\s*\([^\w\s()]\)", "", b.texto).strip()
+        outro_titulo = any(x.tipo == "titulo" for k, x in enumerate(blocos[:5]) if k != i)
+        if (b.tipo == "paragrafo" or (b.tipo == "titulo" and outro_titulo)) and len(limpo) <= 60 \
+                and SERIE.search(_sem_espacamento(limpo)):
+            serie.add(i)
+    faixa = sorted(i for i in no_topo | serie if i < 4)
+    campo = re.compile(r"^(nome|data|turma)\s*:", re.I)        # "Nome: ____ Turma: ___" não é rótulo
+    titulo_i = None
+    na_faixa = [i for i in faixa if i in no_topo and blocos[i].tipo == "titulo"]
+    if len(na_faixa) >= 1 and len([i for i in faixa if i in no_topo]) >= 2:
+        # faixa com várias linhas (rótulo, título, nome): a maior letra é o título da aula
+        titulo_i = max(na_faixa, key=lambda i: tam_titulo.get(i, 0))
+    else:
+        fora = [i for i, b in enumerate(blocos[:6]) if b.tipo == "titulo" and i not in faixa]
+        titulo_i = fora[0] if fora and faixa else None
+    if titulo_i is not None:
+        partes = [i for i in faixa if i != titulo_i and not campo.match(blocos[i].texto)]
+        rotulo = " · ".join(_sem_espacamento(re.sub(r"\s*\([^\w\s()]\)", "", blocos[i].texto).strip()) for i in partes)
+        blocos[titulo_i].nivel = 1                    # o título da aula
+        blocos = [b for i, b in enumerate(blocos) if i not in partes]
     blocos = _juntar_itens_de_letra(blocos)
     blocos = _juntar_titulo_cortado(blocos)
     titulo, blocos = _tirar_titulo(blocos, caminho.stem)
-    doc = Documento(titulo, blocos, cores=cores, figuras_coloridas=figuras_coloridas)
+    # a legenda de cores só fala de cor que ficou marcada em algum trecho
+    from .transformacoes import SIMBOLOS
+    texto_todo = titulo + " ".join(b.texto + " ".join(b.itens) for b in blocos)
+    cores = [c for c in cores if f"({SIMBOLOS.get(c, '■')})" in texto_todo]
+    doc = Documento(titulo, blocos, cores=cores, figuras_coloridas=figuras_coloridas, rotulo=rotulo)
     # escaneado = página sem nenhuma letra de verdade (um slide com só título e figura não é escaneado)
     letras = sum(1 for pg in paginas for c in pg.cars if c.c.strip())
     if letras < 20 and not any(b.tipo in ("paragrafo", "lista") for b in blocos):
@@ -355,8 +448,12 @@ def _ler_pptx(caminho: Path, pasta_trabalho: Path) -> Documento:
                     alt = None  # o PowerPoint às vezes grava o nome do arquivo como "descrição"
                 blocos.append(Bloco("imagem", arquivo=f"imagens/{nome}", alt=alt))
             elif getattr(forma, "has_table", False) and forma.has_table:
-                linhas = [" — ".join(c.text.strip() for c in l.cells) for l in forma.table.rows]
-                blocos.append(Bloco("lista", itens=[l for l in linhas if l.strip(" —")]))
+                # tabela de verdade (04/11): o leitor de tela anda por linha e coluna
+                linhas = [[re.sub(r"\s+", " ", c.text).strip() for c in l.cells] for l in forma.table.rows]
+                linhas = [l for l in linhas if any(l)]
+                if linhas:
+                    cab = all(c and not re.match(r"^\d", c) and len(c) <= 40 for c in linhas[0]) and len(linhas) > 1
+                    blocos.append(Bloco("tabela", itens=["\t".join(l) for l in linhas], nivel=1 if cab else 0))
             elif forma.has_text_frame:
                 paragrafos = [_texto_pptx_com_cor(p, cores) for p in forma.text_frame.paragraphs if p.text.strip()]
                 if len(paragrafos) == 1:
@@ -365,8 +462,21 @@ def _ler_pptx(caminho: Path, pasta_trabalho: Path) -> Documento:
                     b = _bloco_de_linhas(paragrafos)
                     # vários parágrafos no mesmo quadro de slide são tópicos, mesmo sem marcador
                     blocos.append(b if b and b.tipo != "paragrafo" else Bloco("lista", itens=paragrafos))
-    primeiro = apresentacao.core_properties.title or caminho.stem
-    return Documento(primeiro, blocos, cores=cores, figuras_coloridas=figuras_coloridas)
+    # título: o da apresentação; se não houver, o do 1º slide (e não o nome do arquivo, 04/11).
+    # O subtítulo curto do 1º slide com disciplina e série ("Ciências · 6º ano") vira o rótulo de cima.
+    primeiro = (apresentacao.core_properties.title or "").strip()
+    rotulo = ""
+    if not primeiro and blocos and blocos[0].tipo == "titulo":
+        seguinte = blocos[1] if len(blocos) > 1 else None
+        capa = seguinte is None or seguinte.tipo == "titulo" or (seguinte.tipo == "paragrafo" and len(seguinte.texto) <= 80)
+        if capa:                                     # slide de capa: título e, no máximo, um subtítulo curto
+            primeiro = blocos.pop(0).texto
+            if blocos and blocos[0].tipo == "paragrafo" and len(blocos[0].texto) <= 60 and SERIE.search(blocos[0].texto):
+                rotulo = blocos.pop(0).texto
+        else:                                        # 1º slide já é conteúdo: o título dele serve, e ele continua
+            primeiro = blocos[0].texto
+    return Documento(primeiro or _titulo_do_arquivo(caminho), blocos, cores=cores, figuras_coloridas=figuras_coloridas,
+                     rotulo=rotulo)
 
 
 def _texto_pptx_com_cor(paragrafo, cores: list[str]) -> str:
@@ -409,8 +519,8 @@ def _ler_midia(caminho: Path, modelo: str, ia=None) -> Documento:
         if ia is not None:
             return _ler_midia_pela_ia(caminho, ia)
         raise RuntimeError(
-            "Para transcrever vídeo ou áudio, ligue a IA: rode o publicar.bat e cole a chave do Gemini "
-            "quando ele pedir (ou instale o transcritor local: pip install faster-whisper)."
+            "Para transcrever vídeo ou áudio, ligue a IA: abra a página Administração do PRISMA e cole a chave "
+            "do Gemini (ou instale o transcritor local: pip install faster-whisper)."
         ) from None
 
     whisper = WhisperModel(modelo, device="cpu", compute_type="int8")

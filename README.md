@@ -23,7 +23,7 @@ congelado como registro.
 
 - **Lê o material como ele é**: PDF (inclusive em duas colunas, com tabelas, fórmulas e figuras, e PDF
   escaneado), PowerPoint, texto, áudio e vídeo.
-- **Aplica o Manual PRISMA** (`docs/manual/padroes.json`: 10 padrões, 51 critérios) e cria as versões:
+- **Aplica o Manual PRISMA** (`docs/manual/padroes.json`: 10 padrões, 58 critérios) e cria as versões:
   - **Padrão** acessível, **Letras grandes** (alto contraste), **Ouvir**, **Texto mais direto** (Leitura Fácil);
   - **Do meu jeito**: uma página só, onde cada aluno liga o que ajuda (texto direto, ouvir, um pedaço por vez,
     mais espaço, letra grande, contraste, Libras pelo VLibras);
@@ -31,6 +31,10 @@ congelado como registro.
   - **Desafios para ir além** e **sinais em Libras** por conceito.
 - **Confere a IA**: frases curtas, fórmulas protegidas e **conceitos-chave que não podem sumir**. Se a IA falhar,
   plano B sem IA e aviso ao professor. **Nada chega ao aluno sem o professor aprovar.**
+- **Desenha bonito, para todos** (04/11): fórmulas como em livro (fração em pé), tabelas de verdade, questões em
+  cartões, caixas de "Exemplo" e "Atenção". Libras (VLibras) em todas as versões e no site inteiro.
+- **Ajuda quem está fora da escola**: **Raio-x** grátis de páginas e materiais (`/raio-x.html`), **selo** do raio-x
+  e **API para plataformas parceiras** (`/parceiros.html`). Envio de vários materiais de uma vez no painel.
 - **IA**: hoje só o **Gemini** (o único grátis que faz tudo). Escolhida e testada na página **Administração**.
 - **Contas**: escola, professor (código da escola, código de piloto, plano Grátis ou Professor+), aluno (código da
   turma + 3 figurinhas, avalia com estrelas) e família.
@@ -58,7 +62,7 @@ python -m unittest discover -s testes         # testes automáticos: tem de term
 | `backend/dados/` | banco de contas e materiais **(fora do Git: tem dados de uso)** | ninguém à mão |
 | `web/` | o site: página inicial, Entrar, painéis, Administração, **guia do professor**, aba Instruções | Ricardo (visual), Gabriel |
 | `docs/` | Manual, pilotos, pós-evento, negócio, ideias, IA, pesquisa (veja `docs/LEIA-ME.md`) | todos |
-| `materiais-teste/` | aulas do time (ciclo da água) e 34 listas de 5 disciplinas, para testar | todos |
+| `materiais-teste/` | aulas do time (ciclo da água), 34 listas de 5 disciplinas e `novos/` (LaTeX e slides), para testar | todos |
 | `prompts/` | as conversas com a IA, exportadas sozinhas (registro) | ninguém à mão |
 | `publicar.bat` | liga o PRISMA no Windows e cria o link público | — |
 | `comparar-ias.bat` | compara modelos de IA com os mesmos materiais | Gabriel |

@@ -84,7 +84,11 @@ class TestLeitorDePdfDeVerdade(unittest.TestCase):
         from adaptador import leitor_pdf
         perdas = []
         for arq in sorted(MATERIAIS.rglob("*.pdf")):
-            a = sum(1 for p in leitor_pdf._ler_pymupdf(arq) for c in p.cars if c.c.strip())
+            # letras de tabela (04/11) saem das letras soltas e vão para a tabela: contam também
+            a = sum(sum(1 for c in p.cars if c.c.strip())
+                    + sum(len(re.sub(r"\s|⟦[_^]\{|\}⟧", "", c)) for f in p.imagens if f.ext == "tabela"
+                          for lin in __import__("json").loads(f.dados.decode()) for c in lin)
+                    for p in leitor_pdf._ler_pymupdf(arq))
             b = sum(1 for p in leitor_pdf._ler_pdfminer(arq) for c in p.cars if c.c.strip())
             if b and a < 0.88 * b:              # rótulos de gráfico podem ir para a imagem; enunciado, nunca
                 perdas.append(f"{arq.name}: {a} letras no PyMuPDF, {b} no pdfminer")
@@ -132,14 +136,17 @@ class TestOrdemDeLeitura(unittest.TestCase):
     def test_tabela_nao_vira_fracao(self):
         t = self._texto("teoria_fisica_leis_de_newton.pdf")
         self.assertNotIn("frac{Fórmula}", t)
-        self.assertIn("Lei Ideia central Fórmula", t)
+        # 04/11: a tabela é tabela de verdade, célula por célula, com o índice da fórmula
+        self.assertIn("Lei\tIdeia central\tFórmula", t)
+        self.assertIn("2ª\tForça causa aceleração\tF⟦_{R}⟧ = m·a", t)
 
     def test_circuito_vira_imagem_e_tabela_continua_texto(self):
         from adaptador import leitor_pdf
         fis = leitor_pdf._ler_pymupdf(next(MATERIAIS.rglob("fisica_3em_lista.pdf")))
         self.assertTrue([f for f in fis[0].imagens if f.ext != "pauta"], "o circuito da questão 03 sumiu")
         newton = leitor_pdf._ler_pymupdf(next(MATERIAIS.rglob("teoria_fisica_leis_de_newton.pdf")))
-        self.assertEqual([f for f in newton[1].imagens if f.ext != "pauta"], [], "a tabela das leis virou imagem")
+        self.assertEqual([f for f in newton[1].imagens if f.ext not in ("pauta", "tabela")], [], "a tabela das leis virou imagem")
+        self.assertEqual(len([f for f in newton[1].imagens if f.ext == "tabela"]), 1)
         sol = leitor_pdf._ler_pymupdf(next(MATERIAIS.rglob("quimica_2em_lista.pdf")))
         self.assertTrue([f for f in sol[0].imagens if f.ext != "pauta"], "o gráfico de solubilidade sumiu")
 
@@ -190,3 +197,112 @@ class TestPauta(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipIf(__import__("importlib").util.find_spec("pymupdf") is None, "PyMuPDF não instalado aqui")
+class TestLeituraDe0411(unittest.TestCase):
+    """04/11, conferido olhando a versão gerada de cada um destes PDFs."""
+
+    def _doc(self, nome):
+        from adaptador import leitores
+        with tempfile.TemporaryDirectory() as d:
+            return leitores.ler(next(MATERIAIS.rglob(nome)), Path(d))
+
+    def test_faixa_do_cabecalho_vira_rotulo_e_titulo_certo(self):
+        d = self._doc("teoria_fisica_leis_de_newton.pdf")
+        self.assertEqual((d.titulo, d.rotulo), ("As três Leis de Newton", "Física 1ª série – EM"))
+        self.assertEqual(d.cores, [])                     # a cor da faixa não vira legenda
+        d = self._doc("teoria_geografia_biomas.pdf")
+        self.assertEqual(d.titulo, "Os biomas brasileiros")
+        d = self._doc("historia_8ano_lista.pdf")
+        self.assertEqual((d.titulo, d.rotulo), ("Revoluções e Independências", "História — 8º ano – EF"))
+
+    def test_ligadura_dentro_da_letra_e_subtitulo(self):
+        d = self._doc("teoria_fisica_leis_de_newton.pdf")
+        texto = "\n".join(b.texto for b in d.blocos)
+        self.assertIn("Filosofia Natural", texto)          # não "Filosofai"
+        self.assertIn(("titulo", "Peso"), [(b.tipo, b.texto) for b in d.blocos])
+        self.assertIn("P⟦_{x}⟧ = m·g·sen θ", texto)        # índice da legenda pequena no lugar certo
+        self.assertIn(("titulo", "Plano inclinado sem atrito"), [(b.tipo, b.texto) for b in d.blocos])
+
+    def test_numero_colorido_da_questao_nao_ganha_simbolo(self):
+        d = self._doc("historia_8ano_lista.pdf")
+        self.assertTrue(any(b.texto.startswith("01) O Iluminismo") for b in d.blocos))
+
+    def test_latex_com_acento_solto(self):
+        # PDF de LaTeX sem fontenc T1: "Fra¸c˜oes" e "s˜ao" (o til virava seta de vetor)
+        d = self._doc("matematica_7ano_fracoes.pdf")
+        texto = d.titulo + "\n" + "\n".join(b.texto + " ".join(b.itens) for b in d.blocos)
+        self.assertEqual(d.titulo, "Frações e equações")
+        self.assertEqual(d.rotulo, "Matemática · 7º ano · EF")
+        self.assertIn("Duas frações são equivalentes", texto)
+        self.assertNotIn("vec", texto)
+        self.assertNotRegex(texto, "[¸˜´]")
+
+    def test_atencao_e_equacao_em_blocos_proprios(self):
+        d = self._doc("matematica_7ano_fracoes.pdf")
+        paragrafos = [b.texto for b in d.blocos if b.tipo == "paragrafo"]
+        self.assertTrue(any(p.startswith("Atenção:") for p in paragrafos))
+        self.assertIn("⟦\\frac{1}{2}⟧ = ⟦\\frac{2}{4}⟧ = ⟦\\frac{4}{8}⟧", paragrafos)
+        self.assertIn("tabela", [b.tipo for b in d.blocos])
+
+    def test_slides_capa_e_tabela(self):
+        d = self._doc("ciencias_6ano_slides.pptx")
+        self.assertEqual((d.titulo, d.rotulo), ("Os estados físicos da água", "Ciências · 6º ano"))
+        self.assertIn("Fusão\tsólido\tlíquido", next(b for b in d.blocos if b.tipo == "tabela").itens)
+
+    def test_associe_e_linha_do_tempo_nao_viram_tabela(self):
+        for nome in ("historia_8ano_lista.pdf", "historia_9ano_lista.pdf", "geografia_8ano_lista.pdf"):
+            self.assertNotIn("tabela", [b.tipo for b in self._doc(nome).blocos], nome)
+
+
+class TestTipografia(unittest.TestCase):
+    """04/11: fórmulas com cara de LaTeX, questões em cartão e caixas. Na dúvida, não mexe."""
+
+    def test_conta_vira_mathml_com_fracao(self):
+        from adaptador import tipografia
+        h = tipografia.realcar("Qual sua aceleração? a = F/m = 12/4 = 3 m/s².")
+        self.assertIn("<mfrac><mi>F</mi><mi>m</mi></mfrac>", h)
+        self.assertIn("<mtext>m/s²</mtext>", h)             # unidade em pé, sem virar fração
+        self.assertIn('aria-label="a igual a F sobre m', h)
+
+    def test_texto_sem_conta_fica_igual(self):
+        from adaptador import tipografia, leitor_pdf
+        for t in ["Em 1687, Isaac Newton publicou os Princípios.", "Marque V ou F e justifique.",
+                  "2H₂ + O₂ → 2H₂O", "A 3ª Lei vale para todos.", "Ele foi e voltou."]:
+            self.assertEqual(tipografia.realcar(t), leitor_pdf.para_html(t), t)
+
+    def test_conectivo_separa_duas_contas(self):
+        from adaptador import tipografia
+        h = tipografia.realcar("Decompondo: P⟦_{x}⟧ = m·g·sen θ e P⟦_{y}⟧ = m·g·cos θ (normal).")
+        self.assertEqual(h.count("<math"), 2)
+        self.assertIn("</math> e <math", h)
+
+    def test_questao_alternativa_e_caixa(self):
+        from adaptador import tipografia
+        self.assertEqual(tipografia.numero_de_questao("01) Nesta versão da fábula"), ("01", "Nesta versão da fábula"))
+        self.assertIsNone(tipografia.numero_de_questao("1789 foi o ano da revolução"))
+        self.assertIsNone(tipografia.numero_de_questao("2ª Lei — Princípio"))
+        self.assertEqual(tipografia.alternativa("B) 0,12 N"), ("B", "0,12 N"))
+        self.assertEqual(tipografia.caixa("Atenção: ação e reação")[:2], ("atencao", "Atenção"))
+        self.assertIsNone(tipografia.caixa("O peso é a força: P = m · g."))
+
+    def test_alternativas_na_mesma_linha(self):
+        from adaptador import tipografia
+        self.assertEqual([l for l, _ in tipografia.alternativas_na_linha("A) 6/10 B) 5/3 C) 3/10 D) 9/25")],
+                         ["A", "B", "C", "D"])
+        self.assertEqual(tipografia.alternativas_na_linha("A) só uma alternativa"), [])
+
+    def test_versao_tem_cartao_de_questao_e_tabela(self):
+        from adaptador import renderizador
+        from adaptador.modelo import Bloco, Documento
+        doc = Documento("Lista", [Bloco("paragrafo", "01) Quanto é 2 + 2?"), Bloco("paragrafo", "A) 3"),
+                                  Bloco("paragrafo", "B) 4"), Bloco("paragrafo", "02) Explique a soma."),
+                                  Bloco("tabela", itens=["Lei\tFórmula", "2ª\tF = m·a"], nivel=1)], rotulo="FÍSICA · 1ª SÉRIE")
+        h = renderizador.para_html(doc)
+        self.assertIn('<article class="questao"', h)
+        self.assertIn('<ol class="alternativas curtas"', h)
+        self.assertIn('<th scope="col">Lei</th>', h)
+        self.assertIn('<p class="rotulo">Física · 1ª série</p>', h)   # sem tudo em maiúsculas (P2)
+        self.assertEqual(h.count('<article class="questao"'), h.count("</article>"))
+

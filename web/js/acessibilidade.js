@@ -55,6 +55,7 @@
       '<option value="acromatopsia">Acromatopsia</option>' +
       "</select></label>" +
       '<button type="button" data-acao="movimento" aria-pressed="false" aria-label="Pausar animações"><span data-icone="pause"></span> <span class="longo">Pausar animações</span><span class="curto">Pausar</span></button>' +
+      '<button type="button" data-acao="libras" aria-pressed="false" aria-label="Libras: o VLibras traduz o site"><span data-icone="human-handsup"></span> <span class="longo">Libras</span><span class="curto">Libras</span></button>' +
       "</div></div></section>";
     var barra = document.querySelector(".barra-acess");
     if (window.aplicarIcones) window.aplicarIcones(barra);
@@ -64,6 +65,7 @@
       barra.querySelector('[data-acao="dislexia"]').setAttribute("aria-pressed", !!pref.dislexia);
       barra.querySelector('[data-acao="movimento"]').setAttribute("aria-pressed", window.prismaMovimentoReduzido());
       barra.querySelector('[data-acao="daltonismo"]').value = pref.daltonismo || "";
+      barra.querySelector('[data-acao="libras"]').setAttribute("aria-pressed", !!pref.libras);
       barra.querySelector('[data-acao="menor"]').disabled = !(pref.escala > 0);
       barra.querySelector('[data-acao="maior"]').disabled = (pref.escala || 0) >= ESCALAS.length - 1;
     }
@@ -77,7 +79,9 @@
       if (acao === "contraste") pref.contraste = !pref.contraste;
       if (acao === "dislexia") pref.dislexia = !pref.dislexia;
       if (acao === "movimento") pref.movimento = !window.prismaMovimentoReduzido();
+      if (acao === "libras") pref.libras = !pref.libras;
       salvar(pref); aplicar(); sincronizar();
+      if (acao === "libras") libras(pref.libras, true);
       anunciar(b);
     });
     barra.querySelector('[data-acao="daltonismo"]').addEventListener("change", function (e) {
@@ -89,6 +93,33 @@
       if (pref.daltonismo && window.Prisma && Prisma.escolherNecessidade) Prisma.escolherNecessidade(pref.daltonismo);
     });
     sincronizar();
+    if (pref.libras) libras(true, false);
+  }
+
+  /* Libras em todo o site (pedido do time, 04/11). O VLibras é do governo federal, gratuito, e traduz o texto da
+     página para Libras com um avatar. Só carrega quando a pessoa liga (ninguém paga o peso do avatar sem usar), e a
+     escolha vale para as próximas páginas. Sem internet, avisa e segue. Os sinais variam por região: o avatar
+     ajuda, mas não substitui intérprete nem vídeo gravado por pessoa surda. */
+  function libras(ligar, abrir) {
+    var caixa = document.querySelector("[vw]");
+    if (!ligar) { if (caixa) caixa.hidden = true; return; }
+    if (caixa) { caixa.hidden = false; return; }
+    caixa = document.createElement("div");
+    caixa.setAttribute("vw", ""); caixa.className = "enabled";
+    caixa.innerHTML = '<div vw-access-button class="active"></div><div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>';
+    document.body.appendChild(caixa);
+    var s = document.createElement("script");
+    s.src = "https://vlibras.gov.br/app/vlibras-plugin.js";
+    s.onload = function () {
+      try {
+        new window.VLibras.Widget("https://vlibras.gov.br/app");
+        // o VLibras espera o "load" da página; aqui a página já carregou, então avisamos de novo
+        if (document.readyState === "complete") window.dispatchEvent(new Event("load"));
+        if (abrir) setTimeout(function () { var b = document.querySelector("[vw-access-button]"); if (b) b.click(); }, 800);
+      } catch (e) { anunciarTexto("Não deu para abrir o VLibras agora."); }
+    };
+    s.onerror = function () { anunciarTexto("O VLibras precisa de internet. Conecte e ligue de novo."); };
+    document.body.appendChild(s);
   }
 
   /* avisa o leitor de tela do que mudou */

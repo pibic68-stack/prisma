@@ -45,7 +45,8 @@ professor envia ─► api.py ─► pipeline.py ─► leitores.py / leitor_pdf
 
 | Arquivo | O que faz | Mexa aqui quando… |
 |---|---|---|
-| `renderizador.py` | transforma o `Documento` nas páginas de cada versão (Padrão, Letras grandes, Ouvir, Leitura Fácil, Do meu jeito) | a aparência ou o comportamento de uma versão |
+| `renderizador.py` | transforma o `Documento` nas páginas de cada versão (Padrão, Letras grandes, Ouvir, Leitura Fácil, Do meu jeito): capa com rótulo, cartões de questão, caixas, tabelas, botão de Libras | a aparência ou o comportamento de uma versão |
+| `tipografia.py` | o "jeito LaTeX" (04/11): conta com sinal de igual vira fórmula desenhada (MathML), "01)" e "A)" viram cartão de questão, "Exemplo:" e "Atenção:" viram caixa. Na dúvida, não mexe | uma fórmula sai errada ou um tipo novo de caixa |
 
 ## 5. Contas, administração e nuvem
 
@@ -64,3 +65,10 @@ professor envia ─► api.py ─► pipeline.py ─► leitores.py / leitor_pdf
 | `comparar_ias.py` | compara modelos de IA com os mesmos materiais (`comparar-ias.bat`) |
 | `preparar_demo.py` | passa os materiais pela IA antes de uma apresentação |
 | `__main__.py` | usar pelo terminal: `python -m adaptador material.pdf --perfil exemplos/perfil-exemplo.json` |
+
+## 7. Para fora da escola (04/11)
+
+| Arquivo | O que faz |
+|---|---|
+| `raiox.py` | o raio-x de acessibilidade: confere uma página da internet ou um material pelos critérios do Manual (e itens da WCAG), dá nota e diz o que corrigir; o selo SVG. Só busca endereços públicos (nunca a rede interna) |
+| `api_fora.py` | as rotas do raio-x (grátis, 15 por dia), do selo e da API de parceiros (`/api/v1/…`, com chave criada na Administração). Para o parceiro, as versões saem como rascunho: a revisão humana continua obrigatória (P10) |

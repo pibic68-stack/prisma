@@ -258,8 +258,11 @@ def arrumar_estrutura(doc: Documento) -> Documento:
             b.texto = _setas(b.texto)
             anterior = saida[-1] if saida else None
             # parágrafo cortado pela troca de página: "...com água" + "dura. Ao término..."
+            # (equação em destaque não é parágrafo cortado: "1/2 + 1/4 = 3/4" + "metade", 04/11)
+            from . import tipografia
             if anterior is not None and anterior.tipo == "paragrafo" and re.match(r"[a-zà-ú]", texto) \
-                    and not re.search(r"[.!?:;)]$", anterior.texto.strip()):
+                    and not re.search(r"[.!?:;)⟧]$", anterior.texto.strip()) \
+                    and not tipografia.so_formula(anterior.texto):
                 anterior.texto = anterior.texto.rstrip() + " " + b.texto.lstrip()
                 i += 1
                 continue

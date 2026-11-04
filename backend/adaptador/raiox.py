@@ -1,0 +1,435 @@
+"""Raio-x de acessibilidade (04/11): cola o link de uma página (ou envia um material) e recebe uma nota pelo Manual.
+
+Para que serve: é a vitrine do PRISMA para quem está fora da escola (plataformas de curso, editoras, sites de
+escola). É grátis, sem conta, com limite por dia. No fim do relatório, o convite: "o PRISMA corrige isso sozinho".
+
+O que ele confere SEM IA (rápido e barato), cada item ligado a um critério do Manual e, quando existe, à WCAG:
+- página: idioma, título, um h1, títulos sem pular nível, imagens sem texto alternativo, links "clique aqui",
+  campos sem rótulo, botão sem nome, zoom travado, vídeo sem legenda, iframe sem título, letra muito pequena,
+  texto justificado, tudo em maiúsculas, frases longas e abreviações;
+- material (PDF, slides, texto): cor como única informação, imagens sem descrição, frases longas, PDF escaneado,
+  estrutura (títulos, "Hoje vamos"), tabelas.
+O que ele NÃO confere (e diz no relatório): contraste real das cores da página (precisa do navegador), se a
+descrição das imagens é boa, se a ordem de leitura faz sentido. Isso é revisão humana.
+
+Segurança: o servidor só busca endereços públicos (http/https). Endereço interno (localhost, 10.x, 192.168.x,
+169.254.x, metadados de nuvem) é recusado, inclusive depois de redirecionamento. Página até 2 MB, 10 segundos.
+"""
+from __future__ import annotations
+
+import hashlib
+import ipaddress
+import json
+import re
+import socket
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import date
+from html.parser import HTMLParser
+from pathlib import Path
+
+LIMITE_BYTES = 2 * 1024 * 1024
+TEMPO = 10
+AGENTE = "PRISMA-raio-x/1.0 (verificador de acessibilidade educacional)"
+NOTA_DO_SELO = 80                 # nota mínima para o selo "passou no raio-x automático"
+
+
+class ErroRaioX(Exception):
+    """Mensagem já pronta para mostrar à pessoa."""
+
+
+# ---------------------------------------------------------------- buscar a página com segurança
+
+def _endereco_publico(host: str) -> bool:
+    try:
+        infos = socket.getaddrinfo(host, None)
+    except socket.gaierror:
+        raise ErroRaioX("Não achei esse endereço. Confira se o link está certo.") from None
+    for info in infos:
+        ip = ipaddress.ip_address(info[4][0].split("%")[0])
+        if (ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast
+                or ip.is_unspecified):
+            return False
+    return True
+
+
+class _SemRedirecionar(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):
+        return None                      # cada redirecionamento é conferido à mão (pode apontar para dentro)
+
+
+def buscar(url: str) -> tuple[str, str]:
+    """Devolve (url final, html). Recusa endereço interno, arquivo grande e o que não é página."""
+    url = url.strip()
+    if not re.match(r"^https?://", url, re.I):
+        url = "https://" + url
+    abridor = urllib.request.build_opener(_SemRedirecionar)
+    for _ in range(4):
+        partes = urllib.parse.urlsplit(url)
+        if partes.scheme.lower() not in ("http", "https") or not partes.hostname:
+            raise ErroRaioX("Use um link que começa com http:// ou https://.")
+        if partes.username or partes.password:
+            raise ErroRaioX("Link com senha não é aceito.")
+        if not _endereco_publico(partes.hostname):
+            raise ErroRaioX("Esse endereço é de uma rede interna. O raio-x só abre páginas públicas da internet.")
+        pedido = urllib.request.Request(url, headers={"User-Agent": AGENTE, "Accept": "text/html,*/*;q=0.5"})
+        try:
+            resposta = abridor.open(pedido, timeout=TEMPO)
+        except urllib.error.HTTPError as erro:
+            if erro.code in (301, 302, 303, 307, 308) and erro.headers.get("Location"):
+                url = urllib.parse.urljoin(url, erro.headers["Location"])
+                continue
+            raise ErroRaioX(f"A página respondeu com erro {erro.code}.") from None
+        except (urllib.error.URLError, TimeoutError, OSError):
+            raise ErroRaioX("Não consegui abrir a página. Ela está no ar? Tente de novo.") from None
+        with resposta:
+            tipo = resposta.headers.get("Content-Type", "")
+            if "html" not in tipo.lower():
+                raise ErroRaioX("Esse link não é uma página (é um arquivo). Para PDF ou slides, use o envio de material.")
+            corpo = resposta.read(LIMITE_BYTES + 1)
+            if len(corpo) > LIMITE_BYTES:
+                raise ErroRaioX("A página é grande demais para o raio-x (mais de 2 MB).")
+            codificacao = resposta.headers.get_content_charset() or "utf-8"
+        return url, corpo.decode(codificacao, errors="replace")
+    raise ErroRaioX("A página redireciona vezes demais.")
+
+
+# ---------------------------------------------------------------- ler o HTML
+
+class _Leitor(HTMLParser):
+    BLOCOS = {"p", "li", "h1", "h2", "h3", "h4", "h5", "h6", "td", "th", "dd", "dt", "blockquote", "figcaption", "div", "section"}
+    INVISIVEL = {"script", "style", "noscript", "template", "svg", "head"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.lang = ""
+        self.titulo = ""
+        self._no_titulo = False
+        self.titulos: list[int] = []
+        self.imagens: list[dict] = []
+        self.links: list[dict] = []
+        self._link: dict | None = None
+        self.campos: list[dict] = []
+        self.rotulos_para: set[str] = set()
+        self._dentro_label = 0
+        self.botoes: list[dict] = []
+        self._botao: dict | None = None
+        self.viewport = ""
+        self.videos: list[dict] = []
+        self._video: dict | None = None
+        self.iframes: list[dict] = []
+        self.estilos: list[str] = []
+        self._estilo = False
+        self._invisivel = 0
+        self.textos: list[str] = []
+        self._atual: list[str] = []
+        self.pular = False
+
+    def _fechar_texto(self):
+        t = re.sub(r"\s+", " ", "".join(self._atual)).strip()
+        if t:
+            self.textos.append(t)
+        self._atual = []
+
+    def handle_starttag(self, tag, attrs):
+        a = {k: (v or "") for k, v in attrs}
+        if "style" in a:
+            self.estilos.append(a["style"])
+        if tag in self.INVISIVEL:
+            self._invisivel += 1
+            if tag == "style":
+                self._estilo = True
+        if tag == "html":
+            self.lang = a.get("lang", "")
+        elif tag == "title":
+            self._no_titulo = True
+        elif re.fullmatch(r"h[1-6]", tag):
+            self.titulos.append(int(tag[1]))
+        elif tag == "img":
+            self.imagens.append({"alt": a.get("alt"), "src": a.get("src", "")[:120],
+                                 "decorativa": a.get("role") == "presentation" or a.get("aria-hidden") == "true"})
+            if self._link is not None and a.get("alt"):
+                self._link["texto"] += " " + a["alt"]
+            if self._botao is not None and a.get("alt"):
+                self._botao["texto"] += a["alt"]
+        elif tag == "a" and "href" in a:
+            self._link = {"texto": "", "aria": a.get("aria-label", "") or a.get("title", ""), "href": a["href"][:120]}
+            if a["href"].startswith("#") and len(self.links) < 3:
+                self.pular = True
+        elif tag == "label":
+            self._dentro_label += 1
+            if a.get("for"):
+                self.rotulos_para.add(a["for"])
+        elif tag in ("input", "select", "textarea"):
+            tipo = a.get("type", "text").lower()
+            if tipo not in ("hidden", "submit", "button", "reset", "image"):
+                self.campos.append({"id": a.get("id", ""), "aria": a.get("aria-label", "") or a.get("aria-labelledby", "")
+                                    or a.get("title", ""), "dentro_label": self._dentro_label > 0, "tipo": tipo})
+            elif tipo in ("submit", "button", "reset") and not (a.get("value") or a.get("aria-label")):
+                self.botoes.append({"texto": "", "aria": ""})
+        elif tag == "button":
+            self._botao = {"texto": "", "aria": a.get("aria-label", "") or a.get("title", "") or a.get("aria-labelledby", "")}
+        elif tag == "meta" and a.get("name", "").lower() == "viewport":
+            self.viewport = a.get("content", "")
+        elif tag in ("video", "audio"):
+            self._video = {"tipo": tag, "legenda": False, "autoplay": "autoplay" in a}
+            self.videos.append(self._video)
+        elif tag == "track" and self._video is not None and a.get("kind", "subtitles") in ("captions", "subtitles"):
+            self._video["legenda"] = True
+        elif tag == "iframe":
+            self.iframes.append({"title": a.get("title", ""), "src": a.get("src", "")[:120]})
+        if tag in self.BLOCOS or tag == "br":
+            self._fechar_texto()
+
+    def handle_endtag(self, tag):
+        if tag in self.INVISIVEL:
+            self._invisivel = max(0, self._invisivel - 1)
+            self._estilo = False
+        if tag == "title":
+            self._no_titulo = False
+        elif tag == "a" and self._link is not None:
+            self.links.append(self._link)
+            self._link = None
+        elif tag == "label":
+            self._dentro_label = max(0, self._dentro_label - 1)
+        elif tag == "button" and self._botao is not None:
+            self.botoes.append(self._botao)
+            self._botao = None
+        elif tag in ("video", "audio"):
+            self._video = None
+        if tag in self.BLOCOS:
+            self._fechar_texto()
+
+    def handle_data(self, data):
+        if self._estilo:
+            self.estilos.append(data)
+            return
+        if self._no_titulo:
+            self.titulo += data
+        if self._invisivel:
+            return
+        if self._link is not None:
+            self._link["texto"] += data
+        if self._botao is not None:
+            self._botao["texto"] += data
+        self._atual.append(data)
+
+
+# ---------------------------------------------------------------- conferências
+
+LINK_VAGO = re.compile(r"^(clique aqui|clique|aqui|saiba mais|leia mais|veja mais|mais|link|acesse|click here|here|read more)\.?$", re.I)
+ABREVIACOES = re.compile(r"\b(ex\.|etc\.|obs\.|p\. ?ex\.|pág\.|cf\.|vs\.)", re.I)
+
+
+def _frases(textos: list[str]) -> list[str]:
+    frases = []
+    for t in textos:
+        if len(t.split()) < 4:
+            continue                       # menu, botão, rótulo
+        frases += [f for f in re.split(r"(?<=[.!?])\s+(?=[A-ZÀ-Ú0-9\"“])", t) if len(f.split()) >= 3]
+    return frases
+
+
+def _item(codigo: str, wcag: str, titulo: str, ok: bool, peso: int, detalhe: str, como: str,
+          exemplos: list[str] | None = None, nao_se_aplica: bool = False) -> dict:
+    return {"criterio": codigo, "wcag": wcag, "titulo": titulo, "ok": ok, "peso": peso, "detalhe": detalhe,
+            "como_corrigir": como, "exemplos": (exemplos or [])[:5], "nao_se_aplica": nao_se_aplica}
+
+
+def analisar_html(html: str, url: str = "") -> dict:
+    L = _Leitor()
+    try:
+        L.feed(html)
+        L.close()
+    except Exception:                       # HTML quebrado: segue com o que leu
+        pass
+    L._fechar_texto()
+    itens: list[dict] = []
+
+    itens.append(_item("P5.4", "3.1.1", "Idioma da página declarado", bool(L.lang), 2,
+                       f'lang="{L.lang}"' if L.lang else "A página não diz em que língua está.",
+                       'Ponha lang="pt-BR" na tag <html>. O leitor de tela usa isso para pronunciar certo.'))
+    itens.append(_item("P5.4", "2.4.2", "Título da página", bool(L.titulo.strip()), 1,
+                       L.titulo.strip()[:80] or "Sem <title>.", "Dê um título que diga do que a página trata."))
+    h1 = L.titulos.count(1)
+    pulos = [f"h{a} → h{b}" for a, b in zip(L.titulos, L.titulos[1:]) if b > a + 1]
+    itens.append(_item("P6.4", "1.3.1", "Títulos em ordem (um h1, sem pular nível)", h1 == 1 and not pulos, 2,
+                       f"{h1} título(s) h1; {len(pulos)} pulo(s) de nível." if L.titulos else "Nenhum título na página.",
+                       "Use um h1 com o assunto da página e h2, h3 em ordem. Quem usa leitor de tela navega pelos títulos.",
+                       pulos))
+    sem_alt = [i["src"] for i in L.imagens if i["alt"] is None and not i["decorativa"]]
+    itens.append(_item("P4.1", "1.1.1", "Imagens com texto alternativo", not sem_alt, 3,
+                       f"{len(sem_alt)} de {len(L.imagens)} imagem(ns) sem alt." if L.imagens else "Nenhuma imagem.",
+                       'Toda imagem que informa ganha alt com o que ela mostra. Enfeite ganha alt="".', sem_alt,
+                       nao_se_aplica=not L.imagens))
+    vagos = [l["texto"].strip() or "(link vazio)" for l in L.links
+             if not l["aria"] and (LINK_VAGO.match(l["texto"].strip()) or not l["texto"].strip())]
+    itens.append(_item("P5.4", "2.4.4", "Links que dizem para onde vão", not vagos, 2,
+                       f'{len(vagos)} link(s) vago(s) ("clique aqui", "saiba mais" ou vazio).' if vagos else "Os links têm texto claro.",
+                       'Troque "clique aqui" pelo destino: "Baixar a lista de exercícios (PDF)".', vagos,
+                       nao_se_aplica=not L.links))
+    sem_rotulo = [c["tipo"] for c in L.campos if not (c["aria"] or c["dentro_label"] or (c["id"] and c["id"] in L.rotulos_para))]
+    itens.append(_item("P5.4", "3.3.2", "Campos de formulário com rótulo", not sem_rotulo, 2,
+                       f"{len(sem_rotulo)} campo(s) sem rótulo." if sem_rotulo else "Os campos têm rótulo.",
+                       "Cada campo precisa de um <label> visível ligado a ele.", sem_rotulo, nao_se_aplica=not L.campos))
+    sem_nome = [b for b in L.botoes if not (b["texto"].strip() or b["aria"])]
+    itens.append(_item("P5.4", "4.1.2", "Botões com nome", not sem_nome, 2,
+                       f"{len(sem_nome)} botão(ões) sem nome (só ícone)." if sem_nome else "Os botões têm nome.",
+                       'Botão só com ícone precisa de aria-label ("Fechar", "Buscar").', nao_se_aplica=not L.botoes))
+    trava = re.search(r"user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(\.0)?\b", L.viewport, re.I)
+    itens.append(_item("P2.2", "1.4.4", "Zoom liberado", not trava, 2,
+                       "A página proíbe aumentar com os dedos." if trava else "Dá para aumentar a página.",
+                       "Tire user-scalable=no e maximum-scale=1 da meta viewport. Quem tem baixa visão precisa do zoom."))
+    sem_legenda = [v["tipo"] for v in L.videos if v["tipo"] == "video" and not v["legenda"]]
+    itens.append(_item("P5.1", "1.2.2", "Vídeos com legenda", not sem_legenda, 2,
+                       f"{len(sem_legenda)} vídeo(s) sem faixa de legenda." if sem_legenda else "Os vídeos têm legenda.",
+                       'Acrescente <track kind="captions">. O PRISMA transcreve o áudio do vídeo para você.',
+                       nao_se_aplica=not L.videos))
+    auto = [v["tipo"] for v in L.videos if v["autoplay"]]
+    if auto:
+        itens.append(_item("P2.7", "1.4.2", "Som e vídeo sem tocar sozinhos", False, 1,
+                           f"{len(auto)} mídia(s) tocam sozinhas.", "Deixe a pessoa apertar o play."))
+    iframes = [i["src"] for i in L.iframes if not i["title"]]
+    if L.iframes:
+        itens.append(_item("P5.4", "4.1.2", "Quadros embutidos (iframe) com título", not iframes, 1,
+                           f"{len(iframes)} iframe(s) sem title.", 'Dê title ao iframe ("Vídeo da aula").', iframes))
+
+    css = "\n".join(L.estilos)
+    pequenas = sorted({float(m.group(1)) for m in re.finditer(r"font-size\s*:\s*(\d+(?:\.\d+)?)px", css) if float(m.group(1)) < 12})
+    itens.append(_item("P2.2", "1.4.4", "Letra de tamanho legível", not pequenas, 1,
+                       f"Há letra de {', '.join(f'{p:g}' for p in pequenas[:4])} px no estilo." if pequenas else "Nenhuma letra abaixo de 12 px no estilo lido.",
+                       "O Manual pede no mínimo 14 pt (cerca de 19 px) no texto de leitura."))
+    justificado = bool(re.search(r"text-align\s*:\s*justify", css, re.I))
+    itens.append(_item("P2.5", "1.4.8", "Texto alinhado à esquerda, sem justificar", not justificado, 1,
+                       "Há texto justificado." if justificado else "Sem texto justificado no estilo lido.",
+                       "Texto justificado abre buracos entre as palavras e atrapalha quem tem dislexia."))
+    maiusculas = [t for t in L.textos if len(t) > 25 and sum(c.isupper() for c in t if c.isalpha()) > 0.85 * max(1, sum(c.isalpha() for c in t))]
+    caps_css = bool(re.search(r"text-transform\s*:\s*uppercase", css, re.I))
+    itens.append(_item("P2.3", "", "Sem frases inteiras em maiúsculas", not maiusculas and not caps_css, 1,
+                       f"{len(maiusculas)} trecho(s) longo(s) em maiúsculas" + (" e text-transform: uppercase no estilo." if caps_css else "."),
+                       "Frase toda em maiúsculas perde o formato das palavras e fica mais difícil de ler.", maiusculas))
+
+    frases = _frases(L.textos)
+    longas = [f for f in frases if len(f.split()) > 20]
+    media = round(sum(len(f.split()) for f in frases) / len(frases), 1) if frases else 0
+    parte = len(longas) / len(frases) if frases else 0
+    itens.append(_item("P3.1", "3.1.5", "Frases curtas (até 20 palavras)", parte <= 0.15, 2,
+                       f"{len(longas)} de {len(frases)} frase(s) passam de 20 palavras (média de {media})." if frases else "Pouco texto corrido.",
+                       "Divida as frases longas. O PRISMA faz uma versão em Leitura Fácil e confere cada frase.",
+                       [f[:140] + "…" for f in longas], nao_se_aplica=not frases))
+    abrev = sorted({m.group(1).lower() for t in L.textos for m in ABREVIACOES.finditer(t)})
+    itens.append(_item("P3.5", "3.1.4", "Sem abreviações", not abrev, 1,
+                       f"Abreviações: {', '.join(abrev)}." if abrev else "Nenhuma abreviação comum.",
+                       'Escreva por extenso: "por exemplo" em vez de "ex.".'))
+    itens.append(_item("P5.4", "2.4.1", 'Atalho "pular para o conteúdo"', L.pular, 1,
+                       "Tem atalho no começo da página." if L.pular else "Sem atalho para pular o menu.",
+                       'Um link no começo, "Pular para o conteúdo", ajuda quem navega pelo teclado.'))
+    return _fechar(itens, {"url": url, "titulo": L.titulo.strip()[:120], "tipo": "pagina",
+                           "palavras": sum(len(t.split()) for t in L.textos)},
+                   ["Contraste real entre texto e fundo (P2.1): confira no navegador, por exemplo com o Lighthouse.",
+                    "Se as descrições das imagens são boas (P4.2) e se a ordem de leitura faz sentido: revisão humana.",
+                    "Páginas montadas por JavaScript depois de abrir podem ter mais conteúdo do que o raio-x leu."])
+
+
+def analisar_documento(doc) -> dict:
+    """Raio-x de um material lido pelo PRISMA (PDF, slides, texto): as barreiras que o PRISMA corrige."""
+    from . import leitor_pdf
+    itens: list[dict] = []
+    blocos = doc.blocos
+    texto_corrido = [b.texto for b in blocos if b.tipo == "paragrafo"] + [x for b in blocos if b.tipo in ("lista", "etapas") for x in b.itens]
+    escaneado = any("escaneado" in p.lower() for p in doc.pendencias) or (not texto_corrido and any(b.tipo == "imagem" for b in blocos))
+    itens.append(_item("P5.4", "1.4.5", "Texto de verdade (não foto da página)", not escaneado, 3,
+                       "O arquivo parece escaneado: o texto é uma imagem." if escaneado else "O texto pode ser lido por leitor de tela.",
+                       "O PRISMA lê a página escaneada com IA e o professor confere."))
+    imagens = [b for b in blocos if b.tipo == "imagem"]
+    sem = [b.arquivo for b in imagens if not b.alt]
+    itens.append(_item("P4.1", "1.1.1", "Imagens com descrição", not sem, 3,
+                       f"{len(sem)} de {len(imagens)} imagem(ns) sem descrição." if imagens else "Nenhuma imagem.",
+                       "O PRISMA sugere a descrição com IA e o professor aprova.", nao_se_aplica=not imagens))
+    cor = list(doc.cores) + list(doc.figuras_coloridas)
+    itens.append(_item("P1.1", "1.4.1", "Cor nunca sozinha", not cor, 3,
+                       f"Informação em cor: {', '.join(cor[:4])}." if cor else "Nenhuma informação só por cor.",
+                       "O PRISMA põe um símbolo em cada cor e uma legenda.", cor))
+    frases = _frases([leitor_pdf.para_texto_simples(t) for t in texto_corrido])
+    longas = [f for f in frases if len(f.split()) > 20]
+    parte = len(longas) / len(frases) if frases else 0
+    itens.append(_item("P3.1", "3.1.5", "Frases curtas (até 20 palavras)", parte <= 0.15, 2,
+                       f"{len(longas)} de {len(frases)} frase(s) passam de 20 palavras." if frases else "Pouco texto corrido.",
+                       "A versão Texto mais direto divide e simplifica, sem perder os conceitos.",
+                       [f[:140] + "…" for f in longas], nao_se_aplica=not frases))
+    from . import tipografia
+    titulos = [b for b in blocos if b.tipo == "titulo"]
+    questoes = [b for b in blocos if b.tipo == "paragrafo" and tipografia.numero_de_questao(b.texto)]
+    estrutura = len(titulos) >= 1 or len(questoes) >= 2          # lista de questões numeradas também é estrutura
+    itens.append(_item("P6.4", "1.3.1", "Estrutura com títulos", estrutura, 2,
+                       (f"{len(titulos)} título(s) de seção" + (f" e {len(questoes)} questões numeradas." if questoes else "."))
+                       if estrutura else "Sem títulos: tudo é um bloco só.",
+                       "O PRISMA marca os títulos e abre com o quadro Hoje vamos."))
+    abrev = sorted({m.group(1).lower() for t in texto_corrido for m in ABREVIACOES.finditer(t)})
+    itens.append(_item("P3.5", "3.1.4", "Sem abreviações", not abrev, 1,
+                       f"Abreviações: {', '.join(abrev)}." if abrev else "Nenhuma abreviação comum.",
+                       "A versão Texto mais direto escreve por extenso."))
+    tabelas = sum(1 for b in blocos if b.tipo == "tabela")
+    return _fechar(itens, {"titulo": doc.titulo, "tipo": "material", "tabelas": tabelas,
+                           "imagens": len(imagens), "origem": doc.origem},
+                   ["Tamanho e contraste da letra do arquivo original: o PRISMA refaz a página com letra e contraste do Manual.",
+                    "Se o conteúdo está certo e se as descrições são boas: o professor confere antes de publicar."])
+
+
+def _fechar(itens: list[dict], info: dict, limites: list[str]) -> dict:
+    validos = [i for i in itens if not i["nao_se_aplica"]]
+    total = sum(i["peso"] for i in validos) or 1
+    nota = round(100 * sum(i["peso"] for i in validos if i["ok"]) / total)
+    return {**info, "nota": nota, "faixa": "boa" if nota >= NOTA_DO_SELO else "media" if nota >= 55 else "baixa",
+            "itens": itens, "nao_conferido": limites, "data": date.today().isoformat(), "selo": nota >= NOTA_DO_SELO}
+
+
+# ---------------------------------------------------------------- guardar (para o selo)
+
+def chave_do_site(url: str) -> str:
+    partes = urllib.parse.urlsplit(url if "://" in url else "https://" + url)
+    base = (partes.hostname or "").lower().removeprefix("www.") + (partes.path.rstrip("/") or "")
+    return hashlib.sha256(base.encode()).hexdigest()[:16]
+
+
+def guardar(pasta: Path, resultado: dict) -> str:
+    pasta.mkdir(parents=True, exist_ok=True)
+    chave = chave_do_site(resultado["url"])
+    resumo = {k: resultado[k] for k in ("url", "titulo", "nota", "faixa", "data", "selo")}
+    (pasta / f"{chave}.json").write_text(json.dumps(resumo, ensure_ascii=False), encoding="utf-8")
+    return chave
+
+
+def ler_guardado(pasta: Path, chave: str) -> dict | None:
+    if not re.fullmatch(r"[0-9a-f]{16}", chave or ""):
+        return None
+    arq = pasta / f"{chave}.json"
+    try:
+        return json.loads(arq.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def selo_svg(resumo: dict | None) -> str:
+    """O selo que um site pode exibir. Diz o que é: um raio-x AUTOMÁTICO, com data. Não é certificado."""
+    if not resumo:
+        texto, nota, cor = "sem raio-x", "–", "#5B6078"
+    else:
+        texto = "raio-x PRISMA"
+        nota = f"{resumo['nota']}/100"
+        cor = "#2E7D32" if resumo["nota"] >= NOTA_DO_SELO else "#A3401F" if resumo["nota"] < 55 else "#8A5A2B"
+    data = (resumo or {}).get("data", "")
+    data_br = "/".join(reversed(data.split("-"))) if data else ""
+    titulo = f"Raio-x automático de acessibilidade PRISMA: {nota}" + (f" em {data_br}" if data_br else "")
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="196" height="40" viewBox="0 0 196 40" role="img" aria-label="{titulo}">
+<title>{titulo}</title>
+<rect x="1.5" y="1.5" width="193" height="37" fill="#FBF7EE" stroke="#1E2235" stroke-width="3"/>
+<rect x="3" y="3" width="34" height="34" fill="#CDEBFE"/>
+<polygon points="20,8 31,31 9,31" fill="#FFFFFF" stroke="#1E2235" stroke-width="2.5"/>
+<rect x="31" y="15" width="5" height="3" fill="#E5533D"/><rect x="31" y="19" width="5" height="3" fill="#FFC93C"/><rect x="31" y="23" width="5" height="3" fill="#57B3F9"/>
+<text x="44" y="17" font-family="Verdana, Arial, sans-serif" font-size="10" fill="#1E2235">{texto}</text>
+<text x="44" y="31" font-family="Verdana, Arial, sans-serif" font-size="12" font-weight="700" fill="{cor}">{nota}</text>
+<text x="190" y="31" text-anchor="end" font-family="Verdana, Arial, sans-serif" font-size="9" fill="#3A3F5C">{data_br}</text>
+</svg>"""

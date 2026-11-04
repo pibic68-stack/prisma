@@ -124,6 +124,34 @@
     }).catch(function (e) { status(e.message, true); }).then(function () { b.disabled = false; });
   });
 
+  /* ---------- parceiros (04/11) ---------- */
+  function desenharParceiros(lista) {
+    var area = $("lista-parceiros");
+    area.textContent = "";
+    if (!lista.length) { area.appendChild(el("p", { classe: "dica", texto: "Nenhum parceiro ainda." })); return; }
+    var corpo = el("tbody");
+    lista.forEach(function (p) {
+      var revogar = el("button", { type: "button", classe: "botao botao--secundario botao--pequeno", texto: "Revogar" });
+      revogar.disabled = !p.ativo;
+      revogar.addEventListener("click", function () {
+        pedir("/api/admin/parceiros/" + p.id + "/revogar", {}).then(function (r) { desenharParceiros(r.parceiros); status("Chave de " + p.nome + " revogada."); })
+          .catch(function (e) { status(e.message, true); });
+      });
+      corpo.appendChild(el("tr", {}, [el("td", { texto: p.nome }), el("td", {}, [el("code", { texto: p.dica })]),
+        el("td", { texto: p.usos_mes + " de " + p.limite_mes }), el("td", { texto: p.ativo ? "ativa" : "revogada" }), el("td", {}, [revogar])]));
+    });
+    area.appendChild(el("table", {}, [el("thead", {}, [el("tr", {}, ["Parceiro", "Chave", "Usos no mês", "Situação", ""].map(function (t) { return el("th", { texto: t }); }))]), corpo]));
+  }
+  $("criar-parceiro").addEventListener("click", function () {
+    var nome = $("nome-parceiro").value.trim();
+    if (!nome) { status("Dê um nome ao parceiro.", true); return; }
+    pedir("/api/admin/parceiros", { nome: nome, limite_mes: Number($("limite-parceiro").value) || 100 }).then(function (r) {
+      desenharParceiros(r.parceiros);
+      $("chave-nova").textContent = "Chave de " + r.novo.nome + " (aparece só agora): " + r.novo.chave;
+      $("nome-parceiro").value = "";
+    }).catch(function (e) { status(e.message, true); });
+  });
+
   /* ---------- pilotos ---------- */
   function desenharPilotos(lista) {
     var area = $("lista-pilotos");
@@ -198,7 +226,8 @@
     return pedir("/api/admin/estado").then(function (r) {
       estado = r;
       $("senha-admin-caixa").hidden = true;
-      ["caixa-dados", "caixa-ia", "caixa-piloto", "caixa-zerar"].forEach(function (id) { $(id).hidden = false; });
+      ["caixa-dados", "caixa-ia", "caixa-piloto", "caixa-parceiros", "caixa-zerar"].forEach(function (id) { $(id).hidden = false; });
+      pedir("/api/admin/parceiros").then(function (r) { desenharParceiros(r.parceiros); }).catch(function () { /* segue */ });
       desenharNumeros(r.dados);
       desenharIA(r.ia);
       desenharPilotos(r.pilotos);

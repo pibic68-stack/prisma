@@ -1,0 +1,70 @@
+/* "É isso que fazemos" (04/11): a aula entra no prisma e sai em seis versões.
+   O desenho é enfeite (aria-hidden); quem usa leitor de tela recebe a lista de versões, que também está na tela.
+   Movimento: só quando a pessoa não pediu menos movimento (barra de acessibilidade ou sistema). Sem movimento,
+   tudo aparece pronto, sem esconder nada. */
+
+.vitrine-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 48px);
+  align-items: center;
+}
+.prisma-cena { position: relative; }
+.prisma-cena svg { display: block; width: 100%; height: auto; overflow: visible; shape-rendering: crispEdges; }
+
+.versoes-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; counter-reset: versao; }
+.versoes-lista li {
+  display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: start;
+  padding: 12px 16px; background: var(--cor-superficie); border: var(--b) solid var(--cor-borda);
+  box-shadow: var(--sombra) var(--sombra) 0 var(--cor-sombra);
+}
+.versoes-lista .cor {
+  grid-row: 1 / span 2; width: 22px; height: 22px; margin-top: 4px; background: var(--c);
+  border: 2px solid var(--cor-borda); box-shadow: 3px 3px 0 var(--cor-borda);
+}
+.versoes-lista strong { font-size: max(var(--letra-min), 1.15rem); }
+.versoes-lista p { margin: 0; color: var(--cor-texto-suave); font-size: max(var(--letra-min), 1rem); }
+
+/* ---- animação (só sem pedido de menos movimento) ---- */
+:root:not([data-movimento="reduzido"]) .prisma-cena:not(.ativo) .feixe,
+:root:not([data-movimento="reduzido"]) .prisma-cena:not(.ativo) .entrada { stroke-dashoffset: 400; }
+:root:not([data-movimento="reduzido"]) .prisma-cena:not(.ativo) .pacote { opacity: 0; }
+:root:not([data-movimento="reduzido"]) .vitrine-grade:not(.ativo) .versoes-lista li { opacity: 0; transform: translateX(16px); }
+
+.prisma-cena .entrada, .prisma-cena .feixe { stroke-dasharray: 400; stroke-dashoffset: 0; }
+:root:not([data-movimento="reduzido"]) .prisma-cena.ativo .entrada { transition: stroke-dashoffset .8s steps(10); }
+:root:not([data-movimento="reduzido"]) .prisma-cena.ativo .feixe {
+  transition: stroke-dashoffset .9s steps(12); transition-delay: calc(.8s + var(--i) * .12s);
+}
+:root:not([data-movimento="reduzido"]) .vitrine-grade.ativo .versoes-lista li {
+  transition: opacity .4s, transform .4s steps(4); transition-delay: calc(1s + var(--i) * .12s);
+}
+:root:not([data-movimento="reduzido"]) .prisma-cena.ativo .corpo-prisma { animation: brilho 2.4s steps(6) 1.2s infinite; }
+@keyframes brilho { 50% { filter: brightness(1.12); } }
+
+/* pacotinhos de luz andando pelos feixes, em passos de pixel */
+.pacote { transform-box: fill-box; opacity: 0; }
+:root:not([data-movimento="reduzido"]) .prisma-cena.ativo .pacote {
+  animation: viajar 2.6s steps(13) infinite; animation-delay: calc(2s + var(--i) * .35s);
+}
+@keyframes viajar { from { transform: translate(0, 0); opacity: 0; } 8% { opacity: 1; } 90% { opacity: 1; } to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
+:root[data-movimento="reduzido"] .pacote { display: none; }
+
+/* alto contraste do site: os feixes ficam na cor do texto (a lista diz o que é cada um) */
+:root[data-contraste="alto"] .prisma-cena .feixe { stroke: var(--cor-texto); }
+
+/* produção de verdade: antes e depois */
+.producao { margin-top: clamp(40px, 6vw, 72px); display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: center; }
+.producao figure { margin: 0; }
+.producao img {
+  display: block; width: 100%; height: clamp(240px, 32vw, 420px); object-fit: cover; object-position: top;
+  border: var(--b) solid var(--cor-borda); box-shadow: var(--sombra) var(--sombra) 0 var(--cor-sombra); background: #fff;
+}
+.producao figcaption { margin-top: 10px; font-size: max(var(--letra-min), 1rem); }
+.producao .seta { font-family: var(--fonte-mono); font-size: max(var(--letra-min), 1.6rem); }
+
+@media (max-width: 860px) {
+  .vitrine-grade { grid-template-columns: 1fr; }
+  .producao { grid-template-columns: 1fr; }
+  .producao .seta { justify-self: center; transform: rotate(90deg); }
+}

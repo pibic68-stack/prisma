@@ -93,6 +93,11 @@ CREATE TABLE IF NOT EXISTS aberturas (
 CREATE TABLE IF NOT EXISTS pilotos (
   codigo TEXT PRIMARY KEY, descricao TEXT NOT NULL DEFAULT '', criado REAL NOT NULL,
   valido_ate REAL, limite INTEGER NOT NULL DEFAULT 50, usos INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS parceiros (
+  id INTEGER PRIMARY KEY, nome TEXT NOT NULL, chave_hash TEXT NOT NULL UNIQUE, dica TEXT NOT NULL,
+  limite_mes INTEGER NOT NULL DEFAULT 100, ativo INTEGER NOT NULL DEFAULT 1, criado REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS parceiros_usos (
+  parceiro_id INTEGER NOT NULL REFERENCES parceiros(id) ON DELETE CASCADE, tipo TEXT NOT NULL, quando REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS ocultos (
   aluno_id INTEGER NOT NULL REFERENCES alunos(id) ON DELETE CASCADE, material_id TEXT NOT NULL, quando REAL NOT NULL,
   PRIMARY KEY (aluno_id, material_id));
@@ -672,3 +677,62 @@ def ocultar(aluno_id: int, material_id: str, sim: bool = True) -> None:
 def ocultos_do_aluno(aluno_id: int) -> set[str]:
     with conexao() as con:
         return {r["material_id"] for r in con.execute("SELECT material_id FROM ocultos WHERE aluno_id = ?", (aluno_id,))}
+
+
+# ---------- parceiros (04/11): outras plataformas usam o PRISMA pela API ----------
+# A chave aparece UMA vez, na hora de criar (na Administração). O banco guarda só a impressão digital (SHA-256):
+# se o banco vazar, as chaves não vazam. Sem cobrança automática por enquanto: cada chave tem um limite por mês.
+
+def criar_parceiro(nome: str, limite_mes: int = 100) -> dict:
+    nome = (nome or "").strip()[:80]
+    if not nome:
+        raise ErroConta("Dê um nome ao parceiro (por exemplo, o nome da plataforma).", "nome")
+    limite_mes = max(1, min(int(limite_mes or 100), 100000))
+    chave = "prisma_" + secrets.token_urlsafe(24)
+    with conexao() as con:
+        cur = con.execute("INSERT INTO parceiros (nome, chave_hash, dica, limite_mes, criado) VALUES (?, ?, ?, ?, ?)",
+                          (nome, hashlib.sha256(chave.encode()).hexdigest(), chave[:11] + "…", limite_mes, time.time()))
+        return {"id": cur.lastrowid, "nome": nome, "chave": chave, "limite_mes": limite_mes}
+
+
+def listar_parceiros() -> list[dict]:
+    inicio = _inicio_do_mes()
+    with conexao() as con:
+        linhas = con.execute("SELECT p.*, (SELECT COUNT(*) FROM parceiros_usos u WHERE u.parceiro_id = p.id "
+                             "AND u.quando >= ?) AS usos_mes FROM parceiros p ORDER BY p.criado DESC", (inicio,)).fetchall()
+    return [{"id": r["id"], "nome": r["nome"], "dica": r["dica"], "limite_mes": r["limite_mes"], "ativo": bool(r["ativo"]),
+             "usos_mes": r["usos_mes"], "criado": r["criado"]} for r in linhas]
+
+
+def revogar_parceiro(parceiro_id: int) -> None:
+    with conexao() as con:
+        con.execute("UPDATE parceiros SET ativo = 0 WHERE id = ?", (parceiro_id,))
+
+
+def _inicio_do_mes() -> float:
+    agora = time.localtime()
+    return time.mktime((agora.tm_year, agora.tm_mon, 1, 0, 0, 0, 0, 0, -1))
+
+
+def parceiro_da_chave(chave: str) -> dict | None:
+    chave = (chave or "").strip()
+    if not chave.startswith("prisma_"):
+        return None
+    with conexao() as con:
+        r = con.execute("SELECT * FROM parceiros WHERE chave_hash = ? AND ativo = 1",
+                        (hashlib.sha256(chave.encode()).hexdigest(),)).fetchone()
+    return {"id": r["id"], "nome": r["nome"], "limite_mes": r["limite_mes"]} if r else None
+
+
+def usar_parceiro(parceiro: dict, tipo: str) -> int:
+    """Conta um uso. Devolve quantos sobram no mês; levanta ErroConta (429) se acabou."""
+    with conexao() as con:
+        usados = con.execute("SELECT COUNT(*) FROM parceiros_usos WHERE parceiro_id = ? AND quando >= ?",
+                             (parceiro["id"], _inicio_do_mes())).fetchone()[0]
+        if usados >= parceiro["limite_mes"]:
+            raise ErroConta(f"O limite de {parceiro['limite_mes']} pedidos deste mês acabou. Fale com o time PRISMA.",
+                            status=429)
+        con.execute("INSERT INTO parceiros_usos (parceiro_id, tipo, quando) VALUES (?, ?, ?)",
+                    (parceiro["id"], tipo, time.time()))
+    return parceiro["limite_mes"] - usados - 1
+

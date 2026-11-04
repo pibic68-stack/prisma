@@ -11,7 +11,7 @@ Tem de terminar com `OK`. Se aparecer `FAILED`, o nome do teste diz o que quebro
 
 | Arquivo | O que confere |
 |---|---|
-| `test_materiais_teste.py` | **a rede de segurança**: todos os 67 materiais de `materiais-teste/` passam por todas as versões; com o PyMuPDF, confere também que o texto continua texto, a ordem das duas colunas, tabelas, sublinhado, ligaduras e figuras |
+| `test_materiais_teste.py` | **a rede de segurança**: todos os materiais de `materiais-teste/` (inclusive `novos/`) passam por todas as versões; com o PyMuPDF, confere também que o texto continua texto, a ordem das duas colunas, tabelas, sublinhado, ligaduras e figuras |
 | `test_adaptador.py` | regras do Manual, matemática em PDF de LaTeX, questões e itens |
 | `test_formatos.py` | cada formato (PDF, PowerPoint, texto, áudio, vídeo) |
 | `test_ia.py` | a camada de IA com uma IA de mentira: lotes, conferência, plano B |
@@ -20,6 +20,7 @@ Tem de terminar com `OK`. Se aparecer `FAILED`, o nome do teste diz o que quebro
 | `test_escola_avaliacao.py` | conta da escola, estrelas e sugestões |
 | `test_novidades.py` | conceitos-chave, planos de professor, braille, Libras, desafios, Administração |
 | `test_tunel.py` | o link público |
+| `test_fora.py` | raio-x (nota, endereço interno recusado, limite por dia), selo e API de parceiros do começo ao fim |
 
 Alguns testes só rodam com o **PyMuPDF** instalado (o leitor de PDF de verdade) ou com o **pdflatex**. Sem eles,
 aparecem como `skipped`. No computador do time, o `publicar.bat` instala o PyMuPDF.

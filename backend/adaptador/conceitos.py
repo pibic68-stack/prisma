@@ -73,8 +73,8 @@ def _textos(doc: Documento) -> list[tuple[str, bool]]:
             saida.append((b.texto, True))
         elif b.tipo in ("paragrafo",):
             saida.append((b.texto, False))
-        elif b.tipo in ("lista", "etapas", "quadro"):
-            saida.extend((x, False) for x in b.itens)
+        elif b.tipo in ("lista", "etapas", "quadro", "tabela"):
+            saida.extend((x.replace("\t", "; "), False) for x in b.itens)
     return saida
 
 

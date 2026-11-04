@@ -533,7 +533,7 @@ def main():
         pg.pdf(path=str(AQUI / "manual-prisma-v1.pdf"), format="A4", print_background=True, display_header_footer=True,
                header_template="<span></span>",
                footer_template='<div style="width:100%;font:8px sans-serif;color:#4A4F6A;padding:0 18mm;display:flex;justify-content:space-between">'
-                               '<span>Manual PRISMA · v1.0 · Time Carcará 3301</span><span><span class="pageNumber"></span> de <span class="totalPages"></span></span></div>',
+                               '<span>Manual PRISMA · v' + D["versao"] + ' · Time Carcará 3301</span><span><span class="pageNumber"></span> de <span class="totalPages"></span></span></div>',
                margin={"top": "18mm", "bottom": "20mm", "left": "18mm", "right": "18mm"})
         nav.close()
     tmp.unlink()

@@ -65,11 +65,13 @@ def preparar(caminho: Path, manual: dict, ia=None, modelo_audio: str = "small",
              descricoes: dict | None = None, perfil: dict | None = None) -> tuple[Documento, Path]:
     """Lê o arquivo (usando o cache se já foi lido) e aplica as regras comuns a todos."""
     # "leitor-v2": leitor de PDF com matemática e cor (31/10). Mudou o leitor, o cache antigo não serve mais.
+    # v7 (04/11): ligadura dentro da letra, faixa do cabeçalho vira rótulo, subtítulo menor, índices da legenda,
+    # tabelas de verdade.
     # a leitura de áudio, vídeo e PDF escaneado depende da IA: cada IA tem a sua leitura guardada
     quem = ""
     if ia is not None:
         quem = ia_mod._quem(ia, "audio" if caminho.suffix.lower() in leitores.EXT_MIDIA else "imagem")
-    chave = cache.arquivo(caminho, extras=modelo_audio + "|leitor-v5|" + quem)
+    chave = cache.arquivo(caminho, extras=modelo_audio + "|leitor-v9|" + quem)
     pasta = cache.pasta_de(chave)
     guardado = cache.ler(chave, "documento")
     if guardado:
@@ -227,8 +229,8 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
     if ia and "desafio" in (perfil or {}).get("necessidades", []):
         progresso.etapa("Propondo desafios para ir além")
         try:
-            texto = "\n".join(b.texto if b.tipo in ("titulo", "paragrafo") else " ".join(b.itens)
-                              for b in doc.blocos if b.tipo in ("titulo", "paragrafo", "lista", "etapas"))
+            texto = "\n".join(b.texto if b.tipo in ("titulo", "paragrafo") else " ".join(b.itens).replace("\t", " ")
+                              for b in doc.blocos if b.tipo in ("titulo", "paragrafo", "lista", "etapas", "tabela"))
             desafios = ia_mod.desafios(ia, texto)
         except Exception as erro:
             from . import diario_erros

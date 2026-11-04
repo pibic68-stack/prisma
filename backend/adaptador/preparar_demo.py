@@ -43,7 +43,7 @@ def main() -> int:
         return 1
     provedor = ia.obter_provedor()
     if not provedor:
-        print("A IA está desligada: falta a chave do Gemini em backend/.env. Abra o publicar.bat uma vez e cole a chave.")
+        print("A IA está desligada: falta a chave do Gemini em backend/.env. Abra a página Administração (publicar.bat abre ela) e cole a chave.")
         return 1
     print(f"Preparando {len(arquivos)} material(is) com a IA ({provedor.modelo}).")
     print("Pode deixar rodando: se o Google estiver ocupado, eu espero e tento de novo.\n")

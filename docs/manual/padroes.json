@@ -2,8 +2,8 @@
   "plataforma": "PRISMA",
   "sigla": "Plataforma de Recursos Inclusivos e Sala de Materiais Acessíveis",
   "lema": "Uma aula entra e várias versões saem. A Sala de Materiais é a biblioteca que os alunos acessam.",
-  "versao": "1.1",
-  "atualizado": "2026-10-31",
+  "versao": "1.2",
+  "atualizado": "2026-11-04",
   "niveis_de_evidencia": {
     "dados": "Estudo com dados coletados: questionário, experimento, estatística oficial.",
     "pratica": "Relato de prática, revisão de literatura ou estudo qualitativo.",
@@ -366,6 +366,13 @@
           "como_medir": "Camadas do documento.",
           "limite": "0 ocorrências",
           "automacao": "automatico"
+        },
+        {
+          "id": "P2.8",
+          "criterio": "Fórmulas desenhadas como fórmula: fração em pé, expoente e índice no lugar, letra de variável em itálico.",
+          "como_medir": "O PRISMA reconhece a conta (com sinal de igual) e escreve em MathML, que o leitor de tela lê. O Ouvir lê a fórmula por extenso.",
+          "limite": "Toda conta com sinal de igual reconhecida; na dúvida, o texto fica como está",
+          "automacao": "automatico"
         }
       ],
       "verificacao": "Meça o contraste e conte os caracteres de uma linha cheia. Leia a página a um braço de distância.",
@@ -566,6 +573,13 @@
           "como_medir": "A IA classifica a imagem como informativa ou decorativa.",
           "limite": "Sinalizar todas as decorativas",
           "automacao": "ia_revisao"
+        },
+        {
+          "id": "P4.6",
+          "criterio": "Tabela do material vira tabela de verdade, com a linha de cabeçalho marcada.",
+          "como_medir": "O leitor do PDF acha as linhas da tabela e monta célula por célula. O leitor de tela anda por linha e coluna; o Ouvir diz o nome da coluna antes de cada dado.",
+          "limite": "Nenhuma tabela lida como parágrafo misturado",
+          "automacao": "automatico"
         }
       ],
       "verificacao": "Esconda as imagens. A descrição transmite o que a imagem ensinava?",
@@ -636,6 +650,34 @@
           "como_medir": "HTML com títulos, listas e ordem de leitura corretos.",
           "limite": "Sem erros de acessibilidade graves",
           "automacao": "automatico"
+        },
+        {
+          "id": "P5.5",
+          "criterio": "Libras disponível em todas as versões e no site, quando o aluno liga.",
+          "como_medir": "Botão Libras carrega o VLibras (gratuito, do governo federal) só para quem pede. Sinais por conceito ficam com o professor. O avatar ajuda, mas não substitui intérprete nem vídeo gravado por pessoa surda.",
+          "limite": "Botão em todas as páginas",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P5.6",
+          "criterio": "Arquivo em braille pronto para o Braille Fácil, com avisos para o transcritor.",
+          "como_medir": "Texto em cp1252 com anotações (fórmula para o Código Matemático Unificado, imagem sem descrição, tabela em forma linear). A transcrição final é do CAP ou do AEE.",
+          "limite": "Arquivo gerado para todo material",
+          "automacao": "manual"
+        },
+        {
+          "id": "P5.7",
+          "criterio": "Do meu jeito: o aluno junta, numa página só, os ajustes que ajudam.",
+          "como_medir": "Texto mais direto, ouvir, um pedaço por vez, mais espaço, letra grande, contraste, símbolos nas cores e Libras. A escolha fica no aparelho do aluno.",
+          "limite": "Todos os ajustes combináveis",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P5.8",
+          "criterio": "Desafios para ir além: diferenciar, e não acrescentar exercícios iguais.",
+          "como_medir": "Até 3 propostas (investigação, projeto, conexão), sugeridas pela IA e revisadas pelo professor.",
+          "limite": "No máximo 3 desafios por material",
+          "automacao": "ia_revisao"
         }
       ],
       "verificacao": "Um aluno que não lê bem ainda consegue acessar o conteúdo e responder à atividade?",
@@ -706,6 +748,13 @@
           "criterio": "Todos os materiais seguem o mesmo modelo de página.",
           "como_medir": "Modelo único da plataforma.",
           "limite": "Sempre",
+          "automacao": "automatico"
+        },
+        {
+          "id": "P6.5",
+          "criterio": "Lista de exercícios em cartões: número da questão em destaque e alternativas separadas.",
+          "como_medir": "O PRISMA reconhece \"01)\", \"A)\" e \"( )\". Cada questão vira um cartão com título próprio, que o leitor de tela encontra pela lista de títulos.",
+          "limite": "Toda questão numerada vira cartão quando há duas ou mais",
           "automacao": "automatico"
         }
       ],

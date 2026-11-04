@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/paginas.css">
   <link rel="stylesheet" href="css/diagramas.css">
   <link rel="stylesheet" href="css/ficha.css">
+  <link rel="stylesheet" href="css/vitrine.css">
   <script src="js/acessibilidade.js"></script>
 </head>
 <body>
@@ -29,6 +30,7 @@
       </button>
       <nav class="menu" id="menu" aria-label="Principal">
         <ul>
+          <li><a href="#o-que-fazemos">O que fazemos</a></li>
           <li><a href="#como-funciona">Como funciona</a></li>
           <li><a href="#antes-depois">Antes e depois</a></li>
           <li><a href="#publicos">Para quem</a></li>
@@ -63,6 +65,59 @@
         <img class="pixel" src="assets/img/carcara.png" alt="Mascote: um carcará pixelado pousado num galho" width="78" height="90">
         <figcaption class="balao-fala">Oi! Sou o carcará do time 3301.</figcaption>
       </figure>
+    </section>
+
+    <!-- ================= É ISSO QUE FAZEMOS (04/11) ================= -->
+    <section class="secao" id="o-que-fazemos" aria-labelledby="of-titulo">
+      <div class="conteiner">
+        <div class="secao-cab">
+          <p class="rotulo">É isso que fazemos</p>
+          <h2 id="of-titulo">Uma aula entra.<br><span class="suave">Várias versões saem.</span></h2>
+          <p class="secao-intro">O professor envia o PDF, os slides, o áudio ou o vídeo da aula. O PRISMA lê o material, aplica o Manual e cria uma versão para cada jeito de aprender. O professor confere e publica. E o aluno ainda pode juntar tudo na versão Do meu jeito.</p>
+        </div>
+        <div class="vitrine-grade" id="vitrine">
+          <div class="prisma-cena" id="prisma-cena">
+            <svg viewBox="0 0 640 420" aria-hidden="true" focusable="false">
+              <!-- a aula (uma folha) -->
+              <g>
+                <rect x="24" y="140" width="100" height="140" fill="#FFFFFF" stroke="#1E2235" stroke-width="6"/>
+                <rect x="98" y="140" width="26" height="26" fill="#CDEBFE" stroke="#1E2235" stroke-width="6"/>
+                <rect x="40" y="176" width="56" height="8" fill="#8A8FA8"/><rect x="40" y="196" width="68" height="8" fill="#8A8FA8"/>
+                <rect x="40" y="216" width="48" height="8" fill="#8A8FA8"/><rect x="40" y="236" width="64" height="8" fill="#8A8FA8"/>
+                <rect x="40" y="256" width="40" height="8" fill="#8A8FA8"/>
+              </g>
+              <line class="entrada" x1="130" y1="210" x2="278" y2="210" stroke="#8A8FA8" stroke-width="12" stroke-linecap="square"/>
+              <line class="feixe" style="--i:0" x1="384" y1="210" x2="620" y2="30" stroke="#E5533D" stroke-width="12" stroke-linecap="square"/><line class="feixe" style="--i:1" x1="384" y1="210" x2="620" y2="100" stroke="#FFAD60" stroke-width="12" stroke-linecap="square"/><line class="feixe" style="--i:2" x1="384" y1="210" x2="620" y2="170" stroke="#FFC93C" stroke-width="12" stroke-linecap="square"/><line class="feixe" style="--i:3" x1="384" y1="210" x2="620" y2="250" stroke="#7BD389" stroke-width="12" stroke-linecap="square"/><line class="feixe" style="--i:4" x1="384" y1="210" x2="620" y2="320" stroke="#57B3F9" stroke-width="12" stroke-linecap="square"/><line class="feixe" style="--i:5" x1="384" y1="210" x2="620" y2="390" stroke="#B89AF0" stroke-width="12" stroke-linecap="square"/>
+              <!-- o prisma -->
+              <g class="corpo-prisma">
+                <polygon points="330,92 440,330 220,330" fill="#CDEBFE" stroke="#1E2235" stroke-width="8" stroke-linejoin="miter"/>
+                <polygon points="330,130 410,306 330,306" fill="#FFFFFF" opacity=".55"/>
+                <line x1="280" y1="210" x2="382" y2="210" stroke="#FFFFFF" stroke-width="6" opacity=".9"/>
+              </g>
+              <rect class="pacote" style="--i:0;--dx:236px;--dy:-180px" x="378" y="204" width="12" height="12" fill="#FBF7EE" stroke="#1E2235" stroke-width="3"/><rect class="pacote" style="--i:1;--dx:236px;--dy:-110px" x="378" y="204" width="12" height="12" fill="#FBF7EE" stroke="#1E2235" stroke-width="3"/><rect class="pacote" style="--i:2;--dx:236px;--dy:-40px" x="378" y="204" width="12" height="12" fill="#FBF7EE" stroke="#1E2235" stroke-width="3"/><rect class="pacote" style="--i:3;--dx:236px;--dy:40px" x="378" y="204" width="12" height="12" fill="#FBF7EE" stroke="#1E2235" stroke-width="3"/><rect class="pacote" style="--i:4;--dx:236px;--dy:110px" x="378" y="204" width="12" height="12" fill="#FBF7EE" stroke="#1E2235" stroke-width="3"/><rect class="pacote" style="--i:5;--dx:236px;--dy:180px" x="378" y="204" width="12" height="12" fill="#FBF7EE" stroke="#1E2235" stroke-width="3"/>
+            </svg>
+          </div>
+          <ol class="versoes-lista" aria-label="As versões que saem de uma aula">
+              <li style="--i:0"><span class="cor" style="--c:#E5533D" aria-hidden="true"></span><strong>Padrão acessível</strong><p>Página limpa, fórmula desenhada como em livro, tabela de verdade e caixas de exemplo.</p></li>
+              <li style="--i:1"><span class="cor" style="--c:#FFAD60" aria-hidden="true"></span><strong>Texto mais direto</strong><p>Frases curtas e palavras do dia a dia. Os conceitos da aula não somem.</p></li>
+              <li style="--i:2"><span class="cor" style="--c:#FFC93C" aria-hidden="true"></span><strong>Letras grandes</strong><p>Letra grande e alto contraste. Cada aluno escolhe as cores.</p></li>
+              <li style="--i:3"><span class="cor" style="--c:#7BD389" aria-hidden="true"></span><strong>Ouvir</strong><p>O navegador lê em voz alta, até as fórmulas e as tabelas.</p></li>
+              <li style="--i:4"><span class="cor" style="--c:#57B3F9" aria-hidden="true"></span><strong>Libras</strong><p>O VLibras traduz o texto, com sinais para cada conceito.</p></li>
+              <li style="--i:5"><span class="cor" style="--c:#B89AF0" aria-hidden="true"></span><strong>Braille</strong><p>Arquivo pronto para o Braille Fácil, para a sala de recursos.</p></li>
+          </ol>
+        </div>
+        <div class="producao">
+          <figure>
+            <img src="assets/vitrine/antes.webp" alt="O PDF original: a ficha de Física sobre as três Leis de Newton, com faixa azul no topo, texto em dois tamanhos e caixas de exemplo." width="911" height="799" loading="lazy">
+            <figcaption><strong>Entrou:</strong> o PDF que a professora enviou.</figcaption>
+          </figure>
+          <span class="seta" aria-hidden="true">→</span>
+          <figure>
+            <img src="assets/vitrine/depois.webp" alt="A versão padrão gerada pelo PRISMA: ajustes de leitura no topo, rótulo da disciplina, título, quadro Hoje vamos, caixa de exemplo e a fórmula da aceleração desenhada como fração." width="760" height="1150" loading="lazy">
+            <figcaption><strong>Saiu:</strong> a versão padrão que o aluno abre (feita sem IA, em segundos).</figcaption>
+          </figure>
+        </div>
+      </div>
     </section>
 
     <!-- ================= DIAGRAMA RADIAL ================= -->
@@ -281,6 +336,8 @@
           <li><a href="#antes-depois">Antes e depois</a></li>
           <li><a href="prisma-instrucoes/index.html">Instruções: mini curso e manual</a></li>
           <li><a href="guia-professor.html">Guia do professor, passo a passo</a></li>
+          <li><a href="raio-x.html">Raio-x de acessibilidade (grátis)</a></li>
+          <li><a href="parceiros.html">PRISMA para plataformas</a></li>
           <li><a href="entrar.html">Entrar</a></li>
         </ul>
       </div>
@@ -302,6 +359,7 @@
   <script src="js/seletor.js"></script>
   <script src="js/diagrama.js"></script>
   <script src="js/fluxo.js"></script>
+  <script src="js/vitrine.js"></script>
   <script src="vendor/lottie.min.js"></script>
   <script src="assets/anim/computador.js"></script>
   <script src="assets/anim/livro.js"></script>
