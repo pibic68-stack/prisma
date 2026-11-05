@@ -22,6 +22,7 @@ Tem de terminar com `OK`. Se aparecer `FAILED`, o nome do teste diz o que quebro
 | `test_tunel.py` | o link público |
 | `test_compatibilidade.py` | o código compila no Python 3.10/3.11 (o renderizador quebrava neles até 05/11) |
 | `test_fora.py` | raio-x (nota, endereço interno recusado, limite por dia), selo e API de parceiros do começo ao fim |
+| `test_fachadas.py` | os sites de fachada (`web/teste-plataforma/fachadas/`) ganham a nota esperada no raio-x; `python testes/test_fachadas.py --tabela` mostra as notas |
 
 Alguns testes só rodam com o **PyMuPDF** instalado (o leitor de PDF de verdade) ou com o **pdflatex**. Sem eles,
 aparecem como `skipped`. No computador do time, o `publicar.bat` instala o PyMuPDF.

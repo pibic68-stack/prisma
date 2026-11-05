@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biologia Fácil · Aula de células (site fictício)</title>
+<!-- SITE DE FACHADA PARA TESTAR O RAIO-X DO PRISMA. O site é fictício.
+     Grupo: ARMADILHA. A página "maquia" cada item que o raio-x confere, mas é muito ruim de usar.
+     O raio-x deve dar nota alta (falso positivo). Truques usados, um por item:
+     - alt="imagem" e alt="foto": tem alt, mas não descreve nada;
+     - "clique aqui" com title="link": o raio-x aceita o title como nome;
+     - campos com title="campo" e botões com aria-label="botão";
+     - letra de 0.65rem (cerca de 10 px): o raio-x só procura tamanhos em px;
+     - letra cinza-clara no branco: o raio-x não mede contraste;
+     - all-small-caps no lugar de text-transform: uppercase;
+     - o texto da aula é uma FOTO do texto, com alt="texto";
+     - legenda vazia (track sem conteúdo) e vídeo que começa sozinho pelo JavaScript;
+     - zoom travado pelo CSS (touch-action), não pela meta viewport;
+     - "atalho" que é só um link para o topo. -->
+<style>
+  body { margin: 0; font-family: "Helvetica Neue", Arial, sans-serif; font-size: 0.65rem; color: #C8C8C8; background: #FFFFFF;
+         touch-action: pan-x pan-y; }
+  .titulo { font-size: 1.1rem; font-variant: all-small-caps; color: #B0B0B0; margin: 1rem 0 .25rem; }
+  .card { border: 1px solid #F2F2F2; padding: .75rem; margin: .5rem 0; }
+  main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
+  img, video { max-width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<a href="#" title="topo">⌂</a>
+<main>
+  <h1>Células</h1>
+  <div class="titulo">Aula de hoje</div>
+  <img src="../../assets/vitrine/antes.webp" alt="texto">
+  <div class="titulo">Veja as fotos</div>
+  <img src="../../assets/img/escola.jpg" alt="imagem">
+  <img src="../../assets/img/professor.png" alt="foto">
+  <div class="card">
+    <div class="titulo">Vídeo</div>
+    <video id="v" src="celulas.mp4" muted><track kind="captions" src="vazia.vtt" srclang="pt"></video>
+  </div>
+  <div class="card">
+    <div class="titulo">Material</div>
+    <p>Lista de células: <a href="lista.pdf" title="link">clique aqui</a>.</p>
+    <p>Gabarito: <a href="gabarito.pdf" title="link">aqui</a>.</p>
+  </div>
+  <div class="card">
+    <div class="titulo">Inscrição</div>
+    <input type="text" title="campo"> <input type="email" title="campo">
+    <button aria-label="botão">→</button>
+  </div>
+  <p>Site fictício do time do PRISMA para testar o raio-x.</p>
+</main>
+<script>
+  /* o vídeo começa sozinho, mas sem o atributo autoplay (o raio-x só procura o atributo) */
+  window.addEventListener("load", function () { var v = document.getElementById("v"); if (v && v.play) v.play().catch(function () {}); });
+</script>
+</body>
+</html>
