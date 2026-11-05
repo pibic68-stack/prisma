@@ -1,8 +1,8 @@
 # Conversa com IA · sessão `5fa21eed`
 
 - **Início:** 05/11 16:31
-- **Mensagens do time:** 8
-- **Exportado em:** 05/11/2026 17:47
+- **Mensagens do time:** 10
+- **Exportado em:** 05/11/2026 20:53
 - **Ferramenta:** Claude (Anthropic)
 
 > Exportação automática. Raciocínio interno e saídas brutas de ferramentas foram omitidos.
@@ -2527,3 +2527,266 @@ Acesso à plataforma: confirmado. Rodei a PRISMA aqui no computador e testei pel
 3. Gerar os 8 PDFs pelo processo completo e olhar as versões no navegador.
 4. Trocar "o PRISMA" por "a PRISMA" no relatório do professor ("O que … fez no PRISMA", "Obrigado por testar o PRISMA!").
 5. Registrar as decisões de 06/11 no CLAUDE.md, fazer o commit e gerar e enviar o PRISMA-v2.3.zip.
+
+
+---
+
+## 🧑 Time · 05/11 18:21
+
+Yes, continue
+
+
+## 🤖 Claude · 05/11 18:21
+
+You've hit your 5-hour limit · resets 8:40pm (America/Sao_Paulo)
+
+
+---
+
+## 🧑 Time · 05/11 20:41
+
+I hit my usage limit while you were working, but it has reset now. Please continue from where you left off.
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 20:41
+
+Gero as versões dos 8 PDFs (sem IA) e passo cada versão pelo raio-x, de uma vez.
+
+<details><summary>Ações executadas pelo Claude (7)</summary>
+
+- 🔧 `Write`: C:\Users\RICARD~1\AppData\Local\Temp\claude\ae27db73cbc57a6b\5fa21eed-78db-44f2-b539-dbe2928bcdd9\scratchpad\rodar_raiox.py
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 20:42
+
+Gerando os 8 PDFs com as versões Letras grandes, Ouvir e Braille, e passando cada uma pelo raio-x (em segundo plano).
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 20:42
+
+Enquanto isso, corrijo "o PRISMA" no relatório do professor e nas mensagens do backend.
+
+<details><summary>Ações executadas pelo Claude (4)</summary>
+
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 20:43
+
+Agora os testes das funções novas.
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 20:43
+
+Nossas versões tiraram de 81 a 100 aqui. Confiro também o que o raio-x vê pelo link do site (é por ali que a nota pode ter caído abaixo de 60).
+
+<details><summary>Ações executadas pelo Claude (6)</summary>
+
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 20:44
+
+Estou investigando de onde veio a nota abaixo de 60 que vocês viram; olho os prints do raio-x.
+
+<details><summary>Ações executadas pelo Claude (5)</summary>
+
+- 🔧 `Read`: C:\Users\RICARD~1\AppData\Local\Temp\claude\ae27db73cbc57a6b\5fa21eed-78db-44f2-b539-dbe2928bcdd9\scratchpad\prints\Captura de tela 2026-11-05 100702.png
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 20:44
+
+Raio-x conferido: as versões geradas agora tiram de 91 a 100 (a prévia do braille ganhou o atalho "pular para o conteúdo"). Agora escrevo os testes das funções novas.
+
+<details><summary>Ações executadas pelo Claude (8)</summary>
+
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`
+- 🔧 `Write`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\platform-animations-design-b5fcfc\backend\testes\test_leitura_0611.py
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\platform-animations-design-b5fcfc\backend\testes\test_leitura_0611.py
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 20:45
+
+Suíte completa rodando. Enquanto isso, olho as versões geradas no navegador (a física de 2025 e o painel do professor).
+
+<details><summary>Ações executadas pelo Claude (28)</summary>
+
+- 🔧 `Bash`
+- 🔧 `Claude_Browser / browser_batch`
+- 🔧 `Claude_Browser / preview_start`
+- 🔧 `Claude_Browser / browser_batch`
+- 🔧 `Bash`
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\platform-animations-design-b5fcfc\backend\adaptador\leitor_pdf.py
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\platform-animations-design-b5fcfc\backend\adaptador\leitores.py
+- 🔧 `Bash`
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\platform-animations-design-b5fcfc\backend\adaptador\leitor_pdf.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\platform-animations-design-b5fcfc\backend\adaptador\leitor_pdf.py
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\platform-animations-design-b5fcfc\backend\adaptador\leitor_pdf.py
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 20:49
+
+Testes e raio-x ok (todas as versões entre 88 e 100). Olho de novo a versão de matemática no navegador.
+
+<details><summary>Ações executadas pelo Claude (4)</summary>
+
+- 🔧 `Bash`
+- 🔧 `Claude_Browser / browser_batch`
+- 🔧 `Claude_Browser / browser_batch`
+- 🔧 `Claude_Browser / browser_batch`
+
+</details>
+
+
+## 🤖 Claude · 05/11 20:50
+
+Figuras nítidas e com rótulos. Confiro rapidamente o agrupamento dos avisos do painel com dados de exemplo.
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 20:50
+
+Agrupamento certo. Agora registro as decisões no CLAUDE.md, faço o commit e gero o zip.
+
+<details><summary>Ações executadas pelo Claude (3)</summary>
+
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 20:50
+
+Rodo a suíte inteira de novo (mudei o leitor depois da última rodada) antes do commit.
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 20:53
+
+Só os 2 erros de sempre do Windows (arquivo travado, que também acontecem no código antigo). Faço o commit e gero o zip.
+
+<details><summary>Ações executadas pelo Claude (4)</summary>
+
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `SendUserFile`
+- 🔧 `ccd_turn / wrap_up`
+
+</details>
+
+
+## 🤖 Claude · 05/11 20:53
+
+PRISMA v2.3 está pronta e enviada: o zip anexado acima, no mesmo modelo da v2.2 (pasta `PRISMA/` com o projeto inteiro). As correções estão no commit `79b1f80`, no ramo de design, ainda não enviado ao GitHub.
+
+**Testes:** rodei a suíte inteira com o PyMuPDF de verdade: 204 de 206 testes passaram. Os 2 erros são de arquivo travado no Windows e também acontecem no código antigo. Também gerei os 8 PDFs que vocês mandaram em todas as versões e olhei o resultado no navegador.
+
+**O que mudou desde a última mensagem:**
+- **Raio-x das nossas versões:** todas tiram de 88 a 100. A versão braille ganhou o atalho "pular para o conteúdo". Não achei com certeza de onde veio a nota abaixo de 60 que vocês viram.
+  - Minha suspeita: o raio-x abriu uma página que pede login, porque as versões só abrem com conta.
+  - Agora, nesse caso, o raio-x explica que a página pede login, em vez de dar só "erro 401".
+- **Matemática do ITA 2025:**
+  - o segmento AB com traço em cima não vira mais a fração "i/AB";
+  - a lista numerada não tem mais marcador duplo ("• 1.");
+  - subtítulos em maiúsculas ("MATEMÁTICA") viraram frase comum.
+- **"a PRISMA" também no backend**, incluindo o relatório do professor ("O que você fez na PRISMA", "Obrigado por testar a PRISMA!").
+- **Testes novos** para as funções criadas, e as decisões registradas no `CLAUDE.md`.
+
+**O que já estava pronto na mensagem anterior:**
+- leitura das fórmulas, acentos, imagens e títulos;
+- mensagens calmas para o professor, agrupadas por assunto;
+- Libras desligando o VLibras de verdade;
+- "Pausar animações" só onde há animação;
+- link público que não troca de endereço à toa.
+
+**Caveats:**
+- Sem chave de IA aqui, não testei com a IA de verdade a Leitura Fácil, a descrição de imagens nem as provas escaneadas de 2026. Para isso, rodem o `testar-com-ia-de-verdade.bat`.
+- Ainda falta:
+  - transformar as "Convenções" das provas em lista;
+  - não perder a seta sobre AB (a reta);
+  - regerar o PDF do guia do professor, que precisa do Chromium.
+- Os PDFs de vocês e as leituras guardadas deles ficaram fora do Git e do zip.
