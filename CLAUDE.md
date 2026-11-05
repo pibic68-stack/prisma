@@ -211,6 +211,10 @@ congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon
 - **O repositório `pibic68-stack/prisma` é público** (não privado, como dizia 02/11). Conferido em 05/11: nenhuma
   chave de IA, senha real, código de escola ou endereço de banco no histórico; o `.env` e `backend/dados/` ficam fora
   do Git. As senhas que aparecem em `backend/testes/` são de mentira.
+- **Varredura da plataforma** em `docs/pos-evento/varredura-plataforma-2026-11-05.pdf` (gerador ao lado): 24 itens,
+  plano em ordem. Decisões do RC sobre ela: a demonstração da página inicial **continua** com os nomes conhecidos
+  (TEA, Protanopia) porque ajudam quem já sabe da própria condição; sugestão é mostrar a necessidade ao lado. A
+  **fonte pixel nos botões fica** (o modo "Fonte para dislexia" já troca tudo para OpenDyslexic).
 - **Sites de fachada para avaliar o raio-x** (`web/teste-plataforma/fachadas/`, pedido do Ricardo): 10 sites
   fictícios em 4 grupos (nota alta, meio, baixa e armadilhas), nota esperada em `fachadas.json`, conferida por
   `test_fachadas.py`. Achados: separa bem os extremos (100 e 9), mas a lista toda em foto ganha 58, a página
