@@ -105,12 +105,14 @@ SEGURANCA = [
 ]
 
 INCONSISTENCIA = [
-    ("I1", "A demonstração da página inicial usa diagnóstico", "Inconsistência", "alto", "facil", "RC",
-     "O primeiro princípio é “identificar barreiras, nunca diagnosticar”. Mas a demonstração da página "
-     "inicial escolhe o aluno fictício por TEA, Protanopia, Deuteranopia, Baixa visão. O cadastro de verdade, "
-     "dentro do produto, faz certo: usa “Cor sempre com símbolo” e “Letras grandes”.",
-     "Trocar os nomes da demonstração pelas mesmas necessidades do cadastro. Os filtros de daltonismo da barra "
-     "de acessibilidade podem ficar: ali é uma simulação de cor, não um aluno.", "verificado"),
+    ("I1", "A demonstração mostra só a condição", "Inconsistência", "baixo", "facil", "RC",
+     "A demonstração da página inicial escolhe o aluno fictício por TEA, Protanopia ou Baixa visão. O nome "
+     "conhecido ajuda quem já sabe da própria condição a se achar, e isso fica (decisão do RC, 05/11). O cuidado: "
+     "dentro do produto, o professor marca a necessidade (“Cor sempre com símbolo”), nunca a condição. "
+     "Uma escola pode achar que o PRISMA guarda diagnóstico, que é dado de saúde na LGPD.",
+     "Manter o nome conhecido e mostrar ao lado a necessidade que o professor marca. Por exemplo: "
+     "“Protanopia: cor sempre com símbolo”. Uma frase embaixo: “Na plataforma, o professor marca o "
+     "que ajuda, não a condição.”", "revisto com o RC"),
     ("I2", "Os apelidos da demonstração carregam o rótulo", "Inconsistência", "medio", "facil", "Gabriel",
      "A aluna vê “Oi, Bia (cores)! Bora estudar?”. A família vê “Família de Bia (cores)”. A escola "
      "lê “Caio (texto direto), Duda (letra grande)”. O princípio é “o aluno escolhe a versão, sem "
@@ -152,11 +154,12 @@ INCONSISTENCIA = [
 ]
 
 ACESSIBILIDADE = [
-    ("A1", "Os botões usam a fonte pixel", "Acessibilidade", "medio", "facil", "RC",
-     "A identidade diz: Pixelify Sans só nos títulos. Mas todo botão usa a fonte pixel (“Entrar”, "
-     "“Adaptar material”, “Professora”). Letra pixel é mais difícil para quem tem baixa visão ou "
-     "dislexia, e o botão é onde a pessoa precisa ler rápido.",
-     "Uma linha de CSS: .botao com a fonte de texto (Atkinson). Os títulos continuam pixel, e a cara do PRISMA fica.", "verificado"),
+    ("A1", "A fonte pixel nos botões fica", "Acessibilidade", "baixo", "facil", "RC",
+     "Os botões usam a fonte pixel (Pixelify Sans), com 18 px e boa altura. O RC decidiu manter (05/11): ela "
+     "faz parte da identidade e não atrapalha o entendimento. A troca só onde faz sentido já existe: o botão "
+     "“Fonte para dislexia” passa tudo para OpenDyslexic, inclusive os botões.",
+     "Nada a fazer agora. Se o piloto mostrar dificuldade, o mesmo truque pode valer para o alto contraste, que "
+     "hoje não troca a fonte.", "decisão do time"),
     ("A2", "O painel do professor é uma página só, muito longa", "Facilidade", "medio", "facil", "RC e Gabriel",
      "Turmas com as senhas de figurinha de cada aluno, envio, materiais e avaliações ficam um embaixo do outro. "
      "Com duas turmas de 30 alunos, o professor rola muito para achar o botão de enviar.",
@@ -207,9 +210,9 @@ PLANO = {
         "S5 Trocar a chave do Gemini",
         "T2 Link dos parceiros dentro do iframe",
         "T3 e T4 Uma lista de pacotes travada; fechar banco e PDF",
-        "I1 e I2 Demonstração sem diagnóstico e sem rótulo",
+        "I2 Apelidos da demonstração sem rótulo",
         "I3 Uma tabela de nomes das versões",
-        "A1 Botões com a fonte de texto",
+        "I1 Condição e necessidade lado a lado na demonstração",
     ]),
     "Antes do piloto": ("o que um professor de fora vai sentir", [
         "T1 Servidor com disco fixo (com o orçamento da fase 1)",
@@ -264,7 +267,7 @@ def cartao(item) -> str:
     id_, titulo, area, impacto, esforco, quem, problema, solucao, extra = item
     imp_txt, imp_cls = IMPACTO[impacto]
     esf_icone, esf_txt = ESFORCO[esforco]
-    selo = f'<span class="selo pontilhado">{e(extra)}</span>' if extra in ("a confirmar", "risco futuro") else ""
+    selo = f'<span class="selo pontilhado">{e(extra)}</span>' if extra in ("a confirmar", "risco futuro", "decisão do time", "revisto com o RC") else ""
     return f"""
 <article class="item">
   <div class="num">{e(id_)}</div>
@@ -281,13 +284,17 @@ def cartao(item) -> str:
 </article>"""
 
 
-def secao(numero: str, rotulo: str, titulo: str, sub: str, corpo: str, quebra: bool = False) -> str:
+def secao(numero: str, rotulo: str, titulo: str, sub: str, corpo: str, quebra: bool = False, primeiro: str = "") -> str:
+    """`primeiro` fica na mesma página do título (o título nunca sobra sozinho no pé da página)."""
     return f"""
 <section class="secao{' quebra' if quebra else ''}">
+  <div class="cabeca">
   <div class="arco"></div>
   <p class="rotulo">{e(numero)} · {e(rotulo)}</p>
   <h2>{e(titulo)}</h2>
   <p class="sub">{e(sub)}</p>
+  {primeiro}
+  </div>
   {corpo}
 </section>"""
 
@@ -318,7 +325,7 @@ MEDICOES = [
     ("Alvos de toque", "nenhum menor que 24 px", "WCAG 2.5.8", True),
     ("Títulos em ordem", "um h1 por página, sem pulos", "WCAG 1.3.1 · Manual P6.4", True),
     ("Foco do teclado e pular conteúdo", "contorno de 3 px e link no topo", "WCAG 2.4.7 e 2.4.1", True),
-    ("Fonte dos botões", "pixel (Pixelify Sans)", "identidade: pixel só nos títulos", False),
+    ("Fonte dos botões", "pixel; vira OpenDyslexic no modo dislexia", "decisão do time (05/11)", True),
 ]
 
 
@@ -373,7 +380,7 @@ def pagina() -> str:
   <div class="bloco rosa"><p class="mono">preocupa</p><h3>Dados e Administração</h3>
     <p>Na nuvem, uma gravação pode apagar a outra. A senha da Administração aceita tentativas sem fim.</p></div>
   <div class="bloco azul"><p class="mono">muda agora</p><h3>Uma voz só</h3>
-    <p>A demonstração usa diagnóstico e rótulo. As versões mudam de nome em cada tela.</p></div>
+    <p>Os apelidos da demonstração levam rótulo. As versões mudam de nome em cada tela.</p></div>
 </div>
 <h3 class="h3pixel">Quantos itens em cada área</h3>
 {tabela_resumo()}
@@ -389,7 +396,6 @@ def pagina() -> str:
 
     empresa = '<div class="grade-manter">' + "".join(
         f'<div class="ok-cartao emp"><span class="ok">→</span><div><h3>{e(t)}</h3><p>{e(d)}</p></div></div>' for t, d in EMPRESA) + "</div>"
-    empresa += '<h3 class="h3pixel">Como esta varredura foi feita</h3><ul class="metodo">' + "".join(f'<li>{e(m)}</li>' for m in METODO) + "</ul>"
 
     colunas = ""
     for nome, (sub, itens) in PLANO.items():
@@ -400,6 +406,8 @@ def pagina() -> str:
 <li>Nenhum gasto antes de saber quanto custa (o servidor do T1 entra na planilha da fase 1).</li>
 <li>Nenhuma propaganda antes de o PRISMA ficar 24 horas no ar.</li>
 <li>Nenhuma rede social antes do piloto.</li></ol></div>
+<h3 class="h3pixel">Como esta varredura foi feita</h3>
+<ul class="metodo">{''.join(f'<li>{e(m)}</li>' for m in METODO)}</ul>
 <div class="fim"><div class="arco"></div><div class="marca grande"><img src="{IMG}/prisma-logo.svg" alt=""><span>PRISMA</span></div>
 <p class="lema">Uma aula entra e várias versões saem, para todos.</p>
 <p class="mono">Time Carcará 3301 · relatório gerado por docs/pos-evento/gerar_varredura.py</p></div>"""
@@ -407,10 +415,10 @@ def pagina() -> str:
     corpo = (capa
              + secao("1", "resumo", "O PRISMA em uma página", "O produto funciona e cuida bem de quem usa. O que falta é coerência e uma base firme para dados de verdade.", resumo, True)
              + secao("2", "pontos fortes", "O que manter", "Coisas que já estão no nível de uma empresa. Não mexer sem motivo.", manter)
-             + secao("3", "problemas técnicos", "O que pode quebrar", "Do maior para o menor. Cada item diz o que acontece e como resolver.", "".join(cartao(i) for i in TECNICO))
-             + secao("4", "segurança", "Quem pode entrar onde", "A base é boa. Estes são os buracos que ainda ficaram, do maior para o menor.", "".join(cartao(i) for i in SEGURANCA))
-             + secao("5", "inconsistências", "O que a página promete e o produto faz", "Lugares onde o PRISMA fala uma coisa e faz outra, ou chama a mesma coisa por nomes diferentes.", "".join(cartao(i) for i in INCONSISTENCIA))
-             + secao("6", "acessibilidade e facilidade", "Fácil para todos, de verdade", "As medições automáticas foram muito bem. O que sobra é facilidade de uso e teste com pessoas.", tabela_medicoes() + "".join(cartao(i) for i in ACESSIBILIDADE))
+             + secao("3", "problemas técnicos", "O que pode quebrar", "Do maior para o menor. Cada item diz o que acontece e como resolver.", "".join(cartao(i) for i in TECNICO[1:]), primeiro=cartao(TECNICO[0]))
+             + secao("4", "segurança", "Quem pode entrar onde", "A base é boa. Estes são os buracos que ainda ficaram, do maior para o menor.", "".join(cartao(i) for i in SEGURANCA[1:]), primeiro=cartao(SEGURANCA[0]))
+             + secao("5", "inconsistências", "O que a página promete e o produto faz", "Lugares onde o PRISMA fala uma coisa e faz outra, ou chama a mesma coisa por nomes diferentes.", "".join(cartao(i) for i in INCONSISTENCIA[1:]), primeiro=cartao(INCONSISTENCIA[0]))
+             + secao("6", "acessibilidade e facilidade", "Fácil para todos, de verdade", "As medições automáticas foram muito bem. O que sobra é facilidade de uso e teste com pessoas.", "".join(cartao(i) for i in ACESSIBILIDADE), primeiro=tabela_medicoes())
              + secao("7", "pensando como empresa", "Pequenos passos de empresa", "Nada aqui exige dinheiro grande. São hábitos e detalhes que passam confiança.", empresa)
              + secao("8", "próximos passos", "O que fazer, em ordem", "Primeiro o que é fácil e urgente. Depois o que o professor de fora vai sentir. Por último, o que o piloto pedir.", plano, True))
     return f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
@@ -432,6 +440,7 @@ body {{ margin: 0; background: var(--papel); color: var(--tinta); font-family: "
 h1, h2, .h3pixel {{ font-family: "Pixelify Sans", sans-serif; font-weight: 700; }}
 .mono, .rotulo, .selo, .rodape-item, .r, .ref, figcaption {{ font-family: "Departure Mono", monospace; }}
 .quebra {{ break-before: page; }}
+.cabeca {{ break-inside: avoid; }}
 .secao {{ margin-top: 9mm; }} .secao.quebra {{ margin-top: 0; }}
 .secao h2, .secao .sub, .secao .rotulo, .arco {{ break-after: avoid; }}
 .arco {{ height: 6px; background: linear-gradient(90deg,#E5533D 0 16.6%,#FFAD60 16.6% 33.3%,#FFC93C 33.3% 50%,#7BC67E 50% 66.6%,#57B3F9 66.6% 83.3%,#B49AF0 83.3%); margin-bottom: 10px; }}
@@ -512,10 +521,10 @@ figcaption {{ font-size: 8pt; margin-top: 3px; }}
 .coluna ul {{ list-style: none; padding: 0; margin: 0; }}
 .coluna li {{ display: flex; gap: 7px; margin: 5px 0; font-size: 9.6pt; }}
 .quadro {{ width: 12px; height: 12px; border: 1.5px solid var(--tinta); flex-shrink: 0; margin-top: 3px; }}
-.regra {{ background: var(--azul); border: 2px solid var(--tinta); box-shadow: 5px 5px 0 var(--tinta); padding: 8px 14px; margin: 16px 0 6px; }}
+.regra {{ background: var(--azul); border: 2px solid var(--tinta); box-shadow: 5px 5px 0 var(--tinta); padding: 8px 14px; margin: 14px 0 4px; }}
 .regra h3 {{ margin: 0 0 4px; font-size: 11.5pt; }} .regra ol {{ margin: 0; padding-left: 20px; }}
-.metodo {{ padding-left: 18px; margin: 0; font-size: 9.6pt; }} .metodo li {{ margin: 3px 0; }}
-.fim {{ text-align: center; margin-top: 14px; break-inside: avoid; }}
+.metodo {{ padding-left: 18px; margin: 0; font-size: 9pt; line-height: 1.35; }} .metodo li {{ margin: 2px 0; }}
+.fim {{ text-align: center; margin-top: 8px; break-inside: avoid; }}
 .lema {{ font-family: "Pixelify Sans"; font-size: 13pt; margin: 6px 0 2px; }}
 .fim .mono {{ font-size: 8pt; color: var(--tinta3); }}
 """
