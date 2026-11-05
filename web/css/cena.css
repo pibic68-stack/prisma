@@ -1,0 +1,105 @@
+/* Cena animada da página inicial (proposta de 05/11).
+   Camadas (de trás para a frente): céu · cores do fim de tarde, da noite e do amanhecer · estrelas · sol · lua
+   · nuvens · frente (montanha, escola, árvores) com as plantas que balançam · janelas acesas.
+   As imagens e as posições vêm de docs/design/gerar_cena.py (css/cena-ciclo.css é gerado).
+
+   Regras de acessibilidade:
+   - tudo é enfeite (aria-hidden no HTML);
+   - movimento lento e contínuo, sem piscar; o dia inteiro leva 12 minutos;
+   - "Pausar animações" (ou menos movimento no sistema) desliga tudo e a cena fica de tarde, parada, igual à de antes;
+   - o texto fica na placa clara, com as mesmas cores a qualquer hora: o contraste não muda à noite;
+   - fora da tela, tudo pausa (js/cena.js). */
+
+.hero, .cena { --dia: 720s; } /* um dia inteiro: 12 minutos */
+.cena img { position: absolute; inset: auto; height: auto; max-width: none; image-rendering: pixelated; pointer-events: none; }
+.cena .cena-ceu, .cena .frente { inset: 0; width: 100%; height: 100%; }
+.cena-terra { position: absolute; inset: 0; }
+.cena-luz { position: absolute; inset: 0; opacity: 0; }
+
+/* céu em faixas, como o céu pixelado da imagem */
+.cena-luz--tarde { background: linear-gradient(#3C4C93 0 9%, #6A5AA0 9% 18%, #B5658F 18% 27%, #E9806B 27% 36%, #FFA15C 36% 46%, #FFC06A 46% 100%); }
+.cena-luz--noite { background: linear-gradient(#0E1530 0 10%, #121A3A 10% 20%, #172246 20% 31%, #1C2A52 31% 42%, #23335F 42% 100%); }
+.cena-luz--aurora { background: linear-gradient(#7D8CCB 0 10%, #A9A3D6 10% 21%, #E7B3C2 21% 33%, #FFD0A8 33% 100%); }
+.cena .estrelas { opacity: 0; }
+.cena .lua { left: 0; top: 0; opacity: 0; }
+.cena .sol { left: 0; top: 0; }
+.cena .janelas { opacity: 0; }
+
+/* nuvens: cada uma anda numa "trilha" do tamanho do palco, da esquerda para a direita, e volta por fora da tela.
+   --nx e --nw (em % do palco) dizem onde a nuvem está quando a página abre e qual a largura dela. */
+.nuvem-trilha {
+  position: absolute; inset: 0;
+  --t: 180;  /* segundos para atravessar */
+  transform: translateX(calc((var(--nx) + var(--nw)) * 1%));
+}
+.nuvem-trilha img { left: calc(var(--nw) * -1%); }
+.nuvem-trilha--2 { --t: 240; }
+.nuvem-trilha--3 { --t: 210; }
+/* a terceira nuvem é a primeira, virada e menor */
+.cena .nuvem-3 { top: 18.5%; width: 12%; transform: scaleX(-1); }
+.nuvem-trilha--3 { --nx: 33; --nw: 12; }
+
+/* ---------- só com movimento ---------- */
+:root:not([data-movimento="reduzido"]) .nuvem-trilha {
+  animation: cena-vento calc(var(--t) * 1s) linear infinite;
+  animation-delay: calc(var(--t) * -1s * (var(--nx) + var(--nw)) / (100 + var(--nw)));
+}
+@keyframes cena-vento { from { transform: translateX(0); } to { transform: translateX(calc((100 + var(--nw)) * 1%)); } }
+
+/* brisa: as plantas giram menos de 1 grau em volta da base (o topo anda 1 ou 2 pixels) */
+:root:not([data-movimento="reduzido"]) .cena .planta { animation: cena-brisa 6s ease-in-out infinite alternate; }
+@keyframes cena-brisa { from { transform: rotate(-0.5deg); } to { transform: rotate(0.6deg); } }
+:root:not([data-movimento="reduzido"]) .cena .palmeira { animation-name: cena-brisa-palmeira; animation-duration: 7s; }
+@keyframes cena-brisa-palmeira { from { transform: rotate(-0.9deg); } to { transform: rotate(0.9deg); } }
+.cena .planta:nth-of-type(2n) { animation-duration: 5.3s; animation-delay: -2.1s; }
+.cena .planta:nth-of-type(3n) { animation-duration: 6.7s; animation-delay: -4.4s; }
+.cena .planta:nth-of-type(5n) { animation-delay: -1.2s; }
+
+/* ciclo do dia: começa de tarde (a cena de sempre) → pôr do sol → noite → amanhecer → tarde */
+:root:not([data-movimento="reduzido"]) .cena .sol { animation: cena-sol var(--dia) linear infinite, cena-sol-cor var(--dia) linear infinite; }
+:root:not([data-movimento="reduzido"]) .cena .lua { animation: cena-lua var(--dia) linear infinite, cena-lua-ve var(--dia) linear infinite; }
+:root:not([data-movimento="reduzido"]) .cena .cena-luz--tarde { animation: cena-tarde var(--dia) linear infinite; }
+:root:not([data-movimento="reduzido"]) .cena .cena-luz--noite { animation: cena-noite var(--dia) linear infinite; }
+:root:not([data-movimento="reduzido"]) .cena .cena-luz--aurora { animation: cena-aurora var(--dia) linear infinite; }
+:root:not([data-movimento="reduzido"]) .cena .estrelas { animation: cena-estrelas var(--dia) linear infinite; }
+:root:not([data-movimento="reduzido"]) .cena .janelas { animation: cena-janelas var(--dia) linear infinite; }
+:root:not([data-movimento="reduzido"]) .cena .cena-terra { animation: cena-terra var(--dia) linear infinite; }
+:root:not([data-movimento="reduzido"]) .cena .nuvem { animation: cena-nuvem-cor var(--dia) linear infinite; }
+:root:not([data-movimento="reduzido"]) .hero-mascote img { animation: cena-ave var(--dia) linear infinite, pulinho 4s steps(1) infinite; }
+
+@keyframes cena-tarde { 0%, 14% { opacity: 0; } 24% { opacity: .9; } 32% { opacity: .55; } 40%, 100% { opacity: 0; } }
+@keyframes cena-noite { 0%, 24% { opacity: 0; } 38%, 70% { opacity: 1; } 82%, 100% { opacity: 0; } }
+@keyframes cena-aurora { 0%, 70% { opacity: 0; } 79% { opacity: .85; } 90%, 100% { opacity: 0; } }
+@keyframes cena-estrelas { 0%, 32% { opacity: 0; } 42%, 66% { opacity: .95; } 76%, 100% { opacity: 0; } }
+@keyframes cena-janelas { 0%, 29% { opacity: 0; } 35%, 72% { opacity: 1; } 78%, 100% { opacity: 0; } }
+@keyframes cena-lua-ve { 0%, 34% { opacity: 0; } 37%, 74% { opacity: 1; } 77%, 100% { opacity: 0; } }
+/* a mesma lista de filtros em todos os quadros, para a passagem ser suave */
+@keyframes cena-terra {
+  0%, 12% { filter: brightness(1) saturate(1) sepia(0) hue-rotate(0deg); }
+  24% { filter: brightness(.92) saturate(1.2) sepia(.35) hue-rotate(-10deg); }
+  40%, 68% { filter: brightness(.5) saturate(.7) sepia(0) hue-rotate(20deg); }
+  80% { filter: brightness(.88) saturate(1.05) sepia(.2) hue-rotate(-6deg); }
+  92%, 100% { filter: brightness(1) saturate(1) sepia(0) hue-rotate(0deg); }
+}
+@keyframes cena-ave {
+  0%, 12% { filter: brightness(1) sepia(0); }
+  24% { filter: brightness(.95) sepia(.25); }
+  40%, 68% { filter: brightness(.7) sepia(0); }
+  80% { filter: brightness(.95) sepia(.15); }
+  92%, 100% { filter: brightness(1) sepia(0); }
+}
+@keyframes cena-nuvem-cor {
+  0%, 12% { filter: brightness(1) sepia(0) saturate(1) hue-rotate(0deg); }
+  24% { filter: brightness(1) sepia(.5) saturate(2.2) hue-rotate(-28deg); }
+  40%, 68% { filter: brightness(.42) sepia(0) saturate(1) hue-rotate(0deg); }
+  80% { filter: brightness(1) sepia(.35) saturate(1.8) hue-rotate(-40deg); }
+  92%, 100% { filter: brightness(1) sepia(0) saturate(1) hue-rotate(0deg); }
+}
+@keyframes cena-sol-cor {
+  0%, 10% { filter: saturate(1) hue-rotate(0deg); }
+  24%, 78% { filter: saturate(1.5) hue-rotate(-24deg); }
+  92%, 100% { filter: saturate(1) hue-rotate(0deg); }
+}
+
+/* fora da tela (js/cena.js) tudo para; volta de onde parou */
+.hero.cena-pausada *, .hero.cena-pausada { animation-play-state: paused !important; }

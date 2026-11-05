@@ -1,4 +1,4 @@
-# Site do PRISMA (protótipo de interface)
+# Site da PRISMA (protótipo de interface)
 
 **PRISMA**: Plataforma de Recursos Inclusivos e Sala de Materiais Acessíveis.
 Só interface por enquanto: dados fictícios, sem backend, login falso.
@@ -29,7 +29,7 @@ e abra http://localhost:8765.
 | `painel/professor.html`, `aluno.html`, `familia.html` | Painel de cada perfil (turmas, envio, aprovação, biblioteca, estrelas, feedbacks) |
 | `guia-professor.html` | **Guia do professor**, passo a passo, com telas reais (`assets/guia/`). O PDF em `docs/pilotos/` sai desta página |
 | `admin.html` | **Administração** (só no computador do time ou com senha): IA, códigos de piloto, **chaves de parceiros**, começar do zero, planilha do piloto |
-| `compartilhar.html` | QR code e link para abrir o PRISMA em outro aparelho; contas de demonstração (só no próprio computador) |
+| `compartilhar.html` | QR code e link para abrir a PRISMA em outro aparelho; contas de demonstração (só no próprio computador) |
 | `prisma-instrucoes/index.html` | Aba **Instruções**: mini curso interativo + manual com PDF para baixar. Usa o CSS e a barra de acessibilidade do site. Gerada por `prisma-instrucoes/build.py` a partir de `docs/manual/padroes.json` (ver `prisma-instrucoes/LEIA-ME.md`) |
 
 ## Onde mexer
@@ -72,7 +72,7 @@ inteiro (2x, 3x) para todos os pixels terem o mesmo tamanho.
 A escola do topo (`assets/img/escola.jpg`), os personagens (coruja = professor, preguiça = aluno,
 urso = família) e o carcará (mascote do time) vieram das ilustrações do time e estão em `assets/img/`.
 
-## Acessibilidade (a interface pratica o que o PRISMA prega)
+## Acessibilidade (a interface pratica o que a PRISMA prega)
 
 - Barra no topo: aumentar letra, alto contraste, fonte para dislexia, daltonismo (protanopia, deuteranopia,
   tritanopia, acromatopsia) e pausar animações (fica salvo no navegador). As cores de cada modo ficam em `css/tokens.css`.

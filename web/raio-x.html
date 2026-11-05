@@ -22,23 +22,54 @@
         <img class="pixel" src="assets/img/prisma-logo.svg" alt="" width="45" height="27">
         <span>PRISMA</span>
       </a>
+      <button class="botao botao--secundario botao--pequeno menu-botao" type="button" aria-expanded="false" aria-controls="menu">
+        <span data-icone="menu"></span> Menu
+      </button>
+      <!-- menu igual em todas as páginas públicas (05/11) -->
       <nav class="menu" id="menu" aria-label="Principal">
         <ul>
-          <li><a href="index.html">Início</a></li>
+          <li><a href="index.html#o-que-fazemos">O que fazemos</a></li>
+          <li><a href="index.html#como-funciona">Como funciona</a></li>
+          <li><a href="index.html#publicos">Para quem</a></li>
+          <li><a href="prisma-instrucoes/index.html">Instruções</a></li>
           <li><a href="raio-x.html" aria-current="page">Raio-x</a></li>
-          <li><a href="parceiros.html">Para plataformas</a></li>
-          <li><a href="entrar.html">Entrar</a></li>
+          <li><a href="guia-professor.html">Guia</a></li>
         </ul>
+        <a class="botao botao--escuro botao--pequeno" href="entrar.html"><span data-icone="login"></span> Entrar</a>
       </nav>
     </div>
   </header>
 
   <main id="conteudo" class="conteiner fora">
+    <div class="fora-topo">
     <div class="leitura">
       <p class="rotulo">Raio-x de acessibilidade · grátis</p>
       <h1>Sua aula é para todos?</h1>
-      <p class="suave">Cole o link de uma página ou envie um material. Em segundos, o PRISMA mostra as barreiras,
+      <p class="suave">Cole o link de uma página ou envie um material. Em segundos, a PRISMA mostra as barreiras,
         com o que corrigir. Cada item vem de um critério do nosso Manual de Acessibilidade.</p>
+    </div>
+    <!-- ilustração (05/11): a lupa passa pela página e cada barreira vira "certo". Enfeite: aria-hidden. -->
+    <div class="fora-arte" aria-hidden="true">
+      <svg viewBox="0 0 400 300" focusable="false">
+        <rect x="40" y="36" width="310" height="214" fill="#FFFFFF" stroke="#1E2235" stroke-width="6"/>
+        <rect x="43" y="39" width="304" height="26" fill="#CDEBFE"/>
+        <line x1="40" y1="66" x2="350" y2="66" stroke="#1E2235" stroke-width="5"/>
+        <rect x="54" y="47" width="10" height="10" fill="#E5533D"/><rect x="70" y="47" width="10" height="10" fill="#FFC93C"/><rect x="86" y="47" width="10" height="10" fill="#7BD389"/>
+        <rect x="110" y="46" width="150" height="12" fill="#FFFFFF" stroke="#1E2235" stroke-width="3"/>
+        <rect x="62" y="84" width="130" height="12" fill="#1E2235"/>
+        <rect x="62" y="110" width="140" height="8" fill="#8A8FA8"/><rect x="62" y="126" width="120" height="8" fill="#8A8FA8"/>
+        <rect x="62" y="150" width="130" height="8" fill="#D9D4C7"/><rect x="62" y="166" width="100" height="8" fill="#D9D4C7"/>
+        <rect x="62" y="196" width="70" height="5" fill="#8A8FA8"/><rect x="62" y="207" width="90" height="5" fill="#8A8FA8"/><rect x="62" y="218" width="60" height="5" fill="#8A8FA8"/>
+        <rect x="224" y="84" width="104" height="72" fill="#CDEBFE" stroke="#1E2235" stroke-width="4"/>
+        <polygon points="232,150 262,110 284,136 296,124 322,150" fill="#7BD389" stroke="#1E2235" stroke-width="3"/>
+        <rect x="300" y="94" width="14" height="14" fill="#FFC93C"/>
+        <g class="marca-barreira marca-a" transform="translate(316 76)"><rect x="-13" y="-13" width="26" height="26" stroke="#1E2235" stroke-width="3"/><g class="alerta"><rect x="-2" y="-8" width="4" height="10" fill="#1E2235"/><rect x="-2" y="5" width="4" height="4" fill="#1E2235"/></g><polyline class="certo" points="-7,0 -2,6 8,-6" fill="none" stroke="#1E2235" stroke-width="4"/></g>
+        <g class="marca-barreira marca-b" transform="translate(206 158)"><rect x="-13" y="-13" width="26" height="26" stroke="#1E2235" stroke-width="3"/><g class="alerta"><rect x="-2" y="-8" width="4" height="10" fill="#1E2235"/><rect x="-2" y="5" width="4" height="4" fill="#1E2235"/></g><polyline class="certo" points="-7,0 -2,6 8,-6" fill="none" stroke="#1E2235" stroke-width="4"/></g>
+        <g class="marca-barreira marca-c" transform="translate(166 208)"><rect x="-13" y="-13" width="26" height="26" stroke="#1E2235" stroke-width="3"/><g class="alerta"><rect x="-2" y="-8" width="4" height="10" fill="#1E2235"/><rect x="-2" y="5" width="4" height="4" fill="#1E2235"/></g><polyline class="certo" points="-7,0 -2,6 8,-6" fill="none" stroke="#1E2235" stroke-width="4"/></g>
+        <g class="lupa"><circle cx="0" cy="0" r="30" fill="#FFFFFF" fill-opacity=".35" stroke="#1E2235" stroke-width="8"/><line x1="22" y1="22" x2="46" y2="46" stroke="#1E2235" stroke-width="12"/><rect x="-16" y="-20" width="8" height="8" fill="#FFFFFF"/></g>
+      </svg>
+      <img class="pixel fora-avatar" src="assets/img/professor.png" alt="">
+    </div>
     </div>
 
     <section class="cartao forma-raiox" aria-labelledby="t-forma">
@@ -99,7 +130,7 @@
       </div>
 
       <div class="cartao chamada-fora">
-        <h3>O PRISMA corrige isso sozinho</h3>
+        <h3>A PRISMA corrige isso sozinha</h3>
         <p>Para escolas: envie a aula e receba versões prontas (padrão acessível, letras grandes, ouvir, texto mais
           direto, Libras e braille). Para plataformas: use a nossa API.</p>
         <p class="acoes-linha"><a class="botao" href="entrar.html">Criar conta de professor</a>

@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="css/diagramas.css">
   <link rel="stylesheet" href="css/ficha.css">
   <link rel="stylesheet" href="css/vitrine.css">
+  <link rel="stylesheet" href="css/cena.css">
+  <link rel="stylesheet" href="css/cena-ciclo.css">
   <script src="js/acessibilidade.js"></script>
 </head>
 <body>
@@ -28,6 +30,7 @@
       <button class="botao botao--secundario botao--pequeno menu-botao" type="button" aria-expanded="false" aria-controls="menu">
         <span data-icone="menu"></span> Menu
       </button>
+      <!-- menu igual em todas as páginas públicas (05/11) -->
       <nav class="menu" id="menu" aria-label="Principal">
         <ul>
           <li><a href="#o-que-fazemos">O que fazemos</a></li>
@@ -46,15 +49,36 @@
     <!-- ================= HERO ================= -->
     <section class="hero" aria-labelledby="hero-titulo">
       <div class="hero-cena" aria-hidden="true">
-        <div class="palco pixel">
-          <img src="assets/img/escola.jpg" alt="">
+        <!-- camadas geradas por docs/design/gerar_cena.py (a imagem inteira continua em assets/img/escola.jpg) -->
+        <div class="palco pixel cena">
+          <img class="cena-ceu" src="assets/img/cena/ceu.png" alt="">
+          <div class="cena-luz cena-luz--tarde"></div>
+          <div class="cena-luz cena-luz--noite"></div>
+          <div class="cena-luz cena-luz--aurora"></div>
+          <img class="estrelas" src="assets/img/cena/estrelas.png" alt="">
+          <img class="sol" src="assets/img/cena/sol.png" alt="">
+          <img class="lua" src="assets/img/cena/lua.png" alt="">
+          <div class="nuvem-trilha nuvem-trilha--1"><img class="nuvem nuvem-1" src="assets/img/cena/nuvem-1.png" alt=""></div>
+          <div class="nuvem-trilha nuvem-trilha--2"><img class="nuvem nuvem-2" src="assets/img/cena/nuvem-2.png" alt=""></div>
+          <div class="nuvem-trilha nuvem-trilha--3"><img class="nuvem nuvem-3" src="assets/img/cena/nuvem-1.png" alt=""></div>
+          <div class="cena-terra">
+            <img class="frente" src="assets/img/cena/frente.webp" alt="">
+            <img class="planta palmeira palmeira-1" src="assets/img/cena/palmeira-1.png" alt="">
+            <img class="planta palmeira palmeira-2" src="assets/img/cena/palmeira-2.png" alt="">
+            <img class="planta palmeira palmeira-3" src="assets/img/cena/palmeira-3.png" alt="">
+            <img class="planta tulipas-1" src="assets/img/cena/tulipas-1.png" alt="">
+            <img class="planta tulipas-2" src="assets/img/cena/tulipas-2.png" alt="">
+            <img class="planta tulipas-3" src="assets/img/cena/tulipas-3.png" alt="">
+            <img class="planta margaridas" src="assets/img/cena/margaridas.png" alt="">
+          </div>
+          <img class="janelas" src="assets/img/cena/janelas.png" alt="">
         </div>
       </div>
       <div class="conteiner hero-texto">
         <div class="hero-placa">
         <p class="rotulo">Plataforma de Recursos Inclusivos e Sala de Materiais Acessíveis</p>
-        <h1 id="hero-titulo">Uma aula.<br>Todos aprendendo juntos.</h1>
-        <p class="hero-sub">O PRISMA identifica as barreiras de cada aluno. Depois adapta o material da aula com as regras do nosso Manual de Acessibilidade. E entrega um guia prático para o professor e para a família.</p>
+        <h1 id="hero-titulo">Uma aula.<br> Todos aprendendo juntos.</h1>
+        <p class="hero-sub">A PRISMA identifica as barreiras de cada aluno. Depois adapta o material da aula com as regras do nosso Manual de Acessibilidade. E entrega um guia prático para o professor e para a família.</p>
         <div class="hero-acoes">
           <a class="botao" href="#o-que-fazemos"><span data-icone="play"></span> Ver como funciona</a>
           <a class="botao botao--secundario" href="entrar.html"><span data-icone="login"></span> Entrar</a>
@@ -67,7 +91,6 @@
       </div>
       <figure class="hero-mascote">
         <img class="pixel" src="assets/img/carcara.png" alt="Mascote: um carcará pixelado pousado num galho" width="78" height="90">
-        <figcaption class="balao-fala">Oi! Sou o carcará do time 3301.</figcaption>
       </figure>
     </section>
 
@@ -76,8 +99,8 @@
       <div class="conteiner">
         <div class="secao-cab">
           <p class="rotulo">É isso que fazemos</p>
-          <h2 id="of-titulo">Uma aula entra.<br><span class="suave">Várias versões saem.</span></h2>
-          <p class="secao-intro">O professor envia o PDF, os slides, o áudio ou o vídeo da aula. O PRISMA lê o material, aplica o Manual e cria uma versão para cada jeito de aprender. O professor confere e publica. E o aluno ainda pode juntar tudo na versão Do meu jeito.</p>
+          <h2 id="of-titulo">Uma aula entra.<br> <span class="suave">Várias versões saem.</span></h2>
+          <p class="secao-intro">O professor envia o PDF, os slides, o áudio ou o vídeo da aula. A PRISMA lê o material, aplica o Manual e cria uma versão para cada jeito de aprender. O professor confere e publica. E o aluno ainda pode juntar tudo na versão Do meu jeito.</p>
         </div>
         <div class="vitrine-grade" id="vitrine">
           <div class="prisma-cena" id="prisma-cena">
@@ -89,16 +112,25 @@
                 <rect x="40" y="176" width="56" height="8" fill="#8A8FA8"/><rect x="40" y="196" width="68" height="8" fill="#8A8FA8"/>
                 <rect x="40" y="216" width="48" height="8" fill="#8A8FA8"/><rect x="40" y="236" width="64" height="8" fill="#8A8FA8"/>
                 <rect x="40" y="256" width="40" height="8" fill="#8A8FA8"/>
+                <!-- a PRISMA "lendo" a aula: uma faixa clara desce pela folha -->
+                <rect class="leitura" x="34" y="170" width="80" height="6" fill="#57B3F9" opacity=".55"/>
               </g>
               <line class="entrada" x1="130" y1="210" x2="278" y2="210" stroke="#8A8FA8" stroke-width="12" stroke-linecap="square"/>
+              <!-- pedaços da aula entrando no prisma -->
+              <rect class="pacote-entrada" style="--i:0" x="132" y="205" width="10" height="10" fill="#FFFFFF" stroke="#1E2235" stroke-width="3"/><rect class="pacote-entrada" style="--i:1" x="132" y="205" width="10" height="10" fill="#FFFFFF" stroke="#1E2235" stroke-width="3"/><rect class="pacote-entrada" style="--i:2" x="132" y="205" width="10" height="10" fill="#FFFFFF" stroke="#1E2235" stroke-width="3"/>
               <line class="feixe" style="--i:0" x1="384" y1="210" x2="620" y2="30" stroke="#E5533D" stroke-width="12" stroke-linecap="square"/><line class="feixe" style="--i:1" x1="384" y1="210" x2="620" y2="100" stroke="#FFAD60" stroke-width="12" stroke-linecap="square"/><line class="feixe" style="--i:2" x1="384" y1="210" x2="620" y2="170" stroke="#FFC93C" stroke-width="12" stroke-linecap="square"/><line class="feixe" style="--i:3" x1="384" y1="210" x2="620" y2="250" stroke="#7BD389" stroke-width="12" stroke-linecap="square"/><line class="feixe" style="--i:4" x1="384" y1="210" x2="620" y2="320" stroke="#57B3F9" stroke-width="12" stroke-linecap="square"/><line class="feixe" style="--i:5" x1="384" y1="210" x2="620" y2="390" stroke="#B89AF0" stroke-width="12" stroke-linecap="square"/>
               <!-- o prisma -->
               <g class="corpo-prisma">
                 <polygon points="330,92 440,330 220,330" fill="#CDEBFE" stroke="#1E2235" stroke-width="8" stroke-linejoin="miter"/>
                 <polygon points="330,130 410,306 330,306" fill="#FFFFFF" opacity=".55"/>
-                <line x1="280" y1="210" x2="382" y2="210" stroke="#FFFFFF" stroke-width="6" opacity=".9"/>
+                <line class="luz-dentro" x1="280" y1="210" x2="382" y2="210" stroke="#FFFFFF" stroke-width="6" opacity=".9"/>
+                <!-- reflexo que passa pelo vidro de tempos em tempos (recortado no formato do prisma) -->
+                <clipPath id="vidro-prisma"><polygon points="330,92 440,330 220,330"/></clipPath>
+                <g clip-path="url(#vidro-prisma)"><polygon class="reflexo" points="206,330 230,330 290,92 266,92" fill="#FFFFFF" opacity=".7"/></g>
               </g>
-              <rect class="pacote" style="--i:0;--dx:236px;--dy:-180px" x="378" y="204" width="12" height="12" fill="#FBF7EE" stroke="#1E2235" stroke-width="3"/><rect class="pacote" style="--i:1;--dx:236px;--dy:-110px" x="378" y="204" width="12" height="12" fill="#FBF7EE" stroke="#1E2235" stroke-width="3"/><rect class="pacote" style="--i:2;--dx:236px;--dy:-40px" x="378" y="204" width="12" height="12" fill="#FBF7EE" stroke="#1E2235" stroke-width="3"/><rect class="pacote" style="--i:3;--dx:236px;--dy:40px" x="378" y="204" width="12" height="12" fill="#FBF7EE" stroke="#1E2235" stroke-width="3"/><rect class="pacote" style="--i:4;--dx:236px;--dy:110px" x="378" y="204" width="12" height="12" fill="#FBF7EE" stroke="#1E2235" stroke-width="3"/><rect class="pacote" style="--i:5;--dx:236px;--dy:180px" x="378" y="204" width="12" height="12" fill="#FBF7EE" stroke="#1E2235" stroke-width="3"/>
+              <!-- faísca no ponto em que a luz se abre -->
+              <g class="faisca" aria-hidden="true"><rect x="380" y="196" width="8" height="8" fill="#FFFFFF"/><rect x="380" y="216" width="8" height="8" fill="#FFFFFF"/><rect x="370" y="206" width="8" height="8" fill="#FFFFFF"/><rect x="390" y="206" width="8" height="8" fill="#FFFFFF"/></g>
+              <rect class="pacote" style="fill:#E5533D;--i:0;--dx:236px;--dy:-180px" x="378" y="204" width="12" height="12" fill="#E5533D" stroke="#1E2235" stroke-width="3"/><rect class="pacote" style="fill:#FFAD60;--i:1;--dx:236px;--dy:-110px" x="378" y="204" width="12" height="12" fill="#FFAD60" stroke="#1E2235" stroke-width="3"/><rect class="pacote" style="fill:#FFC93C;--i:2;--dx:236px;--dy:-40px" x="378" y="204" width="12" height="12" fill="#FFC93C" stroke="#1E2235" stroke-width="3"/><rect class="pacote" style="fill:#7BD389;--i:3;--dx:236px;--dy:40px" x="378" y="204" width="12" height="12" fill="#7BD389" stroke="#1E2235" stroke-width="3"/><rect class="pacote" style="fill:#57B3F9;--i:4;--dx:236px;--dy:110px" x="378" y="204" width="12" height="12" fill="#57B3F9" stroke="#1E2235" stroke-width="3"/><rect class="pacote" style="fill:#B89AF0;--i:5;--dx:236px;--dy:180px" x="378" y="204" width="12" height="12" fill="#B89AF0" stroke="#1E2235" stroke-width="3"/>
             </svg>
           </div>
           <ol class="versoes-lista" aria-label="As versões que saem de uma aula">
@@ -117,7 +149,7 @@
           </figure>
           <span class="seta" aria-hidden="true">→</span>
           <figure>
-            <img src="assets/vitrine/depois.webp" alt="A versão padrão gerada pelo PRISMA: ajustes de leitura no topo, rótulo da disciplina, título, quadro Hoje vamos, caixa de exemplo e a fórmula da aceleração desenhada como fração." width="760" height="1150" loading="lazy">
+            <img src="assets/vitrine/depois.webp" alt="A versão padrão gerada pela PRISMA: ajustes de leitura no topo, rótulo da disciplina, título, quadro Hoje vamos, caixa de exemplo e a fórmula da aceleração desenhada como fração." width="760" height="1150" loading="lazy">
             <figcaption><strong>Saiu:</strong> a versão padrão que o aluno abre (feita sem IA, em segundos).</figcaption>
           </figure>
         </div>
@@ -129,8 +161,8 @@
       <div class="conteiner">
         <div class="secao-cab">
           <p class="rotulo">Como funciona</p>
-          <h2 id="cf-titulo">Um ciclo que começa no aluno<br><span class="suave">e volta para ele.</span></h2>
-          <p class="secao-intro">Escolha um aluno fictício e veja o PRISMA passar pelas cinco etapas. O professor aprova tudo antes de chegar à turma.</p>
+          <h2 id="cf-titulo">Um ciclo que começa no aluno<br> <span class="suave">e volta para ele.</span></h2>
+          <p class="secao-intro">Escolha um aluno fictício e veja a PRISMA passar pelas cinco etapas. O professor aprova tudo antes de chegar à turma.</p>
         </div>
 
         <div class="radial-cartao cartao cartao--plano">
@@ -169,7 +201,7 @@
       <div class="conteiner">
         <div class="secao-cab">
           <p class="rotulo">Antes e depois</p>
-          <h2 id="ad-titulo">A mesma ficha,<br><span class="suave">do jeito de cada aluno.</span></h2>
+          <h2 id="ad-titulo">A mesma ficha,<br> <span class="suave">do jeito de cada aluno.</span></h2>
           <p class="secao-intro">Uma ficha de Ciências do 5º ano passa pelas regras do Manual. Troque o aluno e veja a versão adaptada mudar.</p>
         </div>
 
@@ -235,14 +267,14 @@
       <div class="conteiner">
         <div class="secao-cab">
           <p class="rotulo">Para quem</p>
-          <h2 id="pub-titulo">Feito para a turma toda.<br><span class="suave">Professor, família e aluno.</span></h2>
+          <h2 id="pub-titulo">Feito para a turma toda.<br> <span class="suave">Professor, família e aluno.</span></h2>
         </div>
 
         <div class="publico">
           <div class="publico-texto">
             <p class="rotulo">1.0 · Professores</p>
-            <h3>Menos tempo adaptando,<br>mais tempo ensinando.</h3>
-            <p>Hoje o professor adapta tudo sozinho, à noite, para cada aluno. Com o PRISMA, ele descreve o aluno uma vez e cada aula sai pronta para revisar.</p>
+            <h3>Menos tempo adaptando,<br> mais tempo ensinando.</h3>
+            <p>Hoje o professor adapta tudo sozinho, à noite, para cada aluno. Com a PRISMA, ele descreve o aluno uma vez e cada aula sai pronta para revisar.</p>
             <div class="sanfona">
               <details open><summary><span class="num">1.1</span> Cadastrar as necessidades <span class="mais" aria-hidden="true">+</span></summary><div class="corpo"><p>Um checklist de necessidades funcionais, sem diagnóstico. Por exemplo: “precisa de instruções em etapas”.</p></div></details>
               <details><summary><span class="num">1.2</span> Enviar o material <span class="mais" aria-hidden="true">+</span></summary><div class="corpo"><p>PDF, texto ou slide. Do jeito que você já usa.</p></div></details>
@@ -252,7 +284,7 @@
           </div>
           <div class="publico-palco grade-pontos">
             <img class="pixel publico-avatar" src="assets/img/professor.png" alt="Coruja de óculos, a personagem do professor">
-            <canvas class="pixel anim" data-anim="computador" data-res="128" aria-hidden="true"></canvas>
+            <canvas class="pixel anim" data-anim="computador" data-res="192" aria-hidden="true"></canvas>
             <p class="publico-legenda">Prof.ª Coruja</p>
           </div>
         </div>
@@ -260,17 +292,17 @@
         <div class="publico publico--invertido">
           <div class="publico-texto">
             <p class="rotulo">2.0 · Famílias</p>
-            <h3>Saber como ajudar em casa,<br>sem jargão.</h3>
+            <h3>Saber como ajudar em casa,<br> sem jargão.</h3>
             <p>A família recebe um guia curto, em linguagem simples, feito para aquele aluno e aquela aula.</p>
             <div class="sanfona">
               <details open><summary><span class="num">2.1</span> Guia em linguagem simples <span class="mais" aria-hidden="true">+</span></summary><div class="corpo"><p>O que a criança está aprendendo e o que mudou no material dela.</p></div></details>
               <details><summary><span class="num">2.2</span> O que fazer em casa <span class="mais" aria-hidden="true">+</span></summary><div class="corpo"><p>Dicas práticas: luz, rotina, como ler junto.</p></div></details>
-              <details><summary><span class="num">2.3</span> Quando procurar um profissional <span class="mais" aria-hidden="true">+</span></summary><div class="corpo"><p>Sinais observáveis que valem uma conversa com a escola ou com um especialista. O PRISMA orienta; não diagnostica.</p></div></details>
+              <details><summary><span class="num">2.3</span> Quando procurar um profissional <span class="mais" aria-hidden="true">+</span></summary><div class="corpo"><p>Sinais observáveis que valem uma conversa com a escola ou com um especialista. A PRISMA orienta; não diagnostica.</p></div></details>
             </div>
           </div>
           <div class="publico-palco grade-pontos">
             <img class="pixel publico-avatar" src="assets/img/familia.png" alt="Urso sorridente, o personagem da família">
-            <canvas class="pixel anim" data-anim="livro" data-res="112" aria-hidden="true"></canvas>
+            <canvas class="pixel anim" data-anim="livro" data-res="168" aria-hidden="true"></canvas>
             <p class="publico-legenda">Família Urso</p>
           </div>
         </div>
@@ -278,7 +310,7 @@
         <div class="publico">
           <div class="publico-texto">
             <p class="rotulo">3.0 · Alunos</p>
-            <h3>O mesmo conteúdo da turma,<br>do seu jeito.</h3>
+            <h3>O mesmo conteúdo da turma,<br> do seu jeito.</h3>
             <p>Ninguém fica com uma “atividade diferente”. Todos estudam a mesma coisa; só muda a forma.</p>
             <div class="sanfona">
               <details open><summary><span class="num">3.1</span> Mesmo conteúdo, outra forma <span class="mais" aria-hidden="true">+</span></summary><div class="corpo"><p>Letra maior, cores seguras, passos numerados ou áudio.</p></div></details>
@@ -288,7 +320,7 @@
           </div>
           <div class="publico-palco grade-pontos">
             <img class="pixel publico-avatar" src="assets/img/aluno.png" alt="Preguiça sorridente pendurada num galho, a personagem do aluno">
-            <canvas class="pixel anim" data-anim="livros" data-res="120" aria-hidden="true"></canvas>
+            <canvas class="pixel anim" data-anim="livros" data-res="180" aria-hidden="true"></canvas>
             <p class="publico-legenda">Preguiça, 5º ano</p>
           </div>
         </div>
@@ -300,7 +332,7 @@
       <div class="conteiner">
         <div class="secao-cab">
           <p class="rotulo">Princípios</p>
-          <h2 id="pr-titulo">O que o PRISMA nunca negocia.</h2>
+          <h2 id="pr-titulo">O que a PRISMA nunca negocia.</h2>
         </div>
         <ul class="principios">
           <li class="cartao"><span class="principio-icone" data-icone="search"></span><h3>Identificar, não diagnosticar</h3><p>Registramos necessidades funcionais. Diagnóstico é com profissional de saúde.</p></li>
@@ -322,7 +354,7 @@
         </div>
         <h2 id="ch-titulo">Comece pela sua turma.</h2>
         <p>Professor, família ou aluno: cada um tem a sua entrada.</p>
-        <a class="botao" href="entrar.html"><span data-icone="login"></span> Entrar no PRISMA</a>
+        <a class="botao" href="entrar.html"><span data-icone="login"></span> Entrar na PRISMA</a>
       </div>
     </section>
   </main>
@@ -364,6 +396,7 @@
   <script src="js/diagrama.js"></script>
   <script src="js/fluxo.js"></script>
   <script src="js/vitrine.js"></script>
+  <script src="js/cena.js"></script>
   <script src="vendor/lottie.min.js"></script>
   <script src="assets/anim/computador.js"></script>
   <script src="assets/anim/livro.js"></script>

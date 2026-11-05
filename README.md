@@ -1,6 +1,6 @@
 # PRISMA · Plataforma de Recursos Inclusivos e Sala de Materiais Acessíveis
 
-> **Uma aula entra e várias versões saem, para todos.** O professor envia o material, o PRISMA cria versões
+> **Uma aula entra e várias versões saem, para todos.** O professor envia o material, a PRISMA cria versões
 > acessíveis, o professor aprova e a turma estuda do jeito que aprende melhor.
 
 Time **Carcará 3301** (alunos do IME): Gabriel Szpigel, Ricardo Coelho, Marianna Nunes e Raphael Bechtinger.
@@ -12,16 +12,16 @@ congelado como registro.
 
 | Você quer… | Vá para |
 |---|---|
-| **mandar o PRISMA para um professor testar** | [`docs/pilotos/guia-do-professor.md`](docs/pilotos/guia-do-professor.md) (link, PDF e mensagem pronta) |
+| **mandar a PRISMA para um professor testar** | [`docs/pilotos/guia-do-professor.md`](docs/pilotos/guia-do-professor.md) (link, PDF e mensagem pronta) |
 | saber o que falta para abrir a outras pessoas | [`docs/pilotos/antes-de-abrir.md`](docs/pilotos/antes-de-abrir.md) |
 | segurança e cópias de segurança | [`docs/seguranca.md`](docs/seguranca.md) |
 | saber o que fazer agora e quem faz | [`docs/pos-evento/README.md`](docs/pos-evento/README.md) (as 8 fases) |
-| ligar o PRISMA no seu computador | "Como rodar", logo abaixo |
+| ligar a PRISMA no seu computador | "Como rodar", logo abaixo |
 | colocar o site no ar | [`DEPLOY.md`](DEPLOY.md) |
 | entender o código | [`backend/adaptador/LEIA-ME.md`](backend/adaptador/LEIA-ME.md) e [`web/README.md`](web/README.md) |
 | ver todas as decisões do time, com data | [`CLAUDE.md`](CLAUDE.md) |
 
-## O que o PRISMA faz
+## O que a PRISMA faz
 
 - **Lê o material como ele é**: PDF (inclusive em duas colunas, com tabelas, fórmulas e figuras, e PDF
   escaneado), PowerPoint, texto, áudio e vídeo.
@@ -66,7 +66,7 @@ python -m unittest discover -s testes         # testes automáticos: tem de term
 | `docs/` | Manual, pilotos, pós-evento, negócio, ideias, IA, pesquisa (veja `docs/LEIA-ME.md`) | todos |
 | `materiais-teste/` | aulas do time (ciclo da água), 34 listas de 5 disciplinas e `novos/` (LaTeX e slides), para testar | todos |
 | `prompts/` | as conversas com a IA, exportadas sozinhas (registro) | ninguém à mão |
-| `publicar.bat` | liga o PRISMA no Windows e cria o link público | — |
+| `publicar.bat` | liga a PRISMA no Windows e cria o link público | — |
 | `comparar-ias.bat` | compara modelos de IA com os mesmos materiais | Gabriel |
 | `testar-com-ia-de-verdade.bat` | passa os materiais pela IA real e gera um relatório para o Claude analisar | Gabriel |
 | `app.py`, `vercel.json`, `requirements.txt` | o site na Vercel | Gabriel |

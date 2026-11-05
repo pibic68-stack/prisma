@@ -8,6 +8,9 @@ Este repositório é a **continuação** do projeto. O repositório do evento (`
 congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon e o site da Vercel usado na final.
 
 ## Regras para o Claude
+- **É "a PRISMA"** (a plataforma), nunca "o PRISMA": "da PRISMA", "na PRISMA", "pela PRISMA", "à PRISMA", e a
+  concordância também ("a PRISMA tenta sozinha"). Vale para site, mensagens, documentos e pitch (Ricardo, 05/11).
+  `docs/design/trocar_o_prisma.py <pasta> --gravar` troca e aponta concordâncias para revisar.
 - Responder em português. Todos do time usam o Claude, cada um na sua frente. Se não der para saber quem está
   falando e isso mudar a resposta, perguntar.
 - Time: Gabriel Szpigel (backend), Ricardo Coelho, "RC" (design e divulgação), Marianna Nunes e Raphael Bechtinger
@@ -220,3 +223,15 @@ congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon
   `test_fachadas.py`. Achados: separa bem os extremos (100 e 9), mas a lista toda em foto ganha 58, a página
   "maquiada" (alt="imagem", letra em rem, contraste) ganha 100, app em JavaScript ganha 75 e uma página boa com
   detalhes perde o selo (74). Ideias de ajuste no `LEIA-ME.md` da pasta, para o time decidir.
+
+## Decisões de 05/11 (Ricardo): proposta de design e animações
+- **Mudanças de design vão como proposta pronta** (código testado num ramo) e quem aplica no `main` é o Gabriel,
+  para não embaralhar o trabalho. Proposta e guia em `docs/design/LEIA-ME.md`.
+- Proposta de 05/11: prisma com mais vida; fundo bege contínuo no "Como funciona"; laptop da Coruja em grafite com
+  teclas; legendas de "Para quem" sem cobrir a animação; **cena do topo animada** (nuvens, brisa, ciclo de dia e
+  noite de **12 minutos**; o carcará fica pousado, sem balão de fala). O voo do carcará foi
+  testado e **tirado por enquanto** (Ricardo: ainda não estava no ponto); guardado em `docs/design/voo-do-carcara/`. Camadas geradas de `escola.jpg` por
+  `docs/design/gerar_cena.py` (a imagem original não muda). "Pausar animações" deixa a cena de tarde, parada.
+- Varredura de visual resolvida na mesma proposta: **um menu só** nas páginas públicas (Entrar fica com "Voltar ao
+  site"), "a PRISMA" no site, ilustrações no Raio-x e em Parceiros, índice fixo no Guia, títulos e topo no celular,
+  cena animada também na tela de Entrar. Falta: PDF do guia, fotos do guia e "o PRISMA" no `backend/` e em `docs/`.

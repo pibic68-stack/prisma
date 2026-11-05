@@ -26,7 +26,7 @@ Cada item tem o que fazer e **o que observar**. Anote o que achar estranho: erro
 ## Opcionais (se der tempo)
 
 - [ ] **O1. Mandar um segundo material de outro tipo** (lista de exercícios, prova antiga, slide com gráfico).
-- [ ] **O2. Mandar um PDF escaneado** (folha fotocopiada). O PRISMA leu o texto direito?
+- [ ] **O2. Mandar um PDF escaneado** (folha fotocopiada). A PRISMA leu o texto direito?
 - [ ] **O3. Mandar um áudio ou vídeo curto** (até 1 minuto). A transcrição ficou boa?
 - [ ] **O4. Braille:** com um aluno marcado com "Material em braille", baixar o arquivo para o Braille Fácil e, se
       possível, mostrar ao AEE ou ao CAP. O arquivo ajudou o transcritor?

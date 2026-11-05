@@ -35,12 +35,20 @@
         <img class="pixel" src="assets/img/prisma-logo.svg" alt="" width="45" height="27">
         <span>PRISMA</span>
       </a>
+      <button class="botao botao--secundario botao--pequeno menu-botao" type="button" aria-expanded="false" aria-controls="menu">
+        <span data-icone="menu"></span> Menu
+      </button>
+      <!-- menu igual em todas as páginas públicas (05/11) -->
       <nav class="menu" id="menu" aria-label="Principal">
         <ul>
-          <li><a href="index.html">Início</a></li>
-          <li><a href="entrar.html">Entrar</a></li>
-          <li><a href="compartilhar.html" aria-current="page">Compartilhar</a></li>
+          <li><a href="index.html#o-que-fazemos">O que fazemos</a></li>
+          <li><a href="index.html#como-funciona">Como funciona</a></li>
+          <li><a href="index.html#publicos">Para quem</a></li>
+          <li><a href="prisma-instrucoes/index.html">Instruções</a></li>
+          <li><a href="raio-x.html">Raio-x</a></li>
+          <li><a href="guia-professor.html">Guia</a></li>
         </ul>
+        <a class="botao botao--escuro botao--pequeno" href="entrar.html"><span data-icone="login"></span> Entrar</a>
       </nav>
     </div>
   </header>
@@ -48,7 +56,7 @@
   <main id="conteudo" class="conteiner compartilhar">
     <div>
       <p class="rotulo">Apresentação</p>
-      <h1>Abrir o PRISMA em outro aparelho</h1>
+      <h1>Abrir a PRISMA em outro aparelho</h1>
       <p class="suave">Aponte a câmera do celular para o código ou mande o link. Esta página se atualiza sozinha.</p>
     </div>
 
@@ -146,7 +154,7 @@
     function atualizar() {
       fetch("/api/compartilhar", { credentials: "same-origin" }).then(function (r) { return r.json(); })
         .then(mostrar)
-        .catch(function () { document.getElementById("estado").textContent = "O servidor do PRISMA não respondeu. Abra o publicar.bat."; })
+        .catch(function () { document.getElementById("estado").textContent = "O servidor da PRISMA não respondeu. Abra o publicar.bat."; })
         .then(function () { setTimeout(atualizar, 5000); });
     }
     atualizar();

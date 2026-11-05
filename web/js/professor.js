@@ -219,7 +219,7 @@
     alerta.hidden = !parado;
     alerta.classList.toggle("calmo", !modoTime);
     if (parado) alerta.textContent = modoTime
-      ? "A IA está demorando para responder. Isso acontece quando o Google está ocupado. O PRISMA tenta de novo sozinho."
+      ? "A IA está demorando para responder. Isso acontece quando o Google está ocupado. A PRISMA tenta de novo sozinha."
       : "Ainda trabalhando. Materiais com muitas páginas ou imagens levam alguns minutos. Pode seguir com outra coisa: o material aparece em Seus materiais quando ficar pronto.";
   }
 
@@ -307,7 +307,7 @@
     var f = el("form", { classe: "cartao form-envio", novalidate: "" }, [
       el("div", { classe: "campo" }, [
         el("label", { for: "arquivo", texto: "Material da aula (pode escolher vários)" }), arq,
-        el("p", { id: "dica-arquivo", classe: "dica", texto: "Pode ser PDF, PowerPoint, texto, vídeo ou áudio. Use só materiais sem dados reais de alunos. Com vários arquivos, o PRISMA faz um de cada vez." }),
+        el("p", { id: "dica-arquivo", classe: "dica", texto: "Pode ser PDF, PowerPoint, texto, vídeo ou áudio. Use só materiais sem dados reais de alunos. Com vários arquivos, a PRISMA faz um de cada vez." }),
         fila
       ]),
       el("div", { classe: "campo" }, [
@@ -316,7 +316,7 @@
       ]),
       el("div", { classe: "campo" }, [
         el("label", { for: "conceitos-envio", texto: "Palavras que não podem sumir (opcional)" }), conceitos,
-        el("p", { id: "dica-conceitos", classe: "dica", texto: "Separe com vírgula. O PRISMA também acha os conceitos-chave sozinho e confere se cada um continua no texto mais direto." })
+        el("p", { id: "dica-conceitos", classe: "dica", texto: "Separe com vírgula. A PRISMA também acha os conceitos-chave sozinha e confere se cada um continua no texto mais direto." })
       ]),
       botao
     ]);
@@ -330,7 +330,7 @@
       if (grandes.length) {
         avisar((grandes.length === 1 ? "O arquivo " + grandes[0].name + " tem " : grandes.length + " arquivos têm ") +
           "mais de " + String(limiteMb).replace(".", ",") + " MB, o limite aqui. Envie arquivos menores (um trecho do vídeo, por exemplo) " +
-          "ou use o PRISMA no computador do time.", "erro");
+          "ou use a PRISMA no computador do time.", "erro");
         return;
       }
       var turma = seletorTurma.value, palavras = conceitos.value.trim();
@@ -379,7 +379,7 @@
 
   /* ---------------- revisão ---------------- */
 
-  // Conceitos-chave (pedido da banca): cada termo, em cada versão com texto mais direto, conferido pelo PRISMA.
+  // Conceitos-chave (pedido da banca): cada termo, em cada versão com texto mais direto, conferido pela PRISMA.
   // O professor muda o que a IA fez (05/11): um pedido para refazer e/ou o trecho reescrito à mão.
   function caixaAjustes(m) {
     var trechos = m.trechos || {};
@@ -473,7 +473,7 @@
     ].concat(camposSinal, [salvarSinais])) : null;
     return el("details", { open: "", classe: "conceitos" }, [
       el("summary", { texto: "Conceitos-chave conferidos (" + (cc.conferencia || []).length + ")" }),
-      el("p", { classe: "dica", texto: "O PRISMA confere se cada conceito continua no texto mais direto. Se algum sumir, ele pede de novo à IA; se ainda faltar, avisa aqui." + origem }),
+      el("p", { classe: "dica", texto: "A PRISMA confere se cada conceito continua no texto mais direto. Se algum sumir, ele pede de novo à IA; se ainda faltar, avisa aqui." + origem }),
       linhas.length ? el("ul", {}, linhas) : el("p", { texto: "Nenhum conceito foi conferido nesta versão." }),
       m.estado !== "publicado" ? el("div", { classe: "campo" }, [
         el("label", { for: "conceitos-" + m.id, texto: "Ajustar a lista (separe com vírgula)" }), campo, b]) : null,
@@ -487,7 +487,7 @@
     var versoes = Object.keys(m.versoes).map(function (k) {
       var v = m.versoes[k];
       if (v.status === "pendente_ia") return el("li", {}, [el("strong", { texto: v.nome + ": " }),
-        "precisa da IA, e nenhuma IA foi escolhida. No computador do PRISMA, abra a página Administração, escolha a IA e use \"Gerar as versões de novo\"."]);
+        "precisa da IA, e nenhuma IA foi escolhida. No computador da PRISMA, abra a página Administração, escolha a IA e use \"Gerar as versões de novo\"."]);
       if (v.status === "falhou") return el("li", {}, [el("strong", { texto: v.nome + ": " }), "não saiu. " + (v.motivo || "")]);
       return el("li", {}, [el("a", { href: Prisma.api.url(v.url), target: "_blank", rel: "noopener", texto: "Abrir a versão " + v.nome }), " (abre em outra aba)"]);
     });
@@ -499,7 +499,7 @@
     if (m.estado === "processando") partes.push(el("p", { classe: "dica", texto: "As versões estão sendo produzidas. Acompanhe no quadro de produção; este cartão se atualiza no fim." }));
     if (m.estado === "falhou" && m.erro) partes.push(el("p", { classe: "erro", texto: "O que deu errado: " + m.erro + " Você pode gerar de novo ou apagar o material." }));
     if (m.transformacoes_aplicadas && m.transformacoes_aplicadas.length) {
-      partes.push(el("details", {}, [el("summary", { texto: "O que o PRISMA mudou (" + m.transformacoes_aplicadas.length + ")" }),
+      partes.push(el("details", {}, [el("summary", { texto: "O que a PRISMA mudou (" + m.transformacoes_aplicadas.length + ")" }),
         el("ul", {}, m.transformacoes_aplicadas.map(function (t) { return el("li", { texto: t }); }))]));
     }
     if (m.estado !== "publicado" && m.estado !== "processando") {

@@ -1,0 +1,22 @@
+/* VOO DO CARCARÁ: guardado em 05/11, NÃO está no site. Vai no fim de web/css/cena.css para religar. */
+
+/* o pássaro pousado separado do galho (o pulinho e a cor da noite só no pássaro) */
+:root:not([data-movimento="reduzido"]) .hero-mascote img { animation: cena-ave var(--dia) linear infinite; }
+:root:not([data-movimento="reduzido"]) .hero-mascote .passaro { animation: cena-ave var(--dia) linear infinite, pulinho 4s steps(1) infinite; }
+.mascote-poleiro { position: relative; }
+.hero-mascote .galho { position: absolute; left: 0; top: 0; }
+.hero-mascote .passaro { position: relative; display: block; }
+.hero-mascote .passaro.longe { visibility: hidden; }
+.hero-mascote .balao-fala { transition: opacity .3s; }
+.hero-mascote.voando .balao-fala { opacity: 0; }
+
+/* o pássaro voando: um quadro de 84 x 56 de cada vez (4 quadros lado a lado na imagem) */
+.carcara-voando {
+  position: absolute; left: 0; top: 0; z-index: 1; /* atrás da placa do texto: ele dá a volta por trás */
+  width: calc(84px * var(--px, 1)); height: calc(56px * var(--px, 1));
+  background: url("../assets/img/cena/carcara-voo.png") 0 0 / calc(336px * var(--px, 1)) 100% no-repeat;
+  image-rendering: pixelated; pointer-events: none; visibility: hidden;
+}
+.carcara-voando.ativo { visibility: visible; }
+:root:not([data-movimento="reduzido"]) .carcara-voando { animation: cena-ave var(--dia) linear infinite; }
+:root[data-movimento="reduzido"] .carcara-voando { display: none; }

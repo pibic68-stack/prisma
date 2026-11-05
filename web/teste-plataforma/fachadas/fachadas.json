@@ -1,5 +1,5 @@
 {
-  "sobre": "Sites de fachada (fictícios) para avaliar o raio-x do PRISMA. 'justa' é a nota que uma pessoa daria olhando a página; 'raiox_min' e 'raiox_max' são a faixa que o raio-x dá hoje (conferida por backend/testes/test_fachadas.py). Quando o raio-x melhorar, a faixa das armadilhas deve mudar: atualize aqui.",
+  "sobre": "Sites de fachada (fictícios) para avaliar o raio-x da PRISMA. 'justa' é a nota que uma pessoa daria olhando a página; 'raiox_min' e 'raiox_max' são a faixa que o raio-x dá hoje (conferida por backend/testes/test_fachadas.py). Quando o raio-x melhorar, a faixa das armadilhas deve mudar: atualize aqui.",
   "paginas": [
     {"arquivo": "escola-girassol.html", "grupo": "alta", "justa": "alta",
      "simula": "Página de aula de uma escola municipal, bem feita.",

@@ -1,5 +1,5 @@
-/* Administração do PRISMA: IA, códigos de piloto e "começar do zero" (com cópia guardada).
-   Só funciona no computador que roda o PRISMA, ou com a senha de administração (PRISMA_ADMIN_SENHA). */
+/* Administração da PRISMA: IA, códigos de piloto e "começar do zero" (com cópia guardada).
+   Só funciona no computador que roda a PRISMA, ou com a senha de administração (PRISMA_ADMIN_SENHA). */
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
@@ -84,7 +84,7 @@
         el("div", { style: "flex:0" }, [buscar])
       ]),
       el("div", { classe: "campo" }, [el("label", { for: "reservas-gemini", texto: "Modelos reserva, separados por vírgula" }), reservas,
-        el("p", { classe: "dica", texto: "Quando o principal estiver ocupado (erro 503), o PRISMA tenta estes, nesta ordem, e depois volta ao principal." })]),
+        el("p", { classe: "dica", texto: "Quando o principal estiver ocupado (erro 503), a PRISMA tenta estes, nesta ordem, e depois volta ao principal." })]),
       el("p", { classe: "dica aviso-treina", texto: "Atenção: o plano grátis do Gemini pode usar o conteúdo enviado para treinar. Nunca envie dados reais de alunos." })
     ]));
     if (!info.pode_gravar) {
@@ -297,7 +297,7 @@
     $("zerar").disabled = true;
     status("Guardando a cópia e zerando…");
     pedir("/api/admin/zerar", { confirmar: "ZERAR", motivo: $("motivo").value.trim(), limpar_cache: $("limpar-cache").checked })
-      .then(function (r) { $("confirmar").value = ""; status("Pronto. A cópia foi guardada como " + r.arquivo + ". O PRISMA está vazio, com as contas de demonstração novas."); return carregar(); })
+      .then(function (r) { $("confirmar").value = ""; status("Pronto. A cópia foi guardada como " + r.arquivo + ". A PRISMA está vazio, com as contas de demonstração novas."); return carregar(); })
       .catch(function (e) { status(e.message, true); }).then(function () { $("zerar").disabled = false; });
   });
 

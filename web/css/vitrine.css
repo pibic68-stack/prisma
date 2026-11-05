@@ -50,6 +50,32 @@
 @keyframes viajar { from { transform: translate(0, 0); opacity: 0; } 8% { opacity: 1; } 90% { opacity: 1; } to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
 :root[data-movimento="reduzido"] .pacote { display: none; }
 
+/* (05/11) mais vida no prisma, sempre devagar e em passos de pixel:
+   a faixa azul "lê" a folha, pedaços da aula entram no prisma, um reflexo passa pelo vidro,
+   a luz se abre com uma faísca, cada pacotinho tem a cor do seu feixe
+   e o quadradinho da versão na lista "acende" quando o pacotinho chega. */
+.prisma-cena .leitura, .prisma-cena .pacote-entrada, .prisma-cena .faisca { opacity: 0; }
+.prisma-cena .leitura, .prisma-cena .pacote-entrada, .prisma-cena .reflexo, .prisma-cena .faisca { transform-box: fill-box; }
+.prisma-cena .faisca { transform-origin: center; }
+:root:not([data-movimento="reduzido"]) .prisma-cena.ativo .leitura { animation: ler 3.2s steps(8) .8s infinite; }
+@keyframes ler { 0% { transform: translateY(0); opacity: .55; } 92% { transform: translateY(88px); opacity: .55; } 100% { transform: translateY(88px); opacity: 0; } }
+:root:not([data-movimento="reduzido"]) .prisma-cena.ativo .pacote-entrada {
+  animation: entrar 1.5s steps(9) infinite; animation-delay: calc(.9s + var(--i) * .5s);
+}
+@keyframes entrar { 0% { transform: translateX(0); opacity: 0; } 10%, 80% { opacity: 1; } 100% { transform: translateX(132px); opacity: 0; } }
+:root:not([data-movimento="reduzido"]) .prisma-cena.ativo .reflexo { animation: reflexo 7s steps(14) 2.5s infinite; }
+@keyframes reflexo { 0% { transform: translateX(0); } 22%, 100% { transform: translateX(250px); } }
+.prisma-cena .reflexo { transform: translateX(250px); } /* parado: fora do vidro */
+:root:not([data-movimento="reduzido"]) .prisma-cena.ativo .luz-dentro { animation: luz-dentro 2.6s steps(4) 2s infinite; }
+@keyframes luz-dentro { 50% { opacity: .45; } }
+:root:not([data-movimento="reduzido"]) .prisma-cena.ativo .faisca { animation: faisca 2.6s steps(3) 2s infinite; }
+@keyframes faisca { 0%, 70%, 100% { opacity: 0; transform: scale(.6); } 80% { opacity: .95; transform: scale(1.2); } 90% { opacity: .5; transform: scale(1); } }
+:root:not([data-movimento="reduzido"]) .vitrine-grade.ativo .versoes-lista .cor {
+  animation: chegou 2.6s steps(1) infinite; animation-delay: calc(2s + var(--i) * .35s);
+}
+@keyframes chegou { 0%, 84%, 100% { transform: none; box-shadow: 3px 3px 0 var(--cor-borda); } 86%, 96% { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--cor-borda); } }
+:root[data-contraste="alto"] .prisma-cena .pacote { fill: var(--cor-texto) !important; } /* a cor vem no style do HTML */
+
 /* alto contraste do site: os feixes ficam na cor do texto (a lista diz o que é cada um) */
 :root[data-contraste="alto"] .prisma-cena .feixe { stroke: var(--cor-texto); }
 

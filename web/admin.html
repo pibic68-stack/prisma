@@ -60,12 +60,12 @@
     <div>
       <p class="rotulo">Só para o time</p>
       <h1>Administração</h1>
-      <p class="suave">Escolher a IA, testar, criar códigos para o piloto e começar do zero. Abre só no computador que roda o PRISMA.</p>
+      <p class="suave">Escolher a IA, testar, criar códigos para o piloto e começar do zero. Abre só no computador que roda a PRISMA.</p>
     </div>
 
     <section class="cartao" id="senha-admin-caixa" hidden aria-labelledby="t-senha">
       <h2 id="t-senha">Senha de administração</h2>
-      <p>Você não está no computador do PRISMA. Digite a senha de administração do site.</p>
+      <p>Você não está no computador da PRISMA. Digite a senha de administração do site.</p>
       <div class="acoes"><input type="password" id="senha-admin" autocomplete="current-password" aria-label="Senha de administração">
         <button type="button" class="botao" id="usar-senha">Entrar</button></div>
     </section>
@@ -78,8 +78,8 @@
     </section>
 
     <section class="cartao" aria-labelledby="t-ia" id="caixa-ia" hidden>
-      <h2 id="t-ia">A IA do PRISMA</h2>
-      <p>O PRISMA usa o Google Gemini. Ele faz o texto mais direto, descreve imagens e transcreve áudio e vídeo.
+      <h2 id="t-ia">A IA da PRISMA</h2>
+      <p>A PRISMA usa o Google Gemini. Ele faz o texto mais direto, descreve imagens e transcreve áudio e vídeo.
         A chave fica só neste computador, no arquivo <code>backend/.env</code>. Ela nunca aparece de novo nesta página.</p>
       <div id="tarefas"></div>
       <div class="acoes">
@@ -104,7 +104,7 @@
 
     <section class="cartao" aria-labelledby="t-diagnostico" id="caixa-diagnostico" hidden>
       <h2 id="t-diagnostico">Diagnóstico do time</h2>
-      <p>Quem usa o PRISMA vê só uma frase calma e um código curto quando algo dá errado. O detalhe fica aqui.</p>
+      <p>Quem usa a PRISMA vê só uma frase calma e um código curto quando algo dá errado. O detalhe fica aqui.</p>
       <label class="linha-check"><input type="checkbox" id="modo-time"> Modo do time neste navegador: mostrar os
         detalhes da IA (ocupada, tentativas, modelo) durante a produção</label>
       <h3>Relatório de cada professor</h3>
@@ -117,14 +117,14 @@
 
     <section class="cartao" aria-labelledby="t-copias" id="caixa-copias" hidden>
       <h2 id="t-copias">Cópias de segurança</h2>
-      <p>O PRISMA faz uma cópia sozinho ao ligar e a cada 24 horas, e guarda as 14 mais novas. Dentro dela: contas,
+      <p>A PRISMA faz uma cópia sozinha ao ligar e a cada 24 horas, e guarda as 14 mais novas. Dentro dela: contas,
         turmas, materiais, versões e raio-x. As chaves de IA não entram.</p>
       <p class="dica" id="copias-onde"></p>
       <p><button type="button" class="botao" id="fazer-copia">Fazer cópia agora</button></p>
       <div id="lista-copias" class="tabela-rolavel"></div>
       <details>
         <summary>Restaurar uma cópia</summary>
-        <p>Use se algo deu muito errado. Antes de restaurar, o PRISMA guarda uma cópia do que existe agora.</p>
+        <p>Use se algo deu muito errado. Antes de restaurar, a PRISMA guarda uma cópia do que existe agora.</p>
         <label for="arquivo-copia">Arquivo da cópia (.zip)</label>
         <input type="file" id="arquivo-copia" accept=".zip">
         <button type="button" class="botao botao--secundario" id="restaurar-copia">Restaurar esta cópia</button>
@@ -147,7 +147,7 @@
 
     <section class="cartao perigo" aria-labelledby="t-zerar" id="caixa-zerar" hidden>
       <h2 id="t-zerar">Começar do zero</h2>
-      <p>Guarda tudo numa pasta com a data: contas, turmas, materiais e avaliações. Depois deixa o PRISMA vazio, só
+      <p>Guarda tudo numa pasta com a data: contas, turmas, materiais e avaliações. Depois deixa a PRISMA vazio, só
         com as contas de demonstração novas. Nada é apagado: a cópia fica na lista abaixo.</p>
       <div class="campo"><label for="motivo">Por que zerar (opcional)</label><input type="text" id="motivo" maxlength="200" placeholder="Exemplo: antes da apresentação para a escola X"></div>
       <label><input type="checkbox" id="limpar-cache"> Apagar também as respostas guardadas da IA (a próxima vez gasta cota de novo)</label>

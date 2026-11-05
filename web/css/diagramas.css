@@ -10,7 +10,9 @@
 /* ---------- cartão do radial ---------- */
 .radial-cartao { padding: 0; }
 .radial-topo { padding: 16px 20px; border-bottom: 3px solid var(--cor-borda); background: var(--cor-superficie); }
-.radial-corpo { display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
+/* fundo bege na coluna inteira: quando o caderno é mais alto que o desenho, a sobra não fica branca (05/11) */
+.radial-corpo { display: grid; grid-template-columns: minmax(0, 1fr) 340px; background: var(--cor-fundo-2); }
+.radial-corpo > .radial { align-self: center; }
 .radial-rodape { list-style: none; margin: 0; padding: 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; border-top: 3px solid var(--cor-borda); font-size: max(var(--letra-min), 1rem); color: var(--cor-texto-suave); }
 .radial-rodape strong { color: var(--cor-texto); }
 @media (max-width: 1000px) {

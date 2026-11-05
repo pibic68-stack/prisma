@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PRISMA para plataformas</title>
-  <meta name="description" content="Plataformas de curso, editoras e sites de escola usam o PRISMA para encontrar barreiras de acessibilidade e gerar versões acessíveis dos materiais, pela API.">
+  <meta name="description" content="Plataformas de curso, editoras e sites de escola usam a PRISMA para encontrar barreiras de acessibilidade e gerar versões acessíveis dos materiais, pela API.">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
@@ -22,25 +22,58 @@
         <img class="pixel" src="assets/img/prisma-logo.svg" alt="" width="45" height="27">
         <span>PRISMA</span>
       </a>
+      <button class="botao botao--secundario botao--pequeno menu-botao" type="button" aria-expanded="false" aria-controls="menu">
+        <span data-icone="menu"></span> Menu
+      </button>
+      <!-- menu igual em todas as páginas públicas (05/11) -->
       <nav class="menu" id="menu" aria-label="Principal">
         <ul>
-          <li><a href="index.html">Início</a></li>
+          <li><a href="index.html#o-que-fazemos">O que fazemos</a></li>
+          <li><a href="index.html#como-funciona">Como funciona</a></li>
+          <li><a href="index.html#publicos">Para quem</a></li>
+          <li><a href="prisma-instrucoes/index.html">Instruções</a></li>
           <li><a href="raio-x.html">Raio-x</a></li>
-          <li><a href="parceiros.html" aria-current="page">Para plataformas</a></li>
-          <li><a href="entrar.html">Entrar</a></li>
+          <li><a href="guia-professor.html">Guia</a></li>
         </ul>
+        <a class="botao botao--escuro botao--pequeno" href="entrar.html"><span data-icone="login"></span> Entrar</a>
       </nav>
     </div>
   </header>
 
   <main id="conteudo" class="conteiner fora">
+    <div class="fora-topo">
     <div class="leitura">
       <p class="rotulo">PRISMA para plataformas</p>
       <h1>Acessibilidade dentro da sua plataforma.</h1>
-      <p class="suave">Plataformas de curso, editoras e sites de escola podem usar o motor do PRISMA. Ele encontra as barreiras
+      <p class="suave">Plataformas de curso, editoras e sites de escola podem usar o motor da PRISMA. Ele encontra as barreiras
         e gera versões acessíveis do material. Você continua com a sua plataforma.</p>
       <p class="acoes-linha"><a class="botao" href="raio-x.html">Fazer um raio-x grátis</a>
         <a class="botao botao--secundario" href="#conversar">Quero uma chave de API</a></p>
+    </div>
+    <!-- ilustração (05/11): a PRISMA trabalhando dentro da janela de outra plataforma. Enfeite: aria-hidden. -->
+    <div class="fora-arte fora-arte--parceiros" aria-hidden="true">
+      <svg viewBox="0 0 400 300" focusable="false">
+        <rect x="20" y="30" width="360" height="236" fill="#FFFFFF" stroke="#1E2235" stroke-width="6"/>
+        <rect x="23" y="33" width="354" height="26" fill="#FFE9A8"/>
+        <line x1="20" y1="60" x2="380" y2="60" stroke="#1E2235" stroke-width="5"/>
+        <rect x="34" y="41" width="10" height="10" fill="#E5533D"/><rect x="50" y="41" width="10" height="10" fill="#FFC93C"/><rect x="66" y="41" width="10" height="10" fill="#7BD389"/>
+        <rect x="90" y="40" width="170" height="12" fill="#FFFFFF" stroke="#1E2235" stroke-width="3"/>
+        <rect x="23" y="63" width="64" height="200" fill="#F3EDDF"/><line x1="88" y1="60" x2="88" y2="266" stroke="#1E2235" stroke-width="4"/>
+        <rect x="34" y="80" width="40" height="8" fill="#8A8FA8"/><rect x="34" y="100" width="34" height="8" fill="#8A8FA8"/><rect x="34" y="120" width="40" height="8" fill="#8A8FA8"/>
+        <rect x="104" y="112" width="58" height="80" fill="#FFFFFF" stroke="#1E2235" stroke-width="4"/>
+        <rect x="114" y="126" width="34" height="6" fill="#8A8FA8"/><rect x="114" y="140" width="38" height="6" fill="#8A8FA8"/><rect x="114" y="154" width="28" height="6" fill="#8A8FA8"/><rect x="114" y="168" width="36" height="6" fill="#8A8FA8"/>
+        <line x1="166" y1="152" x2="198" y2="152" stroke="#8A8FA8" stroke-width="8"/>
+        <polygon points="222,104 262,192 182,192" fill="#CDEBFE" stroke="#1E2235" stroke-width="6"/>
+        <line class="raio-p" x1="240" y1="152" x2="296" y2="96" stroke="#FFAD60" stroke-width="7"/>
+        <line class="raio-p" x1="240" y1="152" x2="296" y2="152" stroke="#FFC93C" stroke-width="7"/>
+        <line class="raio-p" x1="240" y1="152" x2="296" y2="208" stroke="#57B3F9" stroke-width="7"/>
+        <g class="versao-p" style="--i:0"><rect x="300" y="78" width="54" height="36" fill="#FFFFFF" stroke="#1E2235" stroke-width="4"/><rect x="303" y="81" width="48" height="8" fill="#FFAD60"/><rect x="308" y="96" width="34" height="5" fill="#8A8FA8"/><rect x="308" y="104" width="24" height="5" fill="#8A8FA8"/></g>
+        <g class="versao-p" style="--i:1"><rect x="300" y="134" width="54" height="36" fill="#1E2235" stroke="#1E2235" stroke-width="4"/><rect x="308" y="142" width="36" height="9" fill="#FFC93C"/><rect x="308" y="155" width="26" height="9" fill="#FFC93C"/></g>
+        <g class="versao-p" style="--i:2"><rect x="300" y="190" width="54" height="36" fill="#FFFFFF" stroke="#1E2235" stroke-width="4"/><rect x="303" y="193" width="48" height="8" fill="#57B3F9"/><rect x="310" y="206" width="4" height="12" fill="#1E2235"/><rect x="318" y="204" width="4" height="16" fill="#1E2235"/><rect x="326" y="208" width="4" height="8" fill="#1E2235"/><rect x="334" y="203" width="4" height="18" fill="#1E2235"/></g>
+        <rect class="pacote-p" x="166" y="146" width="12" height="12" fill="#FFFFFF" stroke="#1E2235" stroke-width="3"/>
+      </svg>
+      <img class="pixel fora-avatar" src="assets/img/carcara.png" alt="">
+    </div>
     </div>
 
     <section aria-labelledby="t-ofertas">
@@ -77,7 +110,7 @@
       <ol class="passos-fora">
         <li>O time PRISMA cria uma chave para a sua plataforma, com um limite de materiais por mês.</li>
         <li>A sua plataforma envia o arquivo e escolhe as versões.</li>
-        <li>O PRISMA lê o material, aplica o Manual e devolve as versões como <strong>rascunho</strong>.</li>
+        <li>A PRISMA lê o material, aplica o Manual e devolve as versões como <strong>rascunho</strong>.</li>
         <li>Um professor da sua plataforma revisa o que a IA gerou (descrições de imagem, texto mais direto) e
           publica. Essa regra não muda: nada chega ao aluno sem revisão humana.</li>
       </ol>
@@ -85,9 +118,9 @@
 
     <section class="leitura" aria-labelledby="t-simples">
       <h2 id="t-simples">O que é uma API, em palavras simples</h2>
-      <p>Uma API é uma porta para <strong>outro programa</strong> conversar com o PRISMA, sem ninguém clicar em
+      <p>Uma API é uma porta para <strong>outro programa</strong> conversar com a PRISMA, sem ninguém clicar em
         nada. Pense no garçom de um restaurante: a plataforma do parceiro faz o pedido ("transforme esta aula"), o
-        garçom leva para a cozinha (o PRISMA) e volta com o prato pronto (as versões).</p>
+        garçom leva para a cozinha (a PRISMA) e volta com o prato pronto (as versões).</p>
       <p>Na prática, quem usa é o programador da plataforma parceira. O professor de lá nem percebe: ele envia a aula
         na plataforma dele, e as versões acessíveis aparecem ali.</p>
       <p><strong>Quer ver funcionando?</strong> O <a href="teste-plataforma/painel.html">Cursinho Exemplo</a> é uma

@@ -1,4 +1,4 @@
-/* Login de verdade: fala com a API do PRISMA (backend/adaptador/api.py).
+/* Login de verdade: fala com a API da PRISMA (backend/adaptador/api.py).
    A sessão fica num cookie protegido (HttpOnly): o JavaScript nunca vê o "token".
 
    Prisma.auth.entrar(perfil, dados)   -> Promise<{ ok, nome, destino } | { ok: false, erro: { campo, texto } }>
@@ -34,7 +34,7 @@ Prisma.auth = (function () {
         return { ok: false, erro: { campo: d.campo || campoPadrao, texto: texto } };
       });
     }, function () {
-      return { ok: false, erro: { campo: campoPadrao, texto: "O servidor do PRISMA não respondeu. Confira a internet." } };
+      return { ok: false, erro: { campo: campoPadrao, texto: "O servidor da PRISMA não respondeu. Confira a internet." } };
     });
   }
 
@@ -45,7 +45,7 @@ Prisma.auth = (function () {
       var erro = Prisma.auth.validar(perfil, dados);
       if (erro) return Promise.resolve({ ok: false, erro: erro });
       if (location.protocol === "file:") {
-        return Promise.resolve({ ok: false, erro: { campo: CAMPO_PADRAO[perfil], texto: "Para entrar, abra o site pelo servidor do PRISMA, não pelo arquivo." } });
+        return Promise.resolve({ ok: false, erro: { campo: CAMPO_PADRAO[perfil], texto: "Para entrar, abra o site pelo servidor da PRISMA, não pelo arquivo." } });
       }
       var corpo = { perfil: perfil, lembrar: !!dados.lembrar };
       Object.keys(dados).forEach(function (k) { corpo[k] = dados[k]; });
@@ -72,7 +72,7 @@ Prisma.auth = (function () {
       if (!d.plano) return Promise.resolve({ ok: false, erro: { campo: "plano", texto: "Escolha um plano." } });
       if (!d.periodo) return Promise.resolve({ ok: false, erro: { campo: "periodo", texto: "Escolha semestral ou anual." } });
       if (!d.pagamento) return Promise.resolve({ ok: false, erro: { campo: "pagamento", texto: "Escolha a forma de pagamento: Pix ou cartão." } });
-      if (location.protocol === "file:") return Promise.resolve({ ok: false, erro: { campo: "escola_nome", texto: "Para cadastrar, abra o site pelo servidor do PRISMA, não pelo arquivo." } });
+      if (location.protocol === "file:") return Promise.resolve({ ok: false, erro: { campo: "escola_nome", texto: "Para cadastrar, abra o site pelo servidor da PRISMA, não pelo arquivo." } });
       return traduzir(pedir("/api/contas/escola", d), "escola_codigo");
     },
 

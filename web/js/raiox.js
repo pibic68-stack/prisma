@@ -31,7 +31,7 @@
 
   function pedir(caminho, opcoes) {
     if (location.protocol === "file:") {
-      return Promise.reject(new Error("O raio-x precisa do servidor do PRISMA. Abra pelo publicar.bat ou pelo site."));
+      return Promise.reject(new Error("O raio-x precisa do servidor da PRISMA. Abra pelo publicar.bat ou pelo site."));
     }
     return fetch(caminho, opcoes).then(function (r) {
       return r.json().catch(function () { return null; }).then(function (corpo) {
