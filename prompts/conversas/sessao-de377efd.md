@@ -1,8 +1,8 @@
 # Conversa com IA · sessão `de377efd`
 
 - **Início:** 05/11 10:23
-- **Mensagens do time:** 3
-- **Exportado em:** 05/11/2026 11:03
+- **Mensagens do time:** 4
+- **Exportado em:** 05/11/2026 11:04
 - **Ferramenta:** Claude (Anthropic)
 
 > Exportação automática. Raciocínio interno e saídas brutas de ferramentas foram omitidos.
@@ -255,3 +255,31 @@ Mensagem pronta para mandar para ele:
 > Gabriel, criei 10 sites fictícios para testar a nota do raio-x: 3 que devem tirar nota alta, 3 de nota baixa, 1 no meio e 3 armadilhas onde a nota engana. Está tudo no PR: https://github.com/pibic68-stack/prisma/pull/4
 > O guia, com a tabela de notas e o que achamos, está aqui: https://github.com/pibic68-stack/prisma/blob/claude/prisma-test-facade-sites-486a65/web/teste-plataforma/fachadas/LEIA-ME.md
 > Resumo: o raio-x separa bem o muito bom do muito ruim. Mas uma página "maquiada" ganha 100, e a lista de exercícios toda em foto ganha 58. No fim do guia há ideias de ajuste para a gente decidir junto. Ainda não mexi no raio-x.
+
+
+---
+
+## 🧑 Time · 05/11 11:04
+
+faz o merge ai
+
+<details><summary>Ações executadas pelo Claude (3)</summary>
+
+- 🔧 `Bash`: Merge PR #4 into main
+- 🔧 `Bash`: Confirm files are on main
+- 🔧 `ccd_turn / wrap_up`
+
+</details>
+
+
+## 🤖 Claude · 05/11 11:04
+
+O merge está feito: o [PR #4](https://github.com/pibic68-stack/prisma/pull/4) entrou na main, e os 10 sites, o guia e a lista de notas já estão lá.
+
+Agora o guia tem o endereço fixo:
+
+https://github.com/pibic68-stack/prisma/blob/main/web/teste-plataforma/fachadas/LEIA-ME.md
+
+Se já mandou para o Gabriel o link antigo, troque por este. O antigo apontava para a branch, que pode ser apagada.
+
+Para testar no raio-x, os sites ficam em `/teste-plataforma/fachadas/` no link da nuvem. Não conferi se eles já aparecem lá: isso depende da Vercel ter publicado a versão nova da main.
