@@ -94,6 +94,19 @@ def raiox_pagina(corpo: PedidoRaioX, request: Request) -> dict:
     return _raiox_de_url(corpo.url)
 
 
+@rotas.post("/api/raio-x/exemplo/{nome}")
+def raiox_exemplo(nome: str, request: Request) -> dict:
+    """Raio-x das páginas do "Cursinho Exemplo" (site de teste, 05/11): lidas direto do disco, sem rede."""
+    if nome not in ("ruim", "boa"):
+        raise HTTPException(404, "Exemplo não encontrado.")
+    _limitar(request)
+    arq = _api().SITE / "teste-plataforma" / f"{nome}.html"
+    resultado = raiox.analisar_html(arq.read_text(encoding="utf-8"), f"exemplo: Cursinho Exemplo ({nome})")
+    resultado["chave"] = None                          # exemplo não ganha selo guardado
+    resultado["selo"] = False
+    return resultado
+
+
 def _raiox_de_arquivo(arquivo: UploadFile) -> dict:
     api = _api()
     nome = Path(arquivo.filename or "material").name
@@ -183,7 +196,9 @@ def v1_material(arquivo: UploadFile, request: Request, versoes: str = "universal
     with original.open("wb") as f:
         shutil.copyfileobj(arquivo.file, f)
     estado = {"id": id_, "parceiro_id": p["id"], "estado": "processando", "arquivo": nome, "versoes": pedidas,
-              "criado": time.time()}
+              "criado": time.time(),
+              # link de leitura (05/11): a plataforma mostra a versão ao aluno sem expor a chave secreta dela
+              "acesso": secrets.token_urlsafe(18)}
     (pasta / "estado.json").write_text(json.dumps(estado, ensure_ascii=False), encoding="utf-8")
     # o perfil pede as versões; "universal" e "combinada" sempre saem
     mapa = {"ampliada": "baixa_visao", "audio": "audio", "lf2": "leitura_facil", "braille": "braille"}
@@ -236,7 +251,9 @@ def v1_situacao(id_: str, request: Request) -> dict:
     saida = {k: estado[k] for k in ("id", "estado", "arquivo", "criado") if k in estado}
     if estado.get("estado") == "rascunho":
         res = estado["resultado"]
-        saida["versoes"] = {k: ({**v, "baixar": f"/api/v1/materiais/{id_}/{v['arquivo']}"} if v.get("arquivo") else v)
+        acesso = estado.get("acesso", "")
+        saida["versoes"] = {k: ({**v, "baixar": f"/api/v1/materiais/{id_}/{v['arquivo']}",
+                                 "abrir": f"/api/v1/abrir/{id_}/{acesso}/{v['arquivo']}"} if v.get("arquivo") else v)
                             for k, v in res["versoes"].items()}
         saida["revisar_antes_de_publicar"] = res["revisar"]
         saida["aplicado"] = res["aplicado"]
@@ -253,6 +270,26 @@ def v1_arquivo(id_: str, caminho: str, request: Request) -> FileResponse:
     base = (pasta / "versoes").resolve()
     alvo = (base / caminho).resolve()
     if base not in alvo.parents or not alvo.is_file() or alvo.suffix.lower() not in (".html", ".txt", ".png", ".jpg", ".jpeg", ".webp"):
+        raise HTTPException(404, "Arquivo não encontrado.")
+    return FileResponse(alvo)
+
+
+@rotas.get("/api/v1/abrir/{id_}/{acesso}/{caminho:path}")
+def v1_abrir(id_: str, acesso: str, caminho: str) -> FileResponse:
+    """Link de leitura de uma versão (com as imagens), para a plataforma mostrar ao aluno ou num iframe.
+    Quem tem o link vê só aquele material; a chave do parceiro nunca aparece."""
+    if not ID_PARCEIRO.match(id_):
+        raise HTTPException(404, "Material não encontrado.")
+    pasta = _pasta_parceiros() / id_
+    try:
+        estado = json.loads((pasta / "estado.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        raise HTTPException(404, "Material não encontrado.")
+    if not estado.get("acesso") or not secrets.compare_digest(estado["acesso"], acesso):
+        raise HTTPException(404, "Material não encontrado.")
+    base = (pasta / "versoes").resolve()
+    alvo = (base / caminho).resolve()
+    if base not in alvo.parents or not alvo.is_file() or alvo.suffix.lower() not in (".html", ".png", ".jpg", ".jpeg", ".webp", ".gif"):
         raise HTTPException(404, "Arquivo não encontrado.")
     return FileResponse(alvo)
 

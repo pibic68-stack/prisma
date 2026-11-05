@@ -1,756 +1,1558 @@
 # Conversa com IA · sessão `e1bc3eba`
 
 - **Início:** 30/10 19:55
-- **Mensagens do time:** 7
-- **Exportado em:** 02/11/2026 13:21
+- **Mensagens do time:** 3
+- **Exportado em:** 05/11/2026 09:27
 - **Ferramenta:** Claude (Anthropic)
 
 > Exportação automática. Raciocínio interno e saídas brutas de ferramentas foram omitidos.
 
-<details><summary>Ações executadas pelo Claude (1)</summary>
 
-- 🔧 `Write`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/apres/slides.html
+## 🤖 Claude · 02/11 23:07
 
-</details>
+Gabriel, the PDF reader is fixed and tested with the real PyMuPDF. Your teacher guide is ready to forward, the repository is organized, and v2.2 is in `hack\Claude outputs`.
+
+**Test PDFs.** The `.bat` you ran gave me the same PyMuPDF that gets installed on your computer and on Vercel. Before, I was testing with a different reader, and it hid the bugs. Looking at the versions it produced, I found and fixed:
+- **Question text turned into an image** when it sat in a dashed or colored box.
+- **Two-column lists were scrambled**: question 01 got mixed line by line with question 05. Now the left column is read first, then the right. In "Associe" exercises, the left list comes before the right one.
+- **Tables** were turned into fractions or split like columns. They are now read row by row.
+- **An underlined word** ("não") turned into a fraction.
+- **Letters were swapped**: "fica" came out as "fci a" and "geográfico" as "geográfci o".
+- **Question numbers on tilted badges** disappeared.
+- **The circuit drawing** disappeared. Real charts now become images for the teacher to describe.
+- **Answer lines** asked for an image description. They now become "space to write".
+- **Page numbers** ("1 / 2") went into the text and the color legend.
+
+Each of these has an automated test. All 147 tests pass with the real PyMuPDF, and all 67 test materials produce every version. I also ran the full path in the site: upload, approve, log in as a student, give stars.
+
+There was also a hidden problem: the backup PDF reader I had added was not in your install list, so on your computer it didn't exist. `publicar.bat` now installs whatever is missing.
+
+**IA:** the code now supports only Gemini, and the docs now say so.
+
+**Guide:** `PRISMA-guia-do-professor.pdf` has 10 steps with real screenshots of the site. It is also a page on the site, `/guia-professor.html`, linked from the home page and the teacher panel. `docs/pilotos/guia-do-professor.md` has a ready-to-send message for the teacher.
+
+Making the guide uncovered three interface problems, now fixed:
+- The student saw two "suggested" buttons; now there is only one.
+- The family code broke in the middle of the line.
+- "Mudar necessidades" didn't look clickable.
+
+**Repository:**
+- The `README` now has a map of every folder.
+- There is a `LEIA-ME` in `docs/`, `backend/adaptador/` (each file in the order a material passes through it) and `backend/testes/`.
+- `docs/pos-evento/` has Ricardo's report, the status of each of the 8 phases, and a cost spreadsheet template for Marianna and Raphael.
+- `docs/ideias/` has the 4 ideas (design only, nothing built), each with open questions for the team.
+
+**What I could not test:**
+- **Real Gemini:** your key stays on your computer and must never be pasted in chat. That includes scanned PDFs, which need the IA to be read. Please run v2.2 with the PDFs that failed before and send me a screenshot if anything is off.
+- **Tables with multi-line cells:** they are readable but still not ideal.
+
+Questions:
+1. **Vercel:** is it already connected to the new `prisma` repository? If so, it has already updated itself. If not, the steps are in `DEPLOY.md`.
+2. **Tables:** should I turn tables into real tables in the versions? A screen reader would then read them row and column by row and column. It is the next big accessibility gain.
+3. **Next idea:** which of the 4 comes first? I'd suggest part 1 of offline mode (download the class as a zip), because it is small.
+4. **Ricardo's script:** his PDF mentions a generator (`docs/pos-evento/gerar_relatorio.py`) that isn't in the repository. Can he push it?
 
 
 ---
 
-### 🗜️ Resumo automático (conversa compactada) · 31/10 14:53
+## 🧑 Time · 02/11 23:08
+
+nao prrecisa fazer nada, so traduz a mensagem anterior
+
+
+---
+
+### 🗜️ Resumo automático (conversa compactada) · 02/11 23:09
 
 This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
 
 
 Summary:
 1. Primary Request and Intent:
-   - Project: PRISMA (Plataforma de Recursos Inclusivos e Sala de Materiais Acessíveis), team Carcará 3301 (4 IME students: Adler — research lead, Ricardo, Gabriel Batista Szpigel, João Paulo Rodrigues Ribeiro), hackathon of Liga de Empreendedorismo da Praia Vermelha (always "LEPV", never "LEP"), theme education, trilhas 1 (inclusão e acessibilidade) + 4 (aprendizagem individualizada). Answer in Portuguese.
-   - Hackathon delivery (done by 13h, 31/10): video demo, business plan PDF, deploy link without password, repo with README and prompts. Site live at https://hackathon-lep-carcara-backend.vercel.app/ (link added to README). Repo `pibic68-stack/hackathon-lep-carcara` final commit a837e62; user should archive it themselves (Settings › Danger Zone › Archive) — I could not (gh token invalid).
-   - MOST RECENT REQUEST (14:48): "a partir de agora nao precisa mais se importar em salvar nenhuma conversa em nenhum repositorio, ate porque o nosso ja esta fechado". Build:
-     (a) a **banner 3840x1080** of the project, probably including the carcará;
-     (b) **slides** precise but not long, for a presentation in **4 parts (4 participants)**; topics I may refine but must include: initial justification based on the challenge questions with statistics from the database; the interface and practical use of the site; the methodologies used in filtering; a part explaining to laypeople how the learning criteria for the disabilities work; shallow work plan and business;
-     (c) a **PDF speaking script (roteiro de fala)** for a total presentation of **at most 5 minutes**, plus preparation for **5 minutes of probably tricky (capciosas) questions**;
-     - Didactic, keep the **site design**; not sensationalist; "nao estaremos vendendo ja a ideia, é realmente uma explanaçao dos metodos e rasamente do plano de trabalho e negocios."
+   - Latest big user request (02/11, ~21:33): (1) test PDFs still failing ("Não consegui ler este arquivo...") — be assertive, anticipate failures, guarantee short (<5 pages) materials work; (2) other IAs don't work (Groq rejects key, rest paid) — remove them and route to Gemini only; (3) fix team names: Gabriel Szpigel (user, backend/repo), Ricardo Coelho "RC" (design/merch), Marianna Nunes and Raphael Bechtinger (negócios); remove wrong names (Adler, João Paulo); (4) read Ricardo's post-event report (`relatorio-pos-evento-prisma.pdf` in hack folder) and improve platform; (5) keep fixing interface/accessibility errors; (6) solve the PDF library (PyMuPDF) so I can test effectively before saying something is ready; (7) be pragmatic/take control, ask only before overriding their creativity; (8) organize repo and explain each folder very didactically; (9) write an extremely didactic ready-to-forward guide so a teacher can access the platform alone; (10) ask questions and suggest innovation ideas; (11) be didactic in everything added.
+   - User answers: PyMuPDF — "nao entendi as instruçoes entao nao tenho como te ajudar..." (I made a .bat for them); Quem paga — "Manter o Professor+"; Ideas — design all four (Biblioteca de professores, Relatório para o PEI, Atividade com resposta, Modo sem internet), design only without changing what exists.
+   - Standing constraints: answer in Portuguese; never commit secrets (AI keys, school codes, passwords) or real student data; never paste key/school code in chat; LGPD (free AI only with public-domain/team material and fictional students); never hand-edit generated files (manual PDF, business plan PDF, guia PDF, `web/prisma-instrucoes/index.html`); always write "LEPV".
 
 2. Key Technical Concepts:
-   - Site design tokens (web/css/tokens.css): papel #FBF7EE, papel-2 #F3EDDF, tinta #1E2235, tinta-3 #5B6078, céu #57B3F9, céu-claro #CDEBFE, céu-escuro #1F6FB2, sol #FFC93C, sol-claro #FFE9A8, laranja #FFAD60, laranja-escuro #A3401F, grama #7BD389, grama-claro #D5F2D9, grama-escuro #2E7D32, lilás #B89AF0; fonts Pixelify Sans (titles; unicode-range excludes digits — numbers never in pixel font), Atkinson Hyperlegible Next (text and all numbers), Departure Mono (labels); pixel borders via box-shadow, no rounded corners; images pixel art (image-rendering: pixelated).
-   - Characters: coruja = professor (professor.png), preguiça = aluno (aluno.png), urso = família (familia.png), carcará mascot (carcara.png 78x90), escola.jpg (1376x768) hero, logo prisma-logo.svg.
-   - Rendering approach: HTML slides 1920x1080 → PDF via Playwright Chromium (page.pdf with printBackground), banner HTML 3840x1080 → PNG/PDF, roteiro HTML A4 → PDF. QR via web/vendor/qrcode.js (MIT). Decided to deliver as files (PDF/PNG) to keep site design fidelity; mention in one line.
-   - Platform features (for content): readers (PDF with math ⟦…⟧, pptx, txt, audio/video via Gemini transcription), Manual rules, versions (Padrão, Letras grandes/alto contraste amarelo no preto, Ouvir, Leitura Fácil via IA with batches ≤6, protected formulas [M1], per-answer checks, plan B), symbols over colors in images (only when turma has "Cor sempre com símbolo"), professor approves (P10), progress panel, roles escola/professor/aluno/família, stars feedback, payment plans in school signup, demo accounts "Experimentar sem cadastro", estado_nuvem (Postgres), 503 retries/fallback models.
+   - FastAPI backend (`backend/adaptador`), static site `web/`, SQLite contas, Vercel + Neon (`estado_nuvem.py`), `publicar.bat` + Cloudflare tunnel.
+   - Gemini-only IA (CATALOGO), `Roteador`, backup models via `PRISMA_IA_RESERVA` ("nenhum" disables), `AGENTE` User-Agent header, background production (`_rodar`, `X-Prisma-Acompanhar`, states processando/rascunho/falhou), `diario_erros.py`, atomic JSON writes.
+   - PDF reader: PyMuPDF primary, pdfminer fallback; reading order by zones (columns), tables via vertical borders/crossing rules, figure detection from vector drawings with text-box exclusion, pauta images → `resposta` blocks, ligature splitting, tilted text, `⟦…⟧` math markup.
+   - Playwright-based audits/screenshots (scratchpad `v2/`: aud3.js, guia*.js, foto.js, falsa.py fake server port 8124).
+   - Proxy blocks PyPI; wheel installed from user-downloaded file (`hack\pymupdf-linux\pymupdf-2.1-cp311-abi3-manylinux_2_28_x86_64.whl`).
 
-3. Files and Code Sections:
-   - Data sources read for presentation:
-     - docs/manual/padroes.json `dados`: registros_por_tipo_2024 (Instituto Rodrigo Mendes, Panorama 2025, Censo/INEP 2024; 2.384.031 registros / 2.076.825 matrículas): DI 1.008.009; TEA 918.877; física 167.644; visual/auditiva/surdocegueira 155.273 (baixa visão 86.793, auditiva 42.440, surdez 18.561, cegueira 6.857, surdocegueira 622); múltipla 90.057; altas habilidades 44.171. matriculas_total: 2015 930 mil, 2024 2,1 mi, 2025 2,5 mi (+82% vs 2021) (INEP Notas Estatísticas 2024/2025). classes_comuns_4a17_2025: 96% comuns / 4% exclusivas. escolas_sem_acessibilidade_2024: 22,1% (39.699 de 179.286). escolarização PNAD 2022: 6–14 anos 95%, 15–17 84%, 18–24 24%. daltonismo Alves & Alves (UniFOA 2025, 90 respostas): 30,2% precisaram pedir ajuda, 25,6% obstáculo em prova, 22,1% dificuldade em gráfico/mapa/tabela. perfil TEA 5,6%→44,2% e DI 69,3%→48,5% (2015→2024). formação: 6,4% regentes com formação continuada (2024); gestores 5,8% (2019) → 11,3% (2025).
-     - Padrões (10) and statements: P1 Cor nunca sozinha; P2 Página limpa e legível; P3 Linguagem Simples em níveis; P4 Imagem com propósito e descrita; P5 Mais de um caminho; P6 Estrutura previsível; P7 Do concreto ao abstrato; P8 Conexões entre disciplinas; P9 Material vivo (estrelas e sugestão); P10 Professor no comando. Criteria count by `automacao`: automatico 32, ia_revisao 17, manual 2 (51 total). P7/P8 are NOT automated in code (only in the Manual) — be honest.
-     - necessidades `em_palavras_simples` (DI, TEA, física, múltipla, baixa visão, cegueira with limite: braile via CAP/AEE, surdez...). Principles: Universal primeiro; Mesmo conteúdo para todos; O aluno escolhe, sem rótulo; Necessidades, não diagnósticos (Decreto 12.686/2025, art. 14 apoio sem laudo); Professor no comando; Material vivo.
-     - docs/pesquisa/fontes.md: 17 + 26 sources (e.g., Marques & Duarte 2013 falta de tempo principal queixa; Costa 2017 and Bacelar 2024 recolorir não serve para todos; Pires & Machado Muñoz rules ≤20 palavras/oração, ≤60 caracteres/linha; Domaredzki et al. "o essencial para um é bom para todos" DUA; Serôa 2025 simplificar não garante compreensão; BRITO 2026 IA exige curadoria; Inclusion Europe Leitura Fácil; Lei 15.263/2025 Linguagem Simples; WCAG 2.2; LBI 13.146/2015; LGPD 13.709/2018).
-     - pitch/plano-negocio/modelo.py: PLANOS essencial até 200 alunos R$9.000/ano, escola 201–500 R$21.000, ampliado 501–1.000 R$45.000 (âncora R$60/aluno/ano); semestral +10%; TESTE_GRATIS_DIAS 14; NOVAS_POR_ANO [25,100,250]; HIPOTESES horas_por_professor 2.0, churn 1,85%/mês, CAC 6000, custo_var_escola_mes 80; README: primeiro cliente escolas particulares de ensino fundamental, redes públicas a partir de 2029, R$500 mil investidor-anjo (cenário base precisa ~R$393 mil), lucro mensal ago/2029, 310 escolas e R$5,4 mi ARR dez/2029.
-   - Created (scratchpad /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/apres/):
-     - telas/: home.png, entrar.png, aluno.png (has blank top area; crop), escola.png, producao.png (diary + "Seus materiais"; avoid showing fake-IA warnings), professor-revisao.png, versao-ampliada.png (symbols over colors, yellow-on-black, legend), versao-universal.png. All 2880x1800 (DSF 2).
-     - assets/: fontes/*.woff2, carcara.png, professor.png, aluno.png, familia.png, escola.jpg, favicon.png, prisma-logo.svg, qrcode.js.
-     - estilo.css (created):
-       ```css
-       @font-face Pixelify 400/700 (unicode-range: U+0000-002F, U+003A-10FFFF), Atkinson 400/700, Departure Mono (paths assets/fontes/...)
-       :root { --papel:#FBF7EE; --papel-2:#F3EDDF; --branco:#FFF; --tinta:#1E2235; --tinta-2:#3A3F5C; --tinta-3:#5B6078; --ceu:#57B3F9; --ceu-claro:#CDEBFE; --ceu-escuro:#1F6FB2; --sol:#FFC93C; --sol-claro:#FFE9A8; --laranja:#FFAD60; --laranja-escuro:#A3401F; --grama:#7BD389; --grama-claro:#D5F2D9; --grama-escuro:#2E7D32; --lilas:#B89AF0; --titulo:"Pixelify Sans",...; --texto:"Atkinson Hyperlegible Next",...; --mono:"Departure Mono",monospace; }
-       img.px { image-rendering: pixelated; }
-       .cartao { background:#fff; box-shadow: 0 -6px 0 0 tinta, 0 6px 0 0 tinta, -6px 0 0 0 tinta, 6px 0 0 0 tinta, 12px 12px 0 0 tinta; }  (+ .sol/.ceu/.grama/.papel variants)
-       .rotulo (mono, letter-spacing, yellow square before), .num (Atkinson bold tabular), .fonte (small source text)
-       ```
-     - telas.js and v.js (Playwright capture scripts).
-   - Demo server for screenshots: `PRISMA_DADOS=/tmp/apres-dados PRISMA_DEMO_PUBLICA=1 PORT=8123 python3 scratchpad/nuvem_falsa.py` (fake IA; 4 test materials published; material with symbols id e5bd976aca49).
-   - Repo (closed, no more commits needed): key files app.py, vercel.json, requirements.txt, backend/adaptador/{api,ia,demo,estado_nuvem,progresso,tunel,simbolos_imagem,leitores,transformacoes,pipeline,contas}.py, web/compartilhar.html, materiais-teste/, pitch/video-demo/prisma-demo.mp4, README.md (4 deliverables table with Vercel link).
+3. Files and Code Sections (all under /home/claude/prisma):
+   - `backend/adaptador/leitor_pdf.py` — major changes: `_quase_lisa(dados, so_branca)`, `_linhas_de_pauta`, `_desfazer_ligaduras`, `_ler_pymupdf` (dedupe images via `vistas`, skip full-page backgrounds with >150 chars, pauta→`Figura(ext="pauta", dados=str(n).encode())`, `inclinada` base straightening, `abs(dir[1])>0.2` tilt tolerance, collects `pg.verticais`, `pg.caixas`), `_tem_texto_corrido`, `regioes_de_desenho` (molduras, `compridas` connected lines, table guard with `linhas_de_tabela`), `_com_rotulos_da_borda`, `_fracoes(..., verticais)` with `de_tabela`, `colado`, `palavras`, width check; `_acentos` zero-width vector arrow; `_cores_da_linha` colored-number selo; `_zonas_de_leitura(cars, largura, corpo, barras, verticais, caixas)` with corridor scoring (`nota`), `e_tabela`, `caixa_de`, short-label move (≤15 letters); `Pagina` got `zonas`, `verticais`, `caixas`; `Linha` got `zona`; `linhas_da_pagina` returns per-zone lines; `zona_do_ponto`.
+   - `backend/adaptador/leitores.py` — orders items by `(zona, topo)`, handles "pauta" items → merges into `resposta` block, `NUMERO_DE_PAGINA` regex (clears group incl. colors), `COMECA_MARCA` extended (`\(\s*[VFvf]?\s*\)\s|0\d\s`), paragraph join requires same zona.
+   - `backend/adaptador/renderizador.py` — heading levels without skipping (`degrau`), checkboxes ≥24px.
+   - `backend/testes/test_materiais_teste.py` — IAdeMentira; TestTodosOsMateriais; TestLeitorDePdfDeVerdade (text kept ≥88% of pdfminer; no near-full-page images); TestOrdemDeLeitura (columns, underline, ligature, page number, table, circuit image, selo number, boxes, Associe); TestPauta.
+   - `backend/adaptador/braille.py`, `pipeline.py`, `diario_erros.py`, `api.py`, `ia.py`, `admin.py`, `comparar_ias.py` — from earlier in the session (Gemini-only, isolation of optional steps, background processing).
+   - `requirements.txt`, `backend/requirements.txt`, `backend/requirements-nuvem.txt` — added `pdfminer.six>=20231228`, `Pillow>=10`; `publicar.bat` import check `fastapi, uvicorn, multipart, pymupdf, pdfminer, PIL, pptx`.
+   - `web/guia-professor.html` (new; 10 steps; `.leitura{max-width:28em}`; print CSS hides `.barra-acess`), `web/assets/guia/*.webp` (15 screenshots), `docs/pilotos/gerar_guia_pdf.py`, `docs/pilotos/guia-do-professor.pdf` (12 pages), `docs/pilotos/guia-do-professor.md`, `docs/pilotos/README.md` row.
+   - `web/css/painel-api.css` — `.codigo` nowrap, summary arrow (`details:not(.sanfona details) > summary::before`), `.estrelas` wrap, `input[type=url]` min-height; `web/admin.html`, `web/js/biblioteca.js` (single `sugerida`), `web/js/material.js` (h3), `web/index.html` and `web/painel/professor.html` links to guide; `web/README.md` rows.
+   - Docs: `docs/ia/trocar-de-ia.md`, `docs/ia/comparar-ias.md`, `DEPLOY.md`, `docs/pos-evento/{README.md,relatorio-pos-evento-prisma.pdf,custos-modelo.csv}`, `docs/ideias/{README,biblioteca-de-professores,relatorio-pei,atividade-com-resposta,modo-sem-internet}.md`, `docs/LEIA-ME.md`, `backend/adaptador/LEIA-ME.md`, `backend/testes/LEIA-ME.md`, root `README.md` (map), `docs/historico-divisao-tarefas-hackathon.md`, `CLAUDE.md` (names, rules, 02/11 night decisions, 22h–23h decisions).
+   - Delivered: `/mnt/user-data/outputs/PRISMA-v2.2.zip` (git archive of HEAD c21676f, prefix PRISMA/) and `PRISMA-guia-do-professor.pdf`, copied to `C:\Users\adler\Downloads\hack\Claude outputs\` and sent via SendUserFile.
+   - Git commits pushed to origin/main: 4393b84, a1ffd8a, 67e6637, fa00f7f, c21676f (all with Co-Authored-By Claude Opus 5.5 + Claude-Session lines).
 
-4. Errors and fixes (recent):
-   - Vercel login bounced to Entrar: each request hits a different instance with own /tmp → estado_nuvem.py (tar.gz of data dir in Postgres/Neon via DATABASE_URL; download before /api/ requests, upload if files changed). User confirmed demo accounts now work.
-   - 413 on Vercel: 4,5 MB body limit (WhatsApp video), not IA → client-side size check (`limite_envio_mb` in /api/saude), translated 413 message, production panel shows "Deu errado".
-   - FASTAPI_ENTRYPOINT_NOT_FOUND: Vercel Root Directory was `backend` → told to set root to repo root and redeploy.
-   - School signup required plan: tests updated (PLANO dict); validation moved inside criar_escola after other checks.
-   - pkill in same command killed shell (exit 144) and aborted subsequent edits → rerun edits separately.
-   - Committed fake-IA cache and relatório (real names) once → removed in follow-up commit.
-   - gh CLI token invalid → cannot archive repo; user must do it.
-   - User feedback: wants non-sensationalist, didactic explanation; site design; no more saving conversations to repo.
+4. Errors and fixes:
+   - Braille KeyError ₂/² crashed whole material → NFKC normalize + `DIGITOS` check; optional steps isolated (earlier).
+   - With real PyMuPDF: question boxes became "figures" (text turned into images) → text-box exclusion; two columns interleaved → zone logic; tables read as fractions/columns → vertical-border/crossing-line rules; underline read as fraction → `colado`; "fci a" ligatures → `_desfazer_ligaduras`; vector accent missing → `_acentos` fallback; test with colored image broke when treating all flat images as invisible → `so_branca`; solubility graph mistaken for table → require multi-cell word rows; circuit lost wires → connected long lines; "01" numbers lost/“0 1” due to 6° tilt → tolerance + straighten.
+   - pkill killed own shell (exit 144) → find PID via `ps | grep "[f]alsa.py" | awk` then `kill` separately.
+   - Screenshot clip used viewport coordinates → `foto.js` adds scrollY; lazy images blank → removed `loading="lazy"`; star clicked twice cleared rating (script error, not site bug).
 
 5. Problem Solving:
-   - All platform/deploy issues resolved; final repo organized. Now producing presentation materials. Challenge questions' exact wording not in repo → frame by the two trilhas ("Como incluir de verdade, na mesma sala, alunos que aprendem de jeitos diferentes?") and tell the user to check wording.
+   - Test PDFs now pass all 67 materials × all versions and real-reader checks; visual check of fisica_3em_lista showed correct order, circuit image with labels, V/F items separated, page number removed.
+   - IA route Gemini-only; docs updated. Remaining minor: home SVG labels 13px (material.js `fonte: 13`), star contrast 2.12 (accepted), quimica_2em_lista chart labels go into image (expected).
 
-6. All user messages (since previous summary, chronological, paraphrased where long; security-relevant verbatim):
-   - "Perfeito, mande o repositório em uma pasta de arquivo e de modo que eu consiga abrir o arquivo .bat para liberar os links do site"
-   - "quando eu abro o publicar.bat, a aba desaparece antes que o link seja criado. preciso que resolva isso..."
-   - (print Python não encontrado) "nao ta funcionando. esse é o jeito mais funcional msm?"
-   - Three errors: image without color symbols; faster-whisper missing; Leitura Fácil "IA desligada"; asked to also hunt more errors.
-   - Leitura rápida with "." items; symbols should only appear if "Cor sempre com símbolo" checked; Cloudflare error 1033 other device.
-   - "abra o mais novo resultado direto pra mim pelo publicar.bat... limpe o github de todo complemento que foi criado e ja foi implementado..."
-   - Relatório PDF gave 503; "precisamos que apare os erros que estao impedindo a ia de trabalhar... acompanhar a produçao da ia"
-   - Gemini cycles 503; study: test materials (text, audio, image, video), new IA (Claude?), easier external access; answers: Só Gemini; Melhorar o PC + link; Ciclo da água; Voz do Windows.
-   - "tudo funcionou perfeitamente, mas ainda nao consegui acessar os materiais testes de audio e video..."
-   - Criteria image; deploy fixed cloud in addition to PC; asked about Railway.
-   - "entao, o railway esta fora do ar e estou usando vercel, help"
-   - Vercel error FASTAPI_ENTRYPOINT_NOT_FOUND.
-   - Site live; demo accounts bounce; payment in school signup (Plano Essencial até 200/Escola até 500/Ampliado até 1000; Semestral/Anual 4950/9000, 11550/21000, 24750/45000; Pix ou Cartão; confirm, account created, payment "em breve", make clear account was created); check business plan; check IA and whether Vercel needs redo; send updated local model with QR.
-   - (prints 413) "tentei criar um material e deu isso. acho que a ia nao esta integrada. mas pelo menos dessa vez resolver a questao da base..."
-   - Criteria image again; "organiza tudo pra que seja de fato avaliado, filtre o que foi criado somente durante a produçao... nos de um panorama final"
-   - AskUserQuestion answers: Vercel link "Deixar para vocês preencherem"; video "vou mandar pra voce agora e voce coloca la entao"; then sent video WhatsApp_Video_2026-10-31_at_11_23_37.mp4 ("aqui o video").
-   - "[hackathon-lep-carcara-backend.vercel.app] sobe o link pra gente pfv / fala mais palavras bonitas sobre nosso trabalho / fecha o github dps disso tb pra nao ter mais nenhuma modificaçao de ninguem"
-   - Latest (14:48): "Formato do banner: 3840x1080. a partir de agora nao precisa mais se importar em salvar nenhuma conversa em nenhum repositorio, ate porque o nosso ja esta fechado. precisamos começar a pensar na construçao de um banner do projeto e em slides precisos mas nao muito longos pra que apresentemos em 4 partes (4 participantes)... interface e utilizaçao pratica do site, as metodologias usadas na filtraçao, uma parte inicial justificando a construçao, em cima das perguntas do desafio, com as estatisticas presentes na base de dados, em pdf um roteiro de fala de forma que atenda uma apresentaçao total de no maximo 5 minutos (sao mais 5 minutos voltados para perguntas e provavelmente serao perguntas capiciosas, devemos nos preparar para tal), em algum momento deve ter tambem alguma parte que explique para leigos como funciona os criterios de aprendizagem para os deficientes em questao. as coisas devem ser didaticas e seria interessante se mantivesse o design do site. o banner provavelmente incluiria o carcará. a ideia nao é fazer uma apresentaçao sensacionalista... nao estaremos vendendo ja a ideia, é realmente uma explanaçao dos metodos e rasamente do plano de trabalho e negocios."
-   - Security/standing constraints (verbatim from CLAUDE.md/rules): "Nunca publicar o código da escola nem a chave no chat (o chat vai para o GitHub)."; "Nunca commitar segredos nem dados reais de alunos."; alunos fictícios (LGPD). User now: no need to save conversations to any repository.
+6. All user messages:
+   - (Earlier, per prior summary) banner/slides/script request; slide ratio/removal of slide 9; fullscreen issue; finalist result; banca feedback; long message about pilots/business/IA/versions/braille/Libras/repo/questions; screenshots of 524/503/Groq; "basicamente nenhuma outra ia alem do gemini é gratuita... resolva a questao do material teste pelo menos...".
+   - Latest big message: "vamos la. os pdfs de teste continuam dando esse problema. preciso que seja mais assertivo e tome providencias mais efetivas... sobre as IAs, continua nao funcionando... o que nao estiver funcionando, pode ja apagar e mudar a rota / outra, meu grupo é integrado por mim (Gabriel Szpigel), Ricardo Coelho, Raphael Bechtinger e Marianna Nunes / estou enviando um relatorio que o ricardo fez... esta na pasta hack / continue aparando erros da plataforma, de interface, acessibilidade etc / ...resolva isso [biblioteca de pdf], preciso que voce faça testes efetivos antes de me mandar / ...seja mais pragmatico e tome mais poder... o que achar que passa por cima da minha criatividade é so perguntar antes de executar / pondere e aprimore a plataforma a partir do que se encontra no relatorio / no repositorio, precisamos que seja mais organizado e explique tudo que faz, o proposito de cada pasta... explicaçao extremamente didatica ja pronta para so encaminhar para quando tivermos um professor... / dê ideias em perguntas... / nao esqueça de ser bem didatico... / faça perguntas!!!!"
+   - AskUserQuestion answers: PyMuPDF "nao entendi as instruçoes entao nao tenho como te ajudar. nem tem a opçao capacidades nas suas configuraçoes muito menos aba de projects em pypi.org"; Quem paga "Manter o Professor+"; ideas: all four, design only.
+   - Final turn: system request to summarize (no new user task).
 
-7. Pending Tasks (task list #38–#42):
-   - #38 Capture screens — essentially done (in_progress; mark complete).
-   - #39 Slides (4 parts) in site design, PDF.
-   - #40 Banner 3840x1080 with carcará (PNG + PDF).
-   - #41 Speaking script ≤5 min + tricky Q&A prep, PDF.
-   - #42 Visual check and delivery (SendUserFile), short final message; offer to adjust; note challenge question wording and speaker names to fill.
+7. Pending Tasks:
+   - Send the final didactic message to the user (Portuguese): what was fixed (PDF reader tested with real PyMuPDF, Gemini-only, accessibility, guide, repo organization, docs/pos-evento, 4 idea designs), where files are (v2.2 zip, guide PDF in `hack\Claude outputs`; guide page `/guia-professor.html`), how to update their local copy (extract v2.2; `publicar.bat` installs pymupdf/pdfminer/Pillow), and ask questions + suggest innovation ideas (questions listed in `docs/ideias/*.md`: biblioteca aberta vs por escola, PEI model, resposta por voz, qual parte do modo offline primeiro; plus ask Marianna/Raphael for cost spreadsheet `docs/pos-evento/custos-modelo.csv`, which pilot teachers, deploy of guide to Vercel/push, whether to fix 13px SVG labels).
+   - Optional leftovers: home SVG 13px labels; push/redeploy Vercel so `/guia-professor.html` is live; real-AI test with Gemini key (never done in this sandbox); the user can run `baixar-leitor-pdf-para-o-claude.bat` no longer needed.
 
 8. Current Work:
-   Just created scratchpad/apres/estilo.css with site tokens/fonts; assets and screenshots ready. Planned slide deck (10 slides, 1920x1080):
-   - S1 Capa: logo, PRISMA + sigla, "Uma aula entra. Várias versões saem, para todos.", Time Carcará 3301 · IME · Hackathon LEPV, carcará + characters; agenda of 4 parts.
-   - Parte 1 Por que (integrante 1): S2 pergunta do desafio (trilhas 1 e 4) + big numbers (2,5 mi matrículas 2025 +82% vs 2021; 96% em classes comuns; 6,4% professores com formação continuada; 22,1% escolas sem acessibilidade) with sources; S3 quem está na sala (bar chart registros 2024 by type; TEA 5,6%→44,2%; daltonismo 25,6% obstáculo em prova/22,1% gráficos) + conclusion: one material, many ways of learning, little time (Marques & Duarte).
-   - Parte 2 Critérios para leigos (suggest Adler): S4 "Barreira, não diagnóstico" with examples (daltonismo→cor com símbolo; baixa visão→letra grande/contraste; DI→linguagem simples, concreto→abstrato; TEA→estrutura previsível/linguagem literal; DUA "o essencial para um é bom para todos"); S5 Manual: 10 padrões, 51 critérios (32 código confere, 17 IA propõe e professor revisa, 2 pessoa), bases (Lei 15.263/2025, Leitura Fácil Inclusion Europe, WCAG 2.2, DUA, 40+ fontes).
-   - Parte 3 Metodologia (integrante 3): S6 pipeline Ler → Regras → IA com conferência → Professor aprova → Turma escolhe e avalia; S7 IA com rédea curta (lotes ≤6, fórmulas protegidas, checagens, nova tentativa, plano B) + símbolos sobre cores (screenshot versao-ampliada).
-   - Parte 4 Na prática + plano (integrante 4): S8 interface screenshots (entrar sem cadastro, aluno escolhe versão + estrelas, professor acompanha produção/revisão, escola); S9 plano raso (escolas particulares fundamental; redes públicas 2029; planos R$9/21/45 mil/ano ≈R$60/aluno; 14 dias grátis; próximos passos: pilotos com professores/alunos reais, medir aprendizagem, Libras/braile com CAP/AEE, automatizar P7/P8); S10 encerramento "Uma aula. Todos aprendendo juntos." + QR to https://hackathon-lep-carcara-backend.vercel.app/ + carcará.
-   - Roteiro: ~160–175 words per part (~75 s each, total ≤5 min), speaker cues per slide; Q&A prep list: IA alucina/conteúdo muda; rotulagem/diagnóstico; LGPD e IA gratuita; por que não só ChatGPT; simplificar empobrece (Serôa); evidência de impacto (honesto: não testado com alunos reais, níveis de evidência, P9, pilotos); surdos e cegos (braile via CAP, Libras não automatizada, transcrição/descrição sim); escola pública não paga; concorrentes (leitores de tela, Immersive Reader) e diferencial; tempo economizado (hipótese 2h/professor/semana, a validar); custo da IA ao escalar (R$80/escola/mês hipótese, cache); por que símbolos e não recolorir (Costa 2017/Bacelar 2024); professor tem tempo de revisar; estigma/escolha de versão sem rótulo; site/IA fora do ar (respostas guardadas, plano B); o que o time fez vs IA (decisões registradas). Suggest who answers each type.
-   - Banner 3840x1080: site design, logo + PRISMA + lema, carcará pixel large, characters, escola/ceu background, short "como funciona" strip and QR/link.
+   Just finished delivering the packages: built `PRISMA-v2.2.zip` (HEAD c21676f), committed it and `PRISMA-guia-do-professor.pdf` to `C:\Users\adler\Downloads\hack\Claude outputs\` and sent both with SendUserFile (caption: "Teacher guide (ready to forward) and PRISMA v2.2. Both are also in hack\Claude outputs."). The wrap-up message with summary, questions and innovation suggestions has not yet been written.
 
 9. Optional Next Step:
-   Continue from the latest request: "precisamos começar a pensar na construçao de um banner do projeto e em slides precisos mas nao muito longos pra que apresentemos em 4 partes (4 participantes)... em pdf um roteiro de fala de forma que atenda uma apresentaçao total de no maximo 5 minutos..." — next: write scratchpad/apres/slides.html (10 slides using estilo.css, assets, telas), render to slides PDF (1920x1080) and per-slide PNG previews with Playwright; then banner.html → banner PNG/PDF 3840x1080; then roteiro.html (A4) → roteiro PDF with timed 4-part script and Q&A prep; visually check each; send files with SendUserFile and a short message (note to fill speaker names and confirm exact challenge question wording; offer adjustments). Do not commit anything to the repository.
+   Write the closing message to Gabriel in Portuguese, didactic and concise: list what changed, how to use the guide ("mande o link + código PILOTO- + guia"), what is verified vs. not verified (real Gemini calls untested here), and ask the questions from `docs/ideias/` and the cost-spreadsheet/pilot questions, as the user asked "faça perguntas!!!!". Do not start new work without confirming.
 
 If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /root/.claude/projects/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571.jsonl
 Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
 
 The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
 
-<details><summary>Ações executadas pelo Claude (17)</summary>
 
-- 🔧 `Bash`: Render slides to PDF and preview images
-- 🔧 `Bash`: Build contact sheet of slides
-- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/apres/prev/grade.png
-- 🔧 `Bash`: Fix layout issues and re-render
-- 🔧 `Bash`: Contact sheet of fixed slides
-- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/apres/prev/grade2.png
-- 🔧 `Bash`: Render banner and refreshed slides
-- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/apres/prev/banner.png
-- 🔧 `Bash`: Adjust banner and re-render
-- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/apres/prev/banner.png
-- 🔧 `Write`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/apres/roteiro.html
-- 🔧 `Bash`: Check evidence levels in manual
-- 🔧 `Bash`: Inspect evidence structure
-- 🔧 `Bash`: Re-render slides and roteiro PDF, count words
-- 🔧 `Bash`: Check roteiro pages and word counts
-- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/apres/prev/rgrade.png
-- 🔧 `SendUserFile`
+## 🤖 Claude · 02/11 23:09
 
-</details>
-
-
-## 🤖 Claude · 31/10 14:56
-
-Fiz o banner, os slides e o roteiro de fala, todos com o visual do site: fontes, cores, bordas pixel, carcará e personagens.
-
-- **Banner (3840x1080):** tem a logo e o nome PRISMA, o lema "Uma aula entra. Várias versões saem, para todos." e o fluxo em 4 passos (professor envia, Manual e IA adaptam, professor aprova, cada aluno escolhe). À direita ficam a escola do time, o carcará e um QR code que leva ao site. Vai em PNG e em PDF.
-- **Slides (10):** divididos em 4 partes.
-  1. **Por que construir:** os números do INEP e do Instituto Rodrigo Mendes, com as fontes no slide.
-  2. **Critérios explicados para leigos:** a barreira está no material, não no aluno, com um exemplo de daltonismo, baixa visão, deficiência intelectual e autismo. Depois vem o Manual com os 51 critérios.
-  3. **Metodologia:** o caminho de um material na plataforma e como a IA é controlada, com a imagem dos símbolos sobre as cores.
-  4. **O site na prática e o plano:** telas do aluno e do professor e o plano em resumo. Há um quadro "O que ainda não sabemos" para deixar o tom explicativo, não de venda.
-- **Roteiro de fala:** cada parte tem entre 150 e 185 palavras, o que dá uns 4 min 30 s no total. A fala está marcada slide a slide e uma tabela mostra em que minuto cada parte deve terminar. Depois vêm 17 perguntas difíceis com respostas curtas e honestas, cada uma indicando a parte que deve responder. Exemplos: a IA errar, rótulo nos alunos, LGPD, surdos e cegos, impacto não medido, quem paga, concorrentes e quanto a IA fez por vocês.
-
-Fiz os slides como PDF, e não no editor de slides, para manter o visual igual ao do site. A desvantagem é que para mudar um texto vocês precisam me pedir.
-
-Antes de apresentar, faltam três coisas:
-- Escrevam os nomes de quem fala em cada parte na tabela do roteiro. Sugeri o Adler na parte 2, porque ele cuidou da pesquisa.
-- O texto do edital não estava comigo, então escrevi a pergunta do slide 2 a partir das trilhas 1 e 4. Confiram com a pergunta oficial do desafio.
-- Ensaiem com cronômetro: se a parte de alguém passar de 1 min 20 s, cortem um exemplo.
+You've hit your 5-hour limit · resets 1:50am (America/Sao_Paulo)
 
 
 ---
 
-## 🧑 Time · 31/10 16:07
-
-precisamos que todos os slides sejam no formato do banner (proporçao) e tira o slide 9 referente ao plano de negocios
-
-<details><summary>Ações executadas pelo Claude (5)</summary>
-
-- 🔧 `Bash`: Rebuild slides at banner ratio and render
-- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/apres/prev/grade3.png
-- 🔧 `Bash`: Center content, enlarge type, re-render
-- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/apres/prev/grade4.png
-- 🔧 `Bash`: Fix slides 7-8 images and re-render
-
-</details>
-
-
-## 🤖 Claude · 31/10 16:08
-
-Conferindo os slides 7 a 9 depois do ajuste e, em seguida, atualizo o roteiro.
-
-<details><summary>Ações executadas pelo Claude (4)</summary>
-
-- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/apres/prev/grade5.png
-- 🔧 `Bash`: Fix image crops, update roteiro for 9 slides
-- 🔧 `Bash`: Adjust roteiro timing text
-- 🔧 `SendUserFile`
-
-</details>
-
-
-## 🤖 Claude · 31/10 16:09
-
-Refiz os slides na mesma proporção do banner (3840x1080) e tirei o slide do plano de negócios. Agora são 9 slides, e a parte 4 tem só o 8 (o site na prática) e o 9 (encerramento com QR code). Conferi só uma amostra das páginas, na imagem reduzida. Vale folhear o PDF inteiro antes de apresentar.
-
-Atualizei também o roteiro de fala:
-- Os slides da parte 4 agora são 8 e 9, e a tabela de tempos foi refeita. O total fica em cerca de 4 min 35 s, com uns 25 s de folga nos 5 minutos.
-- Como o plano de negócios saiu dos slides, não falei dele no roteiro. No slide 9, a fala diz que o impacto na aprendizagem ainda não foi medido e que o próximo passo são testes com alunos e professores reais. Se preferirem não falar disso, é só cortar essa frase.
-- As respostas sobre preço, quem paga, escola pública e concorrentes continuam na parte de perguntas difíceis, caso a banca pergunte.
-
-
----
-
-## 🧑 Time · 31/10 16:12
-
-colocando em apresentaçao isso ta acontecendo, vamos apresentar em instantes
-
-<details><summary>Ações executadas pelo Claude (4)</summary>
-
-- 🔧 `Bash`: Build self-contained scaled presenter HTML and test it
-- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/apres/prev/ap2b.png
-- 🔧 `Bash`: Fix CSS specificity for slide switching
-- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/apres/prev/ap2b.png
-
-</details>
-
-
-## 🤖 Claude · 31/10 16:13
-
-Funciona e se ajusta à tela. Enviando.
-
-<details><summary>Ações executadas pelo Claude (1)</summary>
-
-- 🔧 `SendUserFile`
-
-</details>
-
-
-## 🤖 Claude · 31/10 16:13
-
-O problema era o PDF: no modo apresentação, o visualizador cortava o slide largo. Fiz uma versão em HTML que se ajusta sozinha à tela, e ela já está acima.
-
-Para usar, baixe o arquivo `PRISMA-apresentacao.html` e abra no Chrome ou no Edge. Ele funciona sem internet.
-- **Trocar de slide:** setas, espaço ou clique. Clicar no primeiro terço da tela volta um slide.
-- **Tela inteira:** tecla F.
-
-Em tela 16:9, o slide aparece centralizado com faixas pretas em cima e embaixo, porque a proporção do banner é bem mais larga que a da tela. Testei numa janela de 1917x557, a mesma do seu print, e o slide coube inteiro. Não testei em tela inteira de verdade.
-
-O aviso "Para sair da tela inteira, pressione Esc" é do navegador e some sozinho depois de alguns segundos.
-
-Se der qualquer problema, o PDF dos slides continua valendo como reserva.
-
-
----
-
-## 🧑 Time · 31/10 21:15
-
-Eram 16 equipes. As 5 finalistas fariam apresentação. Fomos finalistas, mas não entramos no pódio dos 3 primeiros.
-
-
-## 🤖 Claude · 31/10 21:15
-
-Ser finalista entre 16 equipes já é um bom resultado, e vocês chegaram a apresentar para a banca. Fica ruim não ter chegado ao pódio, mas isso não apaga o que o time entregou: o site no ar sem senha, o Manual com 51 critérios, o vídeo, o plano de negócio e a apresentação.
-
-Se quiserem, posso ajudar com o que vem agora. Algumas ideias:
-- Escrever uma versão curta do que a banca perguntou e do que cada um respondeu, para vocês guardarem como aprendizado.
-- Pedir feedback à organização e montar uma lista de melhorias a partir dele.
-- Se vão seguir com o projeto, planejar o piloto com professores e alunos reais, que era o próximo passo que vocês mesmos apontaram.
-
-Se preferirem só descansar, também está ótimo. Parabéns pelo trabalho, e obrigado por me deixar participar.
-
-
----
-
-## 🧑 Time · 02/11 04:04
-
-Na minha cabeça, tem 3 coisas que são os passos mais curtos da plataforma
-- Testar outra IA;
-estavamos pensando em vislumbrar colocar o proprio claude la, descobrir se nao ha uma forma de colocar uma versao gratuita ou mesmo se for paga descobrir quanto é. mas mesmo assim abririamos uma fase de testes com outras opçoes gratuitas, ate porque o gemini flash realmente tem muitas limitaçoes e isso afeta qualquer margem de crescimento
-- Melhorar a aplicação dos mecanismo das versões editadas
-isso tem muito a ver com a situaçao anterior, porque o resultado depende muito da ia aplicada. mas acredito que podemos testar uma melhora em interface e em resultados, valendo pedir material de algum lugar, outros sites com temas parecidos. forneço qualquer tipo de material que pedir na pasta hack, da mesma forma que forneci banco de dados pra construçao do manual
-- Procurar alguma espécie de adequação para Braille e Libras
-outra situaçao que depende de banco de dados, porque ainda nao tenho ideia de como funcionaria nem se tem alguma soluçao (braille por exemplo parece impossivel), mas precisa de banco de dados pra isso tambem, so me dizer do que precisa igual fizemos com o manual e como colocariamos na plataforma. isso abre pra outras deficiencias tambem
-
-enviei pra voce os prints da analise final da banca do hackaton. teremos amanha uma conversa em grupo com um dos lideres da lepv, a iniciativa que organiza o hackaton que fizemos, a fim de eles nos darem melhor esse feedback e realmente gostaram muito da nossa ideia, varios da banca vieram nos perguntar como fizemos tudo isso e disseram que eramos o favorito. unica coisa que achei errado da analise deles foi sobre negocios, porque na plataforma ja ha os valores e quem paga é somente a escola. o pdf de plano de negocios tem graficos estatisticos muito mais explicitados. mas tenta tirar algum bom proveito. apos a reuniao com o rapaz eu passo mais coisas
-
-sobre o repositorio, nao sei o que voce acha sobre, mas eu tava pensando em abandonar aquele, que foi destinado apenas pro evento e tem tudo que foi usado pro hackaton no formato pedido, servira pra se basear pros proximos. queria criar um novo que abarque realmente o necessario pra construir algo maior. acho que é importante mesmo que os prompts sejam salvos de qualquer forma. nao sei se voce consegue criar um projeto novo pra mim, mas qualquer coisa so pedir minha permissao
-
-a ideia ainda nao é voltar a mexer naquele site na vercel, aquele foi o usado no hackaton e tambem devo criar em outro link depois
-
-avalie minha perspectiva de tentar continuar. a ideia é buscar melhorar ate que alguem note. planejamos postar nossa chegada aos finalistas no evento ja pra começar a divulgar de alguma forma e entao vamos buscar professores e escolas que realmente tenham interesse. falando nisso, talvez seja o caso abrir a possibilidade de planos pra professores tambem, porque provavelmente vai ser assim que vamos conseguir os primeiros clientes. avalie isso e pode pedir banco de dados relacionado a negocios tambem se necessario
-
-a ideia é que voce no fim crie de novo o zip no mesmo formato de antes, dando obviamente as instruçoes do que devo fazer e como aplicar o que ja fez. provavelmente voce so vai ter mudança util no proximo prompt, quando eu responder com base de dados e tal. entao pode mandar o zip na proxima so se for o caso. pode fazer quantas perguntas forem necessarias na produçao do prompt
-
-
-## 🤖 Claude · 02/11 04:04
-
-Vou checar três coisas antes de responder: o preço da API do Claude, as alternativas gratuitas de IA e o que já existe para Braille e Libras. Também vou procurar a causa do erro do seletor de aluno que a banca apontou.
-
-<details><summary>Ações executadas pelo Claude (13)</summary>
-
-- 🔧 `Skill`
-- 🔧 `Grep`
-- 🔧 `WebSearch`: VLibras widget site tradução automática Libras código aberto
-- 🔧 `WebSearch`: liblouis tabela português Brasil braille grafia transcrição automática
-- 🔧 `WebSearch`: free LLM API tier 2026 Groq OpenRouter Mistral rate limits free models
-- 🔧 `WebFetch`: https://docs.claude.com/en/docs/about-claude/pricing
-- 🔧 `WebFetch`: https://openrouter.ai/blog/tutorials/free-llm-apis-compared/
-- 🔧 `Read`: /home/claude/hackathon-lep-carcara/web/entrar.html
-- 🔧 `Grep`
-- 🔧 `WebSearch`: Claude API pricing per million tokens Haiku Sonnet 2026
-- 🔧 `WebSearch`: Braille Fácil software MEC NCE UFRJ transcrição automática braille código matemático unificado
-- 🔧 `WebFetch`: https://platform.claude.com/docs/en/about-claude/pricing
-- 🔧 `WebFetch`: https://linux.ime.usp.br/~johnmanto/mac0499/TCC_Joao_Mantovani.pdf
-
-</details>
-
-
-## 🤖 Claude · 02/11 04:06
-
-A avaliação da banca é boa notícia para quem quer continuar. A nota mais alta possível ficou justamente na parte mais difícil de copiar, que é a pedagógica. O que pesou contra foi Negócio e Apresentação, e as duas coisas dá para consertar. Abaixo vai minha avaliação de cada ponto e, no fim, o que preciso de vocês.
-
-## Sobre continuar
-
-Faz sentido continuar. Só mudaria uma coisa no "melhorar até alguém notar": colocaria a ferramenta na mão de 5 a 10 professores de verdade o quanto antes, mesmo imperfeita. Hoje tudo foi testado com material do time e alunos fictícios. Essa foi a lacuna que vocês mesmos admitiram na apresentação e que a banca pediu ("a história de um aluno real"). O uso real é o que vai dizer qual melhoria importa.
-
-Antes de qualquer piloto, um ponto que não é opcional: com aluno de verdade, o Gemini gratuito sai. O plano grátis do Google pode usar o conteúdo enviado para treinar a IA, e isso não combina com dados de alunos (LGPD). Então trocar de IA é pré-requisito do piloto, não só melhoria de qualidade.
-
-Postar a chegada à final é uma boa ideia. Divulga e já serve para atrair os primeiros professores interessados.
-
-## Sobre Negócio
-
-Vocês têm razão: o plano diz que quem paga é a escola, e quanto. Mas, na reta final, a pedido de vocês, tiramos o slide do plano, e o roteiro falou só dos próximos passos. A banca muito provavelmente não ouviu os números na final. A Fase 1 deu 1,51 em Negócio e a final deu 1,04, o que reforça isso. A lição: o que está só no PDF não conta na hora da apresentação.
-
-Sobre planos para professores, concordo que é o caminho mais provável para os primeiros clientes. O professor experimenta sozinho, sem esperar a decisão da escola. Quando vários professores da mesma escola usam, a escola compra o plano dela. Os riscos:
-- O professor ganha pouco e paga pouco.
-- Aluno com conta na plataforma pede um acordo com a escola por causa da LGPD.
-
-Minha sugestão:
-- **Professor grátis:** cerca de 5 materiais por mês, sem contas de aluno. O professor baixa ou imprime as versões.
-- **Professor pago:** cerca de R$ 19 a 29 por mês, com mais materiais e turmas com link para os alunos.
-- **Escola:** os planos que já existem.
-
-Esses valores são um chute inicial. Precisam de validação com professores, por exemplo com um questionário curto que eu posso montar.
-
-## 1. Testar outra IA
-
-Fiz as contas com o Claude na tabela oficial de preços. Ele não tem plano gratuito, só uns créditos pequenos para testar. Mas é barato para este uso:
-- Estimei uns 15 mil tokens de entrada e 8 mil de saída por material. Tokens são os pedaços de texto que a IA cobra.
-- **Claude Haiku 5.5** (US$ 0,10 por milhão de tokens de entrada e US$ 0,50 de saída): menos de **R$ 0,05 por material**.
-- **Claude Sonnet 5.5** (US$ 2 e US$ 10): cerca de **R$ 0,60 por material**.
-- Uma escola com 500 materiais por mês sairia em torno de R$ 15 no Haiku e R$ 300 no Sonnet. Usei um dólar de cerca de R$ 5,50. O processamento em lote corta mais 50%.
-
-Isso cabe com folga na hipótese de R$ 80 por escola por mês do plano de negócio.
-
-Para a fase de testes grátis, vale comparar com Groq, Cerebras, OpenRouter e GitHub Models. Têm modelos abertos bons, como Llama 70B e gpt-oss. Segundo um comparativo do próprio OpenRouter, esses planos grátis não usam o conteúdo para treinar, ao contrário do Google e do Mistral grátis.
-
-Proposta: deixar o código pronto para trocar de IA por configuração. Hoje isso já é uma função `gerar()`. Depois, rodar a mesma bateria de materiais em 4 ou 5 IAs e medir com os critérios do Manual: termos perdidos, tamanho das frases, fórmulas, fidelidade. A decisão sai por número, não por impressão. Para os testes pagos, US$ 5 a 10 de crédito bastam.
-
-## 2. Melhorar as versões
-
-Os dois ajustes que a banca pediu entram primeiro:
-- **Termos obrigatórios.** A Leitura Fácil perdeu "condensação" e "lençóis freáticos". O conserto: o professor marca os conceitos-chave, ou a plataforma sugere a partir do glossário. Cada resposta da IA é conferida, e se faltar um termo, a IA tenta de novo. A ideia de conceitos-chave já aparece na aba Instruções; falta fazer a plataforma conferir.
-- **Seletor de aluno da demonstração.** O site escolhe o aluno pela posição na lista, e não por um identificador fixo. Se alguém cria ou recria alunos durante a demonstração, a ordem muda. Isso bate com o "aluno 2 abre a conta de id 3". Ainda preciso reproduzir o erro para confirmar.
-
-## 3. Braille e Libras
-
-Braille não é impossível. A transcrição automática de texto já existe no Brasil:
-- O **Braille Fácil** é o programa que os CAPs e o Instituto Benjamin Constant (IBC) usam. Ele trabalha com texto marcado por etiquetas.
-- O **liblouis** é uma biblioteca aberta de transcrição para braille e tem tabelas de português. Ainda preciso conferir se elas seguem a grafia brasileira.
-- Existe até um TCC do IME-USP com um editor aberto em Python compatível com o Braille Fácil.
-
-O caminho realista é a PRISMA exportar um arquivo pronto para o Braille Fácil, e o CAP ou o AEE revisar e imprimir. A plataforma não substitui o transcritor, só poupa o trabalho de digitar. A parte difícil é a matemática, que no Brasil segue o Código Matemático Unificado. A vantagem é que o leitor de PDF de vocês já guarda as fórmulas de forma estruturada, o que facilita converter depois. Imagens táteis ficam fora: precisam de pessoa e de outro equipamento.
-
-Para Libras existe o **VLibras**, do governo. É aberto e gratuito, e já tem versões prontas para colocar em sites. Ele traduz texto para um avatar que sinaliza. A tradução é literal e limitada, mas é o padrão oficial. Por isso eu apresentaria como apoio, nunca como substituto do intérprete.
-
-O ganho maior para alunos surdos talvez seja outro. Para eles, o português é segunda língua, então a Leitura Fácil já ajuda. Somado a um glossário com vídeos de sinais dos termos técnicos (os sinalários de ciências e matemática), a ajuda fica ainda maior. Isso também abre caminho para dislexia (formato e áudio), TDAH (tarefas em partes e lista de passos) e altas habilidades (uma versão "desafio", que ninguém costuma oferecer).
-
-## Repositório novo
-
-Concordo. O atual vira registro do evento: marcado com a etiqueta "hackathon-lepv-2026" e arquivado como está, com o link da Vercel intacto. O novo nasce limpo:
-- o mesmo código-base, sem os arquivos só do evento (vídeo, pitch, materiais do hackathon);
-- a troca de IA por configuração;
-- testes automáticos rodando a cada envio;
-- `CLAUDE.md` com as decisões;
-- os hooks que salvam os prompts.
-
-Eu não consigo criar o repositório porque a minha conexão com o GitHub está sem permissão. Basta vocês criarem um repositório vazio, que eu conecto e monto tudo. O zip no formato de antes vai junto, com as instruções.
-
-## O que preciso na pasta hack
-
-1. **Teste de IA:** de 10 a 15 materiais de disciplinas e anos diferentes, todos de domínio público ou de vocês. Se possível, 3 a 5 com versão adaptada feita por uma pessoa (pode ser pela colega professora), para servir de gabarito.
-2. **Versões:** exemplos de materiais adaptados por professores do AEE, mais sites ou plataformas que vocês achem parecidos, para eu comparar a interface.
-3. **Braille:** os documentos oficiais.
-   - A Grafia Braille para a Língua Portuguesa (MEC).
-   - O Código Matemático Unificado.
-   - As Normas Técnicas para Produção de Textos em Braille.
-   - A [apostila de transcrição do Braille Fácil (IBC/SECADI 2021)](https://www.gov.br/ibc/pt-br/centrais-de-conteudos/publicacoes/revista-cientifica-2014-benjamin-constant/copy_of_livros/materiais-didaticos-1/apostila_transcricao_bf_secadi_2021.pdf).
-   - Se conseguirem com o IBC ou um CAP: alguns pares de texto original e arquivo do Braille Fácil, para eu testar.
-4. **Libras:** o dicionário do INES e sinalários de ciências e matemática. O mais valioso seria um contato surdo ou intérprete disposto a avaliar.
-5. **Outras deficiências:** guias de estilo para dislexia e material sobre enriquecimento para altas habilidades.
-6. **Negócio:** as anotações da reunião de amanhã com a LEPV e uma lista de professores ou escolas interessados. Se tiverem, preços de ferramentas que professores já pagam.
-
-## Perguntas
-
-1. Como fica o repositório novo: nome, conta pessoal ou organização, público ou privado?
-2. O time topa gastar US$ 5 a 10 em créditos para testar o Claude e comparar com as opções grátis?
-3. Para os primeiros professores: plano gratuito mais plano pago, ou só gratuito durante o piloto?
-4. Posso já começar pelos dois ajustes da banca e pela troca de IA por configuração no repositório novo, ou preferem esperar a reunião com a LEPV?
-
-Sources:
-- [Preços da API do Claude](https://platform.claude.com/docs/en/about-claude/pricing)
-- [Free LLM APIs Compared (OpenRouter, 2026)](https://openrouter.ai/blog/tutorials/free-llm-apis-compared/)
-- [TCC João Mantovani, IME-USP (editor braille aberto, compatível com Braille Fácil)](https://linux.ime.usp.br/~johnmanto/mac0499/TCC_Joao_Mantovani.pdf)
-- [Apostila de transcrição Braille Fácil, IBC/SECADI 2021](https://www.gov.br/ibc/pt-br/centrais-de-conteudos/publicacoes/revista-cientifica-2014-benjamin-constant/copy_of_livros/materiais-didaticos-1/apostila_transcricao_bf_secadi_2021.pdf)
-- [Tabela pt-pt-g1 do liblouis](https://chromium.googlesource.com/external/liblouis-github/+/2ec537c0916e813abf9aa095ce454d7a3e213f55/tables/pt-pt-g1.utb)
-- [React VLibras (componente do widget)](https://github.com/djpfs/react-vlibras)
-- [TJGO adota tradução automática para Libras (VLibras)](https://www.rotajuridica.com.br/?p=72167)
-
-
----
-
-## 🧑 Time · 02/11 12:40
-
-sobre continuar:
-gostamos muito da ideia de deixar professores testarem. gostariamos que nos mandasse pelo git que vou criar ja instruçoes prontas de como acessar a plataforma (por exemplo, pelo zip, os acessos ficam naquela pagina de compartilhamento, mas tambem deve ensinar a ideia de cadastramento), explicitar o que buscamos com a pesquisa do professor (as gaivotas que deve bater, os testes que deve fazer). vamos deixar bem enfatizado que os dados dos alunos importam, precisamos disso pra saber qual ia adotar. acho que no git do hackaton tinha um texto em algum lugar que resumia em poucas linhas a prisma, se conseguir achar e me mandar justamente pra que eu insira no post do linkedin seria otimo. essa parte do git com as instruçoes sera destinada justamente para guardar instruçoes e gaivotas que buscamos quando outra pessoa de fora usa a plataforma, agora, no caso, professores. lembrando que se formos passar para o professor a versao em zip, ele vai ter que aprender a fazer todo aquele processo de extrair todo o arquivo, depois implementar a ia na aba preta etc... pondera se nao é melhor levar pro professor depois que tivermos uma versao na vercel novamente
-
-sobre negocio:
-amamos muito sua sugestao, muito mesmo. inclusive acho super valido que pegue o antigo plano de negocios e ja atualize no git com esses novos planos de professor (obviamente tambem nos ensinando tudo que voce planeja e tudo que é recomendado). destina uma parte somente para abarcar o plano de negocios, as ideias a serem integradas no plano, explicaçao didatica e completa dos passos curtos e longos da plataforma no que tange negocios
-
-testar outra ia:
-claro que qualquer ia que testarmos voce precisa me ensinar exatamente o que devo fazer, por exemplo pro gemini eu penei pra aprender a inserir o api naquela abra preta toda vez que faziamos um novo zip. aproveitando que vai criar umma funcionalidade pra trocar de ia sempre que quisermos testar outra (o que vai ser muito importante pra fazer de testes), eu queria que a gente tivesse uma opçao de zerar os saves, salvar informaçao de cada save apagado para o publico, tipo, varios professores cadastraram suas contas, elas devem ficar todas armazenadas por questao de organizaçao mas eu posso apagar tudo por enquanto do que esta salvado em alguma especie de opçao (isso é somente por questao de teste). nao tenho certeza se isso é extremamente necessario mas lembro que durante o hackaton eu achei que nao conseguir controlar o save me atrapalhava, principalmente porque a conta da professora ja pronta é unica por exemplo, entao se eu quisesse mostrar do zero pra alguem, mas estivesse mexendo ate entao, eu teria que apagar o arquivo todo, baixar tudo de novo executar etc. infelizmente implementar o claude agora é muito fora da nossa realidade e mesmo os testes vao ser mais convenientes quando ja recebermos algo por isso. por enquanto eu preciso que testemos outras ia gratis e vejamos o quanto melhora
-
-melhorar as versoes:
-acho muito valido prosseguir nas melhoras. uma coisa que eu tava pensando é que nao tem uma versao que tenha mais de uma ou ate todas as outras funçoes integradas. por exemplo, o aluno que tem baixa visao e tdah tem que pegar que faz a funçao separadamente, mas nao tem uma que tem tudo integrado. 
-
-brailles e libras:
-amamos muito todas as ideias, a implementaçao pro braille e libras, a expansao, como voce sugeriu. muito incrivel. pode perguntar tudo que achar será util durante a implementaçao. se quiser ja iniciar a produçao de expansao... 
-
-1. poe nome que quiser, outros membros ainda nao tem acesso mas depois vejo isso, deixa privado
-2. infelizmente nao...
-3. vamos querer que ja coloque no cadastramento dos professores a sua sugestao de planejamento de planos dos professores, mas queremos muito que seja possivel que os professores que vamos pegar para os testes possam so entrar, pondere se o acesso ja pronto à professora ja é o suficiente pra bater as gaivotas das analises dos professores
-4. pode ja fazer, mais tarde acrescento o que eles falarem
-
-
-confere se ja tem acesso ao novo repositori, criei um novo com nome prisma, totalmente em branco
-ja atualizei a pasta hack com as informaçoes que pediu, acho que tem tudo que precisa
-pode sugerir novas coisas durante a produçao do prompt, pergunte quanto quiser
-
-
-## 🤖 Claude · 02/11 12:40
-
-Vou começar conferindo o acesso ao repositório novo e o que tem na pasta hack.
-
-<details><summary>Ações executadas pelo Claude (6)</summary>
-
-- 🔧 `claude-code-remote / add_repo`
-- 🔧 `ToolSearch`: select:mcp__remote-devices__get_device_info,mcp__remote-devices__device_list_dir,mcp__remote-devices__device_stage_files,mcp__remote-devices__device_commit_files
-- 🔧 `Bash`: Clone the new empty repository
-- 🔧 `remote-devices / get_device_info`
-- 🔧 `claude-code-remote / register_repo_root`
-- 🔧 `remote-devices / device_list_dir`
-
-</details>
-
-
----
-
-## 🧑 Time · 02/11 12:41
-
-[Request interrupted by user]
-
-
----
-
-## 🧑 Time · 02/11 12:46
-
-sobre continuar:
-gostamos muito da ideia de deixar professores testarem. gostariamos que nos mandasse pelo git que vou criar ja instruçoes prontas de como acessar a plataforma (por exemplo, pelo zip, os acessos ficam naquela pagina de compartilhamento, mas tambem deve ensinar a ideia de cadastramento), explicitar o que buscamos com a pesquisa do professor (as gaivotas que deve bater, os testes que deve fazer). vamos deixar bem enfatizado que os dados dos alunos importam, precisamos disso pra saber qual ia adotar. acho que no git do hackaton tinha um texto em algum lugar que resumia em poucas linhas a prisma, se conseguir achar e me mandar justamente pra que eu insira no post do linkedin seria otimo. essa parte do git com as instruçoes sera destinada justamente para guardar instruçoes e gaivotas que buscamos quando outra pessoa de fora usa a plataforma, agora, no caso, professores. lembrando que se formos passar para o professor a versao em zip, ele vai ter que aprender a fazer todo aquele processo de extrair todo o arquivo, depois implementar a ia na aba preta etc... pondera se nao é melhor levar pro professor depois que tivermos uma versao na vercel novamente
-
-sobre negocio:
-amamos muito sua sugestao, muito mesmo. inclusive acho super valido que pegue o antigo plano de negocios e ja atualize no git com esses novos planos de professor (obviamente tambem nos ensinando tudo que voce planeja e tudo que é recomendado). destina uma parte somente para abarcar o plano de negocios, as ideias a serem integradas no plano, explicaçao didatica e completa dos passos curtos e longos da plataforma no que tange negocios
-
-testar outra ia:
-claro que qualquer ia que testarmos voce precisa me ensinar exatamente o que devo fazer, por exemplo pro gemini eu penei pra aprender a inserir o api naquela abra preta toda vez que faziamos um novo zip. aproveitando que vai criar umma funcionalidade pra trocar de ia sempre que quisermos testar outra (o que vai ser muito importante pra fazer de testes), eu queria que a gente tivesse uma opçao de zerar os saves, salvar informaçao de cada save apagado para o publico, tipo, varios professores cadastraram suas contas, elas devem ficar todas armazenadas por questao de organizaçao mas eu posso apagar tudo por enquanto do que esta salvado em alguma especie de opçao (isso é somente por questao de teste). nao tenho certeza se isso é extremamente necessario mas lembro que durante o hackaton eu achei que nao conseguir controlar o save me atrapalhava, principalmente porque a conta da professora ja pronta é unica por exemplo, entao se eu quisesse mostrar do zero pra alguem, mas estivesse mexendo ate entao, eu teria que apagar o arquivo todo, baixar tudo de novo executar etc. infelizmente implementar o claude agora é muito fora da nossa realidade e mesmo os testes vao ser mais convenientes quando ja recebermos algo por isso. por enquanto eu preciso que testemos outras ia gratis e vejamos o quanto melhora
-
-melhorar as versoes:
-acho muito valido prosseguir nas melhoras. uma coisa que eu tava pensando é que nao tem uma versao que tenha mais de uma ou ate todas as outras funçoes integradas. por exemplo, o aluno que tem baixa visao e tdah tem que pegar que faz a funçao separadamente, mas nao tem uma que tem tudo integrado. 
-
-brailles e libras:
-amamos muito todas as ideias, a implementaçao pro braille e libras, a expansao, como voce sugeriu. muito incrivel. pode perguntar tudo que achar será util durante a implementaçao. se quiser ja iniciar a produçao de expansao... 
-
-1. poe nome que quiser, outros membros ainda nao tem acesso mas depois vejo isso, deixa privado
-2. infelizmente nao...
-3. vamos querer que ja coloque no cadastramento dos professores a sua sugestao de planejamento de planos dos professores, mas queremos muito que seja possivel que os professores que vamos pegar para os testes possam so entrar, pondere se o acesso ja pronto à professora ja é o suficiente pra bater as gaivotas das analises dos professores
-4. pode ja fazer, mais tarde acrescento o que eles falarem
-
-
-confere se ja tem acesso ao novo repositori, criei um novo com nome prisma, totalmente em branco
-ja atualizei a pasta hack com as informaçoes que pediu, acho que tem tudo que precisa
-pode sugerir novas coisas durante a produçao do prompt, pergunte quanto quiser
-coloquei ainda um zip com diversos materiais pra voce testar com as ias
-
-
-## 🤖 Claude · 02/11 12:47
-
-Vou começar conferindo o acesso ao repositório novo e o que está na pasta hack.
-
-<details><summary>Ações executadas pelo Claude (4)</summary>
-
-- 🔧 `claude-code-remote / add_repo`
-- 🔧 `ToolSearch`: select:mcp__remote-devices__get_device_info,mcp__remote-devices__device_list_dir,mcp__remote-devices__device_stage_files,mcp__remote-devices__device_commit_files
-- 🔧 `Bash`: Check new repo clone state
-- 🔧 `remote-devices / get_device_info`
-
-</details>
-
-
-## 🤖 Claude · 02/11 12:47
-
-The repo is empty but cloned (just no commits). Registering it and listing the hack folder.
-
-<details><summary>Ações executadas pelo Claude (38)</summary>
-
-- 🔧 `claude-code-remote / register_repo_root`
-- 🔧 `remote-devices / device_list_dir`
-- 🔧 `remote-devices / device_stage_files`
-- 🔧 `TaskCreate`: Copiar backend/web/docs essenciais, tirar o que era só do evento, CLAUDE.md novo, hooks de prompts, README.
-- 🔧 `TaskCreate`: Extrair regras úteis e registrar fontes.
-- 🔧 `TaskCreate`: Sem aba preta: escolher IA e colar chave numa página local. Script de comparação com critérios do Manual.
-- 🔧 `TaskCreate`: Checagem de conceitos-chave com nova tentativa; demo por apelido fixo.
-- 🔧 `TaskCreate`: Arquiva tudo com data e recomeça com a demo nova; lista do que foi arquivado.
-- 🔧 `TaskCreate`: Uma versão que junta letra grande, texto direto, ouvir, símbolos e um passo por vez.
-- 🔧 `TaskCreate`: Exportação para o CAP/AEE revisar; VLibras como apoio.
-- 🔧 `TaskCreate`: Gratuito, Professor+, Piloto (código), Escola.
-- 🔧 `TaskCreate`: docs/pilotos/
-- 🔧 `TaskCreate`: modelo.py + PDF + explicação didática.
-- 🔧 `TaskCreate`: pytest, push no prisma, zip como antes, guia passo a passo.
-- 🔧 `Bash`: Survey old repo structure
-- 🔧 `Bash`: Inspect prompt-saving hook and sizes
-- 🔧 `Bash`: Unzip test materials
-- 🔧 `Bash`: Inspect test materials content
-- 🔧 `Bash`: Page counts and extract Grafia Braille text
-- 🔧 `Bash`: Read Grafia braille symbol tables
-- 🔧 `Bash`: Find Braille Fácil tags and import formats
-- 🔧 `Bash`: Read Braille Fácil text format and layout rules
-- 🔧 `Bash`: Find image and transcriber note rules
-- 🔧 `Bash`: Read rules on illustrations, graphs and transcriber notes
-- 🔧 `Bash`: Skim unknown PDFs
-- 🔧 `Bash`: Read dyslexia style guide and sinalários abstract
-- 🔧 `Bash`: Copy base code into the new repo
-- 🔧 `Bash`: Copy base code with cp
-- 🔧 `Bash`: Run base test suite
-- 🔧 `Write`: /home/claude/prisma/CLAUDE.md
-- 🔧 `Bash`: First commit and push to new repo
-- 🔧 `Bash`: Verify push reached remote
-- 🔧 `Bash`: Read IA module
-- 🔧 `Read`: /root/.claude/projects/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/tool-results/b132lve23.txt
-- 🔧 `Bash`: Outline api.py
-- 🔧 `Read`: /home/claude/prisma/backend/adaptador/api.py
-- 🔧 `Bash`: Find call sites and data model
-- 🔧 `Bash`: Read pipeline and LF transformation
-
-</details>
-
-
-## 🤖 Claude · 02/11 12:52
-
-Agora a troca de IA. Vou reescrever a parte de configuração do `ia.py` para aceitar vários serviços, com escolha separada para texto, imagem e áudio.
+## 🧑 Time · 04/11 18:45
+
+queremos que faça perguntas de ideias complexas a serem adicionadas e, em caso afirmativo, com devidos ajustes ou nao, ja aplique ao site, seguindo o tema
+queriamos melhorar a interface das versoes, ainda parece muito simploria e queriamos que se parece com algo realmente mais estetico, ainda que ainda respeite a acessibilidade de todos. nao queriamos que apenas transcreve textos e tivesse de fato a capacidade de tornar mais bonito de ver (algo parecido com latex talvez), ate pra quem nao possui deficiencia alguma
+estavamos estudando a possibilidade de colocar a opçao de libras disponibilizada em versao tambem para o decorrer do site, mas pondere a necessidade
+ficamos em duvida se estamos acrescentando coisas uteis ou nao, nao queremos apenas fazer coisas fazer por fazer, estamos apenas colocando ideias e testando se fica bom. teremos cerca de um mes pra terminar o site e poder liberar pra um professor. ate la realmente precisamos testar muitas coisas, melhorar erros e, principalmente, inovar.
+continue a caçar problemas testando a plataforma
+acredito que seja o caso atualizar a interface da plataforma. pondere ideias e nos mostre em perguntas durante a realizaçao do prompt, pensamos em ter algum tipo de demonstraçao com o tom de "é isso que fazemos: imagem de uma produçao", coisas assim
+acreditamos que era o caso atualizar o manual e o curso dado que agora temos mais coisas, tipo a questao do braille e da libras e mais avanços, mas pondere se faz sentido tambem
+estavamos pensando em como realmente tornar a plataforma util para outras plataformas tambem, por exemplo auxiliar em algo, acessibilidade, montagem de materiais, etc. como se fossemos contratados pra aprimorar outras plataformas tambem. faça perguntas e pondere como isso funcionaria e ja aplique o que for possivel 
+a ideia é que seja chamativo para fora tambem, mesmo que saia da proposta de acessibilidade, talvez com poder mandar varios materiais de uma vez, ou permitir que a plataforma averigue um site inteiro, eu nao sei. estou apenas dando ideia. sei que vai ficando menos acessivel por ser apenas o gemini mas queremos testar
+nao sei ainda como funcionaria, mas pensavamos realmente em tornar foco essa ideia de integrar a outras plataformas, nem que seja apenas dando sugestoes, nao sei. é algo a ser estudado
+continue melhorando acesso, aperfeiçoando a ideia do projeto, pesquisando em lugares, a pedir aumento no banco de dados
+
+
+## 🤖 Claude · 04/11 18:45
+
+Vou começar revisando o que o time subiu, depois faço as perguntas sobre as ideias grandes e, enquanto vocês respondem, já começo a caçar problemas na plataforma.
 
 <details><summary>Ações executadas pelo Claude (2)</summary>
 
-- 🔧 `Edit`: /home/claude/prisma/backend/adaptador/ia.py
-- 🔧 `Edit`: /home/claude/prisma/backend/adaptador/ia.py
+- 🔧 `Bash`: Fetch and check new commits from the team
+- 🔧 `Bash`: Check remote configuration
 
 </details>
 
 
-## 🤖 Claude · 02/11 12:53
+## 🤖 Claude · 04/11 18:46
 
-Now the Gemini signature, cache key with the AI's identity, and transcription through Whisper.
+Nenhum commit novo dos colegas desde a v2.2. Antes de mexer no visual (é a parte criativa de vocês), quero suas escolhas:
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `AskUserQuestion`
+
+</details>
+
+
+## 🤖 Claude · 04/11 18:49
+
+Anotei: visual misturando editorial e pixel, Libras pela barra, prisma animado e as quatro ideias para fora. Vou montar o plano e começar.
+
+<details><summary>Ações executadas pelo Claude (14)</summary>
+
+- 🔧 `TaskCreate`: Fórmulas bem desenhadas, seções, caixas de definição/exemplo, selos pixel nas questões, mascote nas dicas; manter Manual.
+- 🔧 `TaskCreate`: Botão que carrega o VLibras só quando ligado, lembrado no aparelho.
+- 🔧 `TaskCreate`: Material entra no prisma e sai em leque de versões; respeitar reduzir movimento.
+- 🔧 `TaskCreate`: Relatório com nota pelos critérios do Manual; selo SVG verificável.
+- 🔧 `TaskCreate`: Vários materiais de uma vez; API com chave de parceiro e página de documentação.
+- 🔧 `TaskCreate`: Braille, Libras, Do meu jeito, conceitos-chave, desafios, raio-x; regenerar PDF e aba Instruções.
+- 🔧 `TaskCreate`: Fluxos completos com Playwright, auditoria 320px, contraste, testes.
+- 🔧 `TaskCreate`: Testes com PyMuPDF, olhar versões, CLAUDE.md, push, zip v2.3.
+- 🔧 `TaskUpdate`
+- 🔧 `Bash`: Survey renderer structure
+- 🔧 `Read`: /home/claude/prisma/backend/adaptador/renderizador.py
+- 🔧 `Bash`: Read document model and list test materials
+- 🔧 `Bash`: List materials and CLI usage
+- 🔧 `Bash`: Generate current versions for 3 materials
+
+</details>
+
+
+## 🤖 Claude · 04/11 18:50
+
+Primeiro problema encontrado: o modo de terminal quebra quando a IA não existe. Vou ver.
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`: Inspect provider selection
+
+</details>
+
+
+## 🤖 Claude · 04/11 18:50
+
+Achei um risco real: quem escolheu Groq na versão anterior ainda tem `PRISMA_IA=groq` gravado, e agora o PRISMA quebraria. Vou fazer o nome desconhecido cair no Gemini (ou em "sem IA").
+
+<details><summary>Ações executadas pelo Claude (11)</summary>
+
+- 🔧 `Edit`: /home/claude/prisma/backend/adaptador/ia.py
+- 🔧 `Bash`: Generate versions without AI for samples
+- 🔧 `Bash`: Look at profile example and pipeline
+- 🔧 `Bash`: Check existing screenshot helpers
+- 🔧 `Bash`: Serve outputs and screenshot current versions
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/a1.png
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/a2.png
+- 🔧 `Bash`: List images and fonts available
+- 🔧 `Bash`: Check npm for math fonts
+- 🔧 `Bash`: Check proxy status and local math fonts
+- 🔧 `Bash`: Find Latin Modern Math font locally
+
+</details>
+
+
+## 🤖 Claude · 04/11 18:53
+
+Achei a fonte Latin Modern Math (a do LaTeX, licença livre) no próprio ambiente. Vou convertê-la para a web e usar nas fórmulas.
+
+<details><summary>Ações executadas pelo Claude (5)</summary>
+
+- 🔧 `Bash`: Convert Latin Modern Math to woff2
+- 🔧 `Bash`: Install brotli and convert font
+- 🔧 `Bash`: Subset math font to woff keeping MATH table
+- 🔧 `Bash`: Smaller subset (italic math letters only)
+- 🔧 `Bash`: Inspect mascot images and logo
+
+</details>
+
+
+## 🤖 Claude · 04/11 18:54
+
+Antes do visual, vou corrigir os erros de leitura que apareceram. Começo pela troca de letras em "Filosofia".
+
+<details><summary>Ações executadas pelo Claude (16)</summary>
+
+- 🔧 `Bash`: Inspect ligature handling and raw chars
+- 🔧 `Bash`: Look at char boxes around Filosofia
+- 🔧 `Bash`: Fix ligature detection for zero-width char inside glyph
+- 🔧 `Bash`: Find color symbol code
+- 🔧 `Bash`: Read PDF block assembly and color code
+- 🔧 `Bash`: Dump blocks of the theory PDF
+- 🔧 `Bash`: Render theory PDF pages
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/newton0.png
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/newton1.png
+- 🔧 `Bash`: Read figure label absorption code
+- 🔧 `Bash`: Skim figure region function
+- 🔧 `Bash`: Read full figure region function
+- 🔧 `Bash`: Read where regions get cropped
+- 🔧 `Bash`: Debug drawing rects vs heading position
+- 🔧 `Bash`: Inspect subscript chars
+- 🔧 `Bash`: Read baseline grouping code
+
+</details>
+
+
+## 🤖 Claude · 04/11 18:56
+
+Encontrei mais dois problemas no mesmo PDF: os índices de Pₓ e Pᵧ foram parar no fim da frase, e a tabela virou um parágrafo misturado. Vou corrigir os seis pontos de leitura, um por um.
+
+<details><summary>Ações executadas pelo Claude (15)</summary>
+
+- 🔧 `Bash`: Make small caption lines principal when no larger neighbor
+- 🔧 `Edit`: /home/claude/prisma/backend/adaptador/leitor_pdf.py
+- 🔧 `Edit`: /home/claude/prisma/backend/adaptador/leitor_pdf.py
+- 🔧 `Bash`: Tighten line grouping and re-check blocks
+- 🔧 `Bash`: Header kicker, image ordering, color cleanup
+- 🔧 `Bash`: Re-check blocks after fixes
+- 🔧 `Bash`: Subheading levels and run full tests
+- 🔧 `Bash`: List failing tests
+- 🔧 `Bash`: Inspect remaining failing tests
+- 🔧 `Bash`: Check Linha fields and desenhos_cor
+- 🔧 `Bash`: Band detection for kicker, update IA tests, run tests
+- 🔧 `Bash`: Promote first title after the band
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/fig.png
+- 🔧 `Bash`: Render raw crop without painting
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/fig_raw.png
+
+</details>
+
+
+## 🤖 Claude · 04/11 18:59
+
+A figura agora sai limpa e o título "Plano inclinado sem atrito" continua texto. Agora o visual. Vejo como as fórmulas viram HTML hoje:
+
+<details><summary>Ações executadas pelo Claude (18)</summary>
+
+- 🔧 `Bash`: Read formula to HTML code
+- 🔧 `Bash`: Dump question-list blocks
+- 🔧 `Bash`: Fix crossing pieces, colored question number, title fields, band kicker
+- 🔧 `Bash`: Find page reading entry point
+- 🔧 `Bash`: Debug band rectangles
+- 🔧 `Bash`: Locate band logic
+- 🔧 `Bash`: View band code context
+- 🔧 `Bash`: Fix band branch and re-check
+- 🔧 `Bash`: Discipline line as kicker and letter-spacing collapse
+- 🔧 `Bash`: Debug biomas header
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/biomas.png
+- 🔧 `Bash`: Band with multiple lines: largest is title
+- 🔧 `Bash`: Debug history header
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/hist.png
+- 🔧 `Bash`: Small caps baseline, colored bold subtitle, ornaments; run tests
+- 🔧 `Bash`: Show failures
+- 🔧 `Bash`: Read the two failing tests
+- 🔧 `Bash`: Debug colored word test
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:03
+
+Peguei uma regressão do meu próprio ajuste: a palavra "em" contava como "EM" (ensino médio) e "turma" no fim de um título era cortada. Corrijo:
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`: Fix SERIE regex and title field strip
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:04
+
+Os testes passam. Agora escrevo o módulo de tipografia: fórmulas com cara de LaTeX, questões em cartões e caixas de "Exemplo", "Atenção" e "Dica".
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Write`: /home/claude/prisma/backend/adaptador/tipografia.py
+- 🔧 `Bash`: Try the formula detector on real sentences
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:05
+
+O desenho de fórmulas funciona nas frases reais (F_R = m·a, a = F/m = 12/4, k = 9·10⁹). Ajusto dois casos: equação química (fica como texto) e símbolo de elemento ("Na = 23").
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`: Element symbols, chemistry skip, spoken labels
+- 🔧 `Bash`: Keep element symbols in MathML
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:06
+
+Agora ligo isso às versões. Confiro as cores do site antes de desenhar:
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`: Read site color tokens
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:06
+
+Agora reescrevo o miolo do renderizador com o novo desenho.
+
+<details><summary>Ações executadas pelo Claude (6)</summary>
+
+- 🔧 `Bash`: Add new design CSS to the renderer
+- 🔧 `Bash`: Rewrite the body renderer with cards, boxes, formulas
+- 🔧 `Bash`: Add header/footer and regenerate samples
+- 🔧 `Bash`: Screenshot new design
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/b1_0.png
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/b1_1.png
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:07
+
+O visual novo funciona (fórmulas com fração em pé, caixas de Exemplo e Atenção), mas as correções de leitura não apareceram. Parece haver um cache da leitura; vou conferir.
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`: Check pipeline caching of reading
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:08
+
+A leitura fica guardada em cache por versão do leitor. Mudei o leitor, então subo a versão (senão o computador de vocês continuaria com a leitura antiga):
+
+<details><summary>Ações executadas pelo Claude (8)</summary>
+
+- 🔧 `Bash`: Bump reader cache version and regenerate
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/b1_0.png
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/b1_1.png
+- 🔧 `Bash`: Try PyMuPDF table finder on samples
+- 🔧 `Bash`: Find block-type handling in other modules
+- 🔧 `Bash`: Check transformation and braille block loops
+- 🔧 `Bash`: Detect tables in the PDF reader
+- 🔧 `Bash`: Turn table items into table blocks
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:09
+
+Três tabelas lidas certas, inclusive com índices (F_R). Só a linha "Amazônia" veio partida em duas; junto linhas de continuação:
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`: Merge continuation rows in tables
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:09
+
+Depois da tabela apareceu uma "imagem" fantasma: sem as letras, a grade da tabela parecia um desenho. Tiro os traços da tabela da busca de figuras:
+
+<details><summary>Ações executadas pelo Claude (11)</summary>
+
+- 🔧 `Bash`: Exclude table grid from figure detection
+- 🔧 `Bash`: Inspect the remaining biomas image
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/bio_img.png
+- 🔧 `Bash`: Find drawings escaping the table filter
+- 🔧 `Bash`: Widen table tolerance for grid filtering
+- 🔧 `Bash`: Check remaining image
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/bio_img.png
+- 🔧 `Bash`: Debug remaining drawings
+- 🔧 `Read`: /home/claude/prisma/backend/adaptador/leitor_pdf.py
+- 🔧 `Edit`: /home/claude/prisma/backend/adaptador/leitor_pdf.py
+- 🔧 `Bash`: Recheck phantom images
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:10
+
+Agora as tabelas aparecem nas versões como tabela de verdade, e acerto os detalhes de fórmula (espaço depois de "sen", "3ª" não é expoente):
+
+<details><summary>Ações executadas pelo Claude (5)</summary>
+
+- 🔧 `Bash`: Render tables, braille table, concepts, formula tweaks
+- 🔧 `Bash`: Regenerate samples and screenshot
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/c2_0.png
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/c1_2.png
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/c3_0.png
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:11
+
+Lista ficou com cara de prova bem diagramada. Um erro: o "Associe" (duas caixas lado a lado) foi tomado por tabela. Recuso tabelas com "( )" de marcar nas células:
+
+<details><summary>Ações executadas pelo Claude (3)</summary>
+
+- 🔧 `Bash`: Reject associate boxes as tables; list all tables found
+- 🔧 `Bash`: Look at the odd history table
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/h9.png
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:11
+
+É uma linha do tempo (deve continuar figura). Rejeito "tabelas" com metade das células vazias ou com campos "Nome:", e só trato a 1ª linha como cabeçalho quando ela parece cabeçalho:
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`: Table guards, header detection, run tests
+- 🔧 `Bash`: Show failing tests
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:14
+
+Os três testes que falharam esperavam o comportamento antigo (tabela como texto corrido). Atualizo-os para o novo e acrescento verificações da tabela:
+
+<details><summary>Ações executadas pelo Claude (3)</summary>
+
+- 🔧 `Bash`: Read affected tests
+- 🔧 `Bash`: Update tests and add new ones
+- 🔧 `Bash`: Compare gabarito table text vs pdfminer
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:15
+
+O conteúdo está todo lá; o teste contava letras de um jeito diferente (tirava os sinais "=" e "²"). Ajusto a contagem:
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`: Fix letter counting in test and rerun
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:17
+
+Os 166 testes passam. Olho as versões com tabela e a de letras grandes:
 
 <details><summary>Ações executadas pelo Claude (4)</summary>
 
-- 🔧 `Bash`: Patch Gemini signature, cache key and Whisper path
-- 🔧 `Bash`: Patch media reader and run tests
-- 🔧 `Bash`: See failing tests
-- 🔧 `Bash`: Fix tests for router
+- 🔧 `Bash`: Regenerate and screenshot tables, large print, mobile
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/c4_0.png
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/c5_0.png
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/m1.png
 
 </details>
 
 
-## 🤖 Claude · 02/11 12:54
+## 🤖 Claude · 04/11 19:17
 
-Agora a checagem de conceitos obrigatórios, o ajuste que a banca pediu.
+Ficou como queríamos: tabela de verdade, cartões de questão e o alto contraste mantendo tudo em uma cor só. Passo para o Libras no site inteiro.
 
-<details><summary>Ações executadas pelo Claude (17)</summary>
+<details><summary>Ações executadas pelo Claude (6)</summary>
 
-- 🔧 `Write`: /home/claude/prisma/backend/adaptador/conceitos.py
-- 🔧 `Bash`: Rewrite concept matcher and sanity check
-- 🔧 `Bash`: Add mandatory concepts to Leitura Fácil
-- 🔧 `Bash`: Wire concepts into transformation and pipeline
-- 🔧 `Bash`: Inspect pipeline test failure
-- 🔧 `Bash`: Look at fake IA used in pipeline test
-- 🔧 `Bash`: Make concept extraction robust, update test
-- 🔧 `Bash`: Debug test failure
-- 🔧 `Bash`: Debug concepts conference
-- 🔧 `Bash`: Show concept result in failing test
-- 🔧 `Bash`: Find which assertion fails
-- 🔧 `Bash`: Keep a review note and rerun tests
-- 🔧 `Bash`: Locate upload and revision in professor UI
-- 🔧 `Bash`: Read professor panel HTML and JS
-- 🔧 `Read`: /home/claude/prisma/backend/adaptador/api.py
-- 🔧 `Bash`: Add concepts endpoint and generic IA messages
-- 🔧 `Bash`: Read rest of client API
+- 🔧 `TaskUpdate`
+- 🔧 `TaskUpdate`
+- 🔧 `Bash`: Find accessibility bar code
+- 🔧 `Read`: /home/claude/prisma/web/js/acessibilidade.js
+- 🔧 `Bash`: List icon names and existing VLibras uses
+- 🔧 `Bash`: Add Libras toggle to the site accessibility bar
 
 </details>
 
 
-## 🤖 Claude · 02/11 12:56
+## 🤖 Claude · 04/11 19:17
 
-Now the professor-side UI: concept field in the upload form and the concept check in the review card.
+Também ponho o botão de Libras na barra de ajustes de cada versão (hoje só a "Do meu jeito" tinha):
 
-<details><summary>Ações executadas pelo Claude (50)</summary>
+<details><summary>Ações executadas pelo Claude (2)</summary>
 
-- 🔧 `Bash`: Add concepts field and review box in UI
-- 🔧 `Bash`: Style concept list
-- 🔧 `Bash`: Fix demo student selector by nickname
-- 🔧 `Bash`: Find data paths and DB schema
-- 🔧 `Bash`: Read professor creation and plans
-- 🔧 `Bash`: Find professor signup form
-- 🔧 `Bash`: Read signup form code
-- 🔧 `Bash`: Add teacher plans and pilot codes to accounts
-- 🔧 `Bash`: Normalize pilot codes; view criar_turma
-- 🔧 `Bash`: Turma limit, plan limit and API fields
-- 🔧 `Bash`: Expose plan in /api/eu and test
-- 🔧 `Bash`: Inspect test failures
-- 🔧 `Bash`: Update expectations for new messages
-- 🔧 `Bash`: Teacher plan choice in signup form
-- 🔧 `Bash`: See professor panel bootstrap
-- 🔧 `Bash`: Show current plan in professor panel
-- 🔧 `Bash`: Commit and push progress
-- 🔧 `Write`: /home/claude/prisma/backend/adaptador/admin.py
-- 🔧 `Bash`: Generate valid test PNG
-- 🔧 `Bash`: Validate PNG with Pillow
-- 🔧 `Bash`: Install PyMuPDF for PDF tests
-- 🔧 `Bash`: Check PyMuPDF availability
-- 🔧 `Bash`: Check proxy config for pip
-- 🔧 `Bash`: Retry pip through proxy
-- 🔧 `Bash`: Check proxy status for pypi
-- 🔧 `Bash`: Add admin API routes
-- 🔧 `Bash`: Check static mount position
-- 🔧 `Bash`: Move admin routes before static mount
-- 🔧 `Bash`: Look at compartilhar page as template
-- 🔧 `Write`: /home/claude/prisma/web/admin.html
-- 🔧 `Write`: /home/claude/prisma/web/js/admin.js
-- 🔧 `Bash`: Read API test helpers
-- 🔧 `Write`: /home/claude/prisma/backend/testes/test_novidades.py
-- 🔧 `Bash`: Run new tests
-- 🔧 `Bash`: Find student deletion function, fix test status
-- 🔧 `Bash`: Make demo test delete Caio; run all tests
-- 🔧 `Bash`: Commit; read renderer
-- 🔧 `Bash`: Read renderer CSS and audio script
-- 🔧 `Bash`: Inspect versions in manual JSON
-- 🔧 `Bash`: Refactor renderer into body + page
-- 🔧 `Bash`: Add combined 'Do meu jeito' page renderer
-- 🔧 `Bash`: List needs and fala function
-- 🔧 `Bash`: Read student library recommendation logic
-- 🔧 `Write`: /home/claude/prisma/backend/adaptador/braille.py
-- 🔧 `Bash`: Check number/letter rules in Grafia
-- 🔧 `Bash`: Read numerals section of Grafia
-- 🔧 `Bash`: Read letters with numbers rule
-- 🔧 `Bash`: Fix separator and ordinals; sample
-- 🔧 `Bash`: Add challenges task, new needs, plan texts
-- 🔧 `Bash`: Fix plan text in signup page
+- 🔧 `Bash`: Libras button in every version's adjust bar
+- 🔧 `Bash`: Skip Libras button in combined version; run tests
 
 </details>
 
 
-## 🤖 Claude · 02/11 13:07
+## 🤖 Claude · 04/11 19:19
 
-Now wiring the combined page, braille, Libras and challenges into the pipeline.
+Testo o botão no navegador:
 
-<details><summary>Ações executadas pelo Claude (76)</summary>
+<details><summary>Ações executadas pelo Claude (5)</summary>
 
-- 🔧 `Bash`: Integrate combined, braille, challenges in pipeline
-- 🔧 `Bash`: Libras toggle, library hash, manual version entry
-- 🔧 `Bash`: Run all tests after integration
-- 🔧 `Bash`: Update pipeline test for combined version
-- 🔧 `Bash`: Add braille and library tests
-- 🔧 `Bash`: Check scanned PDF handling
-- 🔧 `Bash`: Read PDF reader section around scanned check
-- 🔧 `Bash`: Read reader dispatcher
-- 🔧 `Bash`: Add OCR of scanned PDFs through vision IA
-- 🔧 `Bash`: Cache key by IA; commit and push
-- 🔧 `Bash`: Libras sign links per concept (API and UI)
-- 🔧 `Bash`: Read fake-IA server script
-- 🔧 `Bash`: Start local server with fake IA
-- 🔧 `Bash`: Screenshot admin, signup, review, combined and braille pages
-- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v2/admin.png
-- 🔧 `Bash`: Style admin inputs to site standard
-- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v2/revisao.png
-- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v2/combinada.png
-- 🔧 `Bash`: Include title in braille outputs
-- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v2/cadastro.png
-- 🔧 `Bash`: Commit; check progress API
-- 🔧 `Bash`: Read progress tracker internals
-- 🔧 `Write`: /home/claude/prisma/backend/adaptador/comparar_ias.py
-- 🔧 `Bash`: Ignore comparisons; read publicar.bat
-- 🔧 `Bash`: Read rest of publicar.bat
-- 🔧 `Bash`: publicar.bat opens Admin instead of key prompt; add comparar-ias.bat
-- 🔧 `Bash`: Test the IA comparator
-- 🔧 `Bash`: Fix test, run suite, commit
+- 🔧 `Bash`: Test Libras toggle in browser
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/lib.png
+- 🔧 `TaskUpdate`
+- 🔧 `TaskUpdate`
+- 🔧 `Bash`: Outline the home page sections
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:19
+
+Antes de desenhar o prisma, vejo se consigo uma versão "Texto mais direto" real, feita pelo Gemini, a partir do cache da demonstração (aqui não tenho a chave):
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`: Try generating Easy Read from cached Gemini answers
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:19
+
+A Leitura Fácil "falhou" em vez de cair no plano B sem IA. Isso é um problema de verdade (é exatamente o que aconteceria com o Gemini fora do ar). Investigo:
+
+<details><summary>Ações executadas pelo Claude (14)</summary>
+
+- 🔧 `Bash`: Read failure reason for Easy Read
+- 🔧 `Bash`: Find where Easy Read failure is raised
+- 🔧 `Bash`: Read Easy Read batch/fallback code
+- 🔧 `Read`: /home/claude/prisma/web/index.html
+- 🔧 `Bash`: Read section markup patterns and closing
+- 🔧 `Bash`: Get logo colors and reduced-motion patterns
+- 🔧 `Bash`: Check reduced motion and daltonism CSS
+- 🔧 `Bash`: Create before/after showcase images
+- 🔧 `Write`: /home/claude/prisma/web/css/vitrine.css
+- 🔧 `Bash`: Add the showcase section to the home page
+- 🔧 `Bash`: Screenshot the showcase on desktop and phone
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/v_desk.png
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/v_desk_inicio.png
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/v_cel.png
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:22
+
+O prisma funciona no celular também. Ajusto um detalhe (os pacotinhos de luz apareciam parados antes de a animação começar):
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`: Hide light packets until they move
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:22
+
+Antes de construir as ferramentas "para fora", três escolhas que mudam o que eu faço:
+
+<details><summary>Ações executadas pelo Claude (5)</summary>
+
+- 🔧 `AskUserQuestion`
+- 🔧 `TaskUpdate`
+- 🔧 `TaskUpdate`
+- 🔧 `TaskCreate`: Pesquisar fontes novas (normas, estudos) para docs/pesquisa e acrescentar materiais de domínio público para teste.
+- 🔧 `Bash`: List API routes and rate-limit helpers
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:24
+
+Raio-x gratuito como vitrine, chave de parceiro pela Administração, e o "banco" é pesquisa e materiais de teste. Começo pelo raio-x, ligando cada verificação a um critério do Manual:
+
+<details><summary>Ações executadas pelo Claude (3)</summary>
+
+- 🔧 `Bash`: List manual criteria
+- 🔧 `Bash`: List manual criteria with correct keys
+- 🔧 `Bash`: Read API header and limiter helpers
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:24
+
+Escrevo o módulo do raio-x (sem IA, gratuito, e protegido contra uso do servidor para acessar endereços internos):
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Write`: /home/claude/prisma/backend/adaptador/raiox.py
+- 🔧 `Bash`: Read end of api.py and IP helper
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:26
+
+Agora as rotas "para fora". Vejo como a Administração confere quem pode entrar e como o banco cria tabelas:
+
+<details><summary>Ações executadas pelo Claude (5)</summary>
+
+- 🔧 `Bash`: Read admin guard and DB schema setup
+- 🔧 `Bash`: Read schema and auth helpers
+- 🔧 `Bash`: Add partner keys to the accounts database
+- 🔧 `Bash`: See how versions are chosen from a profile
+- 🔧 `Bash`: See need-to-version mapping
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:26
+
+Escrevo o roteador das rotas "para fora" (raio-x, selo e API de parceiros):
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Write`: /home/claude/prisma/backend/adaptador/api_fora.py
+- 🔧 `Bash`: Fix data folders and register the router
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:27
+
+Testo as rotas novas com o cliente de teste do FastAPI. Vejo como os testes da API isolam o banco:
+
+<details><summary>Ações executadas pelo Claude (5)</summary>
+
+- 🔧 `Bash`: Read test_api setup
+- 🔧 `Write`: /home/claude/prisma/backend/testes/test_fora.py
+- 🔧 `Bash`: Run the new outside-facing tests
+- 🔧 `Bash`: Read guide page template and api.js helpers
+- 🔧 `Bash`: Read guide body header and footer markup
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:28
+
+Escrevo a página do Raio-x:
+
+<details><summary>Ações executadas pelo Claude (4)</summary>
+
+- 🔧 `Write`: /home/claude/prisma/web/raio-x.html
+- 🔧 `Write`: /home/claude/prisma/web/js/raiox.js
+- 🔧 `Write`: /home/claude/prisma/web/css/fora.css
+- 🔧 `Write`: /home/claude/prisma/web/parceiros.html
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:29
+
+Eu tinha posto um e-mail de contato inventado; tiro e deixo para vocês dizerem qual usar:
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`: Remove invented contact email
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:29
+
+Agora a seção de parceiros na Administração. Vejo como está a de códigos de piloto, para seguir o mesmo jeito:
+
+<details><summary>Ações executadas pelo Claude (5)</summary>
+
+- 🔧 `Bash`: Locate pilot code section in admin page
+- 🔧 `Bash`: See where pilot box becomes visible
+- 🔧 `Bash`: Add partner keys section to the Administration page
+- 🔧 `Bash`: Find the teacher upload code
+- 🔧 `Bash`: Read upload form and production tracking
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:30
+
+Agora o envio em lote no painel do professor (vários arquivos, produzidos um de cada vez para não estourar a cota da IA):
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`: Batch upload in the teacher panel
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:30
+
+Testo tudo de ponta a ponta com o servidor de verdade (dados numa pasta temporária). Reaproveito o roteiro de teste da sessão anterior:
+
+<details><summary>Ações executadas pelo Claude (3)</summary>
+
+- 🔧 `Bash`: Read previous e2e script
+- 🔧 `Bash`: Start real server with temp data
+- 🔧 `Bash`: End-to-end test: batch, raio-x, admin, mobile
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:31
+
+Tudo funcionou: dois materiais em lote, raio-x de material, endereço interno recusado, chave de parceiro criada e nada estoura a tela em 320 px. Olho as telas:
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/raiox.png
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/lote.png
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:31
+
+Dois ajustes: uma lista de questões numeradas tem estrutura (o raio-x dizia "sem títulos"), e o "( 4 )" com espaços sobrando:
+
+<details><summary>Ações executadas pelo Claude (11)</summary>
+
+- 🔧 `Bash`: Fix structure check and summary spacing; find outdated hint
+- 🔧 `Bash`: View outdated transcription message
+- 🔧 `Bash`: Update outdated hints and run all tests
 - 🔧 `TaskUpdate`
 - 🔧 `TaskUpdate`
 - 🔧 `TaskUpdate`
+- 🔧 `Bash`: Inspect criterion format and build scripts
+- 🔧 `Bash`: Inspect course sources and git status
+- 🔧 `Bash`: Read course module about multiple paths
+- 🔧 `Bash`: List course modules
+- 🔧 `Bash`: Read m1 and m3 teacher texts
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:33
+
+Atualizo o Manual (v1.2, com 7 critérios novos) e o curso (sem mudar os 10 passos, para o certificado continuar valendo):
+
+<details><summary>Ações executadas pelo Claude (5)</summary>
+
+- 🔧 `Bash`: Add new criteria to the manual (v1.2)
+- 🔧 `Bash`: Update counts, course text, rebuild manual and course
+- 🔧 `Bash`: Verify regenerated manual and course
+- 🔧 `Bash`: Copy manual and render the new criteria page
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/man.png
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:33
+
+O PDF já traz os critérios novos. O rodapé ainda diz "v1.0"; procuro onde isso está fixo:
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`: Find hardcoded manual version
+- 🔧 `Bash`: Use the manual version in the PDF footer
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:33
+
+Manual v1.2 pronto (58 critérios, rodapé com a versão certa). Agora ampliar a base de pesquisa. Vejo o formato das fontes atuais e busco fontes novas em paralelo:
+
+<details><summary>Ações executadas pelo Claude (14)</summary>
+
+- 🔧 `TaskUpdate`
+- 🔧 `TaskUpdate`
+- 🔧 `Bash`: Read research sources format
+- 🔧 `WebSearch`: VLibras avaliação estudo surdos compreensão tradução automática Libras artigo
+- 🔧 `WebSearch`: MathML acessibilidade leitor de tela estudantes cegos matemática estudo
+- 🔧 `WebSearch`: WCAG 2.2 W3C Recommendation new success criteria list
+- 🔧 `WebSearch`: Lei 15.263 2025 linguagem simples administração pública texto da lei
+- 🔧 `WebFetch`: https://transforma.fbb.org.br/storage/socialtecnologies/482/files/Avaliacao_Vlibras_TCU.pdf
+- 🔧 `WebFetch`: https://www.ets.org/research/policy_research_reports/publications/report/2017/jxpm.html
+- 🔧 `WebFetch`: https://repositorio.ufc.br/handle/riufc/66252?locale=en
+- 🔧 `WebFetch`: https://www12.senado.leg.br/noticias/materias/2025/11/17/linguagem-simples-em-mensagens-de-orgaos-publicos-agora-e-obrigatoria
+- 🔧 `WebFetch`: https://webaim.org/projects/million/
+- 🔧 `WebSearch`: WebAIM Million 2026 report home pages WCAG failures most common errors low contrast missing alt text
+- 🔧 `WebFetch`: https://prioritypixels.co.uk/insights/web-accessibility-is-getting-worse-according-to-the-2026-webaim-million-report/
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:34
+
+Achei números úteis (e honestos) para o Manual e para a vitrine. Registro a terceira rodada de fontes:
+
+<details><summary>Ações executadas pelo Claude (7)</summary>
+
+- 🔧 `Bash`: Append third round of research sources
+- 🔧 `Bash`: Check LaTeX and python-pptx availability
+- 🔧 `Bash`: Generate new team-made test materials
+- 🔧 `Bash`: Use Latin Modern and find LaTeX error
+- 🔧 `Bash`: Fix preamble and get LaTeX errors
+- 🔧 `Bash`: Build with default fonts
+- 🔧 `Bash`: Remove babel and build materials
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:35
+
+Gerei os dois materiais. Agora passo os dois pelo PRISMA e olho as versões que saem:
+
+<details><summary>Ações executadas pelo Claude (6)</summary>
+
+- 🔧 `Bash`: Run new materials through PRISMA and screenshot
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/n1_0.png
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/n1_1.png
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/n1_2.png
+- 🔧 `Bash`: Find vector/accent detection code
+- 🔧 `Bash`: Inspect OT1 accent glyphs
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:36
+
+Os acentos vêm como letras soltas sobre a letra seguinte (o "˜" está na mesma caixa do "o"). Junto acento e letra numa letra só, antes da detecção de vetor:
+
+<details><summary>Ações executadas pelo Claude (3)</summary>
+
+- 🔧 `Bash`: Compose loose LaTeX accents with their letters
+- 🔧 `Bash`: See where accent handling is invoked
+- 🔧 `Bash`: Call accent composition and re-read the math PDF
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:36
+
+Acentos certos agora ("Frações e equações", "são", "é"). Confiro se o "Atenção" ainda gruda no "Exemplo":
+
+<details><summary>Ações executadas pelo Claude (3)</summary>
+
+- 🔧 `Bash`: Check Exemplo paragraph contents
+- 🔧 `Bash`: Split paragraphs at box labels and centered equations; title kicker
+- 🔧 `Bash`: Fix import placement and recheck
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:37
+
+Agora as alternativas na mesma linha:
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`: Split inline alternatives
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/n2_0.png
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:37
+
+No PowerPoint: o título saiu como o nome do arquivo e a tabela virou lista com travessões. Vejo o leitor de slides:
+
+<details><summary>Ações executadas pelo Claude (5)</summary>
+
+- 🔧 `Bash`: Read the PowerPoint reader
+- 🔧 `Bash`: Real tables and first-slide title in PowerPoint; run tests
+- 🔧 `Bash`: Show failure
+- 🔧 `Bash`: Read slide test
+- 🔧 `Bash`: Cover-slide rule and test update
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:41
+
+Acrescento testes para cada defeito que os materiais novos acharam:
+
+<details><summary>Ações executadas pelo Claude (4)</summary>
+
+- 🔧 `Bash`: Add regression tests for new reading fixes
+- 🔧 `Bash`: Regenerate math version and screenshot
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/n1_0.png
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/n1_1.png
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:42
+
+Quase tudo certo agora: acentos, rótulo, caixas separadas, alternativas em grade. Falta a equação em destaque que ainda gruda nos rótulos da figura; investigo:
+
+<details><summary>Ações executadas pelo Claude (13)</summary>
+
+- 🔧 `Bash`: Debug equation line grouping
+- 🔧 `Bash`: Read paragraph-joining rule
+- 🔧 `Bash`: Do not join paragraph onto a display equation
+- 🔧 `Bash`: Document new materials; install axe-core
+- 🔧 `Bash`: Install axe-core
+- 🔧 `Bash`: Check proxy guidance for npm and local axe copies
+- 🔧 `Bash`: Retry npm with explicit proxy settings
+- 🔧 `Bash`: Read the previous audit script
+- 🔧 `Bash`: Read the rest of the audit script
+- 🔧 `Bash`: Run accessibility audit on new pages and versions
+- 🔧 `Bash`: Locate line width and small SVG font
+- 🔧 `Bash`: Fix line width, small labels, long sentences
+- 🔧 `Bash`: Re-audit after fixes
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:47
+
+Auditoria limpa. Confiro se a ficha da página inicial continua bem com a letra maior:
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`: Screenshot adapted sample sheet on home
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/ficha.png
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:47
+
+A letra maior fez os rótulos "Evaporação" e "Precipitação" se encostarem. Como esse desenho é escalado (no celular a letra já cresce junto), volto ao tamanho anterior:
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`: Revert SVG label size and recheck
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v3/ficha2c.png
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:48
+
+Os rótulos voltaram a respirar. Mais uma checagem: na versão Ouvir, cada trecho marcado precisa ter a sua fala (tabelas, questões e caixas são novos):
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`: Check spoken text mapping in audio versions
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:48
+
+A fala está completa e lê tabelas por coluna e frações como "6 sobre 10". Só o "⇒" não é falado; acrescento:
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`: Speak implication and approx symbols
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:49
+
+Testes ok. Agora a organização: tiro do repositório o cache que meus testes de terminal criaram (o cache versionado é só o da demonstração) e atualizo os documentos.
+
+<details><summary>Ações executadas pelo Claude (3)</summary>
+
+- 🔧 `Bash`: Remove untracked cache folders from test runs
+- 🔧 `Bash`: Update READMEs and home footer links
+- 🔧 `Bash`: Update web README
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:50
+
+Registro as decisões de hoje no CLAUDE.md:
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`: Record today's decisions in CLAUDE.md
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:50
+
+Desenho também o estudo "para fora" que vocês pediram, com caminhos e perguntas, em `docs/ideias/`:
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`: Read ideas index
+- 🔧 `Bash`: Write the outside-partners study document
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:50
+
+Testo o raio-x contra um site de verdade (se a rede daqui deixar):
+
+<details><summary>Ações executadas pelo Claude (3)</summary>
+
+- 🔧 `Bash`: Try raio-x on a real public page
+- 🔧 `Bash`: Run tests, commit and push
+- 🔧 `Bash`: Confirm push and build the v2.3 zip
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:52
+
+Envio o pacote e três telas das novidades:
+
+<details><summary>Ações executadas pelo Claude (6)</summary>
+
+- 🔧 `Bash`: Stage screenshots for delivery
+- 🔧 `SendUserFile`
+- 🔧 `remote-devices / device_commit_files`
 - 🔧 `TaskUpdate`
 - 🔧 `TaskUpdate`
 - 🔧 `TaskUpdate`
-- 🔧 `TaskUpdate`
-- 🔧 `TaskUpdate`
-- 🔧 `TaskUpdate`
-- 🔧 `Bash`: Search for short project summary text
-- 🔧 `Bash`: Find summary paragraphs in old repo
-- 🔧 `Bash`: Update manual limits for Libras and braille
-- 🔧 `Bash`: Look at evaluation functions
-- 🔧 `Bash`: Track version openings, IA used, CSV export of pilot data
-- 🔧 `Bash`: CSV download in admin, openings in feedback panel
-- 🔧 `Bash`: Test openings/CSV and commit
-- 🔧 `Bash`: Write pilot README, teacher guide and checklist
-- 🔧 `Bash`: Questionnaire, consent and LinkedIn text
-- 🔧 `Bash`: Read deploy files
-- 🔧 `Bash`: Exclude heavy folders from Vercel bundle; check manual path
-- 🔧 `Bash`: Fix Vercel excludes; rewrite deploy guide
-- 🔧 `Bash`: Team pilot guide and IA docs
-- 🔧 `Bash`: Write accessibility expansion research doc
-- 🔧 `Bash`: Read business model file
-- 🔧 `Bash`: Rest of model, run it, check PDF generator browser
-- 🔧 `Bash`: Outline PDF generator slides
-- 🔧 `Bash`: Add teacher plans to the business model
-- 🔧 `Bash`: Read slide definitions
-- 🔧 `Bash`: Read tables, hypotheses slide and investment constant
-- 🔧 `Bash`: Add teacher-plan slides and update texts in deck generator
-- 🔧 `Bash`: Check generator paths and output
-- 🔧 `Bash`: Regenerate business plan slides PDF
-- 🔧 `Bash`: Contact sheet of updated plan slides
-- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v2/pn-grade.png
-- 🔧 `Bash`: Shorten cost row; locate A4 counterparts
-- 🔧 `Bash`: Read A4 pricing section and sources map
-- 🔧 `Bash`: Add teacher plans to A4 plan and regenerate both PDFs
-- 🔧 `Bash`: Preview A4 pages around new section
-- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v2/a4-grade.png
-- 🔧 `Bash`: Render A4 page 9
-- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v2/p9-09.png
-- 🔧 `Bash`: Business README, commit and push
-- 🔧 `Bash`: Check manual builders browser channel
-- 🔧 `Bash`: See how manual PDF is built
-- 🔧 `Bash`: Regenerate manual PDF and instructions page
-- 🔧 `Write`: /home/claude/prisma/README.md
-- 🔧 `Bash`: Update CLAUDE.md, backend README; commit
-- 🔧 `Bash`: Export this session's conversation; scan for secrets
+
+</details>
+
+
+## 🤖 Claude · 04/11 19:53
+
+Gabriel, tudo o que vocês pediram foi feito e está na v2.3. Os 180 testes automáticos passam. Olhei na tela cada versão nova, e uma auditoria de acessibilidade em 320 px passou limpa. O pacote está em `hack\Claude outputs`, junto com três telas das novidades.
+
+**Versões mais bonitas** (a mistura de editorial com pixel que vocês escolheram):
+- **Fórmulas como no LaTeX**: "a = F/m = 12/4" sai com a fração em pé e a letra da variável em itálico, na fonte do próprio LaTeX. O leitor de tela e o Ouvir continuam lendo a fórmula.
+- **Listas de exercícios** viram cartões com o número da questão em destaque e as alternativas em caixinhas, até quando estão todas na mesma linha.
+- **Caixas**: "Exemplo:", "Atenção:" e "Dica:" (esta com a preguiça) viram caixas coloridas.
+- **Tabelas de verdade**: o Ouvir lê "Bioma: Amazônia; Clima: equatorial".
+- **Topo da versão**: a disciplina e a série aparecem em cima, e o título certo embaixo.
+- **Alto contraste**: todo enfeite fica na cor do texto.
+
+**Problemas que os testes acharam e já corrigi:**
+- "Filosofia" saía como "Filosofai".
+- A faixa colorida do topo virava o título da aula.
+- Uma figura cortava o título dela ao meio.
+- PDF de LaTeX saía como "Fra¸c˜oes", e o til virava seta de vetor.
+- Slides saíam com o nome do arquivo como título e com a tabela virando lista.
+- Linhas das versões com 68 letras (o Manual pede no máximo 60).
+- Quem escolheu Groq na semana passada teria o PRISMA quebrado ao atualizar.
+
+**O resto:**
+- **Libras**: botão na barra de acessibilidade do site inteiro e em cada versão. O VLibras só carrega quando a pessoa liga. Aqui o site do governo é bloqueado, então vi o botão funcionar, mas não o avatar.
+- **Página inicial**: seção "É isso que fazemos", com o prisma animado e uma produção real (o PDF de Física ao lado da versão gerada).
+- **Para fora da escola**:
+  - **Raio-x grátis** (`/raio-x.html`): página ou material, nota pelo Manual, o que corrigir e um selo.
+  - **API para plataformas**: a chave é criada na Administração.
+  - **Envio de vários materiais de uma vez** no painel do professor.
+  - **Página "PRISMA para plataformas"** (`/parceiros.html`), que explica o raio-x, o selo e a API.
+  - **Estudo com caminhos** em `docs/ideias/para-fora.md`.
+- **Manual v1.2**: 58 critérios (fórmulas, tabelas, Libras, braille, Do meu jeito, desafios, questões). O curso continua com 10 passos, então o certificado não muda.
+- **Pesquisa**: 5 fontes novas (achados no fim desta mensagem).
+- **Materiais de teste**: um PDF de matemática em LaTeX e slides de ciências, que já pagaram o esforço com os defeitos acima.
+
+**Ainda não testado:**
+- O raio-x de um site real: daqui não consigo acessar a internet. Testem no computador de vocês.
+- O Gemini de verdade: a chave fica só com vocês.
+
+Sobre a dúvida de estar fazendo coisa por fazer: o que mais vale neste mês são as correções de leitura e o visual, porque é o que o professor do piloto vai ver. O raio-x vale como vitrine barata. A API só vale com um parceiro real interessado.
+
+Perguntas para vocês:
+1. Qual e-mail entra como contato em `parceiros.html`? Deixei sem, para não inventar.
+2. Qual parceiro de fora tentamos primeiro: editora, cursinho on-line ou site de escola?
+3. Fazemos o raio-x de site inteiro (seguir os links, até 20 páginas)? Ele atrai, mas pesa no servidor.
+4. Refaço as fotos do guia do professor com o visual novo e o envio em lote?
+
+Sources:
+- [Avaliação do VLibras pela comunidade surda (LAViD/UFPB)](https://transforma.fbb.org.br/storage/socialtecnologies/482/files/Avaliacao_Vlibras_TCU.pdf): com o VLibras, 79% de acertos; só com legenda, 26%. A gramática e o avatar não foram aprovados.
+- [Oliveira, Gediel e Pires (2021), VLibras no ensino superior](https://repositorio.ufc.br/handle/riufc/66252?locale=en): a tradução erra a gramática da Libras.
+- [ETS (2017), fórmulas faladas por MathML](https://www.ets.org/research/policy_research_reports/publications/report/2017/jxpm.html): alunos cegos acertaram tanto quanto com braille.
+- [Agência Senado: Lei 15.263/2025, linguagem simples](https://www12.senado.leg.br/noticias/materias/2025/11/17/linguagem-simples-em-mensagens-de-orgaos-publicos-agora-e-obrigatoria)
+- [WebAIM Million 2026 (resumo)](https://prioritypixels.co.uk/insights/web-accessibility-is-getting-worse-according-to-the-2026-webaim-million-report/): 95,9% das páginas com falha. O raio-x confere 5 das 6 falhas mais comuns; o contraste ainda não.
+
+
+---
+
+## 🧑 Time · 05/11 08:56
+
+@"/mnt/user-data/attachments/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/497e270c-Semin_rio_Cruz_Cohen_Szpigel_TurmaA.pdf" questoes da imagem nao aparecendo (quando o pdf é grande ou a imagem esta no meio de um slide com muito texto, ele descreve corretmente, mostra exatamente o espaço onde esta a imagem, mas nao mostra, conforme print enviado). o que usamos foi o seminario que envio em anexo para o caso de fazer testes
+
+aba do professor poder sugerir alteraçoes para ia (aqui nao precisa ser nada muito demais, já há algo parecido com isso referente aos conceitos-chave, mas, embora saibamos da limitaçao com o gemini, queriamos que o professor realmente pudesse alterar algo e nao so ter que aceitar o que for imposto; de sugestoes de como isso funcionaria)
+
+site teste pra prisma pra plataformas
+
+banco de dados para caso haja atualizaçoes do site ou queda de funcionamento (nao sei como funcionaria, seria interessante se desse sugestoes pra analisarmos). nao seria o caso ja iniciar isso agora, porque toda hora estamos mudando coisas, mas seria interessante ja iniciar alguma montagem referente a isso porque vai ser importante muito em breve. talvez ja deixar alguma opçao pra ativar armazenamento. nao sei, sugestoes. na mesma pegada de ainda nao ser necessario iniciar, tambem pensamos em relaçao à segurança do site, nao sabemos nada sobre e acho que hoje em dia é muito importante (nenhum de nos é de engenharia de defesa/telecomunicações kkkkk)
+
+aparecendo que nao criou desafios para ir alem mas o pdf que mandei so tinha imagem mesmo. assim fica parecendo que a ia nao funcionou, mas na verdade so nao tem conteudo
+
+durante a criaçao, embora no fim esteja funcionando, fica aparecendo frases em amarelo dizendo que o gemini esta demorando pra responder e dizendo o erro referente a ia ocupada. sei que isso é importante pra nos durante a fase de testes, mas estava pensando em uma forma de evitar mostrar pra pessoa que utilizar a plataforma, porque isso tira confiança (inclusive, é interessante que continue a buscar partes da plataforma que possa tirar confiança, mesmo que no final dê certo). dê sugestoes de como faria isso, porque sabemos que nos temos que conferir o que esta dando errado de alguma forma, ainda que temporariamente, mas ao mesmo tempo nao queremos que percamos confiança no processo
+
+continue a aprimorar o sistema de conseguir formar planilhas e relatorios com o que os professores criarem na plataforma. é ideal que ao fim da utilizaçao dele possamos enviar tudo pra ele, referente ao professor especifico. dê ideias no que tange esse assunto tambem
+
+amamos muito o que esta sendo feito no raio-x pra plataforma. mandei um print mostrando uma das analises e so mandei porque ficou comico a aba "ver exemplos" so ter "laranja" kkkkk, mas ficou otimo, so pra verificar se nao é o caso ja mostrar se for coisa pouca a ser dita. queriamos tambem que ficasse mais visivel em algum lugar, achei que os raio-x ficaram muito escondidos la embaixo em "continue a navegar". pode dar sugestoes, mas acho que é o caso mesmo ficar em algum lugar mais aparente. digo o mesmo sobre o guia para professores, que tambem ficou incrivel e é uma pena estar escondido
+
+sobre a parte dos APIs, na verdade nos nao entendemos tao bem a explicaçao de como funciona, embora tenhamos entendido o que faz. nao sabemos nem como testar isso (talvez seja o caso explicar um pouco melhor como funciona na plataforma, mas talvez seja erro nosso). pra que voce mesmo faça testes, teriamos que ter alguma outra plataforma lançada ou uma plataforma de outra pessoa? nao sei se é o caso que você mesmo crie isso. ate porque precisamos fazer testes tambem na parte de sites no raio-x, entao acho que de qualquer forma seria util. de sugestoes de como testar.
+
+eu tenho aqui a senha api: [chave removida]
+queriamos que voce usasse isso pra conseguir testar mais coisas por conta propria tambem! nao sei se é possivel
+
+confira tambem se nosso avanço esta mesmo sendo arquivo no repositorio, acho que é interessante que possamos armazenar nosso avanço
+
+libras pra toda a plataforma, a interface das versoes, o guia para o professor, o que acrescentou na plataforma, o acrescimo no manual e nos criterios, prisma para plataformas, no geral esta tudo muito incrivel e essas ideias realmente foram incrives. a aba de raio-x explicando como funciona ficou impecavel e achamos que estamos caminhando pro lugar certo. continue aprimorando a plataforma, encontrando erros, sugerindo ideias que caibam na proposta da plataforma, tal qual esses ultimos
+
+pergunta que voce pode usar ao sugerir ideias e consertar erros: o que falta pra podermos deixar o site na mao de outras pessoas (professores, alunos, escola...)?
+
+
+## 🤖 Claude · 05/11 08:57
+
+Vou começar pelo que é mais urgente: a chave que você colou. As conversas são exportadas para o repositório, então preciso garantir que ela não vá para o GitHub. Depois sigo com o seminário e os outros pedidos.
+
+<details><summary>Ações executadas pelo Claude (15)</summary>
+
+- 🔧 `Bash`: Check team commits and whether the key leaked into files
+- 🔧 `Bash`: Inspect conversation export hook and branch tracking
+- 🔧 `Bash`: Inspect conversation exporter
+- 🔧 `Bash`: Test whether the exporter hides the new key format
+- 🔧 `Bash`: Test Gemini reachability with the provided key (env only)
+- 🔧 `Bash`: Check if Google API host is reachable via proxy
+- 🔧 `Bash`: Inspect seminar PDF pages
+- 🔧 `Bash`: Render seminar slides and list images
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v4/p3.png
+- 🔧 `Bash`: Find scanned-PDF code path
+- 🔧 `Bash`: Read scanned reader and IA page parsing
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v4/p2.png
+- 🔧 `Bash`: Read image handling in PDF reader and alt origin usage
+- 🔧 `Bash`: Locate image block creation in PDF reader
+- 🔧 `Bash`: Show the real figures in scanned/slide PDFs
+
+</details>
+
+
+## 🤖 Claude · 05/11 08:59
+
+Escrevo um teste que imita o seminário (slide = imagem de fundo com o texto "[INSERIR IMAGEM]" + foto colada por cima) com uma IA de mentira:
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`: Look at fake IA used in tests
+- 🔧 `Bash`: Add and run the slide-image test
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:00
+
+Passa. Testo também o caminho do recorte (figura desenhada dentro da própria página, sem foto separada), e depois o seminário real com a mesma IA de mentira:
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`: Run seminar through reader with fake IA
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v4/trab/imagens/img-003.jpeg
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:00
+
+A foto da cassiterita agora entra na versão. Próximo: o aviso de "Desafios não saíram" quando o material quase não tem texto.
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`: Find the challenges step in pipeline
+- 🔧 `Bash`: Find refusal message and error diary
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:00
+
+Melhoro também a mensagem do erro 400 (ela mandava conferir a chave, o que costuma não ter nada a ver). Depois vejo como o quadro de produção mostra os avisos amarelos:
+
+<details><summary>Ações executadas pelo Claude (9)</summary>
+
+- 🔧 `Bash`: Friendly challenge messages; inspect progress module
+- 🔧 `Bash`: Find yellow notes source and the panel renderer
+- 🔧 `Bash`: Read error diary header and saude endpoint
+- 🔧 `Bash`: Error codes for users, recent errors for admin
+- 🔧 `Bash`: Read material production error messages
+- 🔧 `Bash`: Replace technical failure texts with codes
+- 🔧 `Bash`: Read production box markup
+- 🔧 `Bash`: Friendly production panel unless team mode
+- 🔧 `Bash`: Team diagnostics in the Administration page
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:02
+
+Agora o pedido de o professor poder mudar o que a IA fez. Vejo o que cada material guarda depois de produzido:
+
+<details><summary>Ações executadas pelo Claude (3)</summary>
+
+- 🔧 `Bash`: See persisted files per material and redo endpoints
+- 🔧 `Bash`: Read concept-change and redo endpoints and LF transform
+- 🔧 `Bash`: Read IA easy-read signature and LF tail
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:02
+
+Implemento as duas coisas no motor (transformação, IA e pipeline):
+
+<details><summary>Ações executadas pelo Claude (6)</summary>
+
+- 🔧 `Bash`: Teacher request and hand edits in Easy Read
+- 🔧 `Bash`: Read revisao assembly
+- 🔧 `Bash`: Save LF pairs and add adjustments endpoint
+- 🔧 `Bash`: Read material detail builder
+- 🔧 `Bash`: Expose trechos; find UI hooks
+- 🔧 `Bash`: Read concept box UI and api helper
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:03
+
+Agora a parte da tela: a caixa "Mudar o texto mais direto" no cartão do material.
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`: Teacher adjustments UI
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:03
+
+Teste de ponta a ponta no motor: o texto do professor tem de aparecer na versão e o pedido tem de chegar à IA.
+
+<details><summary>Ações executadas pelo Claude (6)</summary>
+
+- 🔧 `Bash`: Add teacher-edit test and run all tests
+- 🔧 `Bash`: Show failure
+- 🔧 `Bash`: Update key-refusal test expectation and rerun
+- 🔧 `remote-devices / device_bash`
+- 🔧 `Bash`: Inline short examples; raio-x and guide shortcuts on home
+- 🔧 `Bash`: Create bad and good fictional test pages
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:09
+
+Agora o painel da plataforma fictícia, que mostra a API funcionando passo a passo:
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Write`: /home/claude/prisma/web/teste-plataforma/painel.html
+- 🔧 `Bash`: Public read link for partner versions; test
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:09
+
+Agora o raio-x das páginas de exemplo (o raio-x recusa endereço interno, então ele lê o arquivo de exemplo direto, sem passar pela rede):
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`: Example raio-x endpoint and buttons; check scores
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:10
+
+O exemplo com barreiras tira 4, o corrigido tira 100: bom para demonstrar. Agora o relatório por professor. Vejo o que a planilha do piloto já junta:
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`: Read pilot CSV export
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:10
+
+Escrevo o relatório do professor (um .zip com uma página de resumo bonita, a planilha e as versões publicadas):
+
+<details><summary>Ações executadas pelo Claude (3)</summary>
+
+- 🔧 `Write`: /home/claude/prisma/backend/adaptador/relatorio.py
+- 🔧 `Bash`: Check ratings fields and auth helpers
+- 🔧 `Bash`: Teacher report endpoints
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:11
+
+Cuidado: usei aspas que só funcionam no Python 3.12 ou mais novo, e o computador de vocês pode ter um Python mais antigo. Corrijo:
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`: Fix nested quotes and check 3.10 compatibility
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:11
+
+A checagem pelo `ast` não pega esse tipo de erro com certeza. Compilo tudo com o Python 3.11 de verdade:
+
+<details><summary>Ações executadas pelo Claude (4)</summary>
+
+- 🔧 `Bash`: Compile everything with Python 3.11
+- 🔧 `Bash`: Locate the 3.11-incompatible file
+- 🔧 `Bash`: Check Python version in publicar.bat and the bad line
+- 🔧 `Bash`: Fix the 3.11-incompatible f-string and add a guard test
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:13
+
+Agora os botões: "Baixar o meu relatório" no painel do professor e a lista de professores na Administração.
+
+<details><summary>Ações executadas pelo Claude (4)</summary>
+
+- 🔧 `Bash`: Find where to place report button
+- 🔧 `Bash`: Find section headings in teacher panel JS
+- 🔧 `Bash`: Read the materials section setup
+- 🔧 `Bash`: Report buttons for teacher and admin; hide IA test for teachers
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:13
+
+Teste do relatório (professor cria turma, envia, aprova e baixa o .zip):
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`: Read test helpers for upload
+- 🔧 `Bash`: Test teacher report zip
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:13
+
+Agora as cópias de segurança e a segurança do site. Vejo onde ficam os dados e como as senhas são guardadas:
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`: Check data paths, password hashing and startup hooks
+- 🔧 `Bash`: Read DB path, ignored folders and startup tasks
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:14
+
+Escrevo o módulo de cópias de segurança:
+
+<details><summary>Ações executadas pelo Claude (4)</summary>
+
+- 🔧 `Write`: /home/claude/prisma/backend/adaptador/copia.py
+- 🔧 `Bash`: Backup endpoints and automatic backups
+- 🔧 `Bash`: Backup section in Administration
+- 🔧 `Bash`: Test backup and restore
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:15
+
+Agora segurança. Ponho já o que é barato e não quebra nada (cabeçalhos de proteção em toda resposta) e escrevo um guia simples do resto:
+
+<details><summary>Ações executadas pelo Claude (4)</summary>
+
+- 🔧 `Bash`: Add security headers middleware and run tests
+- 🔧 `Write`: /home/claude/prisma/backend/adaptador/teste_real.py
+- 🔧 `Bash`: Check progress API and an existing .bat for style
+- 🔧 `Bash`: Create real-IA test launcher and dry-run
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:17
+
+Rodo o roteiro com a IA de mentira, para garantir que ele funciona do começo ao fim quando vocês rodarem:
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`: Dry-run real test with fake IA
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:17
+
+Funciona. Agora caço outros textos que tiram confiança do professor (jargão, "erro", "Gemini", caminhos de arquivo):
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`: Find technical wording visible to users
+- 🔧 `Bash`: Read IA HTTP error messages
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:17
+
+As mensagens técnicas da IA ("a IA do Google está sobrecarregada, erro 503") chegavam direto ao professor. Troco pela frase calma mais o código, e o detalhe vai para o diário:
+
+<details><summary>Ações executadas pelo Claude (3)</summary>
+
+- 🔧 `Bash`: Friendly IA failure messages; run tests
+- 🔧 `Bash`: Show failures
+- 🔧 `Bash`: Update two test expectations
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:22
+
+Agora a explicação da API em `parceiros.html`, em palavras simples e com um link para testar no Cursinho Exemplo:
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`: Locate API sections
+- 🔧 `Bash`: Plain-words API explanation with test link
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:22
+
+Escrevo o guia de segurança e cópias (para quem não é da área) e a lista "o que falta para abrir para outras pessoas":
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Write`: /home/claude/prisma/docs/seguranca.md
+- 🔧 `Write`: /home/claude/prisma/docs/pilotos/antes-de-abrir.md
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:22
+
+Agora olho tudo na tela. Ligo o servidor com a IA de mentira (para a Leitura Fácil sair e a caixa de ajustes aparecer):
+
+<details><summary>Ações executadas pelo Claude (7)</summary>
+
+- 🔧 `Bash`: Start server with fake IA for visual checks
+- 🔧 `Bash`: Visual end-to-end checks of new features
+- 🔧 `Bash`: Find list re-render triggers
+- 🔧 `Bash`: Preserve open boxes and drafts across reloads
+- 🔧 `Bash`: Rerun visual checks
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v4/plataforma.png
+- 🔧 `Bash`: Find CSRF header check
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:26
+
+Os testes não pegaram porque o cliente de teste sempre mandava esse cabeçalho. Corrijo a regra e o teste passa a imitar uma plataforma de fora de verdade:
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`: Exempt partner API from site CSRF header; fix test
+- 🔧 `Bash`: Restart server and rerun visual checks
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:26
+
+Tudo funcionando agora, inclusive a API vinda de "fora". Olho as telas:
+
+<details><summary>Ações executadas pelo Claude (3)</summary>
+
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v4/ajustes.png
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v4/producao.png
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v4/versao-parceiro.png
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:27
+
+A caixa de ajustes e o link de leitura do parceiro funcionam (o "água" no fim das frases é da IA de mentira, não do PRISMA). Confiro a nova parte da Administração:
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Read`: /tmp/claude-0/-home-claude/e1bc3eba-f5ba-5dd7-b147-1d937ca31571/scratchpad/v4/adm-copias.png
+
+</details>
+
+
+## 🤖 Claude · 05/11 09:27
+
+Tudo certo. Atualizo os documentos, registro as decisões e exporto a conversa (com a chave apagada):
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`: Update docs, record decisions, export conversation with key redaction
 
 </details>

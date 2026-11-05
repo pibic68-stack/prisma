@@ -13,6 +13,8 @@ congelado como registro.
 | Você quer… | Vá para |
 |---|---|
 | **mandar o PRISMA para um professor testar** | [`docs/pilotos/guia-do-professor.md`](docs/pilotos/guia-do-professor.md) (link, PDF e mensagem pronta) |
+| saber o que falta para abrir a outras pessoas | [`docs/pilotos/antes-de-abrir.md`](docs/pilotos/antes-de-abrir.md) |
+| segurança e cópias de segurança | [`docs/seguranca.md`](docs/seguranca.md) |
 | saber o que fazer agora e quem faz | [`docs/pos-evento/README.md`](docs/pos-evento/README.md) (as 8 fases) |
 | ligar o PRISMA no seu computador | "Como rodar", logo abaixo |
 | colocar o site no ar | [`DEPLOY.md`](DEPLOY.md) |
@@ -66,6 +68,7 @@ python -m unittest discover -s testes         # testes automáticos: tem de term
 | `prompts/` | as conversas com a IA, exportadas sozinhas (registro) | ninguém à mão |
 | `publicar.bat` | liga o PRISMA no Windows e cria o link público | — |
 | `comparar-ias.bat` | compara modelos de IA com os mesmos materiais | Gabriel |
+| `testar-com-ia-de-verdade.bat` | passa os materiais pela IA real e gera um relatório para o Claude analisar | Gabriel |
 | `app.py`, `vercel.json`, `requirements.txt` | o site na Vercel | Gabriel |
 | `Dockerfile` | o site em qualquer serviço com disco fixo | Gabriel |
 | `CLAUDE.md` | memória do projeto: cada decisão do time, com data | todos |

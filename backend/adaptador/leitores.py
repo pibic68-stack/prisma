@@ -217,6 +217,7 @@ def _ler_pdf(caminho: Path, pasta_trabalho: Path) -> Documento:
     cores: list[str] = []
     figuras_coloridas: list[str] = []
     no_topo: set[int] = set()
+    fotos_da_pagina: dict[int, list] = {}     # página → [(bloco da imagem, fração da página que ela ocupa)]
     tam_titulo: dict[int, float] = {}
 
     for n, (pg, linhas) in enumerate(zip(paginas, linhas_pg)):
@@ -295,6 +296,8 @@ def _ler_pdf(caminho: Path, pasta_trabalho: Path) -> Documento:
                 nome = f"img-{n_img:03d}.{x.ext}"
                 (pasta_img / nome).write_bytes(x.dados)
                 blocos.append(Bloco("imagem", arquivo=f"imagens/{nome}"))
+                fotos_da_pagina.setdefault(n, []).append(
+                    (blocos[-1], (x.x1 - x.x0) * (x.y1 - x.y0) / max(1.0, pg.largura * pg.altura)))
                 if lp.imagem_colorida(x.dados):
                     figuras_coloridas.append(f"imagens/{nome}")
                 continue
@@ -359,6 +362,8 @@ def _ler_pdf(caminho: Path, pasta_trabalho: Path) -> Documento:
     doc = Documento(titulo, blocos, cores=cores, figuras_coloridas=figuras_coloridas, rotulo=rotulo)
     # escaneado = página sem nenhuma letra de verdade (um slide com só título e figura não é escaneado)
     letras = sum(1 for pg in paginas for c in pg.cars if c.c.strip())
+    if letras == 0 and fotos_da_pagina:
+        _paginas_como_o_aluno_ve(doc, caminho, pasta_img, fotos_da_pagina, len(paginas))
     if letras < 20 and not any(b.tipo in ("paragrafo", "lista") for b in blocos):
         if letras == 0:
             doc.pendencias.append("Este PDF parece ser uma imagem escaneada (sem texto). É preciso aplicar OCR antes.")
@@ -369,23 +374,87 @@ def _ler_pdf(caminho: Path, pasta_trabalho: Path) -> Documento:
     return doc
 
 
+def _paginas_como_o_aluno_ve(doc: Documento, caminho: Path, pasta_img: Path, fotos: dict, n_paginas: int) -> None:
+    """PDF sem texto (escaneado, ou slides exportados como imagem): cada página vira uma FOTO da página inteira, como
+    o aluno vê, seguida das fotos menores coladas nela (a foto do minério no slide). Antes, a IA lia só a imagem de
+    fundo: lia o texto escondido embaixo da foto ("[INSERIR IMAGEM: …]") e a foto nunca chegava à versão (05/11)."""
+    try:
+        import pymupdf
+    except ImportError:
+        return
+    novos: list[Bloco] = []
+    with pymupdf.open(caminho) as pdf:
+        for n in range(min(n_paginas, len(pdf))):
+            nome = f"pagina-{n + 1:03d}.png"
+            pasta_img.mkdir(parents=True, exist_ok=True)
+            pdf[n].get_pixmap(dpi=150).save(str(pasta_img / nome))
+            novos.append(Bloco("imagem", arquivo=f"imagens/{nome}"))
+            novos.extend(b for b, fracao in fotos.get(n, []) if fracao < 0.6)
+    doc.blocos = novos
+    doc.figuras_coloridas = [f for f in doc.figuras_coloridas if any(b.arquivo == f for b in novos)]
+
+
+def _e_pagina(b: Bloco) -> bool:
+    return b.tipo == "imagem" and Path(b.arquivo).name.startswith("pagina-")
+
+
+def _recortar(pasta_trabalho: Path, pagina: Bloco, caixa, k: int) -> Bloco | None:
+    """Recorta a figura da foto da página pela caixa que a IA deu (0 a 1000 em cada eixo)."""
+    try:
+        from PIL import Image
+        x0, y0, x1, y1 = [max(0, min(1000, float(v))) for v in caixa]
+        if x1 - x0 < 40 or y1 - y0 < 40 or (x1 - x0) * (y1 - y0) > 0.8e6:
+            return None                                       # pequena demais ou a página quase toda
+        im = Image.open(pasta_trabalho / pagina.arquivo)
+        w, h = im.size
+        nome = Path(pagina.arquivo).stem + f"-fig{k}.png"
+        im.crop((int(x0 * w / 1000), int(y0 * h / 1000), int(x1 * w / 1000), int(y1 * h / 1000))).save(
+            pasta_trabalho / "imagens" / nome)
+        return Bloco("imagem", arquivo=f"imagens/{nome}")
+    except Exception:
+        return None
+
+
 def _ler_escaneado(doc: Documento, pasta_trabalho: Path, ia) -> Documento:
     """PDF escaneado (só imagem): a IA lê cada página como uma pessoa leria (OCR) e devolve o texto em blocos.
     As figuras que estavam na página viram descrições para o professor conferir."""
     from . import ia as ia_mod
-    paginas = [b for b in doc.blocos if b.tipo == "imagem"]
-    if not paginas:
+    imagens = [b for b in doc.blocos if b.tipo == "imagem"]
+    if not imagens:
         return doc
+    # grupos: a foto da página + as fotos coladas nela (quando o leitor separou assim); senão, cada imagem é uma página
+    if any(_e_pagina(b) for b in imagens):
+        grupos: list[tuple[Bloco, list[Bloco]]] = []
+        for b in imagens:
+            if _e_pagina(b) or not grupos:
+                grupos.append((b, []))
+            else:
+                grupos[-1][1].append(b)
+    else:
+        grupos = [(b, []) for b in imagens]
+    paginas = [g[0] for g in grupos]
     novos: list[Bloco] = []
     falhou = []
-    for n, b in enumerate(paginas, 1):
+    for pagina, fotos in grupos:
         try:
-            dados = ia_mod.ler_pagina_escaneada(ia, pasta_trabalho / b.arquivo)
+            dados = ia_mod.ler_pagina_escaneada(ia, pasta_trabalho / pagina.arquivo)
         except ia_mod.ErroIA as erro:
             falhou.append(str(erro))
-            novos.append(b)
+            novos.append(pagina)                       # sem leitura: a página aparece como imagem, e as fotos junto
+            novos.extend(fotos)
             continue
-        novos.extend(dados)
+        fotos = list(fotos)
+        for k, d in enumerate(dados, 1):
+            if d.tipo == "quadro" and d.texto.startswith("Figura da página"):
+                descricao = d.itens[0] if d.itens else ""
+                foto = fotos.pop(0) if fotos else _recortar(pasta_trabalho, pagina, getattr(d, "caixa", None) or (), k)
+                if foto is not None:
+                    # a figura de verdade, no lugar dela, com a descrição da IA para o professor conferir (P4)
+                    foto.alt, foto.origem_alt = descricao or None, "ia" if descricao else ""
+                    novos.append(foto)
+                    continue
+            novos.append(d)
+        novos.extend(fotos)                            # foto que a IA não citou: entra no fim da página
     if falhou and len(falhou) == len(paginas):
         doc.pendencias.append(f"PDF escaneado: a IA não conseguiu ler as páginas ({falhou[0]}).")
         return doc
@@ -519,8 +588,8 @@ def _ler_midia(caminho: Path, modelo: str, ia=None) -> Documento:
         if ia is not None:
             return _ler_midia_pela_ia(caminho, ia)
         raise RuntimeError(
-            "Para transcrever vídeo ou áudio, ligue a IA: abra a página Administração do PRISMA e cole a chave "
-            "do Gemini (ou instale o transcritor local: pip install faster-whisper)."
+            "Vídeo e áudio precisam da inteligência artificial, que ainda não foi ligada neste PRISMA. "
+            "Avise quem cuida do PRISMA (página Administração)."
         ) from None
 
     whisper = WhisperModel(modelo, device="cpu", compute_type="int8")

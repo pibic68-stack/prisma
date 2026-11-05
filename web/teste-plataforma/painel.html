@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Testar a API · Cursinho Exemplo</title>
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/componentes.css">
+  <link rel="stylesheet" href="../css/painel-api.css">
+  <link rel="stylesheet" href="../css/fora.css">
+  <script src="../js/acessibilidade.js"></script>
+  <style>
+    .faixa-teste { background: var(--sol-claro); border-bottom: 3px solid var(--cor-borda); padding: 10px 0; }
+    .passo-api { padding: 18px 22px; display: grid; gap: 10px; max-width: 760px; }
+    .passo-api h2 { margin: 0; }
+    .pedido { font-family: var(--fonte-mono); font-size: max(var(--letra-min), .9rem); background: var(--tinta); color: #FBF7EE;
+      padding: 12px 14px; white-space: pre-wrap; word-break: break-all; margin: 0; }
+    .resposta-api { font-family: var(--fonte-mono); font-size: max(var(--letra-min), .9rem); background: var(--cor-fundo-2);
+      border: 2px solid var(--cor-borda); padding: 12px 14px; white-space: pre-wrap; word-break: break-word; max-height: 22rem; overflow: auto; margin: 0; }
+    .resposta-api:empty, .pedido:empty { display: none; }
+    .versoes-api { display: flex; flex-wrap: wrap; gap: 10px; }
+  </style>
+</head>
+<body>
+  <a class="pular-link" href="#conteudo">Pular para o conteúdo</a>
+  <div id="barra-acessibilidade"></div>
+  <div class="faixa-teste"><div class="conteiner"><p style="margin:0"><strong>Site de teste.</strong> O "Cursinho Exemplo" é
+    uma plataforma de mentira, feita pelo time PRISMA para testar a API. Nada aqui é de verdade.</p></div></div>
+
+  <main id="conteudo" class="conteiner fora">
+    <div class="leitura">
+      <p class="rotulo">Cursinho Exemplo · painel do conteúdo</p>
+      <h1>Testar a API do PRISMA</h1>
+      <p class="suave">É isto que uma plataforma parceira faria por dentro, em três passos. Cada passo mostra o pedido
+        que a plataforma manda e o que o PRISMA responde.</p>
+    </div>
+
+    <section class="cartao passo-api" aria-labelledby="p1">
+      <h2 id="p1">1. A chave do parceiro</h2>
+      <p>Na página <a href="../admin.html">Administração</a>, em "Parceiros", crie uma chave (por exemplo, para "Cursinho
+        Exemplo") e cole aqui. Ela começa com <code>prisma_</code>. Fica só nesta aba do navegador.</p>
+      <div class="campos">
+        <label for="chave">Chave do parceiro</label>
+        <input type="text" id="chave" autocomplete="off" spellcheck="false" placeholder="prisma_…">
+      </div>
+    </section>
+
+    <section class="cartao passo-api" aria-labelledby="p2">
+      <h2 id="p2">2. Mandar um material</h2>
+      <form id="form-envio" class="campos">
+        <label for="arquivo">Material da aula (PDF, PowerPoint, texto)</label>
+        <input type="file" id="arquivo" accept=".pdf,.pptx,.txt,.md" required>
+        <fieldset>
+          <legend>Versões que a plataforma quer</legend>
+          <label class="linha-check"><input type="checkbox" name="v" value="universal" checked disabled> Padrão (sempre)</label>
+          <label class="linha-check"><input type="checkbox" name="v" value="ampliada" checked> Letras grandes</label>
+          <label class="linha-check"><input type="checkbox" name="v" value="audio" checked> Ouvir</label>
+          <label class="linha-check"><input type="checkbox" name="v" value="lf2"> Texto mais direto (usa a IA)</label>
+          <label class="linha-check"><input type="checkbox" name="v" value="braille"> Braille</label>
+        </fieldset>
+        <button type="submit" class="botao">Mandar pela API</button>
+      </form>
+      <p>Pedido que a plataforma manda:</p>
+      <pre class="pedido" id="pedido-envio"></pre>
+      <p>Resposta do PRISMA:</p>
+      <pre class="resposta-api" id="resposta-envio" aria-live="polite"></pre>
+    </section>
+
+    <section class="cartao passo-api" aria-labelledby="p3">
+      <h2 id="p3">3. Acompanhar e baixar as versões</h2>
+      <p>A plataforma pergunta a cada poucos segundos. Quando o estado vira <code>rascunho</code>, as versões estão
+        prontas para um professor da plataforma revisar e publicar.</p>
+      <p class="aviso" id="estado-api" role="status" aria-live="polite"></p>
+      <div class="versoes-api" id="versoes-api"></div>
+      <pre class="resposta-api" id="resposta-situacao"></pre>
+    </section>
+
+    <section class="cartao passo-api" aria-labelledby="p4">
+      <h2 id="p4">E o raio-x?</h2>
+      <p>Faça o raio-x destas duas páginas do Cursinho Exemplo. A primeira tem barreiras de propósito; a segunda é a
+        mesma aula corrigida.</p>
+      <p class="acoes-linha"><a class="botao botao--secundario" href="../raio-x.html?exemplo=ruim">Raio-x da página com barreiras</a>
+        <a class="botao botao--secundario" href="../raio-x.html?exemplo=boa">Raio-x da página corrigida</a></p>
+    </section>
+  </main>
+
+  <script src="../js/icones.js"></script>
+  <script>
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    try { $("chave").value = sessionStorage.getItem("prisma-chave-teste") || ""; } catch (e) { /* segue */ }
+    $("chave").addEventListener("change", function () { try { sessionStorage.setItem("prisma-chave-teste", $("chave").value.trim()); } catch (e) { /* segue */ } });
+    function cab() { return { "Authorization": "Bearer " + $("chave").value.trim() }; }
+    function mostrar(id, dados) { $(id).textContent = typeof dados === "string" ? dados : JSON.stringify(dados, null, 2); }
+    function pedir(caminho, opcoes) {
+      return fetch(caminho, opcoes).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (c) { if (!r.ok) { var e = new Error(c.detail || ("erro " + r.status)); e.corpo = c; throw e; } return c; });
+      });
+    }
+    $("form-envio").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (!$("chave").value.trim()) { mostrar("resposta-envio", "Cole a chave do passo 1 primeiro."); $("chave").focus(); return; }
+      var arq = $("arquivo").files[0]; if (!arq) return;
+      var versoes = ["universal"].concat([].map.call(document.querySelectorAll('input[name=v]:checked:not([disabled])'), function (c) { return c.value; }));
+      var caminho = "/api/v1/materiais?versoes=" + versoes.join(",");
+      mostrar("pedido-envio", "POST " + caminho + "\nAuthorization: Bearer prisma_…\n(arquivo: " + arq.name + ")");
+      mostrar("resposta-envio", "Enviando…");
+      var dados = new FormData(); dados.append("arquivo", arq);
+      pedir(caminho, { method: "POST", headers: cab(), body: dados }).then(function (r) {
+        mostrar("resposta-envio", r);
+        acompanhar(r.id);
+      }, function (e) { mostrar("resposta-envio", "Deu errado: " + e.message); });
+    });
+    function acompanhar(id) {
+      $("estado-api").textContent = "Perguntando ao PRISMA… (GET /api/v1/materiais/" + id + ")";
+      pedir("/api/v1/materiais/" + id, { headers: cab() }).then(function (s) {
+        mostrar("resposta-situacao", s);
+        if (s.estado === "processando") { setTimeout(function () { acompanhar(id); }, 2000); return; }
+        $("estado-api").textContent = s.estado === "rascunho" ? "Pronto: as versões estão como rascunho, esperando a revisão." : "Não deu certo: " + (s.erro || s.estado);
+        var area = $("versoes-api"); area.textContent = "";
+        Object.keys(s.versoes || {}).forEach(function (k) {
+          var v = s.versoes[k]; if (!v.abrir) return;
+          // o link "abrir" não leva a chave: é o que a plataforma mostra ao aluno (ou põe num iframe)
+          var b = document.createElement("a"); b.className = "botao botao--pequeno"; b.href = v.abrir; b.target = "_blank";
+          b.rel = "noopener"; b.textContent = "Abrir a versão " + k;
+          area.appendChild(b);
+        });
+      }, function (e) { $("estado-api").textContent = "Deu errado: " + e.message; });
+    }
+  })();
+  </script>
+</body>
+</html>

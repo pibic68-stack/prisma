@@ -42,9 +42,14 @@
   }
 
   function item(i) {
-    var ex = i.exemplos && i.exemplos.length
-      ? "<details><summary>Ver exemplos (" + i.exemplos.length + ")</summary><ul>" +
-        i.exemplos.map(function (e) { return "<li>" + esc(e) + "</li>"; }).join("") + "</ul></details>" : "";
+    // exemplo que já está dito no detalhe ("Informação em cor: laranja." + exemplo "laranja") não se repete;
+    // até 3 exemplos curtos aparecem direto na frase; só lista longa vai para "Ver exemplos" (05/11)
+    var exemplos = (i.exemplos || []).filter(function (e) { return (i.detalhe || "").indexOf(e) < 0; });
+    var curtos = exemplos.length <= 3 && exemplos.every(function (e) { return String(e).length <= 40; });
+    var ex = !exemplos.length ? "" : curtos
+      ? "<p>Exemplos: " + exemplos.map(esc).join("; ") + ".</p>"
+      : "<details><summary>Ver exemplos (" + exemplos.length + ")</summary><ul>" +
+        exemplos.map(function (e) { return "<li>" + esc(e) + "</li>"; }).join("") + "</ul></details>";
     var marca = i.ok ? '<span class="marca-ok" aria-hidden="true">✓</span>' : '<span class="marca-falha" aria-hidden="true">✗</span>';
     return '<li class="' + (i.ok ? "ok" : "falha") + '">' + marca + "<div><strong>" + esc(i.titulo) + "</strong>" +
       '<span class="sr">' + (i.ok ? " (está bom)" : " (corrigir)") + "</span>" +
@@ -111,6 +116,17 @@
   });
 
   // quem clicou num selo: mostra o raio-x guardado daquele site
+  // páginas de teste do Cursinho Exemplo (?exemplo=ruim ou ?exemplo=boa)
+  function exemplo(nome) {
+    rodando("Fazendo o raio-x da página de exemplo…");
+    pedir("/api/raio-x/exemplo/" + nome, { method: "POST", headers: { "X-Prisma": "1" } })
+      .then(function (r) { rodando(""); mostrar(r); }, falhou);
+  }
+  document.querySelectorAll("[data-exemplo]").forEach(function (b) {
+    b.addEventListener("click", function () { exemplo(b.getAttribute("data-exemplo")); });
+  });
+  var ex = new URLSearchParams(location.search).get("exemplo");
+  if (ex === "ruim" || ex === "boa") exemplo(ex);
   var selo = new URLSearchParams(location.search).get("selo");
   var url = new URLSearchParams(location.search).get("u");
   if (url) $("url").value = url;

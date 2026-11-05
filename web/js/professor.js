@@ -13,7 +13,13 @@
   var opcoes = { necessidades: {}, preferencias: {} };
   var turmas = [];
   var aviso, listaTurmas, listaMateriais, seletorTurma, estaOcupado = false, limiteMb = 0;
+  // Modo do time (05/11): só o time vê os detalhes da IA (ocupada, tentativas, modelo). Para quem usa, a produção
+  // mostra a etapa e uma frase calma; o detalhe fica no diário (Administração, "Últimos problemas").
+  var modoTime = false;
+  try { modoTime = localStorage.getItem("prisma-modo-time") === "1"; } catch (e) { /* segue */ }
   Prisma.api.saude().then(function (s) {
+    if (s.detalhes_tecnicos) modoTime = true;
+    if (modoTime) document.querySelectorAll(".so-time").forEach(function (n) { n.hidden = false; });
     limiteMb = s.limite_envio_mb || 0;
     var dica = document.getElementById("dica-arquivo");
     if (dica && limiteMb && limiteMb < 10) dica.textContent += " Neste site público, cada arquivo pode ter até " + String(limiteMb).replace(".", ",") + " MB.";
@@ -170,7 +176,15 @@
     producao.appendChild(el("p", { classe: "producao-alerta", hidden: "" }));
     var d = el("details", { open: "" }, [el("summary", { texto: "O que aconteceu até agora" }), el("ol", { classe: "producao-diario" })]);
     producao.appendChild(d);
+    if (!modoTime) { producao.querySelector(".producao-numeros").hidden = true; d.hidden = true; }
     return producao;
+  }
+
+  // Para quem usa: nada de "erro 503", "falhou", "modelo reserva". A produção continua sozinha.
+  function etapaAmigavel(t) {
+    if (modoTime || !t) return t;
+    if (/falhou|ocupad|erro|reserva|tentativa|não respondeu/i.test(t)) return "Ainda trabalhando no material. Falta pouco.";
+    return t.replace(/\s*\d+ pedido\(s\) à IA/, "").replace(/: pedido \d+ de \d+ pronto\./, "…");
   }
 
   function segundos(s) { s = Math.round(s || 0); return s < 60 ? s + " s" : Math.floor(s / 60) + " min " + (s % 60) + " s"; }
@@ -179,7 +193,7 @@
   function desenharProducao(p) {
     var c = caixaProducao();
     var etapa = p.terminou && !p.erro ? "Pronto em " + segundos(p.segundos) + "."
-      : p.etapa + (p.passos && !p.terminou ? " (" + Math.min(p.passo, p.passos) + " de " + p.passos + ")" : "");
+      : etapaAmigavel(p.etapa) + (p.passos && !p.terminou ? " (" + Math.min(p.passo, p.passos) + " de " + p.passos + ")" : "");
     var alvo = c.querySelector(".producao-etapa");
     if (alvo.textContent !== etapa) alvo.textContent = etapa;
     var barra = c.querySelector("progress");
@@ -203,7 +217,10 @@
     var alerta = c.querySelector(".producao-alerta");
     var parado = !p.terminou && p.segundos - ultimo > 40;
     alerta.hidden = !parado;
-    if (parado) alerta.textContent = "A IA está demorando para responder. Isso acontece quando o Google está ocupado. Pode continuar esperando: o PRISMA tenta de novo sozinho e, se não der, avisa.";
+    alerta.classList.toggle("calmo", !modoTime);
+    if (parado) alerta.textContent = modoTime
+      ? "A IA está demorando para responder. Isso acontece quando o Google está ocupado. O PRISMA tenta de novo sozinho."
+      : "Ainda trabalhando. Materiais com muitas páginas ou imagens levam alguns minutos. Pode seguir com outra coisa: o material aparece em Seus materiais quando ficar pronto.";
   }
 
   // Liga o acompanhamento para uma chamada da API. `fazer(codigo)` devolve a Promise da chamada.
@@ -363,6 +380,55 @@
   /* ---------------- revisão ---------------- */
 
   // Conceitos-chave (pedido da banca): cada termo, em cada versão com texto mais direto, conferido pelo PRISMA.
+  // O professor muda o que a IA fez (05/11): um pedido para refazer e/ou o trecho reescrito à mão.
+  function caixaAjustes(m) {
+    var trechos = m.trechos || {};
+    var versao = trechos.lf2 && trechos.lf2.length ? "lf2" : (trechos.lf1 && trechos.lf1.length ? "lf1" : "");
+    if (!versao) return null;
+    var nomeVersao = (m.versoes[versao] || {}).nome || "Texto mais direto";
+    var pedido = el("textarea", { id: "pedido-" + m.id, rows: "2", maxlength: "400",
+      placeholder: "Exemplo: use exemplos do dia a dia de cozinha; não troque a palavra soluto." });
+    pedido.value = m.pedido_ia || "";
+    var refazer = el("button", { type: "button", classe: "botao botao--secundario botao--pequeno" }, [icone("reload"), " Refazer com este pedido"]);
+    refazer.addEventListener("click", function () {
+      refazer.disabled = true;
+      acompanhar("Refazendo o texto mais direto: " + (m.titulo || m.material), function (codigo) {
+        return Prisma.api.ajustes(m.id, { pedido_ia: pedido.value.trim() }, codigo);
+      }).then(function () { avisar("Pronto. O texto mais direto foi refeito com o seu pedido."); return recarregar(m.id); })
+        .catch(function (e) { avisar(e.message, "erro"); refazer.disabled = false; });
+    });
+    var campos = trechos[versao].slice(0, 60).map(function (t, k) {
+      var id = "trecho-" + m.id + "-" + k;
+      var area = el("textarea", { id: id, rows: "3", "data-original": t.original });
+      area.value = t.adaptado;
+      area.defaultValue = t.adaptado;
+      return el("div", { classe: "campo trecho" }, [
+        el("p", { classe: "trecho-original" }, [el("strong", { texto: "Original: " }), t.original]),
+        el("label", { for: id, texto: "Texto mais direto" + (t.professor ? " (escrito por você)" : " (da IA)") }), area]);
+    });
+    var salvar = el("button", { type: "button", classe: "botao botao--pequeno", texto: "Salvar os trechos que mudei" });
+    salvar.addEventListener("click", function () {
+      var mapa = {}, n = 0;
+      campos.forEach(function (c) {
+        var a = c.querySelector("textarea");
+        if (a.value !== a.defaultValue) { mapa[a.getAttribute("data-original")] = a.value; n++; }
+      });
+      if (!n) { avisar("Nenhum trecho mudou."); return; }
+      salvar.disabled = true;
+      var dados = { trechos: {} }; dados.trechos[versao] = mapa;
+      acompanhar("Salvando " + n + " trecho(s): " + (m.titulo || m.material), function (codigo) {
+        return Prisma.api.ajustes(m.id, dados, codigo);
+      }).then(function () { avisar("Pronto. Os seus trechos ficam guardados, mesmo se gerar as versões de novo."); return recarregar(m.id); })
+        .catch(function (e) { avisar(e.message, "erro"); salvar.disabled = false; });
+    });
+    return el("details", { classe: "ajustes-ia" }, [
+      el("summary", { texto: "Mudar o " + nomeVersao.toLowerCase() + " (" + trechos[versao].length + " trechos)" }),
+      el("p", { classe: "dica", texto: "A IA sugere; quem decide é você. Peça uma mudança para a IA refazer, ou reescreva um trecho à mão." }),
+      el("div", { classe: "campo" }, [el("label", { for: "pedido-" + m.id, texto: "Pedido para a IA (opcional)" }), pedido, refazer]),
+      el("h4", { texto: "Trecho por trecho" })
+    ].concat(campos, [salvar]));
+  }
+
   function caixaConceitos(m, cc) {
     var nomes = {};
     Object.keys(m.versoes).forEach(function (k) { nomes[k] = m.versoes[k].nome; });
@@ -435,6 +501,10 @@
     if (m.transformacoes_aplicadas && m.transformacoes_aplicadas.length) {
       partes.push(el("details", {}, [el("summary", { texto: "O que o PRISMA mudou (" + m.transformacoes_aplicadas.length + ")" }),
         el("ul", {}, m.transformacoes_aplicadas.map(function (t) { return el("li", { texto: t }); }))]));
+    }
+    if (m.estado !== "publicado" && m.estado !== "processando") {
+      var caixaAj = caixaAjustes(m);
+      if (caixaAj) partes.push(caixaAj);
     }
     var cc = m.conceitos || {};
     if ((cc.conferencia || []).length || (cc.lista || []).length) partes.push(caixaConceitos(m, cc));
@@ -525,9 +595,21 @@
     return Prisma.api.materiais().then(function (resumos) {
       return Promise.all(resumos.map(function (r) { return Prisma.api.material(r.id); }));
     }).then(function (todos) {
+      // a lista é redesenhada: guarda as caixas abertas e o que o professor estava escrevendo (05/11)
+      var abertas = {}, rascunhos = {};
+      listaMateriais.querySelectorAll("[data-id] details[open] > summary").forEach(function (su) {
+        abertas[su.closest("[data-id]").getAttribute("data-id") + "|" + su.textContent.replace(/\(\d+.*$/, "")] = true;
+      });
+      listaMateriais.querySelectorAll("textarea[id], input[type=text][id], input[type=url][id]").forEach(function (c) {
+        if (c.value !== c.defaultValue) rascunhos[c.id] = c.value;
+      });
       listaMateriais.textContent = "";
       if (!todos.length) { listaMateriais.appendChild(el("li", { classe: "dica", texto: "Nenhum material enviado ainda." })); return; }
       todos.forEach(function (m) { listaMateriais.appendChild(cartaoMaterial(m)); });
+      listaMateriais.querySelectorAll("[data-id] details > summary").forEach(function (su) {
+        if (abertas[su.closest("[data-id]").getAttribute("data-id") + "|" + su.textContent.replace(/\(\d+.*$/, "")]) su.parentNode.open = true;
+      });
+      Object.keys(rascunhos).forEach(function (id) { var c = document.getElementById(id); if (c) c.value = rascunhos[id]; });
       if (focoId) {
         var c = listaMateriais.querySelector('[data-id="' + focoId + '"] h3');
         if (c) { c.scrollIntoView({ block: "center" }); c.focus(); }
@@ -600,9 +682,15 @@
     }
     area.appendChild(el("h2", { texto: "Enviar material" }));
     area.appendChild(formulario());
-    area.appendChild(testeIA());
+    // "Testar a IA agora" é ferramenta do time: o professor não precisa saber de IA (05/11)
+    var teste = testeIA();
+    teste.hidden = !modoTime;
+    teste.classList.add("so-time");
+    area.appendChild(teste);
     area.appendChild(caixaProducao());
-    area.appendChild(el("h2", { texto: "Seus materiais" }));
+    var baixar = el("a", { classe: "botao botao--secundario botao--pequeno", href: Prisma.api.url("/api/relatorio.zip"),
+      download: "" }, [icone("file"), " Baixar o meu relatório (resumo, planilha e versões)"]);
+    area.appendChild(el("div", { classe: "painel-cab" }, [el("h2", { texto: "Seus materiais" }), baixar]));
     area.appendChild(listaMateriais);
     document.getElementById("painel").insertBefore(aviso, areaTurmas);
     montarFeedbacks(document.getElementById("area-feedbacks"));

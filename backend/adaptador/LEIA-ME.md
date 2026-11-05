@@ -72,3 +72,11 @@ professor envia ─► api.py ─► pipeline.py ─► leitores.py / leitor_pdf
 |---|---|
 | `raiox.py` | o raio-x de acessibilidade: confere uma página da internet ou um material pelos critérios do Manual (e itens da WCAG), dá nota e diz o que corrigir; o selo SVG. Só busca endereços públicos (nunca a rede interna) |
 | `api_fora.py` | as rotas do raio-x (grátis, 15 por dia), do selo e da API de parceiros (`/api/v1/…`, com chave criada na Administração). Para o parceiro, as versões saem como rascunho: a revisão humana continua obrigatória (P10) |
+
+## 8. Para o time (05/11)
+
+| Arquivo | O que faz |
+|---|---|
+| `relatorio.py` | o relatório do professor (.zip): página de resumo, planilha e as versões. Botão no painel do professor e, para o time, na Administração |
+| `copia.py` | cópias de segurança: automática ao ligar e a cada 24 h, "Fazer cópia agora", baixar e restaurar (ver `docs/seguranca.md`) |
+| `teste_real.py` | teste com a IA e a internet de verdade, no computador do time (`testar-com-ia-de-verdade.bat`); gera um .zip para mandar ao Claude |

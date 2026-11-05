@@ -71,7 +71,7 @@ def preparar(caminho: Path, manual: dict, ia=None, modelo_audio: str = "small",
     quem = ""
     if ia is not None:
         quem = ia_mod._quem(ia, "audio" if caminho.suffix.lower() in leitores.EXT_MIDIA else "imagem")
-    chave = cache.arquivo(caminho, extras=modelo_audio + "|leitor-v9|" + quem)
+    chave = cache.arquivo(caminho, extras=modelo_audio + "|leitor-v10|" + quem)
     pasta = cache.pasta_de(chave)
     guardado = cache.ler(chave, "documento")
     if guardado:
@@ -187,11 +187,15 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
             try:
                 versao_doc = t.leitura_facil(
                     doc, v, lambda textos, refazer=False, obrigatorios=None, v=v, m=maximo:
-                    ia_mod.leitura_facil(ia, textos, v, m, refazer, obrigatorios), maximo, lista_conceitos)
+                    ia_mod.leitura_facil(ia, textos, v, m, refazer, obrigatorios, (perfil or {}).get("pedido_ia", "")),
+                    maximo, lista_conceitos, ((perfil or {}).get("trechos_professor") or {}).get(v))
                 for c in versao_doc.conceitos:
                     conferencia.setdefault(c["termo"], {})[v] = c["ok"]
             except ia_mod.ErroIA as erro:
-                versoes[v] = {"status": "falhou", "motivo": str(erro)}
+                from . import diario_erros
+                ref = diario_erros.para_pessoa(f"{NOME_VERSAO.get(v, v)} de {caminho.name}", erro)
+                versoes[v] = {"status": "falhou", "motivo": f"Esta versão não saiu agora ({ref}). "
+                                                            "Use \"Gerar as versões de novo\" em alguns minutos."}
                 progresso.anotar(f"{NOME_VERSAO.get(v, v)} não saiu: {erro}", "erro")
                 return None
             extra_aplicados += versao_doc.aplicados[len(doc.aplicados):]
@@ -215,9 +219,9 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
             if v == "universal":
                 raise
             from . import diario_erros
-            resumo = diario_erros.registrar(f"versão {v} de {caminho.name}", erro)
-            versoes[v] = {"status": "falhou", "motivo": f"Erro ao gerar esta versão ({resumo}). Use \"Gerar as versões de novo\"."}
-            progresso.anotar(f"{NOME_VERSAO.get(v, v)} não saiu: {resumo}", "erro")
+            ref = diario_erros.para_pessoa(f"versão {v} de {caminho.name}", erro)
+            versoes[v] = {"status": "falhou", "motivo": f"Esta versão não saiu agora ({ref}). Use \"Gerar as versões de novo\"."}
+            progresso.anotar(f"{NOME_VERSAO.get(v, v)} não saiu ({ref}).", "erro")
             continue
         if html is None:
             continue
@@ -226,16 +230,21 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
 
     # Desafios para ir além (altas habilidades): "diferencie, não acrescente"
     desafios: list[dict] = []
-    if ia and "desafio" in (perfil or {}).get("necessidades", []):
+    texto_desafios = "\n".join(b.texto if b.tipo in ("titulo", "paragrafo") else " ".join(b.itens).replace("\t", " ")
+                                for b in doc.blocos if b.tipo in ("titulo", "paragrafo", "lista", "etapas", "tabela"))
+    if ia and "desafio" in (perfil or {}).get("necessidades", []) and len(texto_desafios.split()) < 40:
+        # material quase só de imagem: sem texto não há do que partir (não é falha da IA, 05/11)
+        extra_aplicados.append("Desafios para ir além: o material tem pouco texto para propor desafios. "
+                               "Depois de descrever as imagens, use \"Gerar as versões de novo\".")
+    elif ia and "desafio" in (perfil or {}).get("necessidades", []):
         progresso.etapa("Propondo desafios para ir além")
         try:
-            texto = "\n".join(b.texto if b.tipo in ("titulo", "paragrafo") else " ".join(b.itens).replace("\t", " ")
-                              for b in doc.blocos if b.tipo in ("titulo", "paragrafo", "lista", "etapas", "tabela"))
-            desafios = ia_mod.desafios(ia, texto)
+            desafios = ia_mod.desafios(ia, texto_desafios)
         except Exception as erro:
             from . import diario_erros
-            extra_pendencias.append(f"Desafios para ir além: não saíram ({diario_erros.registrar('desafios', erro)}). "
-                                    "Gere de novo mais tarde.")
+            diario_erros.registrar('desafios', erro)        # o detalhe técnico fica no diário do time
+            extra_pendencias.append("Desafios para ir além: a IA não respondeu agora. "
+                                    "Use \"Gerar as versões de novo\" mais tarde.")
         if desafios:
             extra_pendencias.append(f"Desafios para ir além: a IA propôs {len(desafios)}. Leia antes de aprovar.")
 
@@ -251,7 +260,7 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
                                "letra grande, contraste e Libras numa página só; cada aluno liga o que ajuda).")
     except Exception as erro:
         from . import diario_erros
-        combinada = {"status": "falhou", "motivo": f"Erro ao gerar ({diario_erros.registrar('Do meu jeito', erro)})."}
+        combinada = {"status": "falhou", "motivo": f"Não saiu agora ({diario_erros.para_pessoa('Do meu jeito', erro)})."}
     versoes = {"universal": versoes.pop("universal"), "combinada": combinada, **versoes}
 
     # Braille: arquivo para o Braille Fácil + prévia
@@ -266,7 +275,7 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
                                     "impressão são do CAP ou do AEE; confira as anotações de fórmulas e imagens.")
         except Exception as erro:
             from . import diario_erros
-            versoes["braille"] = {"status": "falhou", "motivo": f"Erro ao gerar ({diario_erros.registrar('braille', erro)})."}
+            versoes["braille"] = {"status": "falhou", "motivo": f"Não saiu agora ({diario_erros.para_pessoa('braille', erro)})."}
 
     aplicados = doc.aplicados + extra_aplicados
     pendencias = doc.pendencias + extra_pendencias
@@ -284,6 +293,9 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
                     for b in doc.blocos if b.tipo == "imagem"],
         "ajustes": ajustes_do_perfil(perfil),
         "desafios": desafios,
+        # o professor revisa o texto mais direto trecho por trecho e pode reescrever (05/11)
+        "trechos": {v: getattr(d, "trechos", []) for v, d in docs_diretos.items()},
+        "pedido_ia": (perfil or {}).get("pedido_ia", ""),
         "conceitos": {"lista": lista_conceitos, "origem": origem_conceitos,
                       "conferencia": [{"termo": k, "versoes": vs} for k, vs in conferencia.items()]},
         "transformacoes_aplicadas": aplicados,

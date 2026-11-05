@@ -176,3 +176,29 @@ congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon
 - **"Banco de dados"** = fontes de pesquisa e materiais de teste (resposta do time). Terceira rodada de fontes em
   `docs/pesquisa/fontes.md` (VLibras, MathML, Lei 15.263, WebAIM 2026). Materiais novos em `materiais-teste/novos/`.
 - Serviço de IA que saiu do catálogo (Groq escolhido em 02/11) não derruba mais o PRISMA: vira Gemini ou sem IA.
+
+## Decisões de 05/11 (seminário do Gabriel, confiança, relatório, cópias)
+- **Slides exportados como imagem** (seminário de química): a IA lia só a imagem de fundo, onde havia o texto
+  "[INSERIR IMAGEM: …]" escondido sob a foto, e a foto nunca entrava. Agora a IA lê a página como o aluno vê, e cada
+  foto do slide entra na versão no lugar da figura, com a descrição da IA para o professor conferir; figura sem foto
+  separada é recortada pela caixa que a IA dá. Cache: `leitor-v10`, `pagina_escaneada_v2`.
+- **O professor muda o que a IA fez**: "Pedido para a IA" (refaz o texto mais direto) e "Trecho por trecho"
+  (reescreve à mão; vale em toda nova geração). `POST /api/materiais/{id}/ajustes`. A lista do painel guarda caixas
+  abertas e rascunhos quando se redesenha.
+- **Confiança**: quem usa vê frase calma e código curto ("código E4F2A1"); o detalhe (IA ocupada, 503, modelo) vai
+  para o diário. Administração: "Diagnóstico do time" (Últimos problemas + "Modo do time neste navegador");
+  `PRISMA_DETALHES_TECNICOS=1` liga para todos. "Testar a IA agora" só no modo do time. Desafios com pouco texto:
+  aviso amigável, não erro.
+- **Relatório do professor** (.zip: resumo, planilha, versões): botão no painel e, para o time, por professor na
+  Administração.
+- **Cópias de segurança** (`copia.py`): automática ao ligar e a cada 24 h em `backend/copias/` (14 últimas),
+  `PRISMA_COPIA_PASTA` para Drive/OneDrive, baixar e restaurar na Administração. Guia: `docs/seguranca.md`.
+- **Segurança**: cabeçalhos de proteção em toda resposta; a API `/api/v1/` não exige `X-Prisma` (usa a chave);
+  link de leitura dos parceiros `/api/v1/abrir/{id}/{acesso}/…` (sem chave, pode ir em iframe).
+- **Cursinho Exemplo** (`web/teste-plataforma/`): plataforma de mentira para testar a API e o raio-x (nota 4 x 100).
+- **Teste com IA de verdade**: `testar-com-ia-de-verdade.bat` (o ambiente do Claude bloqueia o Google). Arquivos do
+  time em `materiais-teste/do-time/` (fora do Git).
+- Raio-x e guia à vista no topo da página inicial e no menu; exemplo repetido não aparece mais no raio-x.
+- `renderizador.py` não rodava em Python 3.10/3.11 (barra invertida em f-string, desde o hackathon): corrigido e
+  coberto por `test_compatibilidade.py`.
+- A chave do Gemini foi colada no chat em 05/11: o exportador de conversas apaga chaves; o time deve **trocar a chave**.

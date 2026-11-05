@@ -118,7 +118,7 @@ class TestTranscricaoPelaIA(unittest.TestCase):
     def test_sem_whisper_e_sem_ia_explica_o_que_fazer(self):
         with self.assertRaises(RuntimeError) as erro:
             leitores.ler(self.dir / "aula.mp3", self.dir)
-        self.assertIn("chave do Gemini", str(erro.exception))
+        self.assertIn("Administração", str(erro.exception))          # frase para quem usa (05/11)
 
     def test_sem_fala(self):
         with self.assertRaises(RuntimeError):

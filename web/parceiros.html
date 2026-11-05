@@ -83,17 +83,29 @@
       </ol>
     </section>
 
+    <section class="leitura" aria-labelledby="t-simples">
+      <h2 id="t-simples">O que é uma API, em palavras simples</h2>
+      <p>Uma API é uma porta para <strong>outro programa</strong> conversar com o PRISMA, sem ninguém clicar em
+        nada. Pense no garçom de um restaurante: a plataforma do parceiro faz o pedido ("transforme esta aula"), o
+        garçom leva para a cozinha (o PRISMA) e volta com o prato pronto (as versões).</p>
+      <p>Na prática, quem usa é o programador da plataforma parceira. O professor de lá nem percebe: ele envia a aula
+        na plataforma dele, e as versões acessíveis aparecem ali.</p>
+      <p><strong>Quer ver funcionando?</strong> O <a href="teste-plataforma/painel.html">Cursinho Exemplo</a> é uma
+        plataforma de mentira que usa a API: crie uma chave na Administração, cole lá e mande uma aula.</p>
+    </section>
+
     <section aria-labelledby="t-api">
-      <h2 id="t-api">A API, em três pedidos</h2>
+      <h2 id="t-api">A API, em três pedidos (para o programador)</h2>
       <p class="leitura">Toda chamada leva o cabeçalho <code>Authorization: Bearer prisma_…</code>.</p>
       <pre class="codigo-api" tabindex="0" aria-label="Exemplo de uso da API"># 1. enviar o material e escolher as versões
 curl -X POST "https://SEU-PRISMA/api/v1/materiais?versoes=universal,ampliada,audio,lf2" \
   -H "Authorization: Bearer prisma_SUA_CHAVE" -F "arquivo=@aula.pdf"
 # → {"id": "3f2a…", "estado": "processando", "acompanhar": "/api/v1/materiais/3f2a…"}
 
-# 2. acompanhar (pergunte a cada poucos segundos)
+# 2. acompanhar (pergunte a cada poucos segundos); "abrir" é o link para mostrar ao aluno, sem a chave
 curl -H "Authorization: Bearer prisma_SUA_CHAVE" https://SEU-PRISMA/api/v1/materiais/3f2a…
 # → {"estado": "rascunho", "versoes": {"ampliada": {"baixar": "/api/v1/materiais/3f2a…/ampliada.html"}},
+#    (cada versão traz também "abrir": "/api/v1/abrir/3f2a…/…/ampliada.html")
 #    "revisar_antes_de_publicar": ["P4.1: 2 imagens sem descrição…"]}
 
 # 3. raio-x de uma página, sem o limite do grátis

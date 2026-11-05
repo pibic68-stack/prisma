@@ -498,7 +498,9 @@ def _corpo(doc: Documento, audio: bool, pasta_imagens: Path | None, pasta_saida:
                 alts.extend(tipografia.alternativa(x) for x in b.itens)
                 fechar_alternativas()
             else:
-                partes.append(f"<ul{' class=\"itens\"' if letras else ''}{marca(('' if letras else 'Lista. ') + '. '.join(b.itens))}>"
+                classe = ' class="itens"' if letras else ""       # fora da f-string: Python 3.10 e 3.11 não aceitam \ ali
+                falado = ("" if letras else "Lista. ") + ". ".join(b.itens)
+                partes.append(f"<ul{classe}{marca(falado)}>"
                               + "".join(f"<li>{tipografia.realcar(x)}</li>" for x in b.itens) + "</ul>")
         elif b.tipo == "etapas":
             falado = " ".join(f"Passo {k}. {x}." for k, x in enumerate(b.itens, 1))

@@ -102,6 +102,35 @@
       <p class="dica">Uma linha por material: a IA que gerou, as versões que os alunos abriram, as estrelas e as sugestões. Sem nome de aluno.</p>
     </section>
 
+    <section class="cartao" aria-labelledby="t-diagnostico" id="caixa-diagnostico" hidden>
+      <h2 id="t-diagnostico">Diagnóstico do time</h2>
+      <p>Quem usa o PRISMA vê só uma frase calma e um código curto quando algo dá errado. O detalhe fica aqui.</p>
+      <label class="linha-check"><input type="checkbox" id="modo-time"> Modo do time neste navegador: mostrar os
+        detalhes da IA (ocupada, tentativas, modelo) durante a produção</label>
+      <h3>Relatório de cada professor</h3>
+      <p class="dica">No fim do piloto, baixe e mande a cada professor: página de resumo, planilha e as versões que ele fez.</p>
+      <div id="lista-professores" class="tabela-rolavel"></div>
+      <h3>Últimos problemas</h3>
+      <p class="dica">Procure pelo código que o professor recebeu (por exemplo, "código E4F2A1").</p>
+      <div id="lista-erros" class="tabela-rolavel"></div>
+    </section>
+
+    <section class="cartao" aria-labelledby="t-copias" id="caixa-copias" hidden>
+      <h2 id="t-copias">Cópias de segurança</h2>
+      <p>O PRISMA faz uma cópia sozinho ao ligar e a cada 24 horas, e guarda as 14 mais novas. Dentro dela: contas,
+        turmas, materiais, versões e raio-x. As chaves de IA não entram.</p>
+      <p class="dica" id="copias-onde"></p>
+      <p><button type="button" class="botao" id="fazer-copia">Fazer cópia agora</button></p>
+      <div id="lista-copias" class="tabela-rolavel"></div>
+      <details>
+        <summary>Restaurar uma cópia</summary>
+        <p>Use se algo deu muito errado. Antes de restaurar, o PRISMA guarda uma cópia do que existe agora.</p>
+        <label for="arquivo-copia">Arquivo da cópia (.zip)</label>
+        <input type="file" id="arquivo-copia" accept=".zip">
+        <button type="button" class="botao botao--secundario" id="restaurar-copia">Restaurar esta cópia</button>
+      </details>
+    </section>
+
     <section class="cartao" aria-labelledby="t-parceiros" id="caixa-parceiros" hidden>
       <h2 id="t-parceiros">Parceiros (outras plataformas pela API)</h2>
       <p>Cada plataforma parceira recebe uma chave. Ela manda materiais pela API e recebe as versões como rascunho.
