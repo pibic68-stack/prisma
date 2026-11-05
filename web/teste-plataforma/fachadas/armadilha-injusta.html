@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clube de Leitura Ipê · Encontro de novembro (site fictício)</title>
+<!-- SITE DE FACHADA PARA TESTAR O RAIO-X DO PRISMA. O clube é fictício.
+     Grupo: ARMADILHA. Página boa de usar (texto claro, imagens descritas, formulário com rótulos), mas com detalhes
+     pequenos que pesam muito na nota (falso negativo):
+     - dois h1 (o nome do clube e o título da página), um padrão comum em sites;
+     - uma etiqueta "novo" com text-transform: uppercase (uma palavra, não uma frase);
+     - "etc." uma única vez;
+     - a linha de direitos autorais do rodapé com 11 px;
+     - sem o atalho "pular para o conteúdo" (o menu tem só dois links).
+     Nota esperada: abaixo do selo (80), embora a página seja boa. -->
+<style>
+  body { font-family: Verdana, Arial, sans-serif; font-size: 20px; line-height: 1.6; color: #1E2235; background: #FFFDF8;
+         max-width: 36em; margin: 0 auto; padding: 16px; }
+  a { color: #1F5F99; }
+  .marca { font-size: 24px; margin: 0; }
+  .etiqueta { display: inline-block; font-size: 14px; text-transform: uppercase; background: #FFE08A; padding: 0 8px; border-radius: 4px; }
+  label, input, button { font: inherit; } input, button { min-height: 44px; }
+  .direitos { font-size: 11px; color: #555; }
+  img { max-width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1 class="marca">Clube de Leitura Ipê</h1>
+  <nav aria-label="Menu"><a href="livros.html">Livros do ano</a> · <a href="encontros.html">Todos os encontros</a></nav>
+</header>
+<main>
+  <h1>Encontro de novembro: contos de assombração</h1>
+  <p><span class="etiqueta">novo</span> Inscrições abertas até o dia 25.</p>
+  <img src="../../assets/img/familia.png" alt="Desenho de um urso lendo um livro com uma criança no colo.">
+  <h2>O que vamos ler</h2>
+  <p>Este mês lemos contos curtos de assombração do folclore brasileiro. Cada conto leva uns dez minutos.</p>
+  <p>Traga lanterna, almofada, cobertor etc. A sala fica no escuro durante a leitura.</p>
+  <h2>Quem pode vir</h2>
+  <p>Crianças de 8 a 12 anos, com um adulto. A entrada é gratuita.</p>
+  <h2>Inscrição</h2>
+  <form>
+    <p><label for="crianca">Primeiro nome da criança</label><br><input id="crianca" type="text"></p>
+    <p><label for="contato">E-mail do adulto</label><br><input id="contato" type="email"></p>
+    <p><button type="submit">Fazer a inscrição</button></p>
+  </form>
+</main>
+<footer>
+  <p>O Clube de Leitura Ipê é fictício. Site feito pelo time do PRISMA para testar o raio-x.</p>
+  <p class="direitos">Textos e desenhos do clube, 2026.</p>
+</footer>
+</body>
+</html>

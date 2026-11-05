@@ -211,3 +211,8 @@ congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon
 - **O repositório `pibic68-stack/prisma` é público** (não privado, como dizia 02/11). Conferido em 05/11: nenhuma
   chave de IA, senha real, código de escola ou endereço de banco no histórico; o `.env` e `backend/dados/` ficam fora
   do Git. As senhas que aparecem em `backend/testes/` são de mentira.
+- **Sites de fachada para avaliar o raio-x** (`web/teste-plataforma/fachadas/`, pedido do Ricardo): 10 sites
+  fictícios em 4 grupos (nota alta, meio, baixa e armadilhas), nota esperada em `fachadas.json`, conferida por
+  `test_fachadas.py`. Achados: separa bem os extremos (100 e 9), mas a lista toda em foto ganha 58, a página
+  "maquiada" (alt="imagem", letra em rem, contraste) ganha 100, app em JavaScript ganha 75 e uma página boa com
+  detalhes perde o selo (74). Ideias de ajuste no `LEIA-ME.md` da pasta, para o time decidir.

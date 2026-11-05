@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plataforma Saber+ · Aula de geografia (site fictício)</title>
+<!-- SITE DE FACHADA PARA TESTAR O RAIO-X DO PRISMA. A plataforma é fictícia.
+     Grupo: ARMADILHA. Todo o conteúdo é montado pelo JavaScript depois que a página abre (como num app em React).
+     O raio-x lê só o HTML que chega do servidor, que está quase vazio. Ele não vê as barreiras de verdade
+     (imagem sem alt, "clique aqui", letra de 10 px, campo sem rótulo). Nota esperada: no meio (perto de 75),
+     a mesma para um app bom ou ruim. -->
+</head>
+<body>
+<div id="app"></div>
+<noscript>Ligue o JavaScript para ver a aula.</noscript>
+<script>
+  var estilo = document.createElement("style");
+  estilo.textContent = "body{font-family:Arial,sans-serif;font-size:10px;color:#999;margin:16px}" +
+    ".t{font-size:18px;font-weight:bold;color:#555} p{text-align:justify} img{max-width:100%;height:auto}";
+  document.head.appendChild(estilo);
+  document.getElementById("app").innerHTML =
+    '<div class="t">Relevo do Brasil</div>' +
+    '<img src="../../assets/img/escola.jpg">' +
+    '<p>O relevo brasileiro é formado principalmente por planaltos, planícies e depressões, sendo que a classificação mais usada atualmente nas escolas é a do geógrafo Jurandyr Ross, que considera a origem e o desgaste das formas ao longo de milhões de anos de ação do clima, dos rios e do vento, ex. a Depressão Sertaneja.</p>' +
+    '<p>Exercícios: <a href="exercicios.pdf">clique aqui</a></p>' +
+    '<input type="text" placeholder="Sua resposta"><button><img src="../../assets/img/favicon.png" width="16"></button>' +
+    '<p>Site fictício do time do PRISMA para testar o raio-x.</p>';
+</script>
+</body>
+</html>
