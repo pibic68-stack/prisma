@@ -1,8 +1,8 @@
 # Conversa com IA · sessão `ccff379c`
 
 - **Início:** 05/11 11:24
-- **Mensagens do time:** 1
-- **Exportado em:** 05/11/2026 11:52
+- **Mensagens do time:** 2
+- **Exportado em:** 05/11/2026 12:16
 - **Ferramenta:** Claude (Anthropic)
 
 > Exportação automática. Raciocínio interno e saídas brutas de ferramentas foram omitidos.
@@ -593,3 +593,314 @@ Tudo o que você pediu está pronto e testado no navegador, incluindo o ciclo de
 - O carcará em voo é desenhado por código. Está no estilo, mas é mais simples que o pássaro pousado.
 
 O guia para o Szpigel tem a lista de arquivos, como ver o pôr do sol e a noite sem esperar 4 minutos, e os comandos para gerar as imagens de novo: [docs/design/LEIA-ME.md](docs/design/LEIA-ME.md). Também registrei a decisão no `CLAUDE.md`.
+
+
+---
+
+## 🧑 Time · 05/11 12:08
+
+Vamos lá, antes de dar o commit eu preciso que você resolva também esses problemas que você me apontou. e é "A PRISMA" isso pode salvar em algum lugar para que nunca seja esquecido.
+Além disso, o ciclo de dia e noite pode rodar entre 10 e 15 minutos é pra ser algo bem lento mesmo, por fim o carcará pode voar 4 vezes por ciclo apenas.
+Mande o link de como ficou pra eu acessar e avalair
+
+
+## 🤖 Claude · 05/11 12:08
+
+Vou fazer tudo isso antes do commit. Começo pelos cabeçalhos das páginas e pelas ocorrências de "o PRISMA".
+
+<details><summary>Ações executadas pelo Claude (3)</summary>
+
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 12:09
+
+Vou trocar "o PRISMA" por "a PRISMA" no site com um script que também ajusta "do/no/pelo/ao", e depois reviso concordâncias ("pronto" → "pronta" etc.) à mão.
+
+<details><summary>Ações executadas pelo Claude (7)</summary>
+
+- 🔧 `Write`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\platform-animations-design-b5fcfc\docs\design\trocar_o_prisma.py
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 12:10
+
+Textos do site já trocados para "a PRISMA". Agora gravo a regra no CLAUDE.md (que todo o time lê) e na minha memória.
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 12:10
+
+Agora a regra no CLAUDE.md e na memória.
+
+<details><summary>Ações executadas pelo Claude (4)</summary>
+
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\platform-animations-design-b5fcfc\CLAUDE.md
+- 🔧 `Write`: C:\Users\Ricardo Coelho\.claude\projects\C--Users-Ricardo-Coelho-Desktop-prisma\memory\prisma-feminino.md
+- 🔧 `Bash`
+- 🔧 `Write`: C:\Users\Ricardo Coelho\.claude\projects\C--Users-Ricardo-Coelho-Desktop-prisma\memory\MEMORY.md
+
+</details>
+
+
+## 🤖 Claude · 05/11 12:10
+
+Regra gravada. Agora o ciclo de 12 minutos e os 4 voos por ciclo.
+
+<details><summary>Ações executadas pelo Claude (4)</summary>
+
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Read`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\platform-animations-design-b5fcfc\web\js\cena.js
+- 🔧 `Bash`
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 12:10
+
+Ciclo e voos ajustados. Agora o menu: vejo o cabeçalho de cada página.
+
+<details><summary>Ações executadas pelo Claude (6)</summary>
+
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 12:11
+
+Agora o cabeçalho das Instruções (é gerado a partir de `src/pagina.html`).
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 12:11
+
+Menu igual em todas as páginas públicas. Agora as páginas com metade vazia (Raio-x, Parceiros e Guia).
+
+<details><summary>Ações executadas pelo Claude (6)</summary>
+
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 12:13
+
+Agora o CSS dessas ilustrações.
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 12:13
+
+Agora o índice fixo do Guia.
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\platform-animations-design-b5fcfc\web\guia-professor.html
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\platform-animations-design-b5fcfc\web\guia-professor.html
+
+</details>
+
+
+## 🤖 Claude · 05/11 12:13
+
+Escrevi esse trecho do índice de forma confusa; reescrevo direito.
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\platform-animations-design-b5fcfc\web\guia-professor.html
+
+</details>
+
+
+## 🤖 Claude · 05/11 12:14
+
+Agora títulos e topo no celular.
+
+<details><summary>Ações executadas pelo Claude (4)</summary>
+
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 12:14
+
+Agora a tela de Entrar com a cena animada.
+
+<details><summary>Ações executadas pelo Claude (4)</summary>
+
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 12:14
+
+Tudo aplicado. Agora confiro página por página no navegador.
+
+<details><summary>Ações executadas pelo Claude (4)</summary>
+
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Claude_Browser / resize_window`
+- 🔧 `Claude_Browser / browser_batch`
+- 🔧 `Claude_Browser / browser_batch`
+
+</details>
+
+
+## 🤖 Claude · 05/11 12:15
+
+Raio-x e Parceiros ficaram com a ilustração à direita e o menu igual. Agora Guia e Instruções.
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Claude_Browser / browser_batch`
+
+</details>
+
+
+## 🤖 Claude · 05/11 12:15
+
+Guia com o índice fixo marcando o passo da tela, e Instruções com o mesmo menu. Agora a tela de Entrar e o celular.
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Claude_Browser / browser_batch`
+
+</details>
+
+
+## 🤖 Claude · 05/11 12:15
+
+A tela de Entrar agora tem a mesma cena, com dia e noite. Confiro o celular.
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Claude_Browser / resize_window`
+- 🔧 `Claude_Browser / browser_batch`
+
+</details>
+
+
+## 🤖 Claude · 05/11 12:15
+
+No celular: sem o rótulo de 4 linhas, títulos equilibrados, botões da mesma largura e a cena também na tela de Entrar. Um detalhe que já existia: "Voltar ao site" quebra em duas linhas; corrijo.
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`
+- 🔧 `Claude_Browser / browser_batch`
+
+</details>
+
+
+## 🤖 Claude · 05/11 12:15
+
+No celular a ilustração do Raio-x empurra o formulário para baixo; vou escondê-la só no celular. Depois gero de novo o PDF do guia.
+
+<details><summary>Ações executadas pelo Claude (3)</summary>
+
+- 🔧 `Bash`
+- 🔧 `Claude_Browser / resize_window`
+- 🔧 `Claude_Browser / browser_batch`
+
+</details>
+
+
+## 🤖 Claude · 05/11 12:16
+
+Tudo conferido. Atualizo o guia de entrega e o registro no CLAUDE.md com as mudanças desta rodada.
+
+<details><summary>Ações executadas pelo Claude (7)</summary>
+
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Claude_Browser / browser_batch`
+- 🔧 `Claude_Browser / resize_window`
+- 🔧 `Claude_Browser / javascript_tool`
+- 🔧 `Claude_Browser / javascript_tool`
+- 🔧 `ccd_turn / wrap_up`
+
+</details>
+
+
+## 🤖 Claude · 05/11 12:16
+
+Está tudo pronto para você avaliar: resolvi os 7 problemas que eu tinha apontado, "a PRISMA" virou regra gravada e o dia agora é bem mais lento. Nada foi commitado ainda.
+
+**Link para avaliar:** http://localhost:8765/
+
+Ele abre no navegador deste computador enquanto esta sessão estiver aberta. Para conferir a tela de Entrar, abra http://localhost:8765/entrar.html. As outras páginas estão no próprio menu.
+
+**O que mudou nesta rodada**
+- **"A PRISMA":**
+  - Troquei em todo o site, na pasta dos pilotos e no README, e corrigi a concordância ("tenta de novo sozinha").
+  - A regra está no `CLAUDE.md`, que todo o time e o Claude de cada um leem, e na minha memória.
+  - Deixei um script que faz a troca e aponta as concordâncias para revisar.
+- **Dia e noite:** o ciclo completo agora leva 12 minutos.
+- **Carcará:** voa só 4 vezes por ciclo: de tarde (uns 20 segundos depois de abrir a página), no pôr do sol, à noite e no amanhecer. Os voos seguem o relógio da cena; se ela pausa fora da tela, eles esperam também.
+- **Menu:**
+  - É o mesmo em todas as páginas públicas, com o botão escuro "Entrar" e a página atual marcada.
+  - A tela de Entrar continua só com "Voltar ao site", como os painéis, porque é a porta de entrada do sistema.
+- **Raio-x e Parceiros:** ganharam uma ilustração à direita.
+  - No Raio-x, uma lupa passa pela página e cada aviso vira um "certo".
+  - Em Parceiros, a PRISMA trabalha dentro da janela de outra plataforma.
+  - No celular as ilustrações somem, para o formulário vir logo.
+- **Guia:** os 10 passos viraram um índice fixo à direita, que marca o passo que está na tela. Os três botões do topo agora cabem numa linha.
+- **Celular:**
+  - Os títulos não deixam mais uma palavra sozinha na linha.
+  - O rótulo de 4 linhas do topo some.
+  - Os dois botões ficam com a mesma largura.
+- **Tela de Entrar:** tem a mesma cena animada da página inicial.
+- **"Para quem":** os três quadros agora têm pixels do mesmo tamanho.
+
+**O que ficou faltando** (está anotado no guia para o Szpigel, em [docs/design/LEIA-ME.md](docs/design/LEIA-ME.md)):
+- **PDF do guia do professor:** não consegui gerar de novo, porque falta um componente do navegador de teste neste computador.
+- **Fotos do guia:** algumas ainda mostram "O PRISMA", porque são fotos tiradas da plataforma.
+- **Servidor e outros documentos:** ainda dizem "o PRISMA" (52 vezes no servidor, umas 100 nos documentos). Não mexi porque o servidor é a parte do Szpigel; o mesmo script resolve.
