@@ -282,7 +282,10 @@ def so_formula(texto: str) -> bool:
 
 # ---------------------------------------------------------------- questões e caixas
 
-QUESTAO = re.compile(r"^\s*(?:quest[ãa]o\s*)?(\d{1,2})\s*(?:-\s*\)|[).:–-]|\s)\s*(?=\S)(.*)$", re.I | re.S)
+# "Questão 3.", "Exercício 2 –", "3)" ou "3." no começo. Número seguido só de espaço ("1 cantil pleno", "10 questões")
+# não é questão (06/11: um checklist com "1 porta cantil" virava cartões de "Questão")
+QUESTAO = re.compile(r"^\s*(?:(?:quest[ãa]o|exerc[íi]cio|problema)\s*(\d{1,2})\s*(?:-\s*\)|[).:–-])?|(\d{1,2})\s*(?:-\s*\)|[).:–-]))"
+                     r"\s*(?=\S)(.*)$", re.I | re.S)
 ALTERNATIVA = re.compile(r"^\s*\(?([A-Ea-e])\)\s+(.+)$", re.S)
 PARENTESES_VAZIO = re.compile(r"^\s*\(\s*([VFvf]?)\s*\)\s+(.+)$", re.S)
 
@@ -299,12 +302,12 @@ CAIXAS = [
 def numero_de_questao(texto: str) -> tuple[str, str] | None:
     """"01) Enunciado" → ("01", "Enunciado"). Ano ("1789 foi…") e "2ª Lei" não contam."""
     m = QUESTAO.match(texto)
-    if not m or len(m.group(2)) < 8:
+    if not m or len(m.group(3)) < 8:
         return None
-    resto = m.group(2)
+    resto, numero = m.group(3), m.group(1) or m.group(2)
     if re.match(r"^[ªº°%]", resto) or re.match(r"^(kg|g|m|cm|km|s|h|N|J|W|V|°C|mol|L|anos?|dias?|horas?)\b", resto):
         return None
-    return m.group(1), resto
+    return numero, resto
 
 
 def alternativas_na_linha(texto: str) -> list[tuple[str, str]]:

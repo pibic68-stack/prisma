@@ -1,7 +1,7 @@
 """Prepara a apresentação: passa os materiais de teste pela IA com toda a paciência, ANTES da hora.
 
 Cada resposta que a IA dá fica guardada em backend/cache/. Depois, na apresentação, quando o professor
-enviar o mesmo arquivo, o PRISMA usa a resposta guardada: sai em segundos, mesmo com o Google ocupado
+enviar o mesmo arquivo, a PRISMA usa a resposta guardada: sai em segundos, mesmo com o Google ocupado
 (erro 503) ou sem internet.
 
 Uso:  python -m adaptador.preparar_demo [pasta]     (padrão: materiais-teste/ na raiz do projeto)

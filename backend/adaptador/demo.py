@@ -2,7 +2,7 @@
 
 Criadas uma vez (o publicar.bat chama `python -m adaptador.demo`) e guardadas em backend/dados/demo.json,
 que fica fora do Git. As senhas são sorteadas em cada computador: nunca vão para o GitHub nem para o chat.
-A página compartilhar.html mostra estes acessos só para quem está no próprio computador do PRISMA.
+A página compartilhar.html mostra estes acessos só para quem está no próprio computador da PRISMA.
 """
 from __future__ import annotations
 

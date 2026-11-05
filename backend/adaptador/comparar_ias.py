@@ -81,7 +81,7 @@ def medir(revisao: dict, pasta: Path, limite: int) -> dict:
         m["parecido_com_original"] = round(difflib.SequenceMatcher(None, original.lower(), direto.lower()).ratio(), 2)
     plano_b = 0
     for p in revisao["pendencias_para_o_professor"]:
-        achou = re.search(r"(\d+) trecho\(s\) a IA não conseguiu simplificar", p)
+        achou = re.search(r"(\d+) trechos? (?:ficou|ficaram) com o texto original", p)      # plano B (texto de 06/11)
         if achou:
             plano_b += int(achou.group(1))
     m["plano_b"] = plano_b
@@ -209,7 +209,7 @@ def main() -> int:
     a = ap.parse_args()
     servicos = [s.strip() for s in a.ias.split(",")] if a.ias else _ias_com_chave()
     if not servicos:
-        print("Nenhuma IA com chave. Abra a página Administração do PRISMA e cole a chave de pelo menos uma.")
+        print("Nenhuma IA com chave. Abra a página Administração da PRISMA e cole a chave de pelo menos uma.")
         return 1
     materiais = _materiais([Path(m) for m in a.materiais] if a.materiais else PADRAO_MATERIAIS, a.max)
     saida = RAIZ / "comparacoes" / datetime.now().strftime("%Y-%m-%d_%Hh%M")

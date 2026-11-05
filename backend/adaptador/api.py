@@ -1,4 +1,4 @@
-"""API HTTP do PRISMA: o mesmo servidor entrega o site (web/), a aba de instruções e a API.
+"""API HTTP da PRISMA: o mesmo servidor entrega o site (web/), a aba de instruções e a API.
 
 Rodar (de dentro de backend/):   python -m adaptador.api      -> http://127.0.0.1:8000
 Documentação interativa:         http://127.0.0.1:8000/docs
@@ -335,6 +335,10 @@ def _servir(pasta: Path, caminho: str) -> FileResponse:
     alvo = (pasta / caminho).resolve()
     if pasta.resolve() not in alvo.parents or not alvo.is_file() or alvo.name in ("estado.json", "revisao.json", "descricoes.json"):
         raise HTTPException(404, "Arquivo não encontrado.")
+    if alvo.suffix.lower() == ".txt" and alvo.name.startswith("braille"):
+        # o arquivo do Braille Fácil é gravado em cp1252 (o programa exige); dito como UTF-8, o navegador mostrava
+        # "Figura da p�gina" (06/11)
+        return FileResponse(alvo, media_type="text/plain; charset=windows-1252")
     return FileResponse(alvo)
 
 
@@ -361,7 +365,7 @@ def _limitar_envios(professor_id: int) -> None:
 @app.get("/api/saude")
 def saude(request: Request) -> dict:
     # a Vercel recusa pedidos acima de 4,5 MB e o link público da Cloudflare acima de 100 MB, antes de chegarem
-    # ao PRISMA (erro 413). O site avisa antes de enviar.
+    # à PRISMA (erro 413). O site avisa antes de enviar.
     limite = LIMITE_BYTES // (1024 * 1024)
     if NA_VERCEL:
         limite = 4.5
@@ -377,7 +381,7 @@ ARQUIVO_COMPARTILHAR = Path(__file__).resolve().parents[2] / "compartilhar.json"
 
 
 def _do_proprio_computador(request: Request) -> bool:
-    """Pedido feito no computador que roda o PRISMA (não pelo link público nem por outro aparelho do Wi-Fi).
+    """Pedido feito no computador que roda a PRISMA (não pelo link público nem por outro aparelho do Wi-Fi).
     O túnel da Cloudflare chega como 127.0.0.1, mas sempre traz os cabeçalhos do visitante."""
     if any(h in request.headers for h in ("cf-connecting-ip", "x-forwarded-for", "cf-ray")):
         return False
@@ -424,11 +428,11 @@ def entrar_demo(corpo: EntradaDemo, request: Request, resposta: Response) -> dic
 
 @app.on_event("startup")
 def _soltar_presos() -> None:
-    """Material que ficou "processando" porque o PRISMA foi fechado no meio: vira "deu errado" (dá para gerar de novo)."""
+    """Material que ficou "processando" porque a PRISMA foi fechada no meio: vira "deu errado" (dá para gerar de novo)."""
     for id_, pasta in _todos_materiais():
         try:
             if _ler(pasta, "estado.json").get("estado") == "processando":
-                _mudar_estado(pasta, "falhou", erro="O PRISMA foi fechado no meio da produção. Use \"Gerar as versões de novo\".")
+                _mudar_estado(pasta, "falhou", erro="A PRISMA foi fechada no meio da produção. Use \"Gerar as versões de novo\".")
         except Exception:
             continue
 
@@ -826,7 +830,7 @@ def testar_ia(request: Request) -> dict:
     texto = provedor.para("texto") if hasattr(provedor, "para") else provedor
     inicio = time.time()
     try:
-        resposta = provedor.gerar("Responda só com a palavra: ok", "Teste de conexão do PRISMA.")
+        resposta = provedor.gerar("Responda só com a palavra: ok", "Teste de conexão da PRISMA.")
     except ia.ErroIA as erro:
         return {"ligada": True, "ok": False, "erro": str(erro), "segundos": round(time.time() - inicio, 1)}
     return {"ligada": True, "ok": True, "modelo": getattr(texto, "modelo", ""), "servico": getattr(texto, "nome", ""),
@@ -1005,7 +1009,7 @@ def arquivo_publicado(id_: str, caminho: str, request: Request) -> FileResponse:
 def _admin(request: Request) -> None:
     from . import admin
     if not admin.autorizado(_do_proprio_computador(request), request.headers.get("x-prisma-admin")):
-        raise HTTPException(403, "A administração só abre no computador que roda o PRISMA (ou com a senha de administração).")
+        raise HTTPException(403, "A administração só abre no computador que roda a PRISMA (ou com a senha de administração).")
 
 
 class EscolhaIA(BaseModel):
@@ -1085,7 +1089,7 @@ def admin_restaurar(arquivo: UploadFile, request: Request) -> dict:
         except (ValueError, OSError) as erro:
             raise HTTPException(422, str(erro))
         except Exception:
-            raise HTTPException(422, "Este arquivo não é uma cópia do PRISMA que eu consiga ler.")
+            raise HTTPException(422, "Este arquivo não é uma cópia da PRISMA que eu consiga ler.")
     return {"restaurada": True, "copia_de_antes": antes.name, "copias": copia.listar()}
 
 

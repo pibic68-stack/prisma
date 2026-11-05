@@ -1,7 +1,7 @@
 """Raio-x de acessibilidade (04/11): cola o link de uma página (ou envia um material) e recebe uma nota pelo Manual.
 
-Para que serve: é a vitrine do PRISMA para quem está fora da escola (plataformas de curso, editoras, sites de
-escola). É grátis, sem conta, com limite por dia. No fim do relatório, o convite: "o PRISMA corrige isso sozinho".
+Para que serve: é a vitrine da PRISMA para quem está fora da escola (plataformas de curso, editoras, sites de
+escola). É grátis, sem conta, com limite por dia. No fim do relatório, o convite: "a PRISMA corrige isso sozinha".
 
 O que ele confere SEM IA (rápido e barato), cada item ligado a um critério do Manual e, quando existe, à WCAG:
 - página: idioma, título, um h1, títulos sem pular nível, imagens sem texto alternativo, links "clique aqui",
@@ -81,6 +81,9 @@ def buscar(url: str) -> tuple[str, str]:
             if erro.code in (301, 302, 303, 307, 308) and erro.headers.get("Location"):
                 url = urllib.parse.urljoin(url, erro.headers["Location"])
                 continue
+            if erro.code in (401, 403):
+                raise ErroRaioX("Essa página pede login, e o raio-x só lê páginas abertas. Para conferir uma versão "
+                                "da PRISMA, baixe-a pelo painel do professor ou use o link de leitura de parceiros.") from None
             raise ErroRaioX(f"A página respondeu com erro {erro.code}.") from None
         except (urllib.error.URLError, TimeoutError, OSError):
             raise ErroRaioX("Não consegui abrir a página. Ela está no ar? Tente de novo.") from None
@@ -285,7 +288,7 @@ def analisar_html(html: str, url: str = "") -> dict:
     sem_legenda = [v["tipo"] for v in L.videos if v["tipo"] == "video" and not v["legenda"]]
     itens.append(_item("P5.1", "1.2.2", "Vídeos com legenda", not sem_legenda, 2,
                        f"{len(sem_legenda)} vídeo(s) sem faixa de legenda." if sem_legenda else "Os vídeos têm legenda.",
-                       'Acrescente <track kind="captions">. O PRISMA transcreve o áudio do vídeo para você.',
+                       'Acrescente <track kind="captions">. A PRISMA transcreve o áudio do vídeo para você.',
                        nao_se_aplica=not L.videos))
     auto = [v["tipo"] for v in L.videos if v["autoplay"]]
     if auto:
@@ -317,7 +320,7 @@ def analisar_html(html: str, url: str = "") -> dict:
     parte = len(longas) / len(frases) if frases else 0
     itens.append(_item("P3.1", "3.1.5", "Frases curtas (até 20 palavras)", parte <= 0.15, 2,
                        f"{len(longas)} de {len(frases)} frase(s) passam de 20 palavras (média de {media})." if frases else "Pouco texto corrido.",
-                       "Divida as frases longas. O PRISMA faz uma versão em Leitura Fácil e confere cada frase.",
+                       "Divida as frases longas. A PRISMA faz uma versão em Leitura Fácil e confere cada frase.",
                        [f[:140] + "…" for f in longas], nao_se_aplica=not frases))
     abrev = sorted({m.group(1).lower() for t in L.textos for m in ABREVIACOES.finditer(t)})
     itens.append(_item("P3.5", "3.1.4", "Sem abreviações", not abrev, 1,
@@ -334,7 +337,7 @@ def analisar_html(html: str, url: str = "") -> dict:
 
 
 def analisar_documento(doc) -> dict:
-    """Raio-x de um material lido pelo PRISMA (PDF, slides, texto): as barreiras que o PRISMA corrige."""
+    """Raio-x de um material lido pela PRISMA (PDF, slides, texto): as barreiras que a PRISMA corrige."""
     from . import leitor_pdf
     itens: list[dict] = []
     blocos = doc.blocos
@@ -342,16 +345,16 @@ def analisar_documento(doc) -> dict:
     escaneado = any("escaneado" in p.lower() for p in doc.pendencias) or (not texto_corrido and any(b.tipo == "imagem" for b in blocos))
     itens.append(_item("P5.4", "1.4.5", "Texto de verdade (não foto da página)", not escaneado, 3,
                        "O arquivo parece escaneado: o texto é uma imagem." if escaneado else "O texto pode ser lido por leitor de tela.",
-                       "O PRISMA lê a página escaneada com IA e o professor confere."))
+                       "A PRISMA lê a página escaneada com IA e o professor confere."))
     imagens = [b for b in blocos if b.tipo == "imagem"]
     sem = [b.arquivo for b in imagens if not b.alt]
     itens.append(_item("P4.1", "1.1.1", "Imagens com descrição", not sem, 3,
                        f"{len(sem)} de {len(imagens)} imagem(ns) sem descrição." if imagens else "Nenhuma imagem.",
-                       "O PRISMA sugere a descrição com IA e o professor aprova.", nao_se_aplica=not imagens))
+                       "A PRISMA sugere a descrição com IA e o professor aprova.", nao_se_aplica=not imagens))
     cor = list(doc.cores) + list(doc.figuras_coloridas)
     itens.append(_item("P1.1", "1.4.1", "Cor nunca sozinha", not cor, 3,
                        f"Informação em cor: {', '.join(cor[:4])}." if cor else "Nenhuma informação só por cor.",
-                       "O PRISMA põe um símbolo em cada cor e uma legenda.", cor))
+                       "A PRISMA põe um símbolo em cada cor e uma legenda.", cor))
     frases = _frases([leitor_pdf.para_texto_simples(t) for t in texto_corrido])
     longas = [f for f in frases if len(f.split()) > 20]
     parte = len(longas) / len(frases) if frases else 0
@@ -366,7 +369,7 @@ def analisar_documento(doc) -> dict:
     itens.append(_item("P6.4", "1.3.1", "Estrutura com títulos", estrutura, 2,
                        (f"{len(titulos)} título(s) de seção" + (f" e {len(questoes)} questões numeradas." if questoes else "."))
                        if estrutura else "Sem títulos: tudo é um bloco só.",
-                       "O PRISMA marca os títulos e abre com o quadro Hoje vamos."))
+                       "A PRISMA marca os títulos e abre com o quadro Hoje vamos."))
     abrev = sorted({m.group(1).lower() for t in texto_corrido for m in ABREVIACOES.finditer(t)})
     itens.append(_item("P3.5", "3.1.4", "Sem abreviações", not abrev, 1,
                        f"Abreviações: {', '.join(abrev)}." if abrev else "Nenhuma abreviação comum.",
@@ -374,7 +377,7 @@ def analisar_documento(doc) -> dict:
     tabelas = sum(1 for b in blocos if b.tipo == "tabela")
     return _fechar(itens, {"titulo": doc.titulo, "tipo": "material", "tabelas": tabelas,
                            "imagens": len(imagens), "origem": doc.origem},
-                   ["Tamanho e contraste da letra do arquivo original: o PRISMA refaz a página com letra e contraste do Manual.",
+                   ["Tamanho e contraste da letra do arquivo original: a PRISMA refaz a página com letra e contraste do Manual.",
                     "Se o conteúdo está certo e se as descrições são boas: o professor confere antes de publicar."])
 
 

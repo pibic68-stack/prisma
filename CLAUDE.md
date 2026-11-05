@@ -235,3 +235,29 @@ congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon
 - Varredura de visual resolvida na mesma proposta: **um menu só** nas páginas públicas (Entrar fica com "Voltar ao
   site"), "a PRISMA" no site, ilustrações no Raio-x e em Parceiros, índice fixo no Guia, títulos e topo no celular,
   cena animada também na tela de Entrar. Falta: PDF do guia, fotos do guia e "o PRISMA" no `backend/` e em `docs/`.
+
+## Decisões de 06/11 (prints do time: provas do ITA, revisão bibliográfica, Aprestamento)
+- **Leitor de PDF** (cache `leitor-v13`): fontes do LaTeX sem tabela de letras (cmmi, cmsy, cmex, msbm e as
+  "ComputerModernSans-Math") são traduzidas por documento: α, β, ℝ, ≠, |log|, matrizes (`\mat{1 & b ¦ b & 1}`, MathML
+  `<mtable>`), frações dentro de frações, limites de ∑, segmento com traço (`\bar{AB}`, não vira fração). Também:
+  hífen no fim da linha, palavras grudadas, espaço falso antes de acento, "Filosofia" (ligadura), figuras com fundo
+  branco e com os rótulos, colunas calculadas só com letra de tamanho normal.
+- **Títulos**: o título da versão é a disciplina ou o assunto (instituição, vestibular e fase vão para o rótulo);
+  subtítulo em maiúsculas vira frase comum; seção numerada em negrito ("3. A camada…") é título.
+- **Itens**: a) até i) viram uma lista só (múltipla escolha a–e continua em cartões); lista que já traz o número não
+  ganha bolinha. Partes do "um pedaço por vez": uma por questão, ou a cada 320 palavras.
+- **IA**: descrição de imagem didática (diz o tipo, as relações, os eixos e todos os rótulos; não resolve), com o
+  enunciado de antes como contexto (`descrever_imagem_v4`); espaço reservado "[INSERIR IMAGEM]" sai da versão;
+  PDF escaneado com fórmulas em LaTeX (`latex_para_marcacao`, `pagina_escaneada_v3`). Fórmula repetida em duas
+  frases curtas não é mais erro da Leitura Fácil.
+- **Mensagens para o professor passam confiança**: nada de "a IA não conseguiu" nem "IA indisponível"; diz o que
+  aconteceu e o que fazer, com código curto (`diario_erros.para_pessoa`). `pipeline.mensagem_legivel`: fórmula legível
+  (x⁴, a₁, √2) e plural certo. No painel, os avisos ficam agrupados por assunto, sem o código do Manual na frente.
+- **Libras**: o VLibras 7 cria o botão em `#vlibras-access-wrapper` e o avatar em `#vlibras-app-root`; desligar fecha e
+  esconde tudo. **"Pausar animações"** só aparece onde há animação.
+- **Link público** (`tunel.py`): só cria link novo quando o túnel cai de verdade; a PRISMA ocupada ou a internet
+  piscando não trocam o endereço.
+- Raio-x das nossas versões geradas: 88 a 100. Página com login dá aviso claro no raio-x (antes, "erro 401").
+- "a PRISMA" também no `backend/adaptador/` (relatório do professor incluído). Testes novos: `test_leitura_0611.py`.
+- Falta: "Convenções" das provas como lista; seta sobre AB (reta) se perde; testar com a IA de verdade
+  (`testar-com-ia-de-verdade.bat`) e regerar o PDF do guia.

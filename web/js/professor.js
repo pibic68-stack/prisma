@@ -499,8 +499,8 @@
     if (m.estado === "processando") partes.push(el("p", { classe: "dica", texto: "As versões estão sendo produzidas. Acompanhe no quadro de produção; este cartão se atualiza no fim." }));
     if (m.estado === "falhou" && m.erro) partes.push(el("p", { classe: "erro", texto: "O que deu errado: " + m.erro + " Você pode gerar de novo ou apagar o material." }));
     if (m.transformacoes_aplicadas && m.transformacoes_aplicadas.length) {
-      partes.push(el("details", {}, [el("summary", { texto: "O que a PRISMA mudou (" + m.transformacoes_aplicadas.length + ")" }),
-        el("ul", {}, m.transformacoes_aplicadas.map(function (t) { return el("li", { texto: t }); }))]));
+      partes.push(el("details", {}, [el("summary", { texto: "O que a PRISMA mudou (" + m.transformacoes_aplicadas.length + ")" })]
+        .concat(avisosPorAssunto(m.transformacoes_aplicadas))));
     }
     if (m.estado !== "publicado" && m.estado !== "processando") {
       var caixaAj = caixaAjustes(m);
@@ -514,8 +514,8 @@
     }
     var pend = (m.pendencias_para_o_professor || []);
     if (pend.length) {
-      partes.push(el("details", { open: "" }, [el("summary", { texto: "Para você conferir (" + pend.length + ")" }),
-        el("ul", {}, pend.map(function (t) { return el("li", { texto: t }); }))]));
+      partes.push(el("details", { open: "" }, [el("summary", { texto: "Para você conferir (" + pend.length + ")" })]
+        .concat(avisosPorAssunto(pend))));
     }
     // sem descrição, ou descrita pela IA (o professor confere e corrige)
     var imagens = (m.imagens || []).filter(function (i) { return !i.alt || i.origem === "ia"; });
@@ -544,6 +544,46 @@
     acoes.appendChild(apagar);
     partes.push(acoes);
     return el("li", { classe: "cartao", "data-id": m.id }, partes);
+  }
+
+  // Avisos e mudanças agrupados por assunto, sem o código do Manual na frente ("P4.2:") (06/11).
+  // O código fica no title, para quem quiser achar o critério no Manual.
+  var ASSUNTOS = [
+    ["P4", "Imagens"], ["P3", "Texto mais direto"], ["P1", "Cores"], ["P2", "Letra e espaço"],
+    ["P5", "Versões"], ["P6", "Organização da aula"], ["P10", "Seus ajustes"]
+  ];
+  function assuntoDoAviso(t) {
+    var cod = /^(P\d+)(\.\d+)?(\s[^:(]*)?(\s\(([^)]*)\))?:\s*/.exec(t);
+    if (cod) {
+      var nome = "Outros";
+      ASSUNTOS.forEach(function (a) { if (a[0] === cod[1]) nome = a[1]; });
+      var versao = (cod[5] || "").replace(/^Leitura Fácil I$/, "nível I").replace(/^Leitura Fácil II$/, "");
+      return { assunto: nome + (versao && nome === "Texto mais direto" ? " (" + versao + ")" : ""),
+               codigo: cod[1] + (cod[2] || ""), texto: t.slice(cod[0].length) };
+    }
+    var antes = /^(Braille|Desafios para ir além|PDF escaneado):\s*/.exec(t);
+    if (antes) return { assunto: antes[1], codigo: "", texto: t.slice(antes[0].length) };
+    return { assunto: "Outros", codigo: "", texto: t };
+  }
+  function avisosPorAssunto(textos) {
+    var grupos = [], porNome = {};
+    textos.forEach(function (t) {
+      var a = assuntoDoAviso(t);
+      if (!porNome[a.assunto]) { porNome[a.assunto] = []; grupos.push(a.assunto); }
+      porNome[a.assunto].push(a);
+    });
+    if (grupos.length === 1 && grupos[0] === "Outros") {
+      return [el("ul", { classe: "avisos" }, textos.map(function (t) { return el("li", { texto: t }); }))];
+    }
+    return grupos.map(function (g) {
+      return el("div", { classe: "avisos-grupo" }, [
+        el("p", { classe: "avisos-assunto", texto: g }),
+        el("ul", { classe: "avisos" }, porNome[g].map(function (a) {
+          var texto = a.texto.charAt(0).toUpperCase() + a.texto.slice(1);
+          return el("li", a.codigo ? { texto: texto, title: "Manual PRISMA, critério " + a.codigo } : { texto: texto });
+        }))
+      ]);
+    });
   }
 
   function formularioImagens(m, imagens) {

@@ -1,4 +1,4 @@
-"""Contas, turmas e sessões do PRISMA (SQLite local em backend/dados/, fora do Git).
+"""Contas, turmas e sessões da PRISMA (SQLite local em backend/dados/, fora do Git).
 
 Quem entra e como:
   - escola:    cria a conta com nome, e-mail, senha e o CÓDIGO que vai passar aos professores; entra com e-mail e senha.
@@ -318,7 +318,7 @@ def plano_do_professor_info(plano: str, periodo: str = "") -> dict:
             info.update(periodo=periodo, valor=p["anual"] if periodo == "anual" else p["mensal"],
                         pagamento="em breve")
         return info
-    return {"plano": "escola", "nome": "Plano da escola", "resumo": "a escola assina o PRISMA",
+    return {"plano": "escola", "nome": "Plano da escola", "resumo": "a escola assina a PRISMA",
             "materiais_por_mes": None, "turmas": None}
 
 
@@ -679,7 +679,7 @@ def ocultos_do_aluno(aluno_id: int) -> set[str]:
         return {r["material_id"] for r in con.execute("SELECT material_id FROM ocultos WHERE aluno_id = ?", (aluno_id,))}
 
 
-# ---------- parceiros (04/11): outras plataformas usam o PRISMA pela API ----------
+# ---------- parceiros (04/11): outras plataformas usam a PRISMA pela API ----------
 # A chave aparece UMA vez, na hora de criar (na Administração). O banco guarda só a impressão digital (SHA-256):
 # se o banco vazar, as chaves não vazam. Sem cobrança automática por enquanto: cada chave tem um limite por mês.
 

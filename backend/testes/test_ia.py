@@ -293,14 +293,15 @@ class TestTarefas(IsolaCache):
                  "e caem sob a forma de chuva, granizo ou neve, dependendo da temperatura da atmosfera.")
         textos, _, avisos = ia.leitura_facil(Falso("isto não é json"), [longo], "lf2", 15)
         self.assertEqual(len(avisos), 1)
-        self.assertIn("frases divididas", avisos[0])
+        self.assertIn("dividido em frases curtas", avisos[0])
         self.assertTrue(all(len(f.split()) <= 18 for f in textos[0].split(". ")))
 
     def test_copiar_o_original_nao_vale(self):
         original = "O ciclo da água é o caminho que a água faz entre a terra, os rios, o mar e o céu sem parar nunca."
         prov = Falso(lambda s, u, i: json.dumps({"textos": json.loads(u)["textos"]}))   # devolve igual
         _, _, avisos = ia.leitura_facil(prov, [original], "lf2", 25)
-        self.assertTrue(any("parecido demais" in a for a in avisos))
+        # o motivo ("parecido demais") fica no diário; o professor lê que o trecho ficou com o texto original
+        self.assertTrue(any("texto original" in a for a in avisos))
 
     def test_formulas_ficam_protegidas(self):
         visto = {}
@@ -489,7 +490,9 @@ class TestPipelineComIA(IsolaCache):
         shutil.rmtree(cache.PASTA / "ia")
         r = pipeline.adaptar(arq, None, self.dir / "saida", Falso(fora_do_ar))
         self.assertFalse(r["pode_publicar"])
-        self.assertTrue(any("sem rede" in p for p in r["pendencias_para_o_professor"]))
+        # o professor lê o que fazer e um código curto; o detalhe ("sem rede") fica no diário do time (06/11)
+        self.assertFalse(any("sem rede" in p for p in r["pendencias_para_o_professor"]))
+        self.assertTrue(any("Gerar as versões de novo" in p and "código" in p for p in r["pendencias_para_o_professor"]))
 
 
 if __name__ == "__main__":

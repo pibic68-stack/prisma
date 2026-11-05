@@ -34,7 +34,7 @@ def ler(caminho: Path, pasta_trabalho: Path, modelo_audio: str = "small", ia=Non
         doc = _ler_texto(caminho)
     elif ext in EXT_PDF:
         doc = _ler_pdf(caminho, pasta_trabalho)
-        if ia is not None and any("escaneada" in p for p in doc.pendencias):
+        if ia is not None and any("foto das páginas" in p for p in doc.pendencias):
             doc = _ler_escaneado(doc, pasta_trabalho, ia)
     elif ext in EXT_PPT:
         doc = _ler_pptx(caminho, pasta_trabalho)
@@ -45,7 +45,14 @@ def ler(caminho: Path, pasta_trabalho: Path, modelo_audio: str = "small", ia=Non
             f"Formato não suportado: {ext}. Use .pdf, .pptx, .txt, .mp4 ou .mp3."
         )
     doc.origem = caminho.name
+    # subtítulo em maiúsculas ("MATEMÁTICA") fica como frase comum: o Manual pede sem maiúsculas (06/11)
+    for b in doc.blocos:
+        if b.tipo == "titulo" and b.texto and ABRE_MARCA not in b.texto:
+            b.texto = sem_caixa_alta(b.texto)
     return doc
+
+
+ABRE_MARCA = "⟦"
 
 
 # ---------- utilidades ----------
@@ -78,17 +85,65 @@ def _sobre_faixa(pg, L) -> bool:
     return False
 
 
-def _tirar_titulo(blocos: list[Bloco], padrao: str) -> tuple[str, list[Bloco]]:
-    """O título principal (nível mais alto entre os 3 primeiros blocos) vira o título do documento.
-    Cobre apostilas com cabeçalho pequeno antes do título ("Ciências - 5º ano")."""
-    # capa de trabalho acadêmico: nome da instituição vem antes do título de verdade (que é o maior)
+INSTITUICAO = re.compile(r"^(minist[ée]rio|instituto|universidade|faculdade|escola|col[ée]gio|governo|secretaria|"
+                         r"ex[ée]rcito|departamento|prefeitura|centro (de|universit))\b", re.I)
+DISCIPLINA = re.compile(r"^(matem[áa]tica|f[íi]sica|qu[íi]mica|biologia|portugu[êe]s|l[íi]ngua portuguesa|hist[óo]ria|"
+                        r"geografia|ingl[êe]s|espanhol|ci[êe]ncias|artes?|filosofia|sociologia|reda[çc][ãa]o)\b", re.I)
+PROVA = re.compile(r"(vestibular|simulado|prova|avalia[çc][ãa]o|\b\d+\s*[ªºa]\s*fase\b|\b(19|20)\d{2}\b)", re.I)
+
+
+def sem_caixa_alta(texto: str) -> str:
+    """"MATEMÁTICA" → "Matemática", "APRESTAMENTO CAMPO BÁSICO - 2026" → "Aprestamento campo básico - 2026".
+    O Manual pede sem maiúsculas (frase em caixa alta é mais difícil de ler). Siglas curtas ficam (ITA, IME, NA)."""
+    letras = [c for c in texto if c.isalpha() and c not in "ªº"]
+    if len(letras) < 4 or any(c.islower() for c in letras):
+        return texto
+    if INSTITUICAO.match(texto):            # nome próprio: "Instituto Tecnológico de Aeronáutica"
+        return " ".join(w.lower() if w.lower() in ("de", "da", "do", "das", "dos", "e") else w.capitalize()
+                        for w in texto.split(" "))
+    palavras = []
+    for k, w in enumerate(texto.split(" ")):
+        sigla = 2 <= len(w) <= 3 and w.isalpha() and w.isupper() and not re.fullmatch(r"(DE|DA|DO|DAS|DOS|E|EM|NO|NA|AO|OU)", w)
+        palavras.append(w if sigla else w.lower())
+    frase = " ".join(palavras)
+    return frase[:1].upper() + frase[1:]
+
+
+def _tirar_titulo(blocos: list[Bloco], padrao: str) -> tuple[str, list[Bloco], str]:
+    """Escolhe o título do documento e devolve (título, blocos sem ele, rótulo de cima).
+    Não serve de título (06/11): nome de instituição ("Instituto Tecnológico de Aeronáutica", "Ministério da Defesa")
+    nem seção numerada ("1. Introdução", "1. Finalidade"). Em prova, a disciplina ("Matemática") é o título, e
+    instituição, vestibular e fase vão para o rótulo de cima."""
     candidatos = [(b.nivel, i) for i, b in enumerate(blocos[:10]) if b.tipo == "titulo"]
-    if not candidatos:
-        return padrao, blocos
-    _, i = min(candidatos)
+    bons = [(n, i) for n, i in candidatos
+            if not INSTITUICAO.match(blocos[i].texto) and not TITULO_NUMERADO.match(blocos[i].texto)]
+    disciplina = [(n, i) for n, i in bons if DISCIPLINA.match(blocos[i].texto) and len(blocos[i].texto) <= 40]
+    rotulo: list[str] = []
+    if disciplina:
+        _, i = disciplina[0]
+        # o que vem antes da disciplina e diz de que prova é (instituição, "VESTIBULAR 2025", "2ª FASE") vira rótulo
+        tirar = [k for k in range(i) if blocos[k].tipo in ("titulo", "paragrafo") and len(blocos[k].texto) <= 60
+                 and (INSTITUICAO.match(blocos[k].texto) or PROVA.search(blocos[k].texto))]
+        rotulo = [sem_caixa_alta(blocos[k].texto) for k in tirar]
+        blocos = [b for k, b in enumerate(blocos) if k not in tirar]
+        i -= sum(1 for k in tirar if k < i)
+    elif bons:
+        _, i = min(bons)
+    elif candidatos:
+        # só há seção numerada ou instituição: o título de verdade costuma ser o parágrafo curto do começo,
+        # antes da "1. Introdução" (só neste caso: num texto de um parágrafo só, o parágrafo não é título)
+        primeiro = next((k for k, b in enumerate(blocos[:3]) if b.tipo == "paragrafo"), None)
+        if (primeiro is not None and primeiro < candidatos[0][1] and len(blocos[primeiro].texto) <= 220
+                and "⟦" not in blocos[primeiro].texto and not re.search(r"[.:;]\s*$", blocos[primeiro].texto)):
+            i = primeiro
+        else:
+            _, i = min(candidatos)
+    else:
+        return padrao, blocos, ""
     # "Leitura e tirinhas  Data: ___/___/___": o campo de preencher não faz parte do título (04/11)
     titulo = re.sub(r"\s+(data|nome|turma|n\.?º)\s*(:\s*[_/.\s]*|\s*_{2,}[_/.\s]*)$", "", blocos[i].texto, flags=re.I).strip()
-    return titulo or blocos[i].texto, blocos[:i] + blocos[i + 1:]
+    titulo = sem_caixa_alta(titulo or blocos[i].texto)
+    return titulo, blocos[:i] + blocos[i + 1:], " · ".join(rotulo)
 
 
 def _bloco_de_linhas(linhas: list[str]) -> Bloco | None:
@@ -130,7 +185,7 @@ def _ler_texto(caminho: Path) -> Documento:
             b = _bloco_de_linhas(linhas)
             if b:
                 blocos.append(b)
-    titulo, blocos = _tirar_titulo(blocos, caminho.stem.replace("-", " ").replace("_", " "))
+    titulo, blocos, _ = _tirar_titulo(blocos, caminho.stem.replace("-", " ").replace("_", " "))
     return Documento(titulo, blocos)
 
 
@@ -141,7 +196,34 @@ ITEM_LETRA = re.compile(r"(?:(?<=\s)|^)\(?([a-h])\)\s*")
 # número de página: "3", "1 / 2", "1/2", "Página 2 de 5", "pág. 2", "- 3 -"
 NUMERO_DE_PAGINA = re.compile(r"(?i)(p[áa]g(ina)?\.?\s*)?[-–]?\s*\d{1,3}\s*([/|]\s*\d{1,3}|de\s+\d{1,3})?\s*[-–]?")
 # começo de item: "1)", "a)", "•", "( )" de verdadeiro ou falso e "01 " de questão numerada
-COMECA_MARCA = re.compile(r"^\s*(?:\d{1,2}\s*-?\s*[).]|\(?[a-h]\)|[-•–*▪●○◦‣⁃■□➢✓]\s|\(\s*[VFvf]?\s*\)\s|0\d\s)", re.I)
+TITULO_NUMERADO = re.compile(r"^\d{1,2}(\.\d{1,2})*\.?\s+[A-ZÀ-Ú].{2,}$")
+COMECA_MARCA = re.compile(r"^\s*(?:\d{1,2}\s*-?\s*[).]|\(?[a-h]\)|[a-h]\.\s+(?=[A-ZÀ-Ú0-9])|[-•–*▪●○◦‣⁃■□➢✓]\s|\(\s*[VFvf]?\s*\)\s|0\d\s)", re.I)
+
+
+PRONOMES_DEPOIS_DO_HIFEN = {"se", "me", "te", "lhe", "lhes", "o", "a", "os", "as", "lo", "la", "los", "las",
+                            "no", "na", "nos", "nas", "vos"}
+
+
+def juntar_palavra_quebrada(texto: str) -> str:
+    """"congru- entes" → "congruentes"; "encontra- se" → "encontra-se" (o hífen do pronome fica, 06/11).
+    Também quando a quebra cai antes de uma fórmula ("car- ⟦…⟧ tesiano" → "cartesiano ⟦…⟧")."""
+    def junta(m):
+        formula, palavra = (m.group(2) or "").strip(), m.group(3)
+        hifen = "-" if palavra.lower() in PRONOMES_DEPOIS_DO_HIFEN else ""
+        return m.group(1) + hifen + palavra + (" " + formula if formula else "")
+    return re.sub("(\\w)[-­‐‑] (⟦[^⟧]*⟧ )?([a-zà-ú]+)\\b", junta, texto)
+
+
+def arrumar_simbolos(texto: str) -> str:
+    """Acertos pequenos que o PDF deixa (06/11): grau, reticências, vírgula decimal separada, caracteres invisíveis."""
+    texto = re.sub("[\u200b\u200c\u200d\ufeff]", "", texto)
+    texto = re.sub(r"⟦\^\{\s*[◦∘o°]\s*\}⟧", "°", texto)                 # 90⟦^{◦}⟧ → 90°
+    texto = texto.replace(". . .", "…").replace("· · ·", "⋯")
+    texto = re.sub(r"([…⋯])\s+(?=[}\])])", r"\1", texto)                  # {1, 2, 3, … }  → {1, 2, 3, …}
+    texto = re.sub(r"(?<=\d), (?=\d{3,}(?!\d))", ",", texto)            # 0, 3010 → 0,3010
+    texto = re.sub(r"(?<=\d), (?=\d+ ?[×·])", ",", texto)               # 1, 6 × 10 → 1,6 × 10
+    texto = re.sub(r"(?<=⟧) (?=[)\]])", "", texto)                       # (aᵢⱼ ) → (aᵢⱼ)
+    return texto
 
 
 def _cortes_em_sequencia(texto: str, padrao: re.Pattern, primeiro, proximo) -> list[int]:
@@ -152,6 +234,10 @@ def _cortes_em_sequencia(texto: str, padrao: re.Pattern, primeiro, proximo) -> l
         valor = m.group(1)
         if esperado is None:
             if valor != primeiro(valor) and m.start() > 0:
+                continue
+            # no meio do texto, a numeração só começa no 1: o "0)" de "(x = 0)" e o "1)" de "N – 1)" não são
+            # questões (06/11: a questão 2 de Física aparecia duas vezes, uma delas cortada em "(x =")
+            if m.start() > 0 and valor.isdigit() and int(valor) != 1:
                 continue
             esperado = valor
         if valor == esperado:
@@ -164,9 +250,11 @@ def dividir_questoes_e_itens(texto: str) -> list[Bloco]:
     """Uma linha com "1-) … a) … b) … 2-) …" vira questões separadas, e os itens a), b) viram lista."""
     blocos: list[Bloco] = []
     q = _cortes_em_sequencia(texto, QUESTAO, lambda v: v, lambda v: str(int(v) + 1))
-    partes = [texto[a:b].strip() for a, b in zip([0] + q[1:], q[1:] + [len(texto)])] if len(q) >= 2 else [texto]
-    if q and q[0] > 0 and len(q) >= 2:
-        partes = [texto[:q[0]].strip()] + partes
+    if len(q) >= 2:
+        # o que vem antes da 1ª questão é um pedaço; depois, cada questão vai do seu número até o próximo
+        partes = ([texto[:q[0]].strip()] if q[0] > 0 else []) + [texto[a:b].strip() for a, b in zip(q, q[1:] + [len(texto)])]
+    else:
+        partes = [texto]
     for parte in (p for p in partes if p):
         itens = _cortes_em_sequencia(parte, ITEM_LETRA, lambda v: "a", lambda v: chr(ord(v) + 1))
         if len(itens) >= 2:
@@ -179,22 +267,65 @@ def dividir_questoes_e_itens(texto: str) -> list[Bloco]:
     return blocos
 
 
-def _juntar_itens_de_letra(blocos: list[Bloco]) -> list[Bloco]:
-    """Parágrafos seguidos que começam com (a), (b)... viram uma lista só."""
+def _juntar_paragrafo_partido(blocos: list[Bloco]) -> list[Bloco]:
+    """Frase que continua na página seguinte (ou depois de uma figura que ficou no meio) volta a ser um parágrafo só:
+    o de cima não terminou e o de baixo começa com minúscula ("…justamente por concilia-" / "ou compósita, contém…").
+    Antes, cada página fechava os parágrafos e a frase ficava partida em dois (06/11)."""
     saida: list[Bloco] = []
     for b in blocos:
-        m = ITEM_LETRA.match(b.texto) if b.tipo == "paragrafo" else None
-        if m and saida and saida[-1].tipo == "lista" and saida[-1].itens:
-            ultimo = ITEM_LETRA.match(saida[-1].itens[-1])
-            if ultimo and ord(m.group(1)) == ord(ultimo.group(1)) + 1:
-                saida[-1].itens.append(b.texto)
+        if b.tipo == "paragrafo" and saida:
+            k = len(saida) - 1
+            while k >= 0 and saida[k].tipo == "imagem" and len(saida) - k <= 2:
+                k -= 1                                       # pula uma figura que caiu no meio da frase
+            ant = saida[k] if k >= 0 else None
+            if (ant is not None and ant.tipo == "paragrafo" and not re.search(r"[.:;!?…][\"”’)]?\s*$", ant.texto)
+                    and re.match(r"[a-zà-ú(]", b.texto) and not COMECA_MARCA.match(b.texto)):
+                ant.texto = arrumar_simbolos(juntar_palavra_quebrada(ant.texto.rstrip() + " " + b.texto.lstrip()))
                 continue
-        if m and m.group(1) == "a" and b.tipo == "paragrafo":
-            saida.append(Bloco("lista", itens=[b.texto]))
+        saida.append(b)
+    return saida
+
+
+ITEM_SEGUIDO = re.compile(r"^\(?([a-z]|\d{1,2})\s*[).]\s+")
+
+
+def _proximo(marca: str) -> str:
+    return str(int(marca) + 1) if marca.isdigit() else chr(ord(marca) + 1)
+
+
+def _juntar_itens_de_letra(blocos: list[Bloco]) -> list[Bloco]:
+    """Parágrafos seguidos que começam com a), b)… (ou a., b., ou 1), 2)…) viram UMA lista, com o mesmo visual.
+    Uma linha solta entre dois itens ("Use cordel velame e borracha.", continuação do item d) vai junto do item
+    de cima. Antes, uns itens viravam caixas e outros parágrafos comuns (06/11)."""
+    saida: list[Bloco] = []
+    for k, b in enumerate(blocos):
+        m = ITEM_SEGUIDO.match(b.texto) if b.tipo == "paragrafo" else None
+        if saida and saida[-1].tipo == "lista" and saida[-1].itens and getattr(saida[-1], "_seq", None):
+            ultimo = saida[-1]._seq
+            if m and m.group(1).lower() == _proximo(ultimo).lower():
+                saida[-1].itens.append(b.texto)
+                saida[-1]._seq = m.group(1)
+                continue
+            # continuação do item: parágrafo sem marcador, curto, com o próximo item logo depois
+            prox = blocos[k + 1] if k + 1 < len(blocos) else None
+            pm = ITEM_SEGUIDO.match(prox.texto) if prox is not None and prox.tipo == "paragrafo" else None
+            if (not m and b.tipo == "paragrafo" and len(b.texto) <= 600 and pm
+                    and pm.group(1).lower() == _proximo(ultimo).lower()):
+                saida[-1].itens[-1] += " " + b.texto
+                continue
+        # lista que continua depois de uma foto no meio ("3) Escova…", foto, "4) Panos…")
+        antes = next((x for x in reversed(saida) if x.tipo != "imagem"), None)
+        continua = (m and antes is not None and antes.tipo == "lista" and getattr(antes, "_seq", None)
+                    and m.group(1).lower() == _proximo(antes._seq).lower() and saida[-1].tipo == "imagem")
+        if m and b.tipo == "paragrafo" and (m.group(1).lower() in ("a", "1") or continua):
+            nova = Bloco("lista", itens=[b.texto])
+            nova._seq = m.group(1)
+            saida.append(nova)
             continue
         saida.append(b)
     # lista de um item só volta a ser parágrafo
-    return [Bloco("paragrafo", texto=b.itens[0]) if b.tipo == "lista" and len(b.itens) == 1 and ITEM_LETRA.match(b.itens[0]) else b
+    return [Bloco("paragrafo", texto=b.itens[0]) if b.tipo == "lista" and len(b.itens) == 1 and ITEM_SEGUIDO.match(b.itens[0])
+            and ITEM_SEGUIDO.match(b.itens[0]).group(1).lower() in ("a", "1") else b
             for b in saida]
 
 
@@ -241,8 +372,7 @@ def _ler_pdf(caminho: Path, pasta_trabalho: Path) -> Documento:
         def fechar_grupo():
             if not grupo:
                 return
-            texto = " ".join(L.texto for L in grupo)
-            texto = re.sub(r"(\w)[-\u00ad\u2010\u2011] (?=[a-zà-ú])", r"\1", texto)   # palavra quebrada no fim da linha
+            texto = arrumar_simbolos(juntar_palavra_quebrada(" ".join(L.texto for L in grupo)))   # palavra quebrada no fim da linha
             tam = max(L.tam for L in grupo)
             negrito = all(L.negrito for L in grupo)
             sem_simbolo = re.sub(r"\s*\([^\w\s()]\)", "", texto).strip()      # "1 / 1 (■)" → "1 / 1"
@@ -260,8 +390,14 @@ def _ler_pdf(caminho: Path, pasta_trabalho: Path) -> Documento:
                 tam_titulo[len(blocos)] = tam
                 blocos.append(Bloco("titulo", lp.para_texto_simples(texto).strip() if lp.tem_matematica(texto) else texto,
                                     nivel=1 if tam >= corpo * 1.6 else 2))
-            elif len(texto) <= 80 and negrito and not texto.endswith(".") and not COMECA_MARCA.match(texto):
-                blocos.append(Bloco("titulo", texto, nivel=3))
+            elif len(texto) <= 80 and negrito and not texto.endswith(".") and (
+                    not COMECA_MARCA.match(texto) or (texto.rstrip().endswith(":") and re.match(r"[a-h]\.\s", texto))):
+                blocos.append(Bloco("titulo", texto, nivel=3))      # "a. Kit de Higiene Pessoal (…):" em negrito
+            elif (len(texto) <= 110 and negrito and not re.search(r"[.;,]\s*$", texto)
+                  and TITULO_NUMERADO.match(re.sub(r"\s*\([^\w\s()]\)", "", texto))):
+                # título de seção numerado em negrito ("2. A Camada Frontal…", "2.1 Papel funcional…", "1. Finalidade").
+                # Antes virava parágrafo (o "2." parecia item de lista) e, na versão, um cartão de "Questão 2" (06/11)
+                blocos.append(Bloco("titulo", texto, nivel=2 if not re.match(r"\d+\.\d", texto) else 3))
             else:
                 linhas_txt = [L.texto for L in grupo]
                 if len(linhas_txt) >= 2 and all(MARCA_LISTA.match(l) for l in linhas_txt):
@@ -304,9 +440,14 @@ def _ler_pdf(caminho: Path, pasta_trabalho: Path) -> Documento:
             L = x
             if grupo:
                 ant = grupo[-1]
-                mesma = (L.zona == ant.zona and -0.5 * L.tam < L.topo - ant.fundo < 0.9 * L.tam
+                # frase que continua na linha de baixo: a linha de cima não terminou e a de baixo começa com
+                # minúscula. Vale mesmo se só uma das duas está em negrito ("…compasso. É" / "proibido portar…",
+                # "caderno de" / "soluções." em negrito viravam parágrafos soltos; 06/11)
+                continua = bool(re.match(r"[a-zà-ú(]", L.texto)) and not re.search(r"[.:;!?]\s*$", ant.texto)
+                # linha com fração alta fica mais funda: quando a frase continua, a folga pode ser maior
+                mesma = (L.zona == ant.zona and -0.5 * L.tam < L.topo - ant.fundo < (1.6 if continua else 0.9) * L.tam
                          and 0.9 <= L.tam / ant.tam <= 1.11   # "Peso" (12,9 pt) em cima do texto (11 pt) é subtítulo
-                         and L.negrito == ant.negrito and not COMECA_MARCA.match(L.texto)
+                         and (L.negrito == ant.negrito or continua) and not COMECA_MARCA.match(L.texto)
                          # "Atenção:" ou "Exemplo:" no começo da linha abrem outro bloco (vira caixa na versão);
                          # fórmula sozinha e centralizada é equação em destaque, não pedaço do parágrafo (04/11)
                          and not tipografia.caixa(L.texto)
@@ -352,9 +493,12 @@ def _ler_pdf(caminho: Path, pasta_trabalho: Path) -> Documento:
         rotulo = " · ".join(_sem_espacamento(re.sub(r"\s*\([^\w\s()]\)", "", blocos[i].texto).strip()) for i in partes)
         blocos[titulo_i].nivel = 1                    # o título da aula
         blocos = [b for i, b in enumerate(blocos) if i not in partes]
+    blocos = _juntar_paragrafo_partido(blocos)
     blocos = _juntar_itens_de_letra(blocos)
     blocos = _juntar_titulo_cortado(blocos)
-    titulo, blocos = _tirar_titulo(blocos, caminho.stem)
+    titulo, blocos, rotulo_prova = _tirar_titulo(blocos, caminho.stem)
+    if rotulo_prova and not rotulo:
+        rotulo = rotulo_prova
     # a legenda de cores só fala de cor que ficou marcada em algum trecho
     from .transformacoes import SIMBOLOS
     texto_todo = titulo + " ".join(b.texto + " ".join(b.itens) for b in blocos)
@@ -366,7 +510,8 @@ def _ler_pdf(caminho: Path, pasta_trabalho: Path) -> Documento:
         _paginas_como_o_aluno_ve(doc, caminho, pasta_img, fotos_da_pagina, len(paginas))
     if letras < 20 and not any(b.tipo in ("paragrafo", "lista") for b in blocos):
         if letras == 0:
-            doc.pendencias.append("Este PDF parece ser uma imagem escaneada (sem texto). É preciso aplicar OCR antes.")
+            doc.pendencias.append("PDF escaneado: este arquivo é uma foto das páginas, sem texto. Com a IA ligada, a "
+                                  "PRISMA lê o texto; sem ela, envie o arquivo com texto (o original do Word, por exemplo).")
         elif any(b.tipo == "imagem" for b in blocos):
             doc.pendencias.append(
                 "Quase todo o conteúdo deste material está dentro de imagem. Na descrição, escreva também os textos "
@@ -456,11 +601,14 @@ def _ler_escaneado(doc: Documento, pasta_trabalho: Path, ia) -> Documento:
             novos.append(d)
         novos.extend(fotos)                            # foto que a IA não citou: entra no fim da página
     if falhou and len(falhou) == len(paginas):
-        doc.pendencias.append(f"PDF escaneado: a IA não conseguiu ler as páginas ({falhou[0]}).")
+        from . import diario_erros
+        doc.pendencias.append("PDF escaneado: as páginas entraram como imagem por enquanto. Use \"Gerar as versões "
+                              "de novo\" daqui a pouco para a PRISMA ler o texto delas ("
+                              + diario_erros.para_pessoa("ler PDF escaneado", RuntimeError(falhou[0])) + ").")
         return doc
-    titulo, blocos = _tirar_titulo(novos, doc.titulo)
+    titulo, blocos, _ = _tirar_titulo(novos, doc.titulo)
     doc.titulo, doc.blocos = titulo, blocos
-    doc.pendencias = [p for p in doc.pendencias if "escaneada" not in p]
+    doc.pendencias = [p for p in doc.pendencias if "foto das páginas" not in p]
     doc.pendencias.append("PDF escaneado: o texto foi lido da imagem pela IA. Confira palavras, números e fórmulas "
                           "antes de aprovar.")
     return doc
@@ -589,7 +737,7 @@ def _ler_midia(caminho: Path, modelo: str, ia=None) -> Documento:
             return _ler_midia_pela_ia(caminho, ia)
         raise RuntimeError(
             "Vídeo e áudio precisam da inteligência artificial, que ainda não foi ligada neste PRISMA. "
-            "Avise quem cuida do PRISMA (página Administração)."
+            "Avise quem cuida da PRISMA (página Administração)."
         ) from None
 
     whisper = WhisperModel(modelo, device="cpu", compute_type="int8")

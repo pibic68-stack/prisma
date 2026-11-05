@@ -2,7 +2,7 @@
 
 Por que não "imprimir em braille" direto: no Brasil, a transcrição é feita pelos Centros de Apoio Pedagógico (CAP)
 e pelo AEE no programa Braille Fácil (Instituto Benjamin Constant / NCE-UFRJ), que segue a Grafia Braille para a
-Língua Portuguesa (MEC, 2018) e as Normas Técnicas para Produção de Textos em Braille. O PRISMA não substitui o
+Língua Portuguesa (MEC, 2018) e as Normas Técnicas para Produção de Textos em Braille. A PRISMA não substitui o
 transcritor: ele poupa a digitação e a preparação do texto, e marca o que precisa da decisão de uma pessoa.
 
 O arquivo segue as convenções do Braille Fácil (manual da versão 4.0):
@@ -126,7 +126,7 @@ def _linear(texto: str) -> tuple[str, bool]:
 
 
 def para_braille_facil(doc: Documento) -> str:
-    linhas: list[str] = ["<*** Preparado pelo PRISMA para o Braille Fácil. Confira as anotações antes de imprimir. ***>", "",
+    linhas: list[str] = ["<*** Preparado pela PRISMA para o Braille Fácil. Confira as anotações antes de imprimir. ***>", "",
                          " " * 10 + _linear(doc.titulo)[0], ""]
     formulas = 0
     ultimo_era_exercicio = False
@@ -213,7 +213,8 @@ h1 {{ color:#1F6FB2; font-size:1.6em; line-height:1.25; }}
 .par {{ border-bottom:2px solid #d8d0c0; padding:.4rem 0; }}
 .tinta {{ margin:.2rem 0; }}
 .braille {{ margin:.2rem 0 .6rem; font-size:1.6em; letter-spacing:.08em; word-break:break-all; }}
-</style></head><body><main>
+.pular {{ position:absolute; left:-999px; }} .pular:focus {{ left:1rem; top:1rem; background:#fff; padding:.5rem; }}
+</style></head><body><a class="pular" href="#conteudo">Pular para o conteúdo</a><main id="conteudo">
 <h1>{html.escape(doc.titulo)}: braille</h1>
 <p class="aviso">Este arquivo é para o Centro de Apoio Pedagógico (CAP) ou o AEE. Abra o .txt no <strong>Braille Fácil</strong>:
 ele transcreve, formata a página e imprime. As linhas entre &lt;*** e ***&gt; são anotações para o transcritor e não

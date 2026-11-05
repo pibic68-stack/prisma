@@ -98,7 +98,7 @@ class TestPDF(unittest.TestCase):
         f = self.dir / "scan.pdf"
         pdf.save(f)
         doc = leitores.ler(f, self.dir / "trab2")
-        self.assertTrue(any("OCR" in p for p in doc.pendencias))
+        self.assertTrue(any("escaneado" in p for p in doc.pendencias))
 
 
 @unittest.skipIf(pptx is None or pymupdf is None, "python-pptx/pymupdf não instalados")

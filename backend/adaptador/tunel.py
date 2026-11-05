@@ -1,4 +1,4 @@
-"""Cria o link público do PRISMA (Cloudflare, trycloudflare.com) e só o mostra quando ele FUNCIONA.
+"""Cria o link público da PRISMA (Cloudflare, trycloudflare.com) e só o mostra quando ele FUNCIONA.
 
 Uso (o publicar.bat chama sozinho):  python -m adaptador.tunel CAMINHO_DO_CLOUDFLARED
 
@@ -7,7 +7,8 @@ ou numa rede que bloqueia o túnel, vê o "Error 1033". Aqui:
 1. espera o túnel se ligar à Cloudflare (se a rede bloquear, tenta o outro protocolo);
 2. abre o próprio link pela internet até ele responder; só então mostra "LINK PRONTO";
 3. copia o link (Ctrl+V cola) e grava em link.txt;
-4. confere o link a cada 20 s; se cair, cria outro sozinho e avisa;
+4. confere o link a cada 20 s; só cria outro quando o túnel caiu de verdade (06/11: antes, a PRISMA ocupada
+   produzindo um PDF ou a internet piscando trocava o link à toa, e quem tinha o link antigo ficava sem acesso);
 5. não deixa o computador dormir enquanto a janela estiver aberta;
 6. mostra também o endereço na rede local (mesmo Wi-Fi), que funciona mesmo sem túnel.
 """
@@ -65,6 +66,30 @@ def responde(url: str, tempo: float = 8) -> bool:
             return r.status == 200 and b'"ok"' in r.read(200)
     except Exception:
         return False
+
+
+def internet_ok() -> bool:
+    """A internet deste computador está funcionando? (se não está, um túnel novo também não funcionaria)"""
+    for url in ("https://www.cloudflare.com/cdn-cgi/trace", "https://1.1.1.1/cdn-cgi/trace"):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "PRISMA-conferencia"}),
+                                        timeout=8) as r:
+                if r.status == 200:
+                    return True
+        except Exception:
+            continue
+    return False
+
+
+def motivo_da_falha(t: "Tunel") -> str | None:
+    """O link não respondeu: de quem é o problema? None = do túnel (vale criar outro); senão, a explicação."""
+    if t.proc.poll() is not None:
+        return None                                   # o cloudflared fechou: precisa de outro
+    if not responde(LOCAL, 20):
+        return "a PRISMA está ocupada (produzindo um material) ou foi fechada"
+    if not internet_ok():
+        return "a internet deste computador oscilou"
+    return None
 
 
 def copiar(texto: str) -> bool:
@@ -151,7 +176,7 @@ def testar_ia() -> None:
     print("  Testando a IA...")
     inicio = time.time()
     try:
-        provedor.gerar("Responda só com a palavra: ok", "Teste de conexão do PRISMA.")
+        provedor.gerar("Responda só com a palavra: ok", "Teste de conexão da PRISMA.")
         print(f"  IA: respondendo em {time.time() - inicio:.1f} s (modelo {provedor.modelo}).")
     except Exception as erro:
         print(f"  [AVISO] IA não respondeu agora: {erro}")
@@ -167,7 +192,7 @@ def main() -> int:
     ip = ip_na_rede()
     na_rede = f"http://{ip}:8000" if ip else None
     if not responde(LOCAL, 3):
-        print("  [ERRO] O servidor do PRISMA não está respondendo. Abra o publicar.bat de novo.")
+        print("  [ERRO] O servidor da PRISMA não está respondendo. Abra o publicar.bat de novo.")
         return 1
     testar_ia()
     try:
@@ -206,23 +231,30 @@ def main() -> int:
         linhas = ["LINK PRONTO (testado agora pela internet):", "", "   " + t.url, ""]
         if copiou:
             linhas.append("Ja esta copiado: e so colar (Ctrl+V) no WhatsApp ou e-mail.")
-        linhas += ["Tambem gravado em link.txt, na pasta do PRISMA.",
+        linhas += ["Tambem gravado em link.txt, na pasta da PRISMA.",
                    "Funciona enquanto ESTA janela e o computador estiverem ligados."]
         if na_rede:
             linhas.append("No mesmo Wi-Fi, tambem abre em: " + na_rede)
         caixa(linhas)
 
+        # Só troca o link quando o túnel caiu de verdade: o mesmo endereço continua valendo para quem já tem.
+        # A PRISMA ocupada ou a internet piscando não contam (o cloudflared se religa sozinho). Desiste do túnel
+        # depois de 5 falhas seguidas do próprio túnel (uns 2 minutos) ou se o cloudflared fechar.
         falhas = 0
         while t.proc.poll() is None:
             time.sleep(20)
-            if responde(t.url):
+            if responde(t.url, 15):
                 if falhas:
-                    print(time.strftime("  %H:%M") + "  O link voltou a responder.")
+                    print(time.strftime("  %H:%M") + "  O link voltou a responder (o mesmo endereço).")
                 falhas = 0
                 continue
+            motivo = motivo_da_falha(t)
+            if motivo:
+                print(time.strftime("  %H:%M") + f"  O link demorou: {motivo}. O endereço continua o mesmo.")
+                continue
             falhas += 1
-            print(time.strftime("  %H:%M") + f"  O link não respondeu ({falhas}/3).")
-            if falhas >= 3:
+            print(time.strftime("  %H:%M") + f"  O link não respondeu ({falhas}/5). Esperando o túnel se religar...")
+            if falhas >= 5:
                 break
         t.parar()
         anunciar("caiu", None, na_rede)

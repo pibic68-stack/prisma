@@ -163,10 +163,22 @@ def sinalizar_linguagem_figurada(doc: Documento) -> Documento:
 def imagens_com_descricao(doc: Documento, descrever=None) -> Documento:
     """`descrever(caminho_da_imagem) -> str|None` é a IA (opcional). Sem ela, vira pendência (P4.1)."""
     novo = copy.deepcopy(doc)
-    sem = por_ia = decorativas = 0
+    sem = por_ia = decorativas = reservados = 0
+    fica = []
+    contexto = ""
     for b in novo.blocos:
+        if b.tipo in ("paragrafo", "titulo"):
+            contexto = b.texto                    # o enunciado logo antes da figura ajuda a descrição (06/11)
+        elif b.tipo == "lista":
+            contexto = " ".join(b.itens)
         if b.tipo == "imagem" and not b.alt:
-            texto = descrever(b.arquivo) if descrever else None
+            try:
+                texto = descrever(b.arquivo, contexto) if descrever else None
+            except TypeError:                     # descrever antigo, que só recebe o arquivo
+                texto = descrever(b.arquivo) if descrever else None
+            if texto and texto.upper().startswith("RESERVADO:"):
+                reservados += 1                   # "[INSERIR IMAGEM: …]" de slide: não é figura, sai da versão
+                continue
             if texto:
                 if texto.upper().startswith("DECORATIVA:"):      # P4.5: a IA acha que é só enfeite
                     texto = texto[len("DECORATIVA:"):].strip()
@@ -175,18 +187,30 @@ def imagens_com_descricao(doc: Documento, descrever=None) -> Documento:
                 por_ia += 1
             else:
                 sem += 1
+        fica.append(b)
+    novo.blocos = fica
+    if reservados:
+        novo.aplicados.append(f"P4: {reservados} espaço(s) reservado(s) de slide sem figura (\"[INSERIR IMAGEM]\") "
+                              "ficaram de fora da versão.")
     if por_ia:
-        novo.aplicados.append(f"P4.2: {por_ia} descrição(ões) de imagem escrita(s) por IA.")
+        um = por_ia == 1
+        novo.aplicados.append(f"P4.2: {'1 descrição de imagem escrita' if um else f'{por_ia} descrições de imagem escritas'}"
+                              " pela IA, explicando a figura como um professor faria.")
         novo.pendencias.append(
-            f"P4.2: {por_ia} descrição(ões) de imagem foram escritas por IA. Confira e corrija antes de aprovar."
+            f"P4.2: {'1 descrição de imagem foi escrita' if um else f'{por_ia} descrições de imagem foram escritas'} pela IA. "
+            "Leia e corrija o que precisar antes de aprovar."
         )
     if decorativas:
+        um = decorativas == 1
         novo.pendencias.append(
-            f"P4.5: {decorativas} imagem(ns) parece(m) só decorativa(s). Decida se ficam no material."
+            f"P4.5: {'1 imagem parece' if um else f'{decorativas} imagens parecem'} só enfeite. Decida se "
+            f"{'fica' if um else 'ficam'} no material."
         )
     if sem:
+        um = sem == 1
         novo.pendencias.append(
-            f"P4.1: {sem} imagem(ns) sem descrição. O professor precisa escrever o texto alternativo."
+            f"P4.1: {'1 imagem ainda não tem' if um else f'{sem} imagens ainda não têm'} descrição. Escreva abaixo: "
+            "é o que o aluno cego e a versão Ouvir recebem."
         )
     return novo
 
@@ -424,18 +448,24 @@ def leitura_facil(doc: Documento, nivel: str, reescrever, max_palavras: int,
         sumidos = [c for c in presentes if not contem(texto_novo, c)]
         novo.conceitos = [{"termo": c, "ok": c not in sumidos} for c in presentes]
         if sumidos:
-            novo.pendencias.append(f"P3.7 ({rotulo}): {len(sumidos)} conceito(s)-chave sumiram mesmo depois da nova "
-                                   f"tentativa: {', '.join(sumidos)}. Acrescente à mão ou gere de novo.")
+            novo.pendencias.append(f"P3.7 ({rotulo}): "
+                                   + ("1 conceito-chave não aparece" if len(sumidos) == 1
+                                      else f"{len(sumidos)} conceitos-chave não aparecem")
+                                   + f" no texto mais direto: {', '.join(sumidos)}. Acrescente em \"Trecho por trecho\".")
         else:
             novo.aplicados.append(f"P3.7 ({rotulo}): os {len(presentes)} conceitos-chave conferidos continuam no texto.")
-            novo.pendencias.append(f"P3.7 ({rotulo}): a IA reescreveu o texto e os conceitos-chave foram conferidos "
-                                   "sozinhos. Leia antes de aprovar: o sentido de cada frase só uma pessoa confere.")
+            novo.pendencias.append(f"P3.7 ({rotulo}): os {len(presentes)} conceitos-chave continuam no texto. Leia antes "
+                                   "de aprovar: o sentido de cada frase só uma pessoa confere.")
     else:
         novo.pendencias.append(
             f"P3.7 ({rotulo}): a IA reescreveu o texto. Confira se todos os conceitos da aula foram conservados.")
     if longas:
-        novo.pendencias.append(f"P3.1 ({rotulo}): {len(longas)} frase(s) ainda passam de {max_palavras} palavras. "
-                               f"Por exemplo: \"{longas[0][:80]}\"")
+        from .ia import _inicio
+        novo.pendencias.append(f"P3.1 ({rotulo}): "
+                               + ("1 frase passa" if len(longas) == 1 else f"{len(longas)} frases passam")
+                               + f" de {max_palavras} palavras. Por exemplo: \"{_inicio(longas[0], 90)}\"")
     if sujas:
-        novo.pendencias.append(f"P3.5 ({rotulo}): {len(sujas)} frase(s) com abreviação ou caractere especial.")
+        novo.pendencias.append(f"P3.5 ({rotulo}): "
+                               + ("1 frase tem" if len(sujas) == 1 else f"{len(sujas)} frases têm")
+                               + " abreviação ou caractere especial.")
     return novo

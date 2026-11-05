@@ -124,8 +124,143 @@ ACENTO_BARRA = {"¯", "‾", "̄", "̅"}
 OPERADOR_GRANDE = {"∫", "∮", "∑", "∏", "∬", "∭"}
 
 
+# ---- fontes de matemática do TeX gravadas sem Unicode (06/11, provas do ITA) ----
+# As fontes do LaTeX (cmmi, cmsy, cmex e as variantes "ComputerModernSans-Math…") guardam a vírgula, o ponto,
+# a barra e as letras gregas em posições próprias. Sem tabela de Unicode no PDF, o PyMuPDF lê cada posição como
+# se fosse texto comum (codificação T1): "(r, 0)" vira "(r; 0)", α vira "¸", π/2 vira "ı=2", ∑ vira "X".
+# Aqui a posição original é recuperada e traduzida pela tabela certa de cada fonte (OML, OMS, OMX).
+_T1_BAIXO = "`´ˆ˜¨˝˚ˇ˘¯˙¸˛‚‹›“”„«»–—‌‰ıȷﬀﬁﬂﬃﬄ"          # posições 0 a 31 como o PyMuPDF as lê
+_POSICAO_T1 = {ch: i for i, ch in enumerate(_T1_BAIXO)} | {"␣": 0x20, "’": 0x27, "‘": 0x60}
+_OML = ("ΓΔΘΛΞΠΣΥΦΨΩαβγδϵζηθικλμνξπρστυϕχψωεϑϖϱςφ↼↽⇀⇁\0\0▷◁0123456789.,</>⋆∂"
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ♭♮♯⌣⌢ℓabcdefghijklmnopqrstuvwxyzıȷ℘⃗\0")
+_OMS = ("−·×∗÷⋄±∓⊕⊖⊗⊘⊙◯∘•≍≡⊆⊇≤≥⪯⪰∼≈⊂⊃≪≫≺≻←→↑↓↔↗↘≃⇐⇒⇑⇓⇔↖↙∝′∞∈∋△▽̸\0∀∃¬∅ℜℑ⊤⊥"
+        "ℵABCDEFGHIJKLMNOPQRSTUVWXYZ∪∩⊎∧∨⊢⊣⌊⌋⌈⌉{}⟨⟩|‖↕⇕\\≀√⨿∇∫⊔⊓⊑⊒§†‡¶♣♢♡♠")
+# cmex: delimitadores grandes viram o delimitador comum; pedaços de delimitador montado (meio e fim) somem
+_OMX = ("()[]⌊⌋⌈⌉{}⟨⟩|‖/\\()()[]⌊⌋⌈⌉{}⟨⟩/\\()[]⌊⌋⌈⌉{}⟨⟩/\\/\\"
+        "()[]\0\0\0\0{}\0\0\0\0\0\0\0\0\0\0⟨⟩⊔⊔∮∮⊙⊙⊕⊕⊗⊗∑∏∫∪∩⊎∧∨∑∏∫∪∩⊎∧∨∐∐^^^~~~[]⌊⌋⌈⌉{}√√√√√\0\0‖↑↓\0\0\0\0⇑⇓")
+_DUPLO = {"C": "ℂ", "N": "ℕ", "P": "ℙ", "Q": "ℚ", "R": "ℝ", "Z": "ℤ", "H": "ℍ"}   # msbm: ℝ, ℕ…
+
+
+def familia_tex(fonte: str) -> str:
+    """'oml' (letras de matemática), 'oms' (símbolos), 'omx' (delimitadores grandes), 'msbm' (ℝ, ℕ) ou ''."""
+    f = fonte.lower()
+    if "msbm" in f:
+        return "msbm"
+    if "cmmi" in f or "-mathi" in f:
+        return "oml"
+    if "cmsy" in f or "-maths" in f or "cmbsy" in f:
+        return "oms"
+    if "cmex" in f or "-mathe" in f:
+        return "omx"
+    return ""
+
+
+def _posicao(c: str) -> int | None:
+    if c in _POSICAO_T1:
+        return _POSICAO_T1[c]
+    if len(c) == 1 and 0x21 <= ord(c) < 0x7F:
+        return ord(c)
+    return None
+
+
+def fonte_tex_sem_unicode(familia: str, letras: set[str]) -> bool:
+    """A fonte foi lida pela tabela errada? Decide pelas letras que ela mostrou no documento inteiro: numa fonte
+    de letras de matemática bem lida não aparece ":" nem ";" nem "¸"; numa de símbolos não aparece letra minúscula."""
+    if familia == "oml":
+        return bool(letras & (set(_T1_BAIXO) | set(":;=!\"#$%&?@[\\]^_{|}~")))
+    if familia == "oms":
+        return bool(letras & (set(_T1_BAIXO) | set("abcdefghijklmnopqrstuvwxyz0123456789!\"#$%&'()*,.:;<=>?@[]^_`{}~")))
+    if familia == "omx":
+        return bool(letras & (set(_T1_BAIXO) | {chr(i) for i in range(0x21, 0x7F)}))
+    return familia == "msbm"
+
+
+def traduzir_tex(c: str, familia: str) -> str:
+    """Letra lida pela tabela errada → letra certa. '' = pedaço de desenho que não é texto."""
+    if familia == "msbm":
+        return _DUPLO.get(c, c)
+    if familia == "omx" and c == " ":          # posição 0x20 do cmex é o "(" grande (o PyMuPDF lê espaço)
+        return "("
+    pos = _posicao(c)
+    if pos is None:
+        return c
+    tabela = {"oml": _OML, "oms": _OMS, "omx": _OMX}[familia]
+    novo = tabela[pos] if pos < len(tabela) else c
+    return "" if novo == "\0" else novo
+
+
+def _juntar_delimitador_montado(cars: list, fontes_tex: set) -> None:
+    """Barra ou parêntese alto do LaTeX é montado com pedaços empilhados ("|" em cima de "|"): fica um só,
+    na altura do meio. Sem isso, |log₁/₂ |x|| virava "| | | | | | log…" (06/11)."""
+    pilhas: dict[tuple, list] = {}
+    sem_par: list = []
+    for c in cars:
+        if c.fonte in fontes_tex and familia_tex(c.fonte) == "omx" and c.c in "|‖()[]{}⌊⌋⌈⌉⟨⟩":
+            pilhas.setdefault((c.c, round(c.x0)), []).append(c)
+    # só barra vertical é montada com pedaços; e só pedaços que se encostam (o "(" do numerador e o do
+    # denominador, um em cima do outro, são dois parênteses)
+    separadas = []
+    for (ch, _), grupo in pilhas.items():
+        grupo.sort(key=lambda c: c.base)
+        if ch not in "|‖":
+            separadas.extend([c] for c in grupo)
+            continue
+        atual = [grupo[0]]
+        for c in grupo[1:]:
+            if c.base - atual[-1].base <= 1.3 * c.tam:
+                atual.append(c)
+            else:
+                separadas.append(atual)
+                atual = [c]
+        separadas.append(atual)
+    for grupo in separadas:
+        grupo.sort(key=lambda c: c.base)
+        fica = grupo[len(grupo) // 2]
+        ids = {id(c) for c in grupo}
+        topo, fundo = grupo[0].topo, grupo[-1].fundo
+        if len(grupo) >= 2:
+            cars[:] = [c for c in cars if id(c) not in ids or c is fica]
+        # o delimitador alto vai para a linha do texto que ele cerca: a linha de base (do texto comum) mais perto
+        # do meio dele, entre as letras vizinhas na mesma altura
+        if len(grupo) >= 2:
+            meio = (topo + fundo) / 2
+            vizinhas = [c for c in cars if c.c.strip() and familia_tex(c.fonte) != "omx" and topo - 2 <= c.base <= fundo + 2
+                        and abs(c.cx - fica.cx) < 8 * fica.tam]
+            alvo = lambda c: abs(c.meio - meio)
+        else:
+            # símbolo grande sozinho ([, ( de matriz): o ponto de origem fica no TOPO e o desenho desce dali
+            # (medido: colchete com origem em 57 numa linha de base 74). Vale a linha da letra logo do lado de
+            # fora ("tan" antes do "(", a vírgula depois do ")"); sem vizinha do lado, a linha logo abaixo.
+            o = fica.base
+            fica.origem = o
+            vizinhas = [c for c in cars if c.c.strip() and familia_tex(c.fonte) != "omx" and o - 0.2 * fica.tam <= c.base <= o + 3 * fica.tam
+                        and abs(c.cx - fica.cx) < 8 * fica.tam]
+            fora = [c for c in vizinhas if (c.x1 <= fica.x0 + 1 and fica.x0 - c.x1 < 1.2 * fica.tam) if fica.c in "([{⟨⌊⌈"] +                    [c for c in vizinhas if (c.x0 >= fica.x1 - 1 and c.x0 - fica.x1 < 1.2 * fica.tam) if fica.c in ")]}⟩⌋⌉"]
+            if fora:
+                vizinhas = fora
+                alvo = (lambda c: fica.x0 - c.x1) if fica.c in "([{⟨⌊⌈" else (lambda c: c.x0 - fica.x1)
+            else:
+                alvo = lambda c: abs(c.base - (o + 1.3 * fica.tam))
+            if fica.c in ")]}⟩⌋⌉":
+                sem_par.append(fica)       # quem fecha vai para a linha de quem abriu (mais confiável que o vizinho)
+        if vizinhas:
+            perto = min(vizinhas, key=alvo)
+            fica.base = perto.base
+            fica.tam = min(fica.tam, perto.tam)
+    # ")" fica na linha do "(" que abriu, com a mesma origem (o do denominador não vai para a linha do ponto final)
+    pares = {")": "(", "]": "[", "}": "{", "⟩": "⟨", "⌋": "⌊", "⌉": "⌈"}
+    for f in sem_par:
+        abertos = [c for c in cars if c.c == pares[f.c] and c.x1 <= f.x0 and abs(getattr(c, "origem", c.base) - f.origem) < 1.5
+                   and f.x0 - c.x1 < 30 * f.tam]
+        if abertos:
+            a = max(abertos, key=lambda c: c.x1)
+            f.base, f.tam = a.base, a.tam
+
+
 def _limpar_glifo(c: str, fonte: str) -> str:
     f = fonte.lower()
+    if len(c) == 1 and (0xFE00 <= ord(c) <= 0xFE0F or unicodedata.category(c) == "Cf"):
+        return ""          # seletor de variação e marcas invisíveis (o "︁" que vem junto do ∫ do LaTeX)
     if len(c) == 1 and 0x1D400 <= ord(c) <= 0x1D7FF:      # 𝑥, 𝐅, 𝜌: letras "matemáticas" do Word e do Chrome
         return unicodedata.normalize("NFKC", c)
     m = re.fullmatch(r"\(cid:(\d+)\)", c)
@@ -247,7 +382,12 @@ def _desfazer_ligaduras(caixas: list[list[float]], letras: list[str] | None = No
         fim = k + 1
         # a letra sem largura fica no fim do desenho ou DENTRO dele (fonte Type3 do LaTeX: "fi" com o "i" em
         # x1 - 2, e "Filosofia" virava "Filosofai", 04/11)
-        while (fim < len(caixas) and caixas[fim][2] - caixas[fim][0] < 0.05
+        while (fim < len(caixas)
+               and (caixas[fim][2] - caixas[fim][0] < 0.05
+                    # ou a letra inteira DENTRO da caixa da anterior ("fi" do Type3 com o PyMuPDF 2.0: o "i" vai de
+                    # 399,4 a 402 dentro do "f" de 393 a 402, e o "a" começava junto e passava na frente; 06/11)
+                    or (letras and letras[fim].isalpha() and letras[k].isalpha()
+                        and caixas[fim][0] > caixas[k][0] + 0.3 and caixas[fim][2] <= caixas[k][2] + 0.05))
                and caixas[k][0] < caixas[fim][0] < caixas[k][2] + 0.6
                and not (letras and unicodedata.combining(letras[fim][:1] or " "))):   # acento (vetor) não é ligadura
             fim += 1
@@ -264,9 +404,19 @@ def _ler_pymupdf(caminho: Path) -> list[Pagina]:
     import pymupdf as fitz
     paginas = []
     with fitz.open(caminho) as pdf:
-        for page in pdf:
+        textos = [page.get_text("rawdict") for page in pdf]
+        # fontes de matemática do TeX lidas pela tabela errada (decidido olhando o documento inteiro)
+        letras_por_fonte: dict[str, set] = {}
+        for dados in textos:
+            for b in dados["blocks"]:
+                for linha in b.get("lines", []):
+                    for s in linha["spans"]:
+                        if familia_tex(s["font"]):
+                            letras_por_fonte.setdefault(s["font"], set()).update(ch["c"] for ch in s["chars"])
+        trocar = {f: familia_tex(f) for f, letras in letras_por_fonte.items()
+                  if fonte_tex_sem_unicode(familia_tex(f), letras)}
+        for page, dados in zip(pdf, textos):
             pg = Pagina(page.rect.width, page.rect.height)
-            dados = page.get_text("rawdict")
             for b in dados["blocks"]:
                 if b.get("type") != 0:
                     continue
@@ -280,14 +430,26 @@ def _ler_pymupdf(caminho: Path) -> list[Pagina]:
                         caixas = _desfazer_ligaduras([list(ch["bbox"]) for ch in s["chars"]], [ch["c"] for ch in s["chars"]])
                         inclinada = abs(linha.get("dir", (1, 0))[1]) > 0.02
                         base_reta = s["chars"][0]["origin"][1] if s["chars"] else 0
-                        for ch, (x0, _, x1, _) in zip(s["chars"], caixas):
-                            c = _limpar_glifo(ch["c"], s["font"])
+                        familia = trocar.get(s["font"], "")
+                        for k, (ch, (x0, _, x1, _)) in enumerate(zip(s["chars"], caixas)):
+                            c = traduzir_tex(ch["c"], familia) if familia else ch["c"]
+                            # PDF do Google Docs usa o "espaço de largura zero" COM largura no lugar do espaço:
+                            # sem isto, "Padrão de saco de gelo" saía "Padrãodesacodegelo" (06/11)
+                            if c in "​    " and x1 - x0 > 0.1 * s["size"]:
+                                c = " "
+                            c = _limpar_glifo(c, s["font"]) if c else ""
                             if not c:
+                                continue
+                            # espaço que o PyMuPDF inventa entre o cedilha e o til do LaTeX ("distribuiç ão"):
+                            # a letra seguinte começa ANTES do fim do espaço, por cima dele (06/11)
+                            if (c == " " and any(prox["bbox"][0] < x1 - 0.3 for prox in s["chars"][k + 1:k + 3])
+                                    and any(v["c"] in ACENTO_SOLTO for v in s["chars"][max(0, k - 1):k + 2])):
                                 continue
                             # linha um pouco inclinada: todas as letras na mesma base (senão "01" virava "0 1")
                             base = base_reta if inclinada else ch["origin"][1]
                             pg.cars.append(Car(c, x0, x1, base, s["size"], s["font"],
                                                _rgb_int(s["color"]), negrito))
+            _juntar_delimitador_montado(pg.cars, set(trocar))
             # tabelas desenhadas (com linhas): cada célula vira texto, e a tabela vira tabela de verdade nas versões
             # (o leitor de tela anda linha e coluna). Antes, "Lei | Ideia central | Fórmula" virava um parágrafo
             # misturado (04/11). O texto da célula sai do nosso leitor (espaços, índices, ligaduras), não do PyMuPDF.
@@ -348,6 +510,28 @@ def _ler_pymupdf(caminho: Path) -> list[Pagina]:
                             1 for c in pg.cars if x0 <= c.cx <= x1 and y0 <= c.meio <= y1 and c.c.strip()) > 150:
                         continue                       # fundo da página (papel pautado, marca-d'água) com texto por cima
                     dados, ext = b["image"], b.get("ext", "png")
+                    if b.get("mask"):
+                        # imagem com transparência: a máscara vem separada; sem ela o fundo saía PRETO (06/11)
+                        junta = _com_fundo_branco(dados, b["mask"])
+                        if junta:
+                            dados, ext = junta, "png"
+                    # rótulos escritos como texto em volta/em cima da figura ("D2", "feixe incidente"): a figura vai
+                    # como o aluno a vê, com os rótulos, e eles saem do texto corrido (06/11)
+                    rotulos = _rotulos_da_figura(pg.cars, x0, y0, x1, y1, so_dentro=True)   # foto: só o que está por cima
+                    if rotulos:
+                        rx0 = min([x0] + [c.x0 for c in rotulos]) - 2
+                        ry0 = min([y0] + [c.topo for c in rotulos]) - 2
+                        rx1 = max([x1] + [c.x1 for c in rotulos]) + 2
+                        ry1 = max([y1] + [c.fundo for c in rotulos]) + 2
+                        try:
+                            clip = fitz.Rect(rx0, ry0, rx1, ry1) & page.rect
+                            dados, ext = page.get_pixmap(clip=clip, dpi=150).tobytes("png"), "png"
+                            ids = {id(c) for c in rotulos}
+                            pg.cars = [c for c in pg.cars if id(c) not in ids]
+                            x0, y0, x1, y1 = clip.x0, clip.y0, clip.x1, clip.y1
+                        except Exception:
+                            pass
+                    dados, ext = _tamanho_razoavel(dados, ext)
                     if _quase_lisa(dados):
                         # imagem lisa (toda preta): o desenho está na transparência, que o PyMuPDF não manda junto.
                         # Fotografa o pedaço da página como o aluno o vê; se continuar liso, é só espaço vazio.
@@ -387,17 +571,25 @@ def _ler_pymupdf(caminho: Path) -> list[Pagina]:
             # figuras desenhadas no próprio PDF (gráfico, plano inclinado, circuito): viram imagem para ganhar
             # descrição (P4). Sem isso, a figura de uma questão sumia das versões.
             try:
-                tracos = [(d["rect"].x0, d["rect"].y0, d["rect"].x1, d["rect"].y1) for d in page.get_drawings()
-                          if d.get("rect") is not None]
+                # (o 5º número é quantas linhas o caminho tem: um retângulo de "vista frontal" é UM caminho com 4
+                # linhas, e a figura com 2 caminhos era descartada por ter "traço de menos"; 06/11)
+                tracos = [(d["rect"].x0, d["rect"].y0, d["rect"].x1, d["rect"].y1, max(1, len(d.get("items", []))))
+                          for d in page.get_drawings() if d.get("rect") is not None]
                 # a grade de uma tabela já lida não é figura
                 tracos = [t for t in tracos if not any(a - 8 <= t[0] and t[2] <= c + 8 and b - 8 <= t[1] and t[3] <= e + 8
                                                        for a, b, c, e in lidas)]
                 for (x0, y0, x1, y1) in regioes_de_desenho(tracos, pg.cars, pg.largura, pg.altura):
+                    # rótulos curtos logo fora da caixa do desenho ("D2" em cima, "incidente S1 C1 E" embaixo) vão
+                    # junto na figura (06/11: ficavam soltos no texto como "D2 incidente C1 S1 E")
+                    rot = _rotulos_da_figura(pg.cars, x0, y0, x1, y1)
+                    if rot:
+                        x0, y0 = min([x0] + [c.x0 for c in rot]), min([y0] + [c.topo for c in rot])
+                        x1, y1 = max([x1] + [c.x1 for c in rot]), max([y1] + [c.fundo for c in rot])
                     clip = fitz.Rect(x0 - 4, y0 - 4, x1 + 4, y1 + 4) & page.rect
                     cortadas = _linhas_que_atravessam(pg.cars, x0 - 2, y0 - 2, x1 + 2, y1 + 2)
                     png = page.get_pixmap(clip=clip, dpi=150).tobytes("png")
                     if cortadas:
-                        png = _apagar_letras(png, clip, cortadas, 150 / 72)
+                        png = _aparar_sobras(_apagar_letras(png, clip, cortadas, 150 / 72))
                     pg.imagens.append(Figura(clip.x0, clip.y0, clip.x1, clip.y1, png, "png"))
                     # os rótulos de dentro da figura (eixos, "30°", "2 kg") vão junto na imagem, não no texto.
                     # Um título que só passa por cima da caixa da figura ("Plano inclinado sem atrito", com o
@@ -463,19 +655,130 @@ def _linhas_que_atravessam(cars: list, x0: float, y0: float, x1: float, y1: floa
 
 
 def _apagar_letras(png: bytes, clip, letras: dict, escala: float) -> bytes:
-    """Cobre as letras indicadas com a cor do papel ao lado delas (a imagem não repete o texto)."""
+    """Cobre as letras indicadas com a cor do PAPEL (a cor mais comum da imagem), para a imagem não repetir o texto.
+    Antes usava o pixel ao lado, e quando ele era de outra letra pintava de preto: os "borrões" da figura (06/11)."""
     import io
     from PIL import Image, ImageDraw
     im = Image.open(io.BytesIO(png)).convert("RGB")
+    pequena = im.resize((max(1, im.width // 8), max(1, im.height // 8)))
+    papel = max(pequena.getcolors(pequena.width * pequena.height) or [(1, (255, 255, 255))])[1]
+    if sum(papel) < 3 * 160:                     # papel escuro é improvável: na dúvida, branco
+        papel = (255, 255, 255)
     desenho = ImageDraw.Draw(im)
     for c in letras.values():
         a = ((c.x0 - clip.x0) * escala - 2, (c.base - c.tam - clip.y0) * escala - 2,
              (c.x1 - clip.x0) * escala + 2, (c.base + 0.3 * c.tam - clip.y0) * escala + 2)
-        px = (min(max(int(a[0]) - 2, 0), im.width - 1), min(max(int(a[1]) - 2, 0), im.height - 1))
-        desenho.rectangle(a, fill=im.getpixel(px))
+        desenho.rectangle(a, fill=papel)
     saida = io.BytesIO()
     im.save(saida, "PNG")
     return saida.getvalue()
+
+
+def _aparar_sobras(png: bytes, folga: int = 22) -> bytes:
+    """Depois de apagar o texto que passava pela figura, sobram pontinhos de letra na borda. Corta as faixas de
+    pixels que ficam separadas do desenho por um espaço em branco (a figura em si é o pedaço mais largo)."""
+    import io
+    try:
+        from PIL import Image
+        im = Image.open(io.BytesIO(png)).convert("RGB")
+        tinta = im.convert("L").point(lambda v: 255 if v < 200 else 0)
+        def faixa(contagem):
+            pedacos, atual, branco = [], None, 0
+            for k, v in enumerate(contagem):
+                if v:
+                    if atual is None:
+                        atual = [k, k]
+                    elif branco >= folga:
+                        pedacos.append(atual)
+                        atual = [k, k]
+                    atual[1] = k
+                    branco = 0
+                else:
+                    branco += 1
+            if atual:
+                pedacos.append(atual)
+            if not pedacos:
+                return 0, len(contagem)
+            maior = max(pedacos, key=lambda p: (p[1] - p[0], sum(contagem[p[0]:p[1] + 1])))
+            return max(0, maior[0] - 6), min(len(contagem), maior[1] + 7)
+        px = tinta.load()
+        colunas = [sum(1 for y in range(0, tinta.height, 2) if px[x, y]) for x in range(tinta.width)]
+        a, b = faixa(colunas)
+        if b - a < 0.4 * im.width:
+            return png                               # o "maior pedaço" é pequeno demais: melhor não mexer
+        im = im.crop((a, 0, b, im.height))
+        saida = io.BytesIO()
+        im.save(saida, "PNG", optimize=True)
+        return saida.getvalue()
+    except Exception:
+        return png
+
+
+def _com_fundo_branco(dados: bytes, mascara: bytes) -> bytes | None:
+    """Junta a imagem e a máscara de transparência do PDF sobre papel branco."""
+    import io
+    try:
+        from PIL import Image
+        base = Image.open(io.BytesIO(dados))
+        alfa = Image.open(io.BytesIO(mascara)).convert("L")
+        if alfa.size != base.size:
+            alfa = alfa.resize(base.size)
+        branco = Image.new("RGB", base.size, (255, 255, 255))
+        branco.paste(base.convert("RGB"), mask=alfa)
+        saida = io.BytesIO()
+        branco.save(saida, "PNG", optimize=True)
+        return saida.getvalue()
+    except Exception:
+        return None
+
+
+def _tamanho_razoavel(dados: bytes, ext: str, maximo: int = 1800) -> tuple[bytes, str]:
+    """Foto enorme (6432 x 4923 numa prova de Física) deixa a versão pesada para abrir no celular: reduz para no
+    máximo 1800 pixels no lado maior, sem perder o que se vê na tela."""
+    import io
+    try:
+        from PIL import Image
+        im = Image.open(io.BytesIO(dados))
+        if max(im.size) <= maximo:
+            return dados, ext
+        im.thumbnail((maximo, maximo))
+        saida = io.BytesIO()
+        if ext in ("jpg", "jpeg") or im.mode == "CMYK":
+            im.convert("RGB").save(saida, "JPEG", quality=88)
+            return saida.getvalue(), "jpeg"
+        im.save(saida, "PNG", optimize=True)
+        return saida.getvalue(), "png"
+    except Exception:
+        return dados, ext
+
+
+def _rotulos_da_figura(cars: list, x0: float, y0: float, x1: float, y1: float, so_dentro: bool = False) -> list:
+    """Letras de rótulos curtos dentro da figura ou colados na borda dela ("D2", "S1", "feixe incidente"),
+    que o PDF escreveu como texto por cima da imagem. Linha de texto comprida (o enunciado ao lado) não conta."""
+    margem = 0 if so_dentro else 20
+    # título curto em cima da figura ("Vista superior", 25 pt acima) vale até 28 pt, se estiver sobre ela
+    perto = [c for c in cars if c.c.strip() and ((x0 - margem <= c.cx <= x1 + margem and y0 - margem <= c.meio <= y1 + margem)
+                                                 or (not so_dentro and x0 <= c.cx <= x1 and y0 - 28 <= c.meio < y0))]
+    if not perto:
+        return []
+    longas = _linhas_que_atravessam(cars, x0 - margem, y0 - margem, x1 + margem, y1 + margem)
+    rotulos = [c for c in perto if id(c) not in longas]
+    # rótulo de verdade é pouco texto: mais de 60 letras é enunciado que passa perto da figura
+    if not rotulos or len(rotulos) > 60:
+        return []
+    # cada pedaço é curto ("D2", "feixe incidente"); uma frase (legenda, enunciado) continua texto
+    pedacos: list[list] = []
+    for c in sorted(rotulos, key=lambda c: (round(c.base), c.x0)):
+        if pedacos and abs(pedacos[-1][-1].base - c.base) < 1 and c.x0 - pedacos[-1][-1].x1 < 1.5 * c.tam:
+            pedacos[-1].append(c)
+        else:
+            pedacos.append([c])
+    rotulos = [c for p in pedacos if len(p) <= 18 for c in p]
+    if not rotulos:
+        return []
+    # inclui espaços entre as letras dos rótulos
+    ids = {id(c) for c in rotulos}
+    return [c for c in cars if id(c) in ids or (not c.c.strip() and any(abs(c.base - r.base) < 1 and r.x0 - 8 <= c.x0 <= r.x1 + 8 for r in rotulos))]
 
 
 def _tem_texto_corrido(cars: list, x0: float, y0: float, x1: float, y1: float) -> bool:
@@ -534,7 +837,9 @@ def regioes_de_desenho(tracos: list[tuple], cars: list, largura: float, altura: 
     - enfeites: desenho sem nenhuma letra que sai para fora de uma moldura (estrela e bolinhas do cabeçalho) ou que
       fica dentro do cabeçalho; figura com texto corrido dentro; figura pequena demais."""
     molduras, uteis, compridas = [], [], []
-    for (x0, y0, x1, y1) in tracos:
+    for t in tracos:
+        x0, y0, x1, y1 = t[:4]
+        itens = t[4] if len(t) > 4 else 1
         w, h = x1 - x0, y1 - y0
         if w > 0.92 * largura or h > 0.92 * altura:
             continue                                   # borda ou fundo da página
@@ -546,7 +851,7 @@ def regioes_de_desenho(tracos: list[tuple], cars: list, largura: float, altura: 
         if w > 100 and h > 25 and _tem_texto_corrido(cars, x0, y0, x1, y1):
             molduras.append((x0, y0, x1, y1))          # caixa de texto: o texto continua sendo texto
             continue
-        uteis.append([x0, y0, x1, y1, 1])
+        uteis.append([x0, y0, x1, y1, itens])
     # linha comprida que encosta em outro traço faz parte do desenho (o fio do circuito encosta no resistor);
     # linha comprida sozinha é pauta de resposta ou divisória
     curtos = list(uteis)
@@ -835,6 +1140,71 @@ def _acentos(cars: list[Car]) -> None:
         a.usado = True
 
 
+NEGADO = {"=": "≠", "∈": "∉", "⊂": "⊄", "⊃": "⊅", "≡": "≢", "<": "≮", ">": "≯", "≤": "≰", "≥": "≱",
+          "∃": "∄", "∼": "≁", "≈": "≉", "⊆": "⊈", "⊇": "⊉", "|": "∤"}
+
+
+def _negacoes(cars: list[Car]) -> None:
+    """O traço de negação do LaTeX (\\neq, \\notin) é um glifo solto por cima do "=": vira "≠", "∉"…
+    Antes o traço sumia e "r ≠ 0" virava "r = 0", o contrário do enunciado (06/11)."""
+    for a in cars:
+        if a.usado or a.c not in ("̸", "⃒"):
+            continue
+        perto = [L for L in cars if L is not a and not L.usado and L.c in NEGADO and abs(L.base - a.base) < 0.4 * L.tam
+                 and L.x0 - 0.6 * L.tam <= a.cx <= L.x1 + 0.6 * L.tam]
+        if perto:
+            alvo = min(perto, key=lambda L: abs(L.cx - a.cx))
+            alvo.c = NEGADO[alvo.c]
+        a.usado, a.c = True, ""
+
+
+def _matrizes(cars: list[Car], corpo: float) -> list[Car]:
+    """Parênteses grandes do LaTeX com números em 2 linhas ou mais (e sem barra de fração no meio) são uma matriz:
+    vira ⟦\\mat{1 & b ¦ b & 1}⟧ (¦ separa as linhas, & as colunas), lida como tabela pelo leitor de tela. Antes,
+    "A = (1 b; b 1)" saía
+    "1 b A = b 1" (06/11)."""
+    novos = []
+    fecha_de = {"(": ")", "[": "]", "|": "|"}
+    for a in [c for c in cars if not c.usado and c.c in fecha_de and familia_tex(c.fonte) == "omx" and hasattr(c, "origem")]:
+        if a.usado:
+            continue
+        fechos = [c for c in cars if not c.usado and c is not a and c.c == fecha_de[a.c] and familia_tex(c.fonte) == "omx"
+                  and abs(c.base - a.base) < 0.5 * a.tam and c.x0 > a.x1]
+        if not fechos:
+            continue
+        f = min(fechos, key=lambda c: c.x0)
+        dentro = [c for c in cars if not c.usado and c is not a and c is not f and c.c.strip()
+                  and a.x1 - 0.5 <= c.cx <= f.x0 + 0.5 and abs(c.base - a.base) < 2.5 * a.tam]
+        if not dentro:
+            continue
+        linhas: list[list[Car]] = []
+        for c in sorted(dentro, key=lambda c: c.base):
+            if linhas and abs(c.base - linhas[-1][0].base) < 0.45 * c.tam:
+                linhas[-1].append(c)
+            else:
+                linhas.append([c])
+        if len(linhas) < 2:
+            continue
+        celulas_por_linha = []
+        for L in linhas:
+            L.sort(key=lambda c: c.x0)
+            celulas, atual = [], [L[0]]
+            for c in L[1:]:
+                if c.x0 - atual[-1].x1 > 0.7 * c.tam:
+                    celulas.append(atual)
+                    atual = []
+                atual.append(c)
+            celulas.append(atual)
+            celulas_por_linha.append(celulas)
+        if len({len(x) for x in celulas_por_linha}) != 1:
+            continue
+        texto = " ¦ ".join(" & ".join(_texto_de(cel, corpo) for cel in celulas) for celulas in celulas_por_linha)
+        for c in dentro:
+            c.usado = True
+        novos.append(_token(ABRE + "\\mat{" + texto + "}" + FECHA, a.x1, f.x0, a.base, a.tam, a))
+    return novos
+
+
 def _operadores_grandes(cars: list[Car]) -> None:
     """∫ e ∑ grandes podem ficar com a "linha de base" fora da linha do texto; encaixa na linha da expressão ao lado.
     Se o operador já está na altura de uma linha (caso do Word), não mexe."""
@@ -913,6 +1283,47 @@ def _fracoes(cars: list[Car], barras: list[Barra], usadas: set[int], corpo: floa
         # o denominador, com a base 0,7 a 1,1 letra abaixo
         cima = [c for c in todos if b.y - 0.85 * c.tam < c.base < b.y + 0.05 * c.tam]
         baixo = [c for c in todos if b.y + 0.45 * c.tam < c.base < b.y + 1.35 * c.tam]
+        # fração dentro de fração (tan((α−β)/2) sobre tan((α+β)/2)): numerador e denominador ficam mais longe da
+        # barra. Vale a linha mais próxima, até 2 letras de distância (06/11)
+        def linha_de_texto(grupo, y):
+            """A linha de cima (ou de baixo) continua para os lados da barra: é texto comum, não numerador (06/11)."""
+            return any(c.c.strip() and abs(c.base - y) < 0.35 * c.tam and c not in grupo and
+                       (b.x0 - 3 * c.tam < c.cx < b.x0 - 1 or b.x1 + 1 < c.cx < b.x1 + 3 * c.tam)
+                       for c in cars if not c.usado)
+        def descentrado(grupo):
+            """Numerador de fração fica no meio da barra; letra da linha de cima, não (06/11)."""
+            meio = (min(c.x0 for c in grupo) + max(c.x1 for c in grupo)) / 2
+            return abs(meio - (b.x0 + b.x1) / 2) > 0.3 * grupo[0].tam
+        if cima and baixo and re.fullmatch(r"[A-Z]{1,3}", "".join(c.c for c in baixo if c.c.strip())) and (
+                linha_de_texto(cima, statistics.median(c.base for c in cima)) or descentrado(cima)):
+            cima = []                    # "i : denota…" na linha de cima e AB com traço embaixo: é segmento
+        # SEGMENTO com barra em cima (AB com traço): nada logo acima, 1 a 3 letras maiúsculas logo abaixo, e a barra
+        # da largura delas. Antes virava fração com a letra da linha de cima ("i/AB") (06/11)
+        if not cima and baixo:
+            letras = "".join(c.c for c in baixo if c.c.strip())
+            larg = max(c.x1 for c in baixo) - min(c.x0 for c in baixo)
+            if re.fullmatch(r"[A-Z]{1,3}", letras) and abs(larg - (b.x1 - b.x0)) < 0.6 * baixo[0].tam:
+                for c in baixo:
+                    c.usado = True
+                usadas.add(k)
+                base = statistics.median(c.base for c in baixo)
+                novos.append(_token(f"{ABRE}\\bar{{{letras}}}{FECHA}", min(c.x0 for c in baixo),
+                                    max(c.x1 for c in baixo), base, baixo[0].tam, baixo[0]))
+                continue
+        if not cima:
+            perto = [c for c in todos if b.y - 2.0 * c.tam < c.base < b.y + 0.05 * c.tam and c.c.strip()]
+            if perto:
+                y = max(c.base for c in perto)
+                cima = [c for c in todos if abs(c.base - y) < 0.35 * c.tam]
+                if linha_de_texto(cima, y):
+                    cima = []
+        if not baixo or (cima and any(c.c.startswith(ABRE + "\\frac") for c in cima)):
+            perto = [c for c in todos if b.y + 0.45 * c.tam < c.base < b.y + 2.2 * c.tam and c.c.strip()]
+            if perto:
+                y = min(c.base for c in perto)
+                baixo = [c for c in todos if abs(c.base - y) < 0.35 * c.tam]
+                if linha_de_texto(baixo, y):
+                    baixo = []
         if not cima or not baixo:
             continue
         # o numerador e o denominador cabem na barra (sobra pouco para os lados)
@@ -935,8 +1346,8 @@ def _fracoes(cars: list[Car], barras: list[Barra], usadas: set[int], corpo: floa
             continue
         # célula de tabela ("Onde fica" em cima da linha, "Norte e parte do..." embaixo) não é fração:
         # fração de verdade tem no máximo uma palavra comprida em cada parte ("massa" sobre "volume")
-        def palavras(grupo):
-            return len(re.findall(r"[^\W\d_]{3,}", _texto_de(grupo, corpo)))
+        def palavras(grupo):        # sem os comandos da marcação (\frac não é palavra)
+            return len(re.findall(r"[^\W\d_]{3,}", re.sub(r"\\[a-z]+", " ", _texto_de(grupo, corpo))))
         if palavras(cima) >= 2 or palavras(baixo) >= 2:
             continue
         num, den = _texto_de(cima, corpo), _texto_de(baixo, corpo)
@@ -955,8 +1366,11 @@ def _linhas_de_base(cars: list[Car]) -> list[list[Car]]:
         for L in linhas:
             ref = L[0]
             mesma_base = abs(c.base - ref.base) <= 0.08 * min(c.tam, ref.tam)     # versalete ("2ª série") 
+            # letra menor e um pouco abaixo/acima (ε₀ com o 0 de 10 pt 3 pt abaixo) é índice, não a mesma linha (06/11):
+            # tamanhos diferentes só ficam juntos com a base praticamente igual
+            parecido = 0.9 <= c.tam / ref.tam <= 1.11 or not c.c.strip() or not ref.c.strip()
             if abs(c.base - ref.base) <= 0.3 * min(c.tam, ref.tam) and (
-                    0.8 <= c.tam / ref.tam <= 1.25 or (mesma_base and 0.6 <= c.tam / ref.tam <= 1.6)):
+                    parecido or (mesma_base and 0.6 <= c.tam / ref.tam <= 1.6)):
                 L.append(c)
                 break
         else:
@@ -970,6 +1384,18 @@ def _texto_de(cars: list[Car], corpo: float) -> str:
     return " ".join(t for t, *_ in linhas).strip()
 
 
+def _med_tam(g: list[Car]) -> float:
+    """Tamanho típico do grupo sem contar os espaços: o PDF põe depois do expoente um espaço do tamanho da letra
+    normal, e o "8" de 10⁸ parecia letra normal (06/11)."""
+    letras = [c.tam for c in g if c.c.strip()]
+    return statistics.median(letras or [c.tam for c in g])
+
+
+def _med_base(g: list[Car]) -> float:
+    letras = [c.base for c in g if c.c.strip()]
+    return statistics.median(letras or [c.base for c in g])
+
+
 def _montar_linhas(cars: list[Car], corpo: float):
     """Devolve [(texto, cars_principais)] por linha visual, com expoentes e índices presos à letra certa."""
     if not cars:
@@ -978,14 +1404,20 @@ def _montar_linhas(cars: list[Car], corpo: float):
         c.papel, c.ancora = "", None
     grupos = _linhas_de_base(cars)
     # linhas "principais": tamanho de texto normal para a vizinhança
-    principais = [g for g in grupos if statistics.median(c.tam for c in g) >= 0.86 * corpo or len(grupos) == 1]
+    principais = [g for g in grupos if _med_tam(g) >= 0.86 * corpo or len(grupos) == 1]
     # legenda de figura em letra pequena (8,6 pt num texto de 11 pt) também é linha principal quando não há
     # letra maior colada nela; sem isso, o "x" de Pₓ ia para o fim da frase (04/11)
-    med = {id(g): statistics.median(c.tam for c in g) for g in grupos}
-    base = {id(g): statistics.median(c.base for c in g) for g in grupos}
+    med = {id(g): _med_tam(g) for g in grupos}
+    base = {id(g): _med_base(g) for g in grupos}
+    grandes_ops = [c for c in cars if c.c in OPERADOR_GRANDE]
     for g in grupos:
-        if g not in principais and not any(
-                med[id(G)] >= 1.2 * med[id(g)] and abs(base[id(G)] - base[id(g)]) < 0.8 * med[id(G)]
+        cx = (min(c.x0 for c in g) + max(c.x1 for c in g)) / 2
+        # limite em cima ou embaixo de ∑/∫ ("2025" sobre o ∑, "k=1" embaixo) nunca vira linha própria (06/11)
+        limite = any(op.x0 - 2 <= cx <= op.x1 + 0.5 * op.tam and abs(base[id(g)] - op.base) < 2.2 * op.tam
+                     for op in grandes_ops if op not in g)
+        if g not in principais and not limite and not any(
+                # 1,15 e não 1,2: expoente de 10 pt em texto de 12 pt ficava no limite e caía do lado errado (06/11)
+                med[id(G)] >= 1.15 * med[id(g)] and abs(base[id(G)] - base[id(g)]) < 0.8 * med[id(G)]
                 and min(c.x0 for c in G) - med[id(G)] <= max(c.x1 for c in g) and min(c.x0 for c in g) <= max(c.x1 for c in G) + med[id(G)]
                 for G in grupos if G is not g):
             principais.append(g)
@@ -997,8 +1429,8 @@ def _montar_linhas(cars: list[Car], corpo: float):
         for s in g:
             dono, papel = None, ""
             for P in principais:
-                ref = statistics.median(c.tam for c in P)
-                pbase = statistics.median(c.base for c in P)
+                ref = _med_tam(P)
+                pbase = _med_base(P)
                 # limite embaixo ou em cima de operador grande (∫ com C embaixo)
                 grande = [c for c in P if c.c in OPERADOR_GRANDE and c.x0 - 2 <= s.cx <= c.x1 + 0.5 * ref]
                 if grande and abs(s.base - pbase) < 2.2 * ref:
@@ -1035,6 +1467,8 @@ def _texto_linha(g: list[Car]) -> str:
             corpo = "".join(buffer).strip()
             if corpo:
                 partes.append(f"{ABRE}{'^' if atual_papel == 'sup' else '_'}{{{corpo}}}{FECHA}")
+                if "".join(buffer).endswith(" "):      # o espaço que vinha depois do expoente ("10⁸ m/s")
+                    partes.append(" ")
         buffer = []
 
     for c in g:
@@ -1061,7 +1495,8 @@ def _cores_da_linha(g: list[Car], corpo: float) -> tuple[str, list[str]]:
     if principais and statistics.median(c.tam for c in principais) >= 1.15 * corpo:
         return _texto_linha(g), []
     # subtítulo curto, em negrito e todo de uma cor ("O que são", em laranja) também é estilo (04/11)
-    if (principais and len(principais) <= 40 and all(c.negrito for c in principais)
+    # (06/11: até 110 letras: "2.1 Papel funcional da cerâmica no sistema multicamada", em azul, ganhava símbolo de cor)
+    if (principais and len(principais) <= 110 and all(c.negrito for c in principais)
             and len({nome_da_cor(c.cor) for c in principais}) == 1):
         return _texto_linha(g), []
     # número da questão colorido no começo da linha ("01" amarelo no selo preto) é estilo, não informação
@@ -1266,14 +1701,30 @@ def linhas_da_pagina(pg: Pagina, n: int) -> list[Linha]:
     if not cars:
         return []
     corpo = _corpo(cars)
+    _negacoes(cars)                      # antes dos acentos: o traço do ≠ também é um "acento" combinante
     _compor_acentos(cars)
     _acentos(cars)
     _operadores_grandes(cars)
     usadas: set[int] = set()
-    novos = _raizes(cars, pg.barras, usadas, corpo)
-    novos += _fracoes(cars, pg.barras, usadas, corpo, pg.largura, pg.verticais)
-    vivos = [c for c in cars if not c.usado] + novos
-    zonas = _zonas_de_leitura(vivos, pg.largura, corpo, pg.barras, pg.verticais, pg.caixas)
+    raizes = _raizes(cars, pg.barras, usadas, corpo)
+    # a fração enxerga as raízes já montadas: √2 em cima de 2 (excentricidade √2/2) perdia o numerador (06/11)
+    fracoes = _fracoes(cars + raizes, pg.barras, usadas, corpo, pg.largura, pg.verticais)
+    matrizes = _matrizes([c for c in cars + raizes + fracoes if not c.usado], corpo)
+    vivos = [c for c in cars + raizes + fracoes + matrizes if not c.usado]
+    # as colunas saem só das letras de tamanho normal; índice e expoente (letra pequena) vão para a zona da letra
+    # mais perto. Antes, o "n" de (bₙ) e o "1" de a₁ formavam uma "coluna" própria e iam parar no fim do
+    # parágrafo como "n 1 1" (06/11, prova de Matemática do ITA)
+    grandes = [c for c in vivos if c.tam >= 0.88 * corpo or not c.c.strip()]
+    pequenos = [c for c in vivos if not (c.tam >= 0.88 * corpo or not c.c.strip())]
+    if len(grandes) >= 40 and pequenos:
+        zonas = _zonas_de_leitura(grandes, pg.largura, corpo, pg.barras, pg.verticais, pg.caixas)
+        dona = {id(c): k for k, z in enumerate(zonas) for c in z}
+        visiveis = [c for c in grandes if c.c.strip()]
+        for c in pequenos:
+            perto = min(visiveis, key=lambda g: abs(g.cx - c.cx) + 2 * abs(g.base - c.base))
+            zonas[dona[id(perto)]].append(c)
+    else:
+        zonas = _zonas_de_leitura(vivos, pg.largura, corpo, pg.barras, pg.verticais, pg.caixas)
     pg.zonas = [(min(c.x0 for c in z), min(c.topo for c in z), max(c.x1 for c in z), max(c.fundo for c in z))
                 for z in zonas]
     todas: list[Linha] = []
@@ -1406,6 +1857,11 @@ def _mathml_conteudo(s: str) -> str:
             elif cmd == "sqrt":
                 a, j = _ler_grupo(s, j)
                 out.append(f"<msqrt><mrow>{_mathml_conteudo(a)}</mrow></msqrt>")
+            elif cmd == "mat":
+                a, j = _ler_grupo(s, j)
+                linhas = "".join("<mtr>" + "".join(f"<mtd>{_mathml_conteudo(cel.strip())}</mtd>" for cel in lin.split("&"))
+                                 + "</mtr>" for lin in a.split("¦"))
+                out.append(f"<mtable>{linhas}</mtable>")
             elif cmd in ("vec", "hat", "bar"):
                 a, j = _ler_grupo(s, j)
                 acento = {"vec": "→", "hat": "^", "bar": "¯"}[cmd]
@@ -1480,6 +1936,12 @@ def _fala_conteudo(s: str) -> str:
             elif cmd == "sqrt":
                 a, j = _ler_grupo(s, j)
                 out.append(f" raiz quadrada de {_fala_conteudo(a)}, ")
+            elif cmd == "mat":
+                a, j = _ler_grupo(s, j)
+                linhas = a.split("¦")
+                out.append(f" matriz com {len(linhas)} linhas: " + "; ".join(
+                    f"linha {k}: " + ", ".join(_fala_conteudo(cel).strip() for cel in lin.split("&"))
+                    for k, lin in enumerate(linhas, 1)) + ". ")
             elif cmd == "vec":
                 a, j = _ler_grupo(s, j)
                 out.append(f" vetor {_fala_conteudo(a)} ")
@@ -1537,6 +1999,78 @@ def para_fala(texto: str) -> str:
         else:
             saida.append(_fala_conteudo(parte))
     return re.sub(r"\s+", " ", "".join(saida)).strip()
+
+
+_SOBRESCRITO = str.maketrans("0123456789+-−=()n", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁼⁽⁾ⁿ")
+_SUBSCRITO = str.maketrans("0123456789+-−=()", "₀₁₂₃₄₅₆₇₈₉₊₋₋₌₍₎")
+
+
+def _leitura_conteudo(s: str) -> str:
+    out = []
+    i = 0
+    while i < len(s):
+        ch = s[i]
+        if ch == ABRE:
+            j, nivel = i, 0
+            while j < len(s):
+                nivel += s[j] == ABRE
+                nivel -= s[j] == FECHA
+                if nivel == 0:
+                    break
+                j += 1
+            out.append(_leitura_conteudo(s[i + 1:j]))
+            i = j + 1
+            continue
+        if ch == "\\":
+            m = re.match(r"\\([a-z]+)", s[i:])
+            cmd = m.group(1) if m else ""
+            j = i + 1 + len(cmd)
+            if cmd == "frac":
+                a, j = _ler_grupo(s, j)
+                b, j = _ler_grupo(s, j)
+                a, b = _leitura_conteudo(a).strip(), _leitura_conteudo(b).strip()
+                a = a if re.fullmatch(r"[\w²³⁰-⁹₀-₉.,√]+", a) else f"({a})"
+                b = b if re.fullmatch(r"[\w²³⁰-⁹₀-₉.,√]+", b) else f"({b})"
+                out.append(f"{a}/{b}")
+            elif cmd == "sqrt":
+                a, j = _ler_grupo(s, j)
+                a = _leitura_conteudo(a).strip()
+                out.append("√" + (a if re.fullmatch(r"\w+", a) else f"({a})"))
+            elif cmd == "mat":
+                a, j = _ler_grupo(s, j)
+                out.append("[" + "; ".join(" ".join(_leitura_conteudo(c).strip() for c in lin.split("&"))
+                                           for lin in a.split("¦")) + "]")
+            elif cmd in ("vec", "hat", "bar"):
+                a, j = _ler_grupo(s, j)
+                marca = {"vec": "⃗", "hat": "̂", "bar": "̅"}[cmd]
+                out.append(_leitura_conteudo(a).strip() + marca)
+            i = j
+            continue
+        if ch in "^_" and i + 1 < len(s) and s[i + 1] == "{":
+            grupo, j = _ler_grupo(s, i + 1)
+            g = _leitura_conteudo(grupo).strip()
+            tabela = _SOBRESCRITO if ch == "^" else _SUBSCRITO
+            trocado = g.translate(tabela)
+            if all(c != o or c in "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿ₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎°′″*" for c, o in zip(trocado, g)) and " " not in g:
+                out.append(trocado)
+            else:
+                out.append(("^" if ch == "^" else "_") + (g if len(g) == 1 else f"({g})"))
+            i = j
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def para_leitura(texto: str) -> str:
+    """Fórmula em texto que qualquer pessoa lê, sem marcação: x⁴, a₁, √2, (α + β)/2, v⃗. Para mensagens e listas
+    da revisão do professor, que não desenham MathML."""
+    if ABRE not in texto:
+        return texto
+    saida = []
+    for tipo, parte in _partes(texto):
+        saida.append(parte if tipo == "texto" else _leitura_conteudo(parte))
+    return "".join(saida)
 
 
 def para_texto_simples(texto: str) -> str:

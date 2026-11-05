@@ -138,3 +138,9 @@
 .resumo-pagamento p { margin: 0; }
 .escola-criada { display: grid; gap: 12px; }
 .escola-criada h2 { margin: 0; }
+
+/* avisos do material agrupados por assunto (06/11) */
+.avisos-grupo { margin: 12px 0 0; }
+.avisos-assunto { font-family: var(--fonte-mono); margin: 0 0 4px; }
+.avisos { margin: 0; padding-left: 1.2em; }
+.avisos li { margin: 0 0 6px; max-width: 60ch; }
