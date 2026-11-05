@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import base64
 import difflib
+import hashlib
 import json
 import mimetypes
 import os
@@ -560,8 +561,10 @@ def _tipo_midia(mime: str) -> str:
 
 
 def _mensagem_http(erro: urllib.error.HTTPError, modelo: str = "") -> str:
-    if erro.code in (400, 401, 403):
-        return "A IA recusou o pedido. Confira se a chave GEMINI_API_KEY em backend/.env está correta e ativa."
+    if erro.code in (401, 403):
+        return "A IA recusou a chave. Na página Administração, cole a chave de novo e clique em Salvar."
+    if erro.code == 400:
+        return "A IA não aceitou este pedido (erro 400: pedido vazio ou grande demais)."
     if erro.code == 404:
         return (f"O modelo de IA '{modelo}' não está disponível para a sua chave. "
                 "Troque PRISMA_IA_MODELO em backend/.env (ex.: gemini-3.1-flash-lite).")
@@ -847,7 +850,7 @@ def dividir_frases_longas(texto: str, max_palavras: int) -> str:
 
 
 def leitura_facil(provedor: Provedor, textos: list[str], nivel: str, max_palavras: int,
-                  refazer: bool = False, obrigatorios: list[list[str]] | None = None
+                  refazer: bool = False, obrigatorios: list[list[str]] | None = None, pedido: str = ""
                   ) -> tuple[list[str], list[dict], list[str]]:
     """Reescreve `textos` no nível pedido. Devolve (textos reescritos, glossário, avisos para o professor).
 
@@ -860,6 +863,12 @@ def leitura_facil(provedor: Provedor, textos: list[str], nivel: str, max_palavra
     rotulo = NIVEIS[nivel][0]
     sistema = _sistema_lf(nivel, max_palavras) + (REFORCO.format(n=max_palavras) if refazer else "")
     tarefa = f"leitura_facil_v4_{nivel}_{max_palavras}" + ("_refazer" if refazer else "")
+    pedido = re.sub(r"\s+", " ", pedido or "").strip()[:400]
+    if pedido:
+        # pedido do professor (05/11): vale se não contrariar as regras; muda a chave do cache (resposta nova)
+        sistema += ("\nPEDIDO DO PROFESSOR (siga, desde que não contrarie as regras acima nem mude o conteúdo): "
+                    + pedido)
+        tarefa += "_p" + hashlib.sha256(pedido.encode()).hexdigest()[:10]
     quem = _quem(provedor, "texto")
     termos = [list(t) for t in (obrigatorios or [[] for _ in textos])]
     saida: list[str | None] = [None] * len(textos)
@@ -1003,7 +1012,9 @@ def desafios(provedor: Provedor, texto: str) -> list[dict]:
 SISTEMA_PAGINA = """Você lê páginas escaneadas de material escolar em português do Brasil, como uma pessoa leria (OCR).
 Transcreva TODO o texto, fiel, na ordem de leitura. Não resuma e não corrija o conteúdo.
 Responda SOMENTE com JSON: {"blocos": [{"tipo": "titulo", "texto": "..."}, {"tipo": "paragrafo", "texto": "..."},
-{"tipo": "lista", "itens": ["a) ...", "b) ..."]}, {"tipo": "figura", "texto": "descrição curta da figura, com os textos e números que ela traz"}]}
+{"tipo": "lista", "itens": ["a) ...", "b) ..."]}, {"tipo": "figura", "texto": "descrição curta da figura, com os textos e números que ela traz", "caixa": [x0, y0, x1, y1]}]}
+"caixa" é onde a figura está na página, de 0 a 1000 em cada eixo (x da esquerda para a direita, y de cima para baixo).
+Texto escrito como espaço reservado ("[INSERIR IMAGEM: …]", "Clique para adicionar") não entra: descreva a figura que aparece por cima.
 Regras: questões numeradas viram um parágrafo cada ("1. ..."); alternativas viram uma lista; fórmulas como no quadro (H2O, x^2, v = d/t);
 linhas pontilhadas para resposta não entram; cabeçalho com Nome e Turma não entra."""
 
@@ -1012,7 +1023,7 @@ def ler_pagina_escaneada(provedor: Provedor, caminho: Path) -> list:
     from .modelo import Bloco
     dados = Path(caminho).read_bytes()
     mime = mimetypes.guess_type(str(caminho))[0] or "image/png"
-    resposta = com_cache("pagina_escaneada_v1", cache.impressao_digital(dados),
+    resposta = com_cache("pagina_escaneada_v2", cache.impressao_digital(dados),
                          lambda: provedor.gerar(SISTEMA_PAGINA, "Transcreva esta página.", (dados, mime)),
                          _quem(provedor, "imagem"))
     saida = []
@@ -1025,7 +1036,11 @@ def ler_pagina_escaneada(provedor: Provedor, caminho: Path) -> list:
         elif tipo == "lista" and b.get("itens"):
             saida.append(Bloco("lista", itens=[str(x).strip() for x in b["itens"] if str(x).strip()]))
         elif tipo == "figura" and str(b.get("texto", "")).strip():
-            saida.append(Bloco("quadro", "Figura da página (descrita pela IA)", [str(b["texto"]).strip()]))
+            fig = Bloco("quadro", "Figura da página (descrita pela IA)", [str(b["texto"]).strip()])
+            caixa = b.get("caixa")
+            if isinstance(caixa, list) and len(caixa) == 4 and all(isinstance(v, (int, float)) for v in caixa):
+                fig.caixa = caixa                       # onde a figura está (para recortar quando não há foto separada)
+            saida.append(fig)
     if not saida:
         raise ErroIA("A IA não encontrou texto nesta página.")
     return saida

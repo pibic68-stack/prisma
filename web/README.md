@@ -22,6 +22,7 @@ e abra http://localhost:8765.
 |---|---|
 | `index.html` | Página inicial: escola pixel, **prisma animado "É isso que fazemos"** (`css/vitrine.css`, `js/vitrine.js`, imagens em `assets/vitrine/`), diagrama radial, antes e depois, públicos, princípios |
 | `raio-x.html` | **Raio-x de acessibilidade** grátis (página ou material), com nota, o que corrigir e selo (`js/raiox.js`, `css/fora.css`) |
+| `teste-plataforma/` | **Cursinho Exemplo**, plataforma de mentira para testar: `painel.html` usa a API passo a passo; `ruim.html` e `boa.html` para o raio-x |
 | `parceiros.html` | **PRISMA para plataformas**: o que oferecemos, a API em três pedidos, cuidados (`css/fora.css`) |
 | `entrar.html` | Login: escolher perfil → formulário (professor, família, aluno com senha de figurinhas) |
 | `painel/escola.html` | Painel da escola (só leitura): professores, turmas, alunos e materiais |

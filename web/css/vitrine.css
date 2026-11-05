@@ -68,3 +68,7 @@
   .producao { grid-template-columns: 1fr; }
   .producao .seta { justify-self: center; transform: rotate(90deg); }
 }
+
+/* atalhos do topo (05/11): raio-x e guia à vista logo na entrada */
+.hero-atalhos { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 8px; }
+.hero-atalhos a { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; font-weight: 700; }

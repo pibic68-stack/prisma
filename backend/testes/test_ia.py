@@ -103,7 +103,7 @@ class TestGemini(unittest.TestCase):
         with mock.patch("urllib.request.urlopen", side_effect=erro):
             with self.assertRaises(ia.ErroIA) as c:
                 ia.Gemini("ruim").gerar("s", "u")
-        self.assertIn("GEMINI_API_KEY", str(c.exception))
+        self.assertIn("Administração", str(c.exception))
 
     def test_modelo_inexistente_diz_qual_trocar(self):
         erro = urllib.error.HTTPError("u", 404, "x", {}, None)
@@ -452,7 +452,7 @@ class TestPipelineComIA(IsolaCache):
 
         r = self._adaptar(Falso(quebra))
         self.assertEqual(r["versoes"]["lf2"]["status"], "falhou")
-        self.assertIn("limite gratuito", r["versoes"]["lf2"]["motivo"])
+        self.assertIn("código", r["versoes"]["lf2"]["motivo"])          # o detalhe vai para o diário (05/11)
         self.assertEqual(r["versoes"]["universal"]["status"], "gerada")
 
     @unittest.skipIf(pymupdf is None, "pymupdf não instalado")

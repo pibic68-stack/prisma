@@ -124,6 +124,86 @@
     }).catch(function (e) { status(e.message, true); }).then(function () { b.disabled = false; });
   });
 
+  /* ---------- diagnóstico (05/11) ---------- */
+  var caixaModo = $("modo-time");
+  try { caixaModo.checked = localStorage.getItem("prisma-modo-time") === "1"; } catch (e) { /* segue */ }
+  caixaModo.addEventListener("change", function () {
+    try { localStorage.setItem("prisma-modo-time", caixaModo.checked ? "1" : "0"); } catch (e) { /* segue */ }
+    status(caixaModo.checked ? "Modo do time ligado neste navegador." : "Modo do time desligado neste navegador.");
+  });
+  function desenharErros(lista) {
+    var area = $("lista-erros");
+    area.textContent = "";
+    if (!lista.length) { area.appendChild(el("p", { classe: "dica", texto: "Nenhum problema registrado." })); return; }
+    var corpo = el("tbody");
+    lista.forEach(function (e) {
+      corpo.appendChild(el("tr", {}, [el("td", { texto: e.quando }), el("td", {}, [el("code", { texto: e.codigo || "-" })]),
+        el("td", { texto: e.onde }), el("td", { texto: e.erro })]));
+    });
+    area.appendChild(el("table", {}, [el("thead", {}, [el("tr", {}, ["Quando", "Código", "Onde", "Erro"].map(function (t) { return el("th", { texto: t }); }))]), corpo]));
+  }
+
+  function desenharProfessores(lista) {
+    var area = $("lista-professores");
+    area.textContent = "";
+    if (!lista.length) { area.appendChild(el("p", { classe: "dica", texto: "Nenhum professor ainda." })); return; }
+    var corpo = el("tbody");
+    lista.forEach(function (p) {
+      var b = el("button", { type: "button", classe: "botao botao--secundario botao--pequeno", texto: "Baixar relatório" });
+      b.addEventListener("click", function () {
+        var o = { headers: {} };
+        if (senha) o.headers["X-Prisma-Admin"] = senha;
+        fetch("/api/admin/relatorio/" + p.id + ".zip", o).then(function (r) {
+          if (!r.ok) throw new Error("Não deu para gerar o relatório.");
+          return r.blob();
+        }).then(function (blob) {
+          var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+          a.download = "prisma-relatorio-" + p.nome.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".zip"; a.click();
+        }).catch(function (e) { status(e.message, true); });
+      });
+      corpo.appendChild(el("tr", {}, [el("td", { texto: p.nome }), el("td", { texto: p.email }),
+        el("td", { texto: String(p.materiais) }), el("td", {}, [b])]));
+    });
+    area.appendChild(el("table", {}, [el("thead", {}, [el("tr", {}, ["Professor", "E-mail", "Materiais", ""].map(function (t) { return el("th", { texto: t }); }))]), corpo]));
+  }
+
+  /* ---------- cópias de segurança (05/11) ---------- */
+  function baixarComSenha(caminho, nome) {
+    var o = { headers: {} };
+    if (senha) o.headers["X-Prisma-Admin"] = senha;
+    fetch(caminho, o).then(function (r) { if (!r.ok) throw new Error("Não deu para baixar."); return r.blob(); })
+      .then(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = nome; a.click(); })
+      .catch(function (e) { status(e.message, true); });
+  }
+  function desenharCopias(r) {
+    $("copias-onde").textContent = "Pasta: " + r.pasta + (r.fora_do_computador ? ". Também vai para a pasta da nuvem (PRISMA_COPIA_PASTA)."
+      : ". Dica: para ter cópia fora do computador, aponte PRISMA_COPIA_PASTA para uma pasta do Google Drive ou do OneDrive.");
+    var area = $("lista-copias"); area.textContent = "";
+    if (!r.copias.length) { area.appendChild(el("p", { classe: "dica", texto: "Nenhuma cópia ainda." })); return; }
+    var corpo = el("tbody");
+    r.copias.forEach(function (c) {
+      var b = el("button", { type: "button", classe: "botao botao--secundario botao--pequeno", texto: "Baixar" });
+      b.addEventListener("click", function () { baixarComSenha("/api/admin/copias/" + encodeURIComponent(c.nome), c.nome); });
+      corpo.appendChild(el("tr", {}, [el("td", { texto: c.quando }), el("td", { texto: c.nome }), el("td", { texto: String(c.tamanho_mb).replace(".", ",") + " MB" }), el("td", {}, [b])]));
+    });
+    area.appendChild(el("table", {}, [el("thead", {}, [el("tr", {}, ["Quando", "Arquivo", "Tamanho", ""].map(function (t) { return el("th", { texto: t }); }))]), corpo]));
+  }
+  $("fazer-copia").addEventListener("click", function () {
+    pedir("/api/admin/copias", {}).then(function (r) { status("Cópia feita: " + r.feita); carregarCopias(); })
+      .catch(function (e) { status(e.message, true); });
+  });
+  function carregarCopias() { pedir("/api/admin/copias").then(desenharCopias).catch(function () { /* segue */ }); }
+  $("restaurar-copia").addEventListener("click", function () {
+    var arq = $("arquivo-copia").files[0];
+    if (!arq) { status("Escolha o arquivo da cópia.", true); return; }
+    var dados = new FormData(); dados.append("arquivo", arq);
+    var o = { method: "POST", headers: { "X-Prisma": "1" }, body: dados };
+    if (senha) o.headers["X-Prisma-Admin"] = senha;
+    fetch("/api/admin/copias/restaurar", o).then(function (r) { return r.json().then(function (c) { if (!r.ok) throw new Error(c.detail || "Não deu para restaurar."); return c; }); })
+      .then(function (r) { status("Cópia restaurada. O que existia antes ficou em " + r.copia_de_antes + "."); carregarCopias(); })
+      .catch(function (e) { status(e.message, true); });
+  });
+
   /* ---------- parceiros (04/11) ---------- */
   function desenharParceiros(lista) {
     var area = $("lista-parceiros");
@@ -226,7 +306,10 @@
     return pedir("/api/admin/estado").then(function (r) {
       estado = r;
       $("senha-admin-caixa").hidden = true;
-      ["caixa-dados", "caixa-ia", "caixa-piloto", "caixa-parceiros", "caixa-zerar"].forEach(function (id) { $(id).hidden = false; });
+      ["caixa-dados", "caixa-ia", "caixa-piloto", "caixa-diagnostico", "caixa-copias", "caixa-parceiros", "caixa-zerar"].forEach(function (id) { $(id).hidden = false; });
+      pedir("/api/admin/erros").then(function (r) { desenharErros(r.erros); }).catch(function () { /* segue */ });
+      carregarCopias();
+      pedir("/api/admin/professores").then(function (r) { desenharProfessores(r.professores); }).catch(function () { /* segue */ });
       pedir("/api/admin/parceiros").then(function (r) { desenharParceiros(r.parceiros); }).catch(function () { /* segue */ });
       desenharNumeros(r.dados);
       desenharIA(r.ia);

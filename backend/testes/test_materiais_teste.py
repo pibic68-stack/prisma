@@ -306,3 +306,80 @@ class TestTipografia(unittest.TestCase):
         self.assertIn('<p class="rotulo">Física · 1ª série</p>', h)   # sem tudo em maiúsculas (P2)
         self.assertEqual(h.count('<article class="questao"'), h.count("</article>"))
 
+
+
+@unittest.skipIf(__import__("importlib").util.find_spec("pymupdf") is None, "PyMuPDF não instalado aqui")
+class TestSlidesExportadosComoImagem(unittest.TestCase):
+    """05/11 (seminário do Gabriel): cada slide é uma imagem de fundo com "[INSERIR IMAGEM: …]" escrito, e a foto
+    do minério colada por cima. A versão mostrava só a descrição da figura, sem a foto."""
+
+    def _pdf(self, pasta: Path) -> Path:
+        import io
+        import pymupdf
+        from PIL import Image, ImageDraw
+        fundo = Image.new("RGB", (1100, 620), "#FBF7EE")
+        ImageDraw.Draw(fundo).text((60, 60), "Estanho: classificacao", fill="black")
+        ImageDraw.Draw(fundo).text((760, 200), "[INSERIR IMAGEM: Minerio]", fill="gray")
+        foto = Image.new("RGB", (400, 300), "#5A4632")
+        ImageDraw.Draw(foto).ellipse((80, 60, 320, 240), fill="#9C8A70")
+        b1, b2 = io.BytesIO(), io.BytesIO()
+        fundo.save(b1, "PNG"); foto.save(b2, "PNG")
+        pdf = pymupdf.open()
+        pg = pdf.new_page(width=720, height=405)
+        pg.insert_image(pymupdf.Rect(0, 0, 720, 405), stream=b1.getvalue())
+        pg.insert_image(pymupdf.Rect(500, 100, 680, 230), stream=b2.getvalue())
+        arq = pasta / "slides.pdf"
+        pdf.save(arq)
+        return arq
+
+    def test_foto_do_slide_entra_na_versao_com_a_descricao(self):
+        from adaptador import cache, leitores
+        lidas = []
+
+        class IA(IAdeMentira):
+            def gerar(self, sistema, usuario, imagem=None):
+                if "escaneadas" in sistema:
+                    from PIL import Image
+                    import io
+                    lidas.append(Image.open(io.BytesIO(imagem[0])).getpixel((int(590 * 150 / 72), int(165 * 150 / 72))))
+                    return json.dumps({"blocos": [{"tipo": "titulo", "texto": "Estanho: classificação"},
+                                                  {"tipo": "figura", "texto": "Foto de um minério escuro.",
+                                                   "caixa": [690, 240, 950, 570]}]})
+                return super().gerar(sistema, usuario, imagem)
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(cache, "PASTA", Path(d) / "cache"):
+            doc = leitores.ler(self._pdf(Path(d)), Path(d) / "trab", ia=IA())
+            imagens = [b for b in doc.blocos if b.tipo == "imagem"]
+            self.assertEqual(len(imagens), 1, doc.blocos)
+            self.assertEqual((imagens[0].alt, imagens[0].origem_alt), ("Foto de um minério escuro.", "ia"))
+            self.assertFalse(any(b.tipo == "quadro" for b in doc.blocos))
+            self.assertTrue((Path(d) / "trab" / imagens[0].arquivo).exists())
+        # a IA leu a página COMO O ALUNO VÊ: no lugar da foto, a cor da foto (e não o fundo creme)
+        self.assertNotEqual(lidas[0][:3], (0xFB, 0xF7, 0xEE))
+
+
+class TestProfessorMudaATextoDaIA(unittest.TestCase):
+    """05/11: o professor não fica só aceitando. Pedido para a IA e trecho reescrito à mão."""
+
+    def test_pedido_e_trecho_do_professor(self):
+        from adaptador import cache, pipeline
+        sistemas = []
+
+        class IA(IAdeMentira):
+            def gerar(self, sistema, usuario, imagem=None):
+                sistemas.append(sistema)
+                return super().gerar(sistema, usuario, imagem)
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(cache, "PASTA", Path(d) / "cache"):
+            aula = Path(d) / "aula.txt"
+            aula.write_text("# Ciclo\n\nO sol aquece a água do mar, que evapora e sobe para o céu formando nuvens.\n\n"
+                            "Depois a água cai como chuva sobre a terra e volta para os rios e mares.\n", encoding="utf-8")
+            perfil = {"necessidades": ["leitura_facil"], "pedido_ia": "use exemplos de cozinha"}
+            r = pipeline.adaptar(aula, perfil, Path(d) / "saida", IA())
+            self.assertTrue(any("PEDIDO DO PROFESSOR" in s and "cozinha" in s for s in sistemas))
+            trechos = json.loads((Path(r["pasta"]) / "revisao.json").read_text(encoding="utf-8"))["trechos"]["lf2"]
+            self.assertTrue(trechos and all({"original", "adaptado"} <= set(t) for t in trechos))
+            perfil["trechos_professor"] = {"lf2": {trechos[0]["original"]: "A água esquenta. Ela vira vapor."}}
+            r = pipeline.adaptar(aula, perfil, Path(d) / "saida", IA())
+            html = (Path(r["pasta"]) / "lf2.html").read_text(encoding="utf-8")
+            self.assertIn("A água esquenta.", html)
+            novos = json.loads((Path(r["pasta"]) / "revisao.json").read_text(encoding="utf-8"))["trechos"]["lf2"]
+            self.assertTrue(novos[0]["professor"])

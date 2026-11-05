@@ -330,8 +330,13 @@ def _palavras(frase: str) -> int:
     return len(re.findall(r"\w+", re.sub(r"⟦(?:[^⟦⟧]|⟦[^⟧]*⟧)*⟧", " F ", frase)))
 
 
+def _chave_trecho(texto: str) -> str:
+    """O mesmo trecho, mesmo com espaços diferentes, tem a mesma chave."""
+    return re.sub(r"\s+", " ", str(texto)).strip()
+
+
 def leitura_facil(doc: Documento, nivel: str, reescrever, max_palavras: int,
-                  conceitos: list[str] | None = None) -> Documento:
+                  conceitos: list[str] | None = None, do_professor: dict | None = None) -> Documento:
     """`reescrever(textos, refazer=False, obrigatorios=None) -> (textos, glossario, avisos)` é a IA.
     Aplica P3.2, P3.4 e confere P3.1, P3.5 e os conceitos-chave (P3.7)."""
     from .conceitos import contem
@@ -346,13 +351,28 @@ def leitura_facil(doc: Documento, nivel: str, reescrever, max_palavras: int,
         return novo
 
     conceitos = conceitos or []
+    # trechos que o professor reescreveu à mão (05/11): não vão para a IA e valem em toda nova geração
+    do_professor = {_chave_trecho(k): v for k, v in (do_professor or {}).items() if str(v).strip()}
+    meus = {k for k, a in enumerate(alvos) if _chave_trecho(a[2]) in do_professor}
+    para_ia = [k for k in range(len(alvos)) if k not in meus]
+    textos: list[str] = [""] * len(alvos)
+    glossario, avisos = [], []
+    for k in meus:
+        textos[k] = do_professor[_chave_trecho(alvos[k][2])].strip()
+    if para_ia:
+        termos_ia = [[c for c in conceitos if contem(alvos[k][2], c)] for k in para_ia]
+        entrada = [alvos[k][2] for k in para_ia]
+        resultado = reescrever(entrada, obrigatorios=termos_ia) if conceitos else reescrever(entrada)
+        for k, t in zip(para_ia, resultado[0]):
+            textos[k] = t
+        glossario = resultado[1]
+        avisos = list(resultado[2]) if len(resultado) > 2 else []
     termos = [[c for c in conceitos if contem(a[2], c)] for a in alvos]
-    resultado = reescrever([a[2] for a in alvos], obrigatorios=termos) if conceitos else reescrever([a[2] for a in alvos])
-    textos, glossario = resultado[0], resultado[1]
-    avisos = list(resultado[2]) if len(resultado) > 2 else []
+    if meus:
+        novo.aplicados.append(f"P10: {len(meus)} trecho(s) do texto mais direto escritos pelo professor.")
 
     # P3.1: trecho com frase longa volta para a IA uma vez, com a instrução reforçada
-    refazer = [k for k, t in enumerate(textos) if any(_palavras(f) > max_palavras for f in _frases(t))]
+    refazer = [k for k, t in enumerate(textos) if k not in meus and any(_palavras(f) > max_palavras for f in _frases(t))]
     if refazer:
         segundo = (reescrever([textos[k] for k in refazer], refazer=True, obrigatorios=[termos[k] for k in refazer])
                    if conceitos else reescrever([textos[k] for k in refazer], refazer=True))
@@ -366,6 +386,8 @@ def leitura_facil(doc: Documento, nivel: str, reescrever, max_palavras: int,
         glossario = glossario + [g for g in glos2 if g["termo"] not in nomes]
         novo.aplicados.append(f"P3.1: {len(refazer)} trecho(s) com frase longa voltaram para a IA reescrever.")
 
+    # os pares (original → texto mais direto) ficam guardados para o professor revisar trecho por trecho
+    novo.trechos = [{"original": a[2], "adaptado": t, "professor": k in meus} for k, (a, t) in enumerate(zip(alvos, textos))]
     for (b, i, original), texto in zip(alvos, textos):
         if not TEM_CONTEUDO.search(texto or ""):
             texto = original                  # a IA devolveu só pontuação: fica o texto original

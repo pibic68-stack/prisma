@@ -145,3 +145,7 @@ input[type="url"] { min-height: 44px; padding: .4rem .6rem; font: inherit; font-
 .aviso-chave:empty { display: none; }
 .fila-envio { margin: 8px 0 0; padding-left: 1.4em; display: grid; gap: 6px; }
 .fila-envio .fila-estado { font-weight: 700; }
+.producao-alerta.calmo { background: var(--ceu-claro); }
+.ajustes-ia .trecho { border-top: 2px dotted var(--cor-linha); padding-top: 10px; }
+.ajustes-ia .trecho-original { margin: 0 0 6px; color: var(--cor-texto-suave); max-width: 34em; }
+.ajustes-ia textarea { width: 100%; font: inherit; padding: 8px 10px; border: 3px solid var(--cor-borda); }

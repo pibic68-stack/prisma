@@ -61,9 +61,32 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 
 
 @app.middleware("http")
+async def _cabecalhos_de_seguranca(request: Request, chamar):
+    """Cabeçalhos de proteção em toda resposta (05/11; ver docs/seguranca.md):
+    - nosniff: o navegador não "adivinha" que um arquivo enviado é página ou programa;
+    - quadro (iframe): só o próprio PRISMA põe as páginas dele dentro de outra; o link de leitura dos
+      parceiros (/api/v1/abrir/…) pode ir para dentro da plataforma deles;
+    - referrer: o endereço completo (com códigos) não vaza para outros sites;
+    - permissões: o site não pede câmera, microfone nem localização;
+    - HSTS: com https, o navegador não volta para http."""
+    resposta = await chamar(request)
+    cab = resposta.headers
+    cab.setdefault("X-Content-Type-Options", "nosniff")
+    cab.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    cab.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    if not request.url.path.startswith("/api/v1/abrir/"):
+        cab.setdefault("X-Frame-Options", "SAMEORIGIN")
+    if _https(request):
+        cab.setdefault("Strict-Transport-Security", "max-age=15552000")
+    return resposta
+
+
+@app.middleware("http")
 async def protecoes(request: Request, chamar):
-    if request.url.path.startswith("/api/") and request.method in ("POST", "PUT", "PATCH", "DELETE") \
-            and request.headers.get("x-prisma") != "1":
+    # /api/v1/ é a API dos parceiros: autentica pela chave (Authorization), nunca pelo cookie, então não precisa
+    # (e uma plataforma de fora nem saberia mandar) o cabeçalho X-Prisma (05/11)
+    if request.url.path.startswith("/api/") and not request.url.path.startswith("/api/v1/") \
+            and request.method in ("POST", "PUT", "PATCH", "DELETE") and request.headers.get("x-prisma") != "1":
         return JSONResponse({"detail": "Pedido recusado."}, status_code=403)
     resposta = await chamar(request)
     # o navegador sempre confere se o arquivo mudou (senão, depois de uma atualização, mostra CSS velho)
@@ -188,6 +211,8 @@ def _detalhe(id_: str, pasta: Path) -> dict:
         "conceitos": revisao.get("conceitos") or {"lista": [], "origem": "", "conferencia": []},
         "desafios": revisao.get("desafios") or [],
         "sinais": (_ler(pasta, "estado.json").get("perfil") or {}).get("sinais") or {},
+        "trechos": revisao.get("trechos") or {},
+        "pedido_ia": revisao.get("pedido_ia", ""),
     }
 
 
@@ -203,8 +228,11 @@ def _processar(id_: str, arquivo: Path, perfil: dict | None, descricoes: dict | 
         return pipeline.adaptar(arquivo, perfil, SAIDA, ia.obter_provedor() if usar_ia else None,
                                 descricoes=descricoes, nome_pasta=id_)
     except ia.ErroIA as erro:                  # IA fora do ar, chave recusada, limite gratuito...
-        erro_final = str(erro)
-        raise HTTPException(502, str(erro))
+        # para quem usa: frase calma e código; o detalhe ("erro 503") fica no diário do time (05/11)
+        from . import diario_erros
+        ref = diario_erros.para_pessoa(f"IA na produção do material {id_}", erro)
+        erro_final = f"A parte que usa inteligência artificial não respondeu agora ({ref}). Tente de novo em alguns minutos."
+        raise HTTPException(502, erro_final)
     except ValueError as erro:                 # formato não suportado
         erro_final = str(erro)
         raise HTTPException(415, str(erro))
@@ -213,12 +241,12 @@ def _processar(id_: str, arquivo: Path, perfil: dict | None, descricoes: dict | 
         raise HTTPException(501, str(erro))
     except Exception as erro:                  # erro inesperado: o motivo real vai para o diário e para a tela
         from . import diario_erros
-        resumo = diario_erros.registrar(f"produção do material {id_} ({Path(arquivo).name})", erro)
+        ref = diario_erros.para_pessoa(f"produção do material {id_} ({Path(arquivo).name})", erro)
         if type(erro).__name__ in ("FileDataError", "PDFSyntaxError", "PSEOF", "EmptyFileError") or "password" in str(erro).lower():
             erro_final = "Não consegui ler este arquivo. Ele pode estar corrompido ou protegido por senha."
         else:
-            erro_final = (f"Erro do PRISMA ao produzir as versões ({resumo}). O detalhe ficou em backend/dados/erros.log: "
-                          "mande esse arquivo para o time.")
+            erro_final = (f"Não deu para produzir as versões agora ({ref}). Tente de novo; se repetir, "
+                          "mande o código para o time PRISMA.")
         raise HTTPException(422, erro_final)
     finally:
         if ao_terminar is not None:             # o estado do material muda ANTES de o site saber que terminou
@@ -281,7 +309,7 @@ def _rodar(id_: str, arquivo: Path, perfil: dict | None, descricoes: dict | None
             pass                             # o motivo já foi gravado por fim()
         except Exception as erro:            # nunca deixa o material preso em "processando"
             from . import diario_erros
-            _mudar_estado(pasta, "falhou", erro=f"Erro inesperado: {diario_erros.registrar('produção em segundo plano', erro)}")
+            _mudar_estado(pasta, "falhou", erro=f"Não deu para produzir as versões agora ({diario_erros.para_pessoa('produção em segundo plano', erro)}).")
     import threading
     threading.Thread(target=trabalho, name=f"prisma-{id_}", daemon=True).start()
     return None
@@ -340,7 +368,9 @@ def saude(request: Request) -> dict:
     elif "cf-ray" in request.headers:
         limite = 95
     return {"ok": True, "ia_ligada": ia.configurada(), "cadastro_aberto": bool(contas.codigo_escola()) or contas.ha_escolas(),
-            "formatos": sorted(EXTENSOES), "demo_publica": DEMO_PUBLICA, "limite_envio_mb": limite}
+            "formatos": sorted(EXTENSOES), "demo_publica": DEMO_PUBLICA, "limite_envio_mb": limite,
+            # detalhes da IA (ocupada, tentativas, modelo) na tela: só no modo do time (05/11)
+            "detalhes_tecnicos": os.environ.get("PRISMA_DETALHES_TECNICOS", "").strip() in ("1", "sim", "true")}
 
 
 ARQUIVO_COMPARTILHAR = Path(__file__).resolve().parents[2] / "compartilhar.json"   # escrito pelo tunel.py
@@ -401,6 +431,14 @@ def _soltar_presos() -> None:
                 _mudar_estado(pasta, "falhou", erro="O PRISMA foi fechado no meio da produção. Use \"Gerar as versões de novo\".")
         except Exception:
             continue
+
+
+@app.on_event("startup")
+def _copia_automatica() -> None:
+    """Cópia de segurança ao ligar e a cada 24 h (fora da Vercel; desliga com PRISMA_COPIA_AUTOMATICA=0)."""
+    if not os.environ.get("PRISMA_SEM_COPIA_AO_LIGAR"):
+        from . import copia
+        copia.automatica()
 
 
 @app.on_event("startup")
@@ -643,6 +681,44 @@ def mudar_conceitos(id_: str, corpo: Conceitos, request: Request) -> dict:
         raise HTTPException(409, "Material já publicado. Envie de novo para alterar.")
     perfil = dict(estado.get("perfil") or {})
     perfil["conceitos"] = _lista_conceitos(corpo.conceitos)
+    estado["perfil"] = perfil
+    _gravar(pasta, "estado.json", estado)
+    descricoes = _ler(pasta, "descricoes.json") if (pasta / "descricoes.json").exists() else None
+    if _rodar(id_, ENVIOS / estado["envio"], perfil, descricoes, request, prof_id(request)) is None:
+        return {"id": id_, "processando": True, **_resumo(id_, pasta)}
+    return _detalhe(id_, pasta)
+
+
+class Ajustes(BaseModel):
+    pedido_ia: str | None = None                       # "use exemplos de cozinha", "não troque a palavra soluto"
+    trechos: dict[str, dict[str, str]] | None = None   # {"lf2": {"texto original": "texto do professor"}}
+
+
+@app.post("/api/materiais/{id_}/ajustes")
+def mudar_ajustes(id_: str, corpo: Ajustes, request: Request) -> dict:
+    """O professor muda o que a IA fez (05/11): um pedido para a IA refazer o texto mais direto e/ou trechos
+    reescritos à mão. Os dois ficam guardados e valem em toda nova geração deste material."""
+    pasta = _do_professor(id_, exigir(request, "professor"))
+    estado = _ler(pasta, "estado.json")
+    if estado["estado"] == "publicado":
+        raise HTTPException(409, "Material já publicado. Envie de novo para alterar.")
+    perfil = dict(estado.get("perfil") or {})
+    if corpo.pedido_ia is not None:
+        perfil["pedido_ia"] = re.sub(r"\s+", " ", corpo.pedido_ia).strip()[:400]
+    if corpo.trechos is not None:
+        guardados = dict(perfil.get("trechos_professor") or {})
+        for versao, mapa in corpo.trechos.items():
+            if versao not in ("lf1", "lf2"):
+                continue
+            atual = dict(guardados.get(versao) or {})
+            for original, novo in list(mapa.items())[:300]:
+                original = re.sub(r"\s+", " ", original).strip()[:4000]
+                if novo.strip():
+                    atual[original] = novo.strip()[:4000]
+                else:
+                    atual.pop(original, None)           # apagar o texto do professor = volta a ser da IA
+            guardados[versao] = atual
+        perfil["trechos_professor"] = guardados
     estado["perfil"] = perfil
     _gravar(pasta, "estado.json", estado)
     descricoes = _ler(pasta, "descricoes.json") if (pasta / "descricoes.json").exists() else None
@@ -966,6 +1042,61 @@ def admin_estado(request: Request) -> dict:
             "na_vercel": NA_VERCEL}
 
 
+@app.get("/api/admin/copias")
+def admin_copias(request: Request) -> dict:
+    _admin(request)
+    from . import copia
+    return {"copias": copia.listar(), "pasta": str(copia.pasta_copias()),
+            "fora_do_computador": bool(os.environ.get("PRISMA_COPIA_PASTA"))}
+
+
+@app.post("/api/admin/copias")
+def admin_fazer_copia(request: Request) -> dict:
+    _admin(request)
+    from . import copia
+    if NA_VERCEL:
+        raise HTTPException(409, "Na Vercel, os dados já ficam guardados no Postgres. Faça a cópia no computador do time.")
+    arq = copia.fazer("manual")
+    return {"feita": arq.name, "copias": copia.listar()}
+
+
+@app.get("/api/admin/copias/{nome}")
+def admin_baixar_copia(nome: str, request: Request):
+    _admin(request)
+    from . import copia
+    arq = copia.caminho(nome)
+    if not arq:
+        raise HTTPException(404, "Cópia não encontrada.")
+    return FileResponse(arq, filename=arq.name, media_type="application/zip")
+
+
+@app.post("/api/admin/copias/restaurar")
+def admin_restaurar(arquivo: UploadFile, request: Request) -> dict:
+    """Volta os dados de uma cópia. O que existia antes vira outra cópia (dá para desfazer)."""
+    _admin(request)
+    from . import copia
+    import tempfile as _tmp
+    with _tmp.TemporaryDirectory() as d:
+        destino = Path(d) / "copia.zip"
+        with destino.open("wb") as f:
+            shutil.copyfileobj(arquivo.file, f)
+        try:
+            antes = copia.restaurar(destino)
+        except (ValueError, OSError) as erro:
+            raise HTTPException(422, str(erro))
+        except Exception:
+            raise HTTPException(422, "Este arquivo não é uma cópia do PRISMA que eu consiga ler.")
+    return {"restaurada": True, "copia_de_antes": antes.name, "copias": copia.listar()}
+
+
+@app.get("/api/admin/erros")
+def admin_erros(request: Request) -> dict:
+    """Últimos problemas (o professor vê só o código; aqui está o detalhe)."""
+    _admin(request)
+    from . import diario_erros
+    return {"erros": diario_erros.ultimos(40)}
+
+
 @app.post("/api/admin/ia")
 def admin_ia(corpo: EscolhaIA, request: Request) -> dict:
     _admin(request)
@@ -1013,6 +1144,46 @@ def admin_arquivo(nome: str, request: Request) -> dict:
         return admin.ver_arquivo(nome)
     except FileNotFoundError:
         raise HTTPException(404, "Arquivo não encontrado.")
+
+
+def _zip_relatorio(professor_id: int):
+    from fastapi.responses import Response as Resposta
+    from . import relatorio
+    with contas.conexao() as con:
+        r = con.execute("SELECT id, nome, email FROM professores WHERE id = ?", (professor_id,)).fetchone()
+    if not r:
+        raise HTTPException(404, "Professor não encontrado.")
+    materiais = [(i, p) for i, p in _todos_materiais() if _ler(p, "estado.json").get("professor_id") == professor_id]
+    d = relatorio.dados({"nome": r["nome"], "email": r["email"]}, materiais,
+                        contas.avaliacoes_do_material, contas.aberturas_do_material)
+    nome = re.sub(r"[^a-z0-9]+", "-", r["nome"].lower()).strip("-") or "professor"
+    return Resposta(relatorio.zip_do_professor(d), media_type="application/zip",
+                    headers={"Content-Disposition": f'attachment; filename="prisma-relatorio-{nome}.zip"'})
+
+
+@app.get("/api/relatorio.zip")
+def meu_relatorio(request: Request):
+    """O professor baixa tudo o que fez: página de resumo, planilha e as versões (05/11)."""
+    return _zip_relatorio(exigir(request, "professor")["id"])
+
+
+@app.get("/api/admin/professores")
+def admin_professores(request: Request) -> dict:
+    _admin(request)
+    with contas.conexao() as con:
+        profs = [dict(r) for r in con.execute("SELECT id, nome, email, plano FROM professores ORDER BY nome")]
+    contagem: dict[int, int] = {}
+    for _, p in _todos_materiais():
+        pid = _ler(p, "estado.json").get("professor_id")
+        contagem[pid] = contagem.get(pid, 0) + 1
+    return {"professores": [{**p, "materiais": contagem.get(p["id"], 0)} for p in profs]}
+
+
+@app.get("/api/admin/relatorio/{professor_id}.zip")
+def admin_relatorio(professor_id: int, request: Request):
+    """O time baixa o relatório de um professor para mandar a ele no fim do piloto."""
+    _admin(request)
+    return _zip_relatorio(professor_id)
 
 
 @app.get("/api/admin/dados-piloto.csv")

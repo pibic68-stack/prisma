@@ -270,3 +270,7 @@ compartilhar.json
 pitch/plano-negocio/*.html
 backend/comparacoes/
 docs/negocio/*.html
+backend/copias/
+
+# arquivos do time para o teste com IA de verdade (podem ter direitos de terceiros)
+materiais-teste/do-time/

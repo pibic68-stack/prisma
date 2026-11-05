@@ -1,5 +1,6 @@
 """Raio-x, selo e API de parceiros (04/11). Nenhum teste usa a internet: a página vem pronta (mock)."""
 import os
+import shutil
 import sys
 import tempfile
 import threading
@@ -146,6 +147,8 @@ class TestRotasDeFora(unittest.TestCase):
         sem = self.c.post("/api/v1/materiais", files={"arquivo": ("a.txt", b"Texto.", "text/plain")})
         self.assertEqual(sem.status_code, 401)
         cab = {"Authorization": f"Bearer {chave}"}
+        # a plataforma de fora NÃO manda o X-Prisma do nosso site: o cliente do teste também não (05/11)
+        self.c = TestClient(api.app)
         with open(EXEMPLOS / "aula-ciclo-da-agua.txt", "rb") as f:
             r = self.c.post("/api/v1/materiais?versoes=universal,ampliada", headers=cab,
                             files={"arquivo": ("aula.txt", f, "text/plain")})
@@ -162,8 +165,12 @@ class TestRotasDeFora(unittest.TestCase):
         pagina = self.c.get(baixar, headers=cab)
         self.assertEqual(pagina.status_code, 200)
         self.assertIn("<html", pagina.text)
+        # link de leitura: abre sem a chave, com as imagens no mesmo caminho; link errado não abre
+        abrir = s["versoes"]["ampliada"]["abrir"]
+        self.assertEqual(self.c.get(abrir).status_code, 200)
+        self.assertEqual(self.c.get(abrir.replace(abrir.split("/")[5], "errado")).status_code, 404)
         # outro parceiro não vê o material deste
-        outro = self.c.post("/api/admin/parceiros", json={"nome": "Outra"}).json()["novo"]["chave"]
+        outro = TestClient(api.app, headers={"X-Prisma": "1"}).post("/api/admin/parceiros", json={"nome": "Outra"}).json()["novo"]["chave"]
         self.assertEqual(self.c.get(f"/api/v1/materiais/{id_}", headers={"Authorization": f"Bearer {outro}"}).status_code, 404)
         # caminho para fora da pasta não passa
         self.assertEqual(self.c.get(f"/api/v1/materiais/{id_}/../estado.json", headers=cab).status_code, 404)
@@ -171,9 +178,43 @@ class TestRotasDeFora(unittest.TestCase):
         self.assertEqual(self.c.post("/api/v1/materiais", headers=cab, files={"arquivo": ("b.txt", b"Oi. Tudo bem.", "text/plain")}).status_code, 202)
         self.assertEqual(self.c.post("/api/v1/materiais", headers=cab, files={"arquivo": ("c.txt", b"Oi.", "text/plain")}).status_code, 429)
         # chave revogada para de funcionar
-        self.c.post(f"/api/admin/parceiros/{novo['id']}/revogar")
+        TestClient(api.app, headers={"X-Prisma": "1"}).post(f"/api/admin/parceiros/{novo['id']}/revogar")
         self.assertEqual(self.c.get(f"/api/v1/materiais/{id_}", headers=cab).status_code, 401)
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipIf(TestClient is None, "fastapi/httpx não instalados")
+class TestCopiaDeSeguranca(unittest.TestCase):
+    """05/11: cópia completa (banco + materiais) e restauração que guarda o que existia antes."""
+
+    def test_fazer_e_restaurar(self):
+        from adaptador import copia
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d)
+            antigos = (api.SAIDA, api.ENVIOS, contas.BANCO, api._DADOS)
+            api.SAIDA, api.ENVIOS, contas.BANCO, api._DADOS = base / "saida", base / "envios", base / "t.db", base
+            try:
+                with mock.patch.dict(os.environ, {"PRISMA_COPIAS": str(base / "copias")}):
+                    contas.criar_parceiro("Plataforma", 5)                      # algo no banco
+                    (api.SAIDA / "abc").mkdir(parents=True)
+                    (api.SAIDA / "abc" / "universal.html").write_text("<p>versão</p>", encoding="utf-8")
+                    arq = copia.fazer("teste")
+                    self.assertEqual(len(copia.listar()), 1)
+                    # estraga tudo e restaura
+                    shutil.rmtree(api.SAIDA)
+                    contas.BANCO.unlink()
+                    antes = copia.restaurar(arq)
+                    self.assertTrue((api.SAIDA / "abc" / "universal.html").exists())
+                    self.assertEqual(contas.listar_parceiros()[0]["nome"], "Plataforma")
+                    self.assertIn("antes-de-restaurar", antes.name)
+                    ruim = base / "ruim.zip"
+                    import zipfile
+                    with zipfile.ZipFile(ruim, "w") as z:
+                        z.writestr("saida/../../fora.txt", "x")
+                    with self.assertRaises(ValueError):
+                        copia.restaurar(ruim)
+            finally:
+                api.SAIDA, api.ENVIOS, contas.BANCO, api._DADOS = antigos

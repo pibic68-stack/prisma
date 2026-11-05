@@ -298,3 +298,32 @@ class TestMateriais(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestRelatorioDoProfessor(Base):
+    """05/11: o professor (e o time, no fim do piloto) baixa tudo o que ele fez num .zip."""
+
+    def test_relatorio_zip(self):
+        import io
+        import time
+        import zipfile
+        c = self.professor()
+        t, _ = self.turma_com_aluno(c)
+        m = self.enviar_aula(c, t["id"]).json()
+        for _ in range(60):
+            if c.get(f"/api/materiais/{m['id']}").json()["estado"] != "processando":
+                break
+            time.sleep(0.2)
+        r = c.get("/api/relatorio.zip")
+        self.assertEqual(r.status_code, 200, r.text[:200])
+        z = zipfile.ZipFile(io.BytesIO(r.content))
+        nomes = z.namelist()
+        self.assertIn("relatorio.html", nomes)
+        self.assertIn("materiais.csv", nomes)
+        self.assertTrue(any(n.startswith("versoes/") and n.endswith("universal.html") for n in nomes), nomes)
+        self.assertIn("Prof. Teste", z.read("relatorio.html").decode())
+        self.assertFalse(any(n.endswith(("estado.json", "revisao.json")) for n in nomes))
+        # outro professor não baixa o deste (cada um vê só o seu)
+        outro = self.professor("outro@escola.br")
+        z2 = zipfile.ZipFile(io.BytesIO(outro.get("/api/relatorio.zip").content))
+        self.assertFalse(any(n.startswith("versoes/") for n in z2.namelist()))

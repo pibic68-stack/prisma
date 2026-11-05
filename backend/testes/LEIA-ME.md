@@ -20,6 +20,7 @@ Tem de terminar com `OK`. Se aparecer `FAILED`, o nome do teste diz o que quebro
 | `test_escola_avaliacao.py` | conta da escola, estrelas e sugestões |
 | `test_novidades.py` | conceitos-chave, planos de professor, braille, Libras, desafios, Administração |
 | `test_tunel.py` | o link público |
+| `test_compatibilidade.py` | o código compila no Python 3.10/3.11 (o renderizador quebrava neles até 05/11) |
 | `test_fora.py` | raio-x (nota, endereço interno recusado, limite por dia), selo e API de parceiros do começo ao fim |
 
 Alguns testes só rodam com o **PyMuPDF** instalado (o leitor de PDF de verdade) ou com o **pdflatex**. Sem eles,

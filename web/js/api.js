@@ -86,6 +86,11 @@ Prisma.api = (function () {
       if (acompanhar) o.headers["X-Prisma-Acompanhar"] = acompanhar;
       return chamar("/api/materiais/" + id + "/conceitos", o);
     },
+    ajustes: function (id, dados, acompanhar) {
+      var o = json("POST", dados);
+      if (acompanhar) o.headers["X-Prisma-Acompanhar"] = acompanhar;
+      return chamar("/api/materiais/" + id + "/ajustes", o);
+    },
     sinais: function (id, sinais) { return chamar("/api/materiais/" + id + "/sinais", json("POST", { sinais: sinais })); },
     aprovar: function (id) { return chamar("/api/materiais/" + id + "/aprovar", { method: "POST" }); },
     biblioteca: function () { return chamar("/api/biblioteca"); },
