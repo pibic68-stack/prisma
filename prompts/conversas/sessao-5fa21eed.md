@@ -2,7 +2,7 @@
 
 - **Início:** 05/11 16:31
 - **Mensagens do time:** 8
-- **Exportado em:** 05/11/2026 17:33
+- **Exportado em:** 05/11/2026 17:47
 - **Ferramenta:** Claude (Anthropic)
 
 > Exportação automática. Raciocínio interno e saídas brutas de ferramentas foram omitidos.
@@ -2011,3 +2011,519 @@ O comando quebrou por causa das aspas (nada foi aplicado). Vou gravar o script d
 - 🔧 `Bash`
 
 </details>
+
+
+---
+
+### 🗜️ Resumo automático (conversa compactada) · 05/11 17:35
+
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+
+Summary:
+1. Primary Request and Intent:
+
+   **Earlier phase (completed, pushed).** Design work on the PRISMA site.
+   - The work was proposed and then implemented as real code on branch `claude/platform-animations-design-b5fcfc` for Szpigel to apply.
+   - The user's correction: "não é um guia subjetivo pro szpigel é de fato a mudança, com código e tudo, só que ele que vai implementar".
+   - What was built:
+     - animated hero scene: clouds, breeze, 12-minute day/night cycle;
+     - prism animation, laptop recolor, beige background, legend overlap;
+     - unified menu, "a PRISMA", Raio-x/Parceiros illustrations, Guia sticky index, mobile fixes, scene on Entrar.
+   - What was removed or fixed on request:
+     - the carcará flight was removed (saved in docs/design/voo-do-carcara/);
+     - the speech balloon was removed;
+     - scene glitches were fixed.
+   - The user said "Commit e envio". Commit 0bf0cd7 was pushed. main was not touched.
+   - The user said "é 'A PRISMA' isso pode salvar em algum lugar para que nunca seja esquecido". This was saved in CLAUDE.md rules and in the memory files prisma-feminino.md and MEMORY.md.
+
+   **Current request (pasted message, with attachments).** Attachments:
+   - six ITA PDFs (matematica/fisica 2024/2025/2026 2ª fase);
+   - Revisao_Bibliografica…PDF and Aprestamento CAMPO Básico 2026 PDF;
+   - report zip prisma-relatorio-professora-demonstra-o.zip;
+   - prints zip IMG PROMPT SZ.zip (26 screenshots).
+
+   The user asked to:
+   - confirm at the start whether I have access to the platform and can test it, comparing generated versions as in previous repo conversations, then proceed;
+   - fix all reported errors:
+     - accented/special characters, tilde-split words ("ç ão");
+     - suppressed sentences and equations (boxes around phrases);
+     - blurred images, images that vanish;
+     - math layout (log, matrices, trig, polynomials);
+     - poor geometry transcription;
+     - hyphenation across lines;
+     - the teacher interface explanations full of markup and disorganized;
+     - our own versions scoring under 60 in the raio-x;
+     - bad part separation ("Parte 1 de 1" for 10 questions);
+     - Libras toggle doesn't remove the VLibras widget;
+     - "Pausar animações" shown on pages with no animation;
+     - glued words;
+     - inconsistent item styles (a–e boxed, f–i plain);
+     - non-didactic image descriptions;
+     - public link (tunnel) dropping;
+     - version title not matching the document;
+     - topic heading design varying;
+   - run many more tests looking for errors;
+   - implement the changes from my report and the interface changes;
+   - keep reviewing accessibility;
+   - remove phrases showing the AI failing ("passar confiança");
+   - return a zip of the new version "no mesmo modelo" as in repo conversations. That model is PRISMA-v2.2.zip = `git archive` with prefix `PRISMA/`, so the new one is PRISMA-v2.3.zip, sent via SendUserFile.
+
+2. Key Technical Concepts:
+   - FastAPI backend (`backend/adaptador/`).
+   - PyMuPDF 2.0 on this machine; the team has 2.1.
+   - Reading pipeline: Pagina/Car/Barra → linhas_da_pagina → leitores._ler_pdf blocks → transformações → renderizador HTML/MathML.
+   - Internal math markup `⟦…⟧`:
+     - `⟦^{..}⟧`, `⟦_{..}⟧`;
+     - `⟦\frac{a}{b}⟧`, `\sqrt`, `\vec`, `\hat`, `\bar`;
+     - new: `\mat{1 & b ¦ b & 1}`, with `¦` separating rows and `&` separating columns.
+   - TeX font encodings: OML (cmmi), OMS (cmsy), OMX (cmex), MSBM. "ComputerModernSans-Math…" fonts lack ToUnicode, and MuPDF decodes them via T1. Each font is detected as broken per document.
+   - OMX glyphs hang down from their origin at the top.
+   - Zones (column detection) are now computed with normal-size chars only.
+   - Cache key `leitor-v11`, `descrever_imagem_v4`, `pagina_escaneada_v3`.
+   - Windows test file-lock errors are pre-existing.
+   - Preview servers in `.claude/launch.json` (not committed):
+     - "site-estatico" on 8765;
+     - "prisma-plataforma" on 8000, running `adaptador.api` from backend with PRISMA_HOST=127.0.0.1.
+   - Scratchpad: `C:\Users\RICARD~1\AppData\Local\Temp\claude\ae27db73cbc57a6b\5fa21eed-78db-44f2-b539-dbe2928bcdd9\scratchpad`. Contents:
+     - docs/ — the PDFs, with revisao.pdf and aprestamento.pdf renamed;
+     - dump.py — dumps blocks from `leitores.ler` into leitura*/;
+     - relatorio/ and prints/ — the unzipped report and screenshots;
+     - orig/ — a git archive of HEAD used for baseline tests;
+     - patch_ia.py and teste_latex.py.
+
+3. Files and Code Sections (worktree `C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\platform-animations-design-b5fcfc`):
+
+   - **backend/adaptador/leitor_pdf.py** (main reader fixes)
+     - TeX font tables `_T1_BAIXO`, `_POSICAO_T1`, `_OML`, `_OMS` (0x36 = `\u0338`), `_OMX` (bottom/extension pieces are `\0`, i.e. dropped) and `_DUPLO` (msbm → ℂℕℙℚℝℤℍ).
+     - `familia_tex(fonte)` checks: msbm; `cmmi`/`-mathi` → oml; `cmsy`/`-maths`/`cmbsy` → oms; `cmex`/`-mathe` → omx.
+     - `fonte_tex_sem_unicode(familia, letras)` detects telltale characters.
+     - `traduzir_tex(c, familia)`: for omx, `" "` → `"("`.
+     - `_ler_pymupdf` changes:
+       - pre-reads all rawdicts and builds `trocar = {font: family}`;
+       - per character: translate, then treat zero-width/thin spaces with width > 0.1×size as `" "`;
+       - drops the fake space when the next character overlaps and an accent from ACENTO_SOLTO is adjacent;
+       - calls `_juntar_delimitador_montado(pg.cars, set(trocar))` after each page.
+     - `_juntar_delimitador_montado`:
+       - piles only for `|`/`‖`, split when consecutive bases are more than 1.3×tam apart;
+       - single big delimiters store `.origem`; opening ones take the left neighbour's base, closing ones are paired with the opening delimiter of the same origin (`sem_par`);
+       - fallback is base ≈ origin + 1.3×tam.
+     - `_limpar_glifo` drops variation selectors (FE00–FE0F) and category Cf characters.
+     - `_negacoes` (the NEGADO map: = → ≠, ∈ → ∉, …) runs first in linhas_da_pagina.
+     - `_matrizes(cars, corpo)` builds `ABRE+"\\mat{"+texto+"}"+FECHA` for OMX delimiters with ≥2 rows and an equal number of cells per row.
+     - linhas_da_pagina order:
+       1. `_negacoes`, `_compor_acentos`, `_acentos`, `_operadores_grandes`;
+       2. `raizes = _raizes(...)`;
+       3. `fracoes = _fracoes(cars + raizes, ...)`;
+       4. `matrizes = _matrizes(...)`;
+       5. `vivos = [c for c in cars+raizes+fracoes+matrizes if not c.usado]`;
+       6. zones from `grandes` (tam ≥ 0.88×corpo or space); `pequenos` go to the zone of the nearest grande (`abs(dx)+2*abs(dbase)`).
+     - `_fracoes` changes:
+       - fallback numerator/denominator lines up to 2.0 / 2.2 letters away, used when strict search is empty or the numerator contains a frac;
+       - `palavras()` ignores `\cmd` tokens.
+     - `_montar_linhas`:
+       - uses `_med_tam`/`_med_base`, which ignore spaces;
+       - limits of ∑/∫ are never principal lines;
+       - the 1.2 ratio became 1.15.
+     - `_linhas_de_base`: chars of different size only merge when the base is nearly equal (`parecido` = ratio 0.9–1.11 or a space).
+     - `_texto_linha` `fechar()` keeps the trailing space after a sup/sub.
+     - `_cores_da_linha` treats bold single-colour headings up to 110 characters as style.
+     - `_desfazer_ligaduras` also treats a letter fully inside the previous letter's box as a ligature ("Filosofia" fix).
+     - MathML for `\mat` is `<mtable>`. The spoken form is "matriz com N linhas: linha 1: …".
+     - Image extraction:
+       - `_com_fundo_branco(dados, mascara)` uses the SMask from the dict `mask` key;
+       - `_rotulos_da_figura(cars, x0,y0,x1,y1, so_dentro=False)`: 20 pt margin, plus 28 pt above when centred; short fragments ≤18 characters; total ≤60;
+       - for photos `so_dentro=True` → the page clip is rendered with the labels;
+       - `_tamanho_razoavel` limits images to 1800 px;
+       - drawing regions are expanded with labels;
+       - `_apagar_letras` fills with the paper colour (most common colour, white if dark);
+       - `_aparar_sobras` trims residue columns;
+       - tracos now carry the item count as a 5th element, and `regioes_de_desenho` uses `t[4]`.
+
+   - **backend/adaptador/leitores.py**
+     - `PRONOMES_DEPOIS_DO_HIFEN` and `juntar_palavra_quebrada(texto)` (regex `"(\\w)[-\u00ad\u2010\u2011] (⟦[^⟧]*⟧ )?([a-zà-ú]+)\\b"`; the formula is moved after the word).
+     - `arrumar_simbolos(texto)`:
+       - strips zero-width characters;
+       - `⟦^{◦}⟧` → °;
+       - ". . ." → … and "· · ·" → ⋯;
+       - removes the space before `}`/`]`/`)` after ellipsis;
+       - decimal comma `(?<=\d), (?=\d{3,}(?!\d))` and `(?<=\d), (?=\d+ ?[×·])`;
+       - removes the space between `⟧` and `)`.
+     - `_cortes_em_sequencia`: in mid-text, numbering must start at 1.
+     - `dividir_questoes_e_itens` partes fix: no more duplication.
+     - Line join: `continua` (next line lowercase, previous without end punctuation) ignores the bold difference and allows a gap up to 1.6×tam.
+     - `TITULO_NUMERADO = re.compile(r"^\d{1,2}(\.\d{1,2})*\.?\s+[A-ZÀ-Ú].{2,}$")`. Bold numbered headings become titles (nivel 2, or 3 for N.N). Bold "a. …:" is allowed as titulo3.
+     - `COMECA_MARCA` now includes `[a-h]\.\s+(?=[A-ZÀ-Ú0-9])`.
+     - `_juntar_paragrafo_partido`: merges a paragraph across a page break or image when it continues in lowercase.
+     - `ITEM_SEGUIDO`, `_proximo` and a rewritten `_juntar_itens_de_letra`:
+       - a), a., 1) sequences become one list;
+       - continuation lines up to 600 characters are attached;
+       - a list continues after an image.
+     - `INSTITUICAO`, `DISCIPLINA`, `PROVA` regexes; `sem_caixa_alta(texto)` (title-case for institutions; ignores ª/º).
+     - `_tirar_titulo` now returns `(titulo, blocos, rotulo)`:
+       - skips institutions and numbered sections;
+       - prefers the discipline, and moves institution/vestibular/fase lines into the rótulo;
+       - uses the first short paragraph only when all candidates are numbered and it comes before them.
+     - All three callers were updated.
+
+   - **backend/adaptador/tipografia.py**
+     - QUESTAO now requires "Questão/Exercício/Problema N" or "N)"/"N." (not just a space).
+     - `numero_de_questao` uses groups 1/2/3.
+
+   - **backend/adaptador/renderizador.py**
+     - `SEQ_LETRA` and `_juntar_sequencias` (a run beyond "e" becomes a lista).
+     - `ITEM_LETRA = r"^\(?[a-z][).]\s"`.
+     - The loop iterates `_juntar_sequencias(doc.blocos)`.
+     - `estado["palavras"]`: a new section (part) per question card, and a split about every 320 words in long untitled text; the counter is reset at level ≤2 titles.
+
+   - **backend/adaptador/ia.py**
+     - New `SISTEMA_IMAGEM`: a didactic, 2–8 sentence description covering type, relations, axes, measures and all labels; it must not solve the question; it answers "DECORATIVA:" for decoration and "RESERVADO:" for placeholders.
+     - `descrever_imagem(..., contexto="")` uses cache `descrever_imagem_v4`.
+     - `ESPACO_RESERVADO` regex, `LATEX_SIMBOLO`, `latex_para_marcacao(texto)` ($…$ → ⟦…⟧, matrices → \mat, \mathbb → ℝ…).
+     - `SISTEMA_PAGINA` now asks for formulas in LaTeX.
+     - Cache `pagina_escaneada_v3`; placeholder blocks and figures are skipped; text goes through `latex_para_marcacao`.
+
+   - **backend/adaptador/transformacoes.py**
+     - `imagens_com_descricao` passes the previous paragraph/list as context (with a TypeError fallback).
+     - "RESERVADO:" removes the image block and adds an "aplicados" note.
+
+   - **backend/adaptador/pipeline.py**
+     - imports `leitor_pdf`;
+     - the `descrever(arquivo, contexto="")` closure passes `leitor_pdf.para_fala(contexto)`;
+     - cache extra `"|leitor-v11|"`.
+
+   - **backend/adaptador/api.py**
+     - `_servir` serves `braille*.txt` with `text/plain; charset=windows-1252`, which fixes the "p�gina" mojibake.
+
+   - Also changed: CLAUDE.md (rule "É a PRISMA" + design decisions), web pages, docs/design/*, the generators, and memory files.
+
+4. Errors and fixes:
+   - Heredoc and Python escaping problems (backslashes, `\n` turning into newlines, `\b` lost): fixed with the Edit tool or by writing patch files with Write (patch_ia.py).
+   - The CMEX `∫` came with a companion U+FE01 character that blocked base adjustment: those characters are now dropped.
+   - The `_tirar_titulo` change turned single-paragraph documents into title-only documents (test failure): restricted to the case where only numbered or institution candidates exist.
+   - The fake-space removal broke Word PDFs ("PrincípiosMatemáticos"): restricted to adjacent accent glyphs.
+   - The Filosofai ligature (it failed on the original code too, PyMuPDF 2.0): fixed with the contained-box ligature rule.
+   - Subscripts became their own zone/column: zoning now uses normal-size chars only, with a threshold of 0.88.
+   - Superscripts at a ratio of exactly 1.2 were missed: changed to 1.15. The space after a superscript skewed the median: medians now ignore spaces.
+   - Big delimiters were misplaced (their origin is at the top): rule for neighbours and pairing; the pile merge is limited to touching `|` pieces.
+   - Label absorption ate real text near photos: photos use `so_dentro=True`.
+   - Test status: 189 tests, only 2 pre-existing Windows PermissionError errors (test_arquivo_corrompido_nao_deixa_lixo, test_fazer_e_restaurar); both were confirmed on the original code.
+
+5. Problem Solving:
+   - Verified with the dumps in scratchpad leitura1/leitura2. Math 2024 and 2025 and Physics 2025 now read correctly:
+     - α, β, π/2, commas, ℝ, ≠, |log|, the matrix, nested fractions, ∑ limits;
+     - ε₀, 10⁸ m/s, 90°, Q2 duplication fixed;
+     - figures have white backgrounds and their labels; geometry views are captured.
+   - Revisão has consistent headings and title. Aprestamento has spaces fixed, lists and the title.
+   - No text words lost, compared between versions.
+   - Scanned 2026 PDFs need AI (no key here).
+
+6. All user messages:
+   - Design request (animations: clouds, carcará flight, breeze; fixes: prism, white background, laptop; identify other issues; "Não altere nada no site ainda… modelo teste e repassar para ele implementar").
+   - "Correção, não é um guia subjetivo pro szpigel é de fato a mudança, com código e tudo, só que ele que vai implementar"
+   - "outra ideia, o sol pode ter seu ciclo de dia e noite…"
+   - "veja que o espaço entre o bondinho e os morros está distoante" (with an image)
+   - "Vamos lá, antes de dar o commit eu preciso que você resolva também esses problemas que você me apontou. e é 'A PRISMA' isso pode salvar em algum lugar para que nunca seja esquecido. Além disso, o ciclo de dia e noite pode rodar entre 10 e 15 minutos… o carcará pode voar 4 vezes por ciclo apenas. Mande o link de como ficou pra eu acessar e avalair"
+   - "Tá excelente, só pode fazer o carcará voar mais longe e por um pouquinho mais de tempo?"
+   - "Olha acho que ainda não chegou no ponto que eu queria pro voo do carcará, vamos tirar por enquanto. Além disso o balão de fala dele pode ser mais disforme e menos quadrado, a fala dele pode ser 'Bem-vindo à PRISMA"
+   - "não gostei do balão pode tirar ele também"
+   - (image) "Veja que ainda tem uns glitchs de imagem, um pedaço do sol ficou preso na imagem, o contorno dele também é sempre no azul claro do céu de dia e as palmeiras da direita também tem um contorno que se mantém com a tonalidade do dia"
+   - "Commit e envio"
+   - Pasted message (current task), with the PDF/zip attachments: "enviei um zip com um relatorio… preciso que tenha acesso à plataforma, confirme no começo do prompt se tem acesso a ela. depois, confirme se consegue de fato testar a plataforma… erros que encontramos em prints: [list above]… precisamos realmente que faça diversos testes buscando por mais erros como esse e aprimorando… pode realmente fazer as alteraçoes presentes no relatorio que voce mesmo criou e as alteraçoes que montamos para a interface… continue a revisar a acessibilidade… mitigar a presença de frases que evidenciem que nossa ia esta travando… retorne o zip com a nova versao apos os consertos e aprimoramentos no mesmo modelo em que é enviado nas conversas presentes no repositorio"
+   - Security and constraints (from CLAUDE.md, still in force):
+     - the repository is public: "Nunca commitar segredos (chaves de IA, códigos de escola, códigos de piloto, senhas, endereço do banco) nem dados reais de alunos, professores ou escolas";
+     - "Nunca editar à mão arquivos gerados: PDFs do manual, do plano de negócio e do guia do professor, `web/prisma-instrucoes/index.html`";
+     - "Antes de dizer que algo está pronto: rodar os testes (com o PyMuPDF de verdade) e OLHAR a versão gerada";
+     - the AI key is entered only by the user in Administração; I never handle keys;
+     - do not commit the user's ITA, Revisão or Aprestamento PDFs or report contents;
+     - commit/push only when the user asks; never push to main.
+
+7. Pending Tasks:
+   - Teacher-interface messages:
+     - create a readable-formula function (e.g. `leitor_pdf.para_leitura`: x⁴, a₁, √, a/b) and apply it to all pendências/aplicados (central place: pipeline line ~282 `pendencias = doc.pendencias + extra_pendencias`);
+     - rewrite messages calmly (ia.py ~984 "a IA não conseguiu simplificar…", transformacoes P3.7/P3.1, pipeline 122 "IA indisponível para descrever imagens: {erro}" → use `diario_erros.para_pessoa`);
+     - improve how the professor panel organizes these messages (web/js/professor.js).
+   - Frontend:
+     - the Libras toggle off must remove the VLibras widget (web/js/acessibilidade.js);
+     - hide "Pausar animações" on pages without animations.
+   - Tunnel link stability (backend/adaptador/tunel.py): don't recreate the tunnel on transient failures; check local health and the cloudflared process first.
+   - Run our generated versions through the raio-x (raiox.py) and fix the causes of low scores.
+   - Optional reading items:
+     - overline segments (AB with a bar);
+     - the "Convenções" ": denota" lines in math 2025 → list;
+     - inline items "h. …; i. …".
+   - Add unit tests for the new functions: traduzir_tex/fonte_tex_sem_unicode, juntar_palavra_quebrada, arrumar_simbolos, numero_de_questao, _juntar_sequencias, _tirar_titulo/sem_caixa_alta, latex_para_marcacao, \mat MathML.
+   - Rerun the full test suite, run the full pipeline on all 8 PDFs and look at the rendered versions in the browser (server on 8000).
+   - Update CLAUDE.md (06/11 decisions) and the docs; run the trocar_o_prisma script on backend/adaptador? (Szpigel's area; I was cautious — decide based on the "corrija tudo" request; the tests may check strings.)
+   - Commit on the branch (with attribution `Co-Authored-By: Claude Opus 5.5 <[e-mail removido]>`), build `PRISMA-v2.3.zip` via `git archive --prefix=PRISMA/ HEAD`, and send it with SendUserFile.
+   - Report to the user. The final message must:
+     - say access was confirmed and testing was done locally;
+     - say there is no AI key, so AI features (Leitura Fácil, descriptions, scanned OCR) were not tested live;
+     - mention the guia PDF regeneration needs Chromium.
+
+8. Current Work:
+   I was starting the teacher-message cleanup. I had just inspected `backend/adaptador/diario_erros.py`:
+   - `registrar(onde, erro)` returns a summary;
+   - `para_pessoa(onde, erro)` returns `f"código {ref}"`.
+
+   I had also found the pipeline lines:
+   - 122: `doc.pendencias.append(f"IA indisponível para descrever imagens: {erro}")`;
+   - 282: `pendencias = doc.pendencias + extra_pendencias`;
+   - 303: `"pendencias_para_o_professor": pendencias`.
+
+   Planned edits:
+   - add `para_leitura` in leitor_pdf;
+   - map all pendências through it;
+   - rephrase the ia.py P3 message (currently `f"P3 (Leitura Fácil {rotulo}): {len(sem_simplificar)} trecho(s) a IA não conseguiu simplificar e ficaram só com as frases divididas: {exemplos}{mais}. Reescreva à mão se precisar, ou use \"Gerar as versões de novo\"."`) into calm wording, e.g. "Texto mais direto: N trechos ficaram com o texto original dividido em frases curtas…";
+   - replace the "IA indisponível" message with a calm one plus `diario_erros.para_pessoa` code.
+
+9. Optional Next Step:
+   Continue the teacher-message cleanup. The current task is the user's request: "as explicaçoes do que foi mudado etc na interface do professor tambem apresenta diversos erros de diagramaçao, nao so matematicos como de organizaçao tambem" and "queremos mitigar a presença de frases que evidenciem que nossa ia esta travando ou que nao conseguiu fazer algo, precisamos passar confiança".
+   1. Implement `leitor_pdf.para_leitura(texto)`.
+   2. Apply it to every pendência in pipeline.py (line ~282).
+   3. Rewrite the ia.py "a IA não conseguiu simplificar" message and pipeline line 122 "IA indisponível para descrever imagens: {erro}" to calm text with a `diario_erros.para_pessoa` code.
+   4. Then proceed to the Libras toggle and Pausar button fixes, raio-x checks, tunnel, tests, the full run and visual check, the commit, and PRISMA-v2.3.zip.
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: C:\Users\Ricardo Coelho\.claude\projects\C--Users-Ricardo-Coelho-Desktop-prisma--claude-worktrees-platform-animations-design-b5fcfc\5fa21eed-78db-44f2-b539-dbe2928bcdd9.jsonl
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+<details><summary>Ações executadas pelo Claude (4)</summary>
+
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 17:35
+
+Agora escrevo a função que mostra a fórmula legível (x⁴, a₁, √, a/b) nas mensagens do professor.
+
+<details><summary>Ações executadas pelo Claude (7)</summary>
+
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\platform-animations-design-b5fcfc\backend\adaptador\leitor_pdf.py
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 17:36
+
+Estou deixando as mensagens do painel do professor mais calmas e com fórmulas legíveis; depois vêm Libras, o botão de pausar e o raio-x.
+
+<details><summary>Ações executadas pelo Claude (7)</summary>
+
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Read`: C:\Users\RICARD~1\AppData\Local\Temp\claude\ae27db73cbc57a6b\5fa21eed-78db-44f2-b539-dbe2928bcdd9\scratchpad\prints\Captura de tela 2026-11-05 113841.png
+- 🔧 `Read`: C:\Users\RICARD~1\AppData\Local\Temp\claude\ae27db73cbc57a6b\5fa21eed-78db-44f2-b539-dbe2928bcdd9\scratchpad\prints\Captura de tela 2026-11-05 113205.png
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 17:37
+
+Agora reescrevo as frases que mostram a IA "falhando" e organizo a lista do painel por assunto (Imagens, Texto mais direto…).
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 17:37
+
+Agora as edições: a conferência aceita fórmula repetida (frase dividida em duas usa a mesma fórmula), e os avisos ficam calmos.
+
+<details><summary>Ações executadas pelo Claude (16)</summary>
+
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Write`: C:\Users\RICARD~1\AppData\Local\Temp\claude\ae27db73cbc57a6b\5fa21eed-78db-44f2-b539-dbe2928bcdd9\scratchpad\patch_msg2.py
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Read`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\platform-animations-design-b5fcfc\backend\adaptador\pipeline.py
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 17:42
+
+Enquanto os testes rodam, organizo a lista "Para você conferir" no painel do professor por assunto.
+
+<details><summary>Ações executadas pelo Claude (12)</summary>
+
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\platform-animations-design-b5fcfc\web\js\professor.js
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\platform-animations-design-b5fcfc\web\js\professor.js
+- 🔧 `Grep`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\platform-animations-design-b5fcfc\web\js\professor.js
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 17:43
+
+Mensagens prontas e testes passando (100 OK). Agora o botão Libras: ao desligar, o avatar precisa sumir.
+
+<details><summary>Ações executadas pelo Claude (15)</summary>
+
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Claude_Browser / preview_list`
+- 🔧 `Claude_Browser / browser_batch`
+- 🔧 `Claude_Browser / computer`
+- 🔧 `Claude_Browser / computer`
+- 🔧 `Claude_Browser / javascript_tool`
+- 🔧 `Claude_Browser / javascript_tool`
+- 🔧 `Claude_Browser / computer`
+- 🔧 `Claude_Browser / javascript_tool`
+- 🔧 `Claude_Browser / read_network_requests`
+- 🔧 `Claude_Browser / read_console_messages`
+- 🔧 `Claude_Browser / javascript_tool`
+- 🔧 `Claude_Browser / javascript_tool`
+
+</details>
+
+
+## 🤖 Claude · 05/11 17:44
+
+O VLibras mudou (versão 7.12): agora cria um botão próprio fora da caixa que a gente escondia, por isso o avatar não sumia. Ajusto para esconder e fechar os elementos novos também.
+
+<details><summary>Ações executadas pelo Claude (8)</summary>
+
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\platform-animations-design-b5fcfc\web\js\acessibilidade.js
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\platform-animations-design-b5fcfc\web\js\acessibilidade.js
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 17:45
+
+Testo no navegador: ligar Libras, desligar, e ver se o botão do VLibras some.
+
+<details><summary>Ações executadas pelo Claude (7)</summary>
+
+- 🔧 `Claude_Browser / browser_batch`
+- 🔧 `Claude_Browser / browser_batch`
+- 🔧 `Claude_Browser / computer`
+- 🔧 `Claude_Browser / browser_batch`
+- 🔧 `Claude_Browser / computer`
+- 🔧 `Bash`
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 17:45
+
+Libras funciona agora (desliga e o botão do VLibras some). Próximo: "Pausar animações" só aparece onde há animação.
+
+<details><summary>Ações executadas pelo Claude (6)</summary>
+
+- 🔧 `Bash`
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\platform-animations-design-b5fcfc\web\js\acessibilidade.js
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Claude_Browser / javascript_tool`
+- 🔧 `Claude_Browser / javascript_tool`
+
+</details>
+
+
+## 🤖 Claude · 05/11 17:46
+
+"Pausar animações" agora só aparece na inicial, Entrar, Raio-x e Parceiros. Agora o link público (túnel) que caía.
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 17:47
+
+Link público ajustado: não troca mais o endereço quando a PRISMA está ocupada ou a internet pisca. Agora passo as nossas versões pelo raio-x.
+
+<details><summary>Ações executadas pelo Claude (5)</summary>
+
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `ccd_turn / wrap_up`
+
+</details>
+
+
+## 🤖 Claude · 05/11 17:47
+
+Seu limite de uso foi atingido, então parei no meio. Ainda não há commit e o PRISMA-v2.3.zip não foi gerado. Tudo o que fiz está guardado na pasta de trabalho do ramo `claude/platform-animations-design-b5fcfc`.
+
+Acesso à plataforma: confirmado. Rodei a PRISMA aqui no computador e testei pelo navegador. Não tenho chave de IA, então Leitura Fácil, descrição de imagens e leitura dos PDFs escaneados não foram testadas com a IA de verdade.
+
+**Pronto (testado):**
+- **Leitura dos PDFs:**
+  - acentos e palavras quebradas ("ç ão");
+  - fórmulas: log, matrizes, frações, ∑, ≠, ℝ;
+  - hífen no fim da linha e palavras grudadas;
+  - imagens com fundo branco e com os rótulos;
+  - títulos do documento e de cada tópico iguais entre si;
+  - itens a–i com o mesmo estilo;
+  - partes separadas de verdade, sem "Parte 1 de 1" para 10 questões.
+- **Descrição de imagens:** a IA agora recebe a instrução de explicar a figura como um professor faria, sem resolver a questão. O efeito só aparece com a chave ligada.
+- **Mensagens do professor:**
+  - as fórmulas aparecem legíveis (x⁴, a₁, √2) e os plurais saem certos;
+  - frases como "a IA não conseguiu" saíram: o painel diz o que aconteceu e o que fazer, com um código curto, e o detalhe técnico fica no diário do time;
+  - a lista "Para você conferir" está agrupada por assunto (Imagens, Texto mais direto…), sem o "P4.2:" na frente.
+- **Libras:** o VLibras mudou (versão 7) e criava um botão fora da área que o site escondia. Agora, ao desligar, o avatar e o botão somem, no site e nas versões.
+- **Pausar animações:** só aparece onde há animação (inicial, Entrar, Raio-x, Parceiros).
+- **Link público:** antes, o link era trocado quando a PRISMA estava ocupada produzindo um PDF ou quando a internet piscava. Agora ele só é trocado se o túnel cair de verdade.
+- **Testes:** 102 testes rodados (leitura, IA, formatos, todos os materiais de teste, túnel), todos passaram, com 2 pulados.
+
+**Falta:**
+1. Passar as nossas versões pelo raio-x e corrigir o que dá nota abaixo de 60.
+2. Escrever testes para as funções novas e rodar a suíte inteira.
+3. Gerar os 8 PDFs pelo processo completo e olhar as versões no navegador.
+4. Trocar "o PRISMA" por "a PRISMA" no relatório do professor ("O que … fez no PRISMA", "Obrigado por testar o PRISMA!").
+5. Registrar as decisões de 06/11 no CLAUDE.md, fazer o commit e gerar e enviar o PRISMA-v2.3.zip.
