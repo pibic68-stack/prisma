@@ -8,13 +8,16 @@ Este repositório é a **continuação** do projeto. O repositório do evento (`
 congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon e o site da Vercel usado na final.
 
 ## Regras para o Claude
-- Responder em português. Quem conversa com o Claude é o Gabriel Szpigel (backend e repositório).
+- Responder em português. Todos do time usam o Claude, cada um na sua frente. Se não der para saber quem está
+  falando e isso mudar a resposta, perguntar.
 - Time: Gabriel Szpigel (backend), Ricardo Coelho, "RC" (design e divulgação), Marianna Nunes e Raphael Bechtinger
   (negócios). Nomes antigos que apareciam aqui ("Adler", "João Paulo") estavam errados: "adler" é só o nome da
   pasta de usuário do computador.
 - Registrar aqui toda decisão nova importante do time (com data).
 - Toda conversa é exportada para `prompts/conversas/` pelos hooks em `.claude/settings.json`. Não remover.
-- Nunca commitar segredos (chaves de IA, códigos de escola, senhas) nem dados reais de alunos.
+- **O repositório é público.** Tudo o que entra no Git (código, docs e as conversas em `prompts/conversas/`) qualquer
+  pessoa pode ler. Nunca commitar segredos (chaves de IA, códigos de escola, códigos de piloto, senhas, endereço do
+  banco) nem dados reais de alunos, professores ou escolas.
 - Nunca editar à mão arquivos gerados: PDFs do manual, do plano de negócio e do guia do professor,
   `web/prisma-instrucoes/index.html`.
 - Antes de dizer que algo está pronto: rodar os testes (com o PyMuPDF de verdade) e OLHAR a versão gerada.
@@ -66,7 +69,7 @@ congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon
   aluno da demo abria a conta errada.
 
 ## Decisões de 02/11 (início do repositório novo)
-- Repositório novo e privado `pibic68-stack/prisma`; o do hackathon fica congelado.
+- Repositório novo `pibic68-stack/prisma` (hoje **público**, veja 05/11); o do hackathon fica congelado.
 - Próximos passos curtos: (1) testar IAs gratuitas (Claude fica para quando houver receita); (2) melhorar as versões;
   (3) braille e Libras; (4) pilotos com professores reais.
 - Planos de professor além dos de escola (porta de entrada para os primeiros clientes).
@@ -202,3 +205,9 @@ congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon
 - `renderizador.py` não rodava em Python 3.10/3.11 (barra invertida em f-string, desde o hackathon): corrigido e
   coberto por `test_compatibilidade.py`.
 - A chave do Gemini foi colada no chat em 05/11: o exportador de conversas apaga chaves; o time deve **trocar a chave**.
+
+## Decisões de 05/11 (Ricardo)
+- **Todos do time usam o Claude**, não só o Gabriel. As regras acima valem para qualquer um.
+- **O repositório `pibic68-stack/prisma` é público** (não privado, como dizia 02/11). Conferido em 05/11: nenhuma
+  chave de IA, senha real, código de escola ou endereço de banco no histórico; o `.env` e `backend/dados/` ficam fora
+  do Git. As senhas que aparecem em `backend/testes/` são de mentira.
