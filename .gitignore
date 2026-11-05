@@ -274,3 +274,6 @@ backend/copias/
 
 # arquivos do time para o teste com IA de verdade (podem ter direitos de terceiros)
 materiais-teste/do-time/
+
+# varredura: o HTML é só o passo intermediário do PDF
+docs/pos-evento/*.html
