@@ -1,8 +1,8 @@
 # Conversa com IA · sessão `5fa21eed`
 
 - **Início:** 05/11 16:31
-- **Mensagens do time:** 10
-- **Exportado em:** 05/11/2026 20:53
+- **Mensagens do time:** 11
+- **Exportado em:** 05/11/2026 21:02
 - **Ferramenta:** Claude (Anthropic)
 
 > Exportação automática. Raciocínio interno e saídas brutas de ferramentas foram omitidos.
@@ -2790,3 +2790,75 @@ PRISMA v2.3 está pronta e enviada: o zip anexado acima, no mesmo modelo da v2.2
   - não perder a seta sobre AB (a reta);
   - regerar o PDF do guia do professor, que precisa do Chromium.
 - Os PDFs de vocês e as leituras guardadas deles ficaram fora do Git e do zip.
+
+
+---
+
+## 🧑 Time · 05/11 20:58
+
+Ta vendo que o texto fica confinado em um espaço fino centralizado? Ele poderia ser menos fino na visualização do computador
+
+<details><summary>Ações executadas pelo Claude (13)</summary>
+
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Bash`
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\platform-animations-design-b5fcfc\backend\adaptador\renderizador.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\platform-animations-design-b5fcfc\backend\adaptador\renderizador.py
+- 🔧 `Bash`
+- 🔧 `Claude_Browser / browser_batch`
+- 🔧 `Claude_Browser / javascript_tool`
+- 🔧 `Claude_Browser / browser_batch`
+- 🔧 `Bash`
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\platform-animations-design-b5fcfc\backend\adaptador\renderizador.py
+- 🔧 `Bash`
+
+</details>
+
+
+## 🤖 Claude · 05/11 20:59
+
+Conferindo agora as larguras no computador e no celular.
+
+<details><summary>Ações executadas pelo Claude (3)</summary>
+
+- 🔧 `Claude_Browser / browser_batch`
+- 🔧 `Bash`
+- 🔧 `Claude_Browser / browser_batch`
+
+</details>
+
+
+## 🤖 Claude · 05/11 20:59
+
+Cartões agora chegam às 60 letras, sem rolagem para o lado e sem mudança no celular. Rodo os testes, faço o commit e gero o zip de novo.
+
+<details><summary>Ações executadas pelo Claude (6)</summary>
+
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`
+- 🔧 `SendUserFile`
+- 🔧 `ccd_turn / wrap_up`
+
+</details>
+
+
+## 🤖 Claude · 05/11 21:02
+
+A coluna ficou mais larga no computador. Fiz isso aumentando a letra, sem colocar mais letras por linha: ela era fina por causa da regra do Manual de no máximo 60 letras por linha (P2.4), e essa regra continua valendo.
+
+O que mudou nas versões, na tela grande:
+- **Letra maior:** 14% maior a partir de 1024 px de largura e 26% maior a partir de 1440 px. Numa tela de 1536 px, a coluna passou de cerca de 530 px para 663 px.
+- **Figuras e tabelas soltas** podem ficar mais largas que o texto. A figura da física, por exemplo, ficou com 821 px.
+- **Cartões das questões** ficaram um pouco mais largos, e o texto dentro deles agora chega às 60 letras (antes parava em 56).
+- **Listas numeradas** ("1. O tempo total…") têm recuo menor na segunda linha.
+- **O que não muda:** o celular e a versão Letras grandes. Não aparece rolagem para o lado.
+
+Medi no navegador as linhas da física de 2025 e da revisão bibliográfica: ficam em torno de 60 letras. Rodei a suíte inteira de novo, e 204 de 206 testes passaram. Os 2 erros são os de sempre do Windows, de arquivo travado.
+
+Está no commit `aa60c8e`, no mesmo ramo, e o `PRISMA-v2.3.zip` foi refeito e enviado acima. Ainda não enviei nada ao GitHub. Registrei a decisão no `CLAUDE.md`.
+
+Para alargar mais, o texto teria que passar de 60 letras por linha, o que muda um princípio do Manual. Isso é decisão do time.
