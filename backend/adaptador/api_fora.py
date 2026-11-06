@@ -1,4 +1,4 @@
-"""Rotas "para fora" (04/11): o PRISMA ajudando outras plataformas, e não só a escola.
+"""Rotas "para fora" (04/11): a PRISMA ajudando outras plataformas, e não só a escola.
 
   Raio-x (grátis, sem conta, com limite por dia; é a vitrine):
     POST /api/raio-x/pagina     {"url": "..."}            → nota pelo Manual e o que corrigir
@@ -10,10 +10,10 @@
     GET  /api/v1/materiais/{id}                             → situação, versões e pendências para revisão
     GET  /api/v1/materiais/{id}/{arquivo}                   → baixa uma versão
     POST /api/v1/raio-x          {"url": "..."}            → o mesmo raio-x, sem o limite por dia
-  Administração (só no computador do PRISMA ou com a senha):
+  Administração (só no computador da PRISMA ou com a senha):
     GET/POST /api/admin/parceiros, POST /api/admin/parceiros/{id}/revogar
 
-Princípio que não muda: o que a IA gera precisa de revisão humana (P10). Para o parceiro, o PRISMA devolve as
+Princípio que não muda: o que a IA gera precisa de revisão humana (P10). Para o parceiro, a PRISMA devolve as
 versões como RASCUNHO, com a lista do que revisar; quem publica é a plataforma do parceiro, com o professor dela.
 """
 from __future__ import annotations

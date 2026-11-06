@@ -65,3 +65,10 @@ a { color: var(--cor-link); text-underline-offset: 3px; text-decoration-thicknes
 :root[data-daltonismo] main a:not(.botao), :root[data-daltonismo] .rodape a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 :root[data-daltonismo] .etiqueta--ok,
 :root[data-daltonismo] .mc.ok { outline: 2px dashed var(--cor-borda); outline-offset: -6px; }
+
+/* (05/11) títulos no celular: as quebras feitas para a tela larga deixavam uma palavra sozinha na linha.
+   No celular a quebra some (o HTML tem um espaço depois do <br>) e o navegador equilibra as linhas. */
+@media (max-width: 640px) {
+  h1 br, h2 br, h3 br { display: none; }
+  h1, h2, h3 { text-wrap: balance; }
+}

@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 from . import progresso
-from . import cache, leitores, regras, renderizador, transformacoes as t
+from . import cache, leitor_pdf, leitores, regras, renderizador, transformacoes as t
 from . import ia as ia_mod
 from .modelo import Documento
 
@@ -71,7 +71,7 @@ def preparar(caminho: Path, manual: dict, ia=None, modelo_audio: str = "small",
     quem = ""
     if ia is not None:
         quem = ia_mod._quem(ia, "audio" if caminho.suffix.lower() in leitores.EXT_MIDIA else "imagem")
-    chave = cache.arquivo(caminho, extras=modelo_audio + "|leitor-v10|" + quem)
+    chave = cache.arquivo(caminho, extras=modelo_audio + "|leitor-v13|" + quem)   # v13 (06/11): fontes do LaTeX, figuras, títulos, segmento com barra
     pasta = cache.pasta_de(chave)
     guardado = cache.ler(chave, "documento")
     if guardado:
@@ -94,18 +94,19 @@ def preparar(caminho: Path, manual: dict, ia=None, modelo_audio: str = "small",
     if ia and faltam:
         progresso.etapa(f"Descrevendo {len(faltam)} imagem(ns) com a IA", len(faltam))
 
-    def descrever(arquivo: str) -> str | None:
+    def descrever(arquivo: str, contexto: str = "") -> str | None:
         if not ia or erros_ia:             # a IA já falhou neste envio: não fica esperando imagem por imagem
             progresso.passo()
             return None
         try:
-            texto = ia_mod.descrever_imagem(ia, pasta / arquivo, colorida=arquivo in doc.figuras_coloridas)
+            texto = ia_mod.descrever_imagem(ia, pasta / arquivo, colorida=arquivo in doc.figuras_coloridas,
+                                            contexto=leitor_pdf.para_fala(contexto) if contexto else "")
             progresso.passo(f"Imagem {Path(arquivo).name} descrita.")
             return texto
         except ia_mod.ErroIA as erro:
-            if str(erro) not in erros_ia:
-                erros_ia.append(str(erro))
-            progresso.passo(f"Imagem {Path(arquivo).name}: a IA falhou.")
+            if not erros_ia:
+                erros_ia.append(erro)
+            progresso.passo(f"Imagem {Path(arquivo).name}: fica para você descrever.")
             return None
 
     doc = t.arrumar_estrutura(doc)                    # sumário, subtítulos numerados, marcadores (P6)
@@ -117,8 +118,11 @@ def preparar(caminho: Path, manual: dict, ia=None, modelo_audio: str = "small",
     doc = t.sinalizar_linguagem_figurada(doc)         # P6 (só avisa)
     doc = t.imagens_com_descricao(doc, descrever)     # P4
     doc = t.quadro_hoje_vamos(doc, regras.maximo_etapas_hoje_vamos(manual))  # P6.1
-    for erro in erros_ia:
-        doc.pendencias.append(f"IA indisponível para descrever imagens: {erro}")
+    if erros_ia:                                     # o detalhe vai para o diário do time; o professor lê o que fazer
+        from . import diario_erros
+        doc.pendencias.append("P4.2: para a PRISMA escrever as descrições das imagens, use \"Gerar as versões de "
+                              "novo\" daqui a pouco. Se preferir, escreva você mesmo abaixo ("
+                              + diario_erros.para_pessoa("descrever imagens", erros_ia[0]) + ").")
     return doc, pasta
 
 
@@ -146,6 +150,27 @@ def _origem_imagem(b) -> str:
     if not b.alt:
         return "pendente"
     return b.origem_alt or "original"
+
+
+_PLURAL = re.compile(r"(\w+)\((s|es|ns|ões|m)\)")
+
+
+def mensagem_legivel(texto: str) -> str:
+    """Mensagem para o professor: fórmulas sem marcação e "imagem(ns)" no número certo ("1 imagem", "3 imagens")."""
+    texto = leitor_pdf.para_leitura(texto)
+
+    def concorda(m):
+        antes = texto[max(0, m.start() - 40):m.start()]
+        numeros = re.findall(r"(?<![\d.])(\d+)(?![\d.])", antes)   # "P6.2" não conta
+        palavra, fim = m.group(1), m.group(2)
+        if numeros and numeros[-1] == "1":
+            return palavra
+        if fim == "ns":
+            return palavra[:-1] + "ns" if palavra.endswith("m") else palavra + "ns"
+        if fim == "ões":
+            return palavra[:-3] + "ções" if palavra.endswith("ção") else palavra[:-2] + "ões"
+        return palavra + fim
+    return _PLURAL.sub(concorda, texto)
 
 
 def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRAO,
@@ -243,8 +268,8 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
         except Exception as erro:
             from . import diario_erros
             diario_erros.registrar('desafios', erro)        # o detalhe técnico fica no diário do time
-            extra_pendencias.append("Desafios para ir além: a IA não respondeu agora. "
-                                    "Use \"Gerar as versões de novo\" mais tarde.")
+            extra_pendencias.append("Desafios para ir além: ficam para a próxima geração. Use \"Gerar as versões "
+                                    "de novo\" quando quiser recebê-los.")
         if desafios:
             extra_pendencias.append(f"Desafios para ir além: a IA propôs {len(desafios)}. Leia antes de aprovar.")
 
@@ -277,8 +302,9 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
             from . import diario_erros
             versoes["braille"] = {"status": "falhou", "motivo": f"Não saiu agora ({diario_erros.para_pessoa('braille', erro)})."}
 
-    aplicados = doc.aplicados + extra_aplicados
-    pendencias = doc.pendencias + extra_pendencias
+    # o professor lê as mensagens como texto comum: fórmula legível (x⁴, a₁) e plural certo (06/11)
+    aplicados = list(dict.fromkeys(mensagem_legivel(m) for m in doc.aplicados + extra_aplicados))
+    pendencias = list(dict.fromkeys(mensagem_legivel(m) for m in doc.pendencias + extra_pendencias))
     # P4.1: imagem sem descrição bloqueia a publicação
     bloqueios = [p for p in pendencias if p.startswith("P4.1")]
     revisao = {

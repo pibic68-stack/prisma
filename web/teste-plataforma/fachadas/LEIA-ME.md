@@ -5,7 +5,7 @@ do raio-x faz sentido. A lista com links está em `index.html`. A nota esperada 
 
 ## Como testar
 
-1. Abra o PRISMA pelo **link da nuvem** (o raio-x recusa `localhost` e endereços internos, de propósito).
+1. Abra a PRISMA pelo **link da nuvem** (o raio-x recusa `localhost` e endereços internos, de propósito).
 2. Abra `<link da nuvem>/teste-plataforma/fachadas/` e escolha um site.
 3. Copie o link do site e cole no raio-x (`<link da nuvem>/raio-x.html`).
 4. Compare a nota com a tabela abaixo.

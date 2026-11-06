@@ -5,12 +5,12 @@ originais, os raio-x guardados e os materiais dos parceiros. NÃO entra: chaves 
 da IA (está no Git).
 
 Como funciona:
-- **automática**: ao ligar o PRISMA e depois a cada 24 h, uma cópia .zip vai para `backend/copias/` (fica fora do
+- **automática**: ao ligar a PRISMA e depois a cada 24 h, uma cópia .zip vai para `backend/copias/` (fica fora do
   Git). Guarda as 14 mais novas. Desligar: PRISMA_COPIA_AUTOMATICA=0.
 - **fora do computador**: com PRISMA_COPIA_PASTA apontando para uma pasta do Google Drive, OneDrive ou Dropbox
   instalados no Windows, cada cópia também vai para lá, e o próprio programa de nuvem envia para a internet.
   É o jeito mais simples de ter cópia fora do computador, sem servidor nenhum.
-- **na mão**: na página Administração, "Fazer cópia agora", "Baixar" e "Restaurar". Antes de restaurar, o PRISMA
+- **na mão**: na página Administração, "Fazer cópia agora", "Baixar" e "Restaurar". Antes de restaurar, a PRISMA
   faz uma cópia do que existe agora (dá para voltar atrás).
 - Na Vercel, quem guarda tudo é o Postgres (`estado_nuvem.py`); este módulo é para o computador do time.
 """
@@ -44,7 +44,7 @@ def _o_que_copiar() -> list[tuple[Path, str]]:
 
 def fazer(motivo: str = "manual") -> Path:
     """Cria uma cópia .zip e devolve o caminho. O banco é copiado pela API de cópia do SQLite (consistente
-    mesmo com o PRISMA ligado)."""
+    mesmo com a PRISMA ligada)."""
     destino = pasta_copias()
     destino.mkdir(parents=True, exist_ok=True)
     nome = f"prisma-{datetime.now():%Y-%m-%d_%H%M%S}-{motivo}.zip"
@@ -62,7 +62,7 @@ def fazer(motivo: str = "manual") -> Path:
             for f in origem.rglob("*"):
                 if f.is_file() and not f.name.endswith(".tmp"):
                     z.write(f, f"{nome_zip}/{f.relative_to(origem).as_posix()}")
-        z.writestr("LEIA-ME.txt", f"Cópia do PRISMA feita em {datetime.now():%d/%m/%Y %H:%M} ({motivo}).\n"
+        z.writestr("LEIA-ME.txt", f"Cópia da PRISMA feita em {datetime.now():%d/%m/%Y %H:%M} ({motivo}).\n"
                                   "Para restaurar: página Administração, Cópias de segurança, Restaurar.\n")
     externa = os.environ.get("PRISMA_COPIA_PASTA", "").strip()
     if externa:
@@ -106,7 +106,7 @@ def restaurar(arquivo_zip: Path) -> Path:
     with zipfile.ZipFile(arquivo_zip) as z:
         nomes = z.namelist()
         if "prisma.db" not in nomes and not any(n.startswith("saida/") for n in nomes):
-            raise ValueError("Este arquivo não parece uma cópia do PRISMA.")
+            raise ValueError("Este arquivo não parece uma cópia da PRISMA.")
         for n in nomes:                                # nada de caminho para fora das pastas
             if n.startswith("/") or ".." in Path(n).parts:
                 raise ValueError("Cópia com caminho estranho: não restaurei nada.")
@@ -147,7 +147,7 @@ def automatica() -> None:
         while True:
             try:
                 fazer("automatica")
-            except Exception as erro:                  # noqa: BLE001 (a cópia nunca derruba o PRISMA)
+            except Exception as erro:                  # noqa: BLE001 (a cópia nunca derruba a PRISMA)
                 from . import diario_erros
                 diario_erros.registrar("cópia de segurança automática", erro)
             time.sleep(24 * 3600)

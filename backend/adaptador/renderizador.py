@@ -73,7 +73,7 @@ def _css(estilo: str, params: dict) -> str:
 * {{ box-sizing: border-box; }}
 html {{ background:var(--fundo); }}
 body {{ margin:0; background:var(--fundo); color:var(--texto); font-family:{FONTE};
-        font-size:calc({pt}pt * var(--escala)); line-height:{max(params['espacamento_minimo'], 1.8 if estilo == 'ampliada' else 1.6)};
+        font-size:calc({pt}pt * var(--escala) * var(--tela, 1)); line-height:{max(params['espacamento_minimo'], 1.8 if estilo == 'ampliada' else 1.6)};
         text-align:left; hyphens:none; font-style:normal; {"font-weight:700; letter-spacing:.01em;" if estilo == "ampliada" else ""} }}
 a {{ color:var(--link); text-decoration-thickness:2px; text-underline-offset:3px; }}
 /* fórmulas (MathML): mesma cor do texto, fonte de matemática do sistema */
@@ -81,7 +81,7 @@ math {{ font-family:"PRISMA Math","Latin Modern Math","STIX Two Math","Cambria M
 mfrac {{ padding:0 .1em; }}
 sup, sub {{ font-size:.75em; line-height:0; }}
 ul.itens {{ list-style:none; padding-left:0; }}
-ul.itens li {{ padding-left:2.2em; text-indent:-2.2em; }}
+ul.itens li {{ padding-left:1.5em; text-indent:-1.5em; }}
 /* barra de ajustes de leitura */
 .ajustes {{ display:flex; flex-wrap:wrap; gap:.6rem 1rem; align-items:center; margin:0 0 1.2rem; padding:.6rem .8rem;
   border:3px solid var(--borda); background:var(--quadro); font-size:max(14pt, .8em); font-weight:400; }}
@@ -103,6 +103,17 @@ details.sem-simbolos {{ margin:.5rem 0; }} details.sem-simbolos summary {{ curso
 /* P2.4: até 60 letras por linha. "60ch" mede o zero, e a Atkinson é mais estreita (dava 68 letras, 04/11):
    0,47em por letra foi medido na auditoria. */
 main {{ max-width:{params['caracteres_por_linha'] * 0.47:.1f}em; margin:0 auto; padding:1.5rem 1rem 4rem; }}
+/* Tela de computador (06/11, pedido do Ricardo: a coluna ficava fina demais): a letra cresce e a coluna cresce
+   junto, sem passar de 60 letras por linha (P2.4). Figura e tabela soltas podem passar da coluna do texto. */
+{"" if estilo == "ampliada" else '''@media (min-width: 64rem) { :root { --tela:1.14; } }
+@media (min-width: 90rem) { :root { --tela:1.26; } }'''}
+@media (min-width: 64rem) {{
+  main > section > figure, main > figure, main > section > .tabela-rolar, main > .tabela-rolar {{
+    width:min(130%, calc(100vw - 4rem)); margin-left:calc((100% - min(130%, 100vw - 4rem)) / 2); }}
+  main > section > figure img, main > figure img {{ display:block; margin:0 auto; }}
+  /* o cartão da questão cresce o tamanho da própria borda: o texto dentro dele também chega às 60 letras */
+  main .questao {{ margin-left:calc(-1.2rem - 3px); margin-right:calc(-1.2rem - 3px); }}
+}}
 h1, h2, h3 {{ line-height:1.25; color:var(--destaque); }}
 h1 {{ font-size:1.7em; }} h2 {{ font-size:1.35em; margin-top:2rem; }} h3 {{ font-size:1.15em; }}
 p, li {{ margin:.6em 0; }}
@@ -312,13 +323,14 @@ SCRIPT_AJUSTES = r"""<script>
   function libras(ligar) {
     botaoLibras.setAttribute("aria-pressed", ligar ? "true" : "false");
     var caixa = document.querySelector("[vw]");
-    if (!ligar) { if (caixa) caixa.hidden = true; return; }
-    if (caixa) { caixa.hidden = false; return; }
+    mostrarVLibras(ligar);
+    if (caixa) { if (ligar) abrirVLibras(); return; }
+    if (!ligar) return;
     caixa = document.createElement("div"); caixa.setAttribute("vw", ""); caixa.className = "enabled";
     caixa.innerHTML = '<div vw-access-button class="active"></div><div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>';
     document.body.appendChild(caixa);
     var sc = document.createElement("script"); sc.src = "https://vlibras.gov.br/app/vlibras-plugin.js";
-    sc.onload = function () { try { new window.VLibras.Widget("https://vlibras.gov.br/app"); window.dispatchEvent(new Event("load")); } catch (e) { /* segue */ } };
+    sc.onload = function () { try { new window.VLibras.Widget("https://vlibras.gov.br/app"); window.dispatchEvent(new Event("load")); setTimeout(abrirVLibras, 800); } catch (e) { /* segue */ } };
     sc.onerror = function () { document.querySelector(".aviso-libras").textContent = "O VLibras precisa de internet."; };
     document.body.appendChild(sc);
   }
@@ -371,7 +383,7 @@ def _html(t: str) -> str:
     return leitor_pdf.para_html(t)
 
 
-ITEM_LETRA = re.compile(r"^\(?[a-h]\)\s")
+ITEM_LETRA = re.compile(r"^\(?[a-z][).]\s")
 
 _MASCOTE: list[str] = []
 
@@ -386,6 +398,33 @@ def _mascote() -> str:
         except OSError:
             _MASCOTE.append("")
     return _MASCOTE[0]
+
+
+SEQ_LETRA = re.compile(r"^\(?([a-z])[).]\s")
+
+
+def _juntar_sequencias(blocos: list) -> list:
+    """Itens a), b), c)… soltos em parágrafos seguidos viram UMA lista (mesmo visual para todos). Uma sequência que
+    passa do "e" não é alternativa de múltipla escolha: antes, a) a e) viravam caixas e f) a i) parágrafos (06/11)."""
+    from .modelo import Bloco
+    saida, k = [], 0
+    while k < len(blocos):
+        b = blocos[k]
+        m = SEQ_LETRA.match(b.texto) if b.tipo == "paragrafo" else None
+        if m and m.group(1) == "a":
+            fim, letra = k + 1, "a"
+            while fim < len(blocos) and blocos[fim].tipo == "paragrafo":
+                m2 = SEQ_LETRA.match(blocos[fim].texto)
+                if not m2 or ord(m2.group(1)) != ord(letra) + 1:
+                    break
+                letra, fim = m2.group(1), fim + 1
+            if letra > "e":
+                saida.append(Bloco("lista", itens=[x.texto for x in blocos[k:fim]]))
+                k = fim
+                continue
+        saida.append(b)
+        k += 1
+    return saida
 
 
 def _corpo(doc: Documento, audio: bool, pasta_imagens: Path | None, pasta_saida: Path | None,
@@ -411,7 +450,7 @@ def _corpo(doc: Documento, audio: bool, pasta_imagens: Path | None, pasta_saida:
     nivel_q = min(max(degrau.values(), default=1) + 1, 6)       # o título de cada questão
     # cartões de questão só quando o material é mesmo uma lista (duas questões numeradas ou mais)
     modo_lista = sum(1 for b in doc.blocos if b.tipo == "paragrafo" and tipografia.numero_de_questao(b.texto)) >= 2
-    estado = {"questao": False, "n": 0}
+    estado = {"questao": False, "n": 0, "palavras": 0}
     alts: list[tuple[str, str]] = []
     vfs: list[str] = []
 
@@ -436,7 +475,7 @@ def _corpo(doc: Documento, audio: bool, pasta_imagens: Path | None, pasta_saida:
             partes.append("</article>")
             estado["questao"] = False
 
-    for i, b in enumerate(doc.blocos):
+    for i, b in enumerate(_juntar_sequencias(doc.blocos)):
         if b.tipo == "titulo":
             fechar_questao()
         elif b.tipo not in ("paragrafo", "lista"):
@@ -446,6 +485,7 @@ def _corpo(doc: Documento, audio: bool, pasta_imagens: Path | None, pasta_saida:
                 partes.append("</section>")
             partes.append('<section class="pagina">')
             abertura = True
+            estado["palavras"] = 0
         elif not abertura:
             partes.append('<section class="pagina">')
             abertura = True
@@ -455,11 +495,24 @@ def _corpo(doc: Documento, audio: bool, pasta_imagens: Path | None, pasta_saida:
             partes.append(f"<h{n}{marca(b.texto)}>{_html(b.texto)}</h{n}>")
         elif b.tipo == "paragrafo":
             questao = tipografia.numero_de_questao(b.texto) if modo_lista else None
+            # texto corrido comprido, sem títulos nem questões: uma parte a cada ~300 palavras, entre parágrafos
+            tamanho = len(leitor_pdf.para_texto_simples(b.texto).split())
+            if (not questao and not estado["questao"] and estado["palavras"] and estado["palavras"] + tamanho > 320):
+                fechar_alternativas()
+                partes.append("</section>")
+                partes.append('<section class="pagina">')
+                estado["palavras"] = 0
+            estado["palavras"] += tamanho
             alt = tipografia.alternativa(b.texto) if (estado["questao"] or modo_lista) else None
             vf = tipografia.PARENTESES_VAZIO.match(b.texto) if (estado["questao"] or modo_lista) else None
             cx = tipografia.caixa(b.texto)
             if questao:
                 fechar_questao()
+                # cada questão é uma parte do "um pedaço por vez" (antes, uma prova de 10 questões era "Parte 1 de 1")
+                if abertura and (estado["n"] or estado["palavras"]):
+                    partes.append("</section>")
+                    partes.append('<section class="pagina">')
+                    estado["palavras"] = 0
                 estado["n"] += 1
                 num, enunciado = questao
                 rotulo = f"q-{prefixo}{estado['n']}"
@@ -494,11 +547,13 @@ def _corpo(doc: Documento, audio: bool, pasta_imagens: Path | None, pasta_saida:
         elif b.tipo == "lista":
             fechar_alternativas()
             letras = all(ITEM_LETRA.match(x) for x in b.itens)
+            # itens que já trazem o número ("1. O tempo total…"): sem a bolinha na frente, para não ter dois marcadores
+            numerados = all(re.match(r"^\(?\d{1,2}[.)]\s", x) for x in b.itens)
             if letras and (estado["questao"] or modo_lista) and all(tipografia.alternativa(x) for x in b.itens):
                 alts.extend(tipografia.alternativa(x) for x in b.itens)
                 fechar_alternativas()
             else:
-                classe = ' class="itens"' if letras else ""       # fora da f-string: Python 3.10 e 3.11 não aceitam \ ali
+                classe = ' class="itens"' if letras or numerados else ""   # fora da f-string: Python 3.10 e 3.11 não aceitam \ ali
                 falado = ("" if letras else "Lista. ") + ". ".join(b.itens)
                 partes.append(f"<ul{classe}{marca(falado)}>"
                               + "".join(f"<li>{tipografia.realcar(x)}</li>" for x in b.itens) + "</ul>")
@@ -687,7 +742,7 @@ SCRIPT_MEU_JEITO = r"""<script>
   function aplicar() {
     ["direto", "ouvir", "passos", "espaco", "simbolos", "grande"].forEach(function (a) { corpo.classList.toggle(a, !!pref[a]); });
     if (pref.libras) ligarLibras();
-    var vw = document.querySelector("[vw]"); if (vw) vw.hidden = !pref.libras;
+    mostrarVLibras(!!pref.libras);
     document.getElementById("v-padrao").hidden = !!(pref.direto && tem.direto);
     if (tem.direto) document.getElementById("v-direto").hidden = !pref.direto;
     raiz.setAttribute("data-tema", pref.contraste ? "amarelo" : (pref.tema || "creme"));
@@ -806,3 +861,27 @@ def para_html_combinado(doc: Documento, doc_direto: Documento | None, manual: di
 </body>
 </html>
 """
+
+
+# VLibras 7 (2026): botão em #vlibras-access-wrapper e avatar em #vlibras-app-root, fora da caixa [vw] antiga.
+# Desligar fecha o avatar e esconde tudo; ligar mostra de novo sem baixar outra vez (06/11).
+_JS_VLIBRAS = r"""
+function partesDoVLibras() { return Array.prototype.slice.call(document.querySelectorAll("[vw], #vlibras-access-wrapper, #vlibras-app-root")); }
+function abrirVLibras() {
+  var w = window.VLibrasWidget;
+  if (w && typeof w.open === "function") { w.open(); return; }
+  var b = document.querySelector("[vw-access-button]"); if (b) b.click();
+}
+function mostrarVLibras(ligar) {
+  if (!ligar) {
+    var app = document.getElementById("vlibras-app-root"); if (app) app.dataset.active = "false";
+    try { localStorage.removeItem("@vlibras-widget"); } catch (e) { /* segue */ }
+  }
+  partesDoVLibras().forEach(function (p) {
+    p.hidden = !ligar;
+    if (ligar) p.style.removeProperty("display"); else p.style.setProperty("display", "none", "important");
+  });
+}
+"""
+SCRIPT_AJUSTES = SCRIPT_AJUSTES.replace("<script>", "<script>" + _JS_VLIBRAS, 1)
+SCRIPT_MEU_JEITO = SCRIPT_MEU_JEITO.replace("<script>", "<script>" + _JS_VLIBRAS, 1)

@@ -69,7 +69,10 @@
   font-family: var(--fonte-mono); font-size: max(var(--letra-min), .875rem); letter-spacing: .08em; text-transform: none;
   color: var(--cor-texto-suave); margin: 0 0 1rem; display: flex; align-items: center; gap: .6em;
 }
-.rotulo::before { content: ""; width: 10px; height: 10px; background: var(--cor-destaque); box-shadow: 0 0 0 2px var(--cor-borda); }
+.rotulo::before { content: ""; flex: none; width: 10px; height: 10px; background: var(--cor-destaque); box-shadow: 0 0 0 2px var(--cor-borda); }
+/* (05/11) rótulo de duas linhas ou mais: o quadradinho fica na primeira linha, não solto no meio */
+.rotulo { align-items: baseline; }
+.rotulo::before { align-self: flex-start; margin-top: .45em; }
 
 /* ---------- etiquetas ---------- */
 .etiqueta {

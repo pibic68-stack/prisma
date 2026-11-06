@@ -219,7 +219,7 @@
     alerta.hidden = !parado;
     alerta.classList.toggle("calmo", !modoTime);
     if (parado) alerta.textContent = modoTime
-      ? "A IA está demorando para responder. Isso acontece quando o Google está ocupado. O PRISMA tenta de novo sozinho."
+      ? "A IA está demorando para responder. Isso acontece quando o Google está ocupado. A PRISMA tenta de novo sozinha."
       : "Ainda trabalhando. Materiais com muitas páginas ou imagens levam alguns minutos. Pode seguir com outra coisa: o material aparece em Seus materiais quando ficar pronto.";
   }
 
@@ -307,7 +307,7 @@
     var f = el("form", { classe: "cartao form-envio", novalidate: "" }, [
       el("div", { classe: "campo" }, [
         el("label", { for: "arquivo", texto: "Material da aula (pode escolher vários)" }), arq,
-        el("p", { id: "dica-arquivo", classe: "dica", texto: "Pode ser PDF, PowerPoint, texto, vídeo ou áudio. Use só materiais sem dados reais de alunos. Com vários arquivos, o PRISMA faz um de cada vez." }),
+        el("p", { id: "dica-arquivo", classe: "dica", texto: "Pode ser PDF, PowerPoint, texto, vídeo ou áudio. Use só materiais sem dados reais de alunos. Com vários arquivos, a PRISMA faz um de cada vez." }),
         fila
       ]),
       el("div", { classe: "campo" }, [
@@ -316,7 +316,7 @@
       ]),
       el("div", { classe: "campo" }, [
         el("label", { for: "conceitos-envio", texto: "Palavras que não podem sumir (opcional)" }), conceitos,
-        el("p", { id: "dica-conceitos", classe: "dica", texto: "Separe com vírgula. O PRISMA também acha os conceitos-chave sozinho e confere se cada um continua no texto mais direto." })
+        el("p", { id: "dica-conceitos", classe: "dica", texto: "Separe com vírgula. A PRISMA também acha os conceitos-chave sozinha e confere se cada um continua no texto mais direto." })
       ]),
       botao
     ]);
@@ -330,7 +330,7 @@
       if (grandes.length) {
         avisar((grandes.length === 1 ? "O arquivo " + grandes[0].name + " tem " : grandes.length + " arquivos têm ") +
           "mais de " + String(limiteMb).replace(".", ",") + " MB, o limite aqui. Envie arquivos menores (um trecho do vídeo, por exemplo) " +
-          "ou use o PRISMA no computador do time.", "erro");
+          "ou use a PRISMA no computador do time.", "erro");
         return;
       }
       var turma = seletorTurma.value, palavras = conceitos.value.trim();
@@ -379,7 +379,7 @@
 
   /* ---------------- revisão ---------------- */
 
-  // Conceitos-chave (pedido da banca): cada termo, em cada versão com texto mais direto, conferido pelo PRISMA.
+  // Conceitos-chave (pedido da banca): cada termo, em cada versão com texto mais direto, conferido pela PRISMA.
   // O professor muda o que a IA fez (05/11): um pedido para refazer e/ou o trecho reescrito à mão.
   function caixaAjustes(m) {
     var trechos = m.trechos || {};
@@ -473,7 +473,7 @@
     ].concat(camposSinal, [salvarSinais])) : null;
     return el("details", { open: "", classe: "conceitos" }, [
       el("summary", { texto: "Conceitos-chave conferidos (" + (cc.conferencia || []).length + ")" }),
-      el("p", { classe: "dica", texto: "O PRISMA confere se cada conceito continua no texto mais direto. Se algum sumir, ele pede de novo à IA; se ainda faltar, avisa aqui." + origem }),
+      el("p", { classe: "dica", texto: "A PRISMA confere se cada conceito continua no texto mais direto. Se algum sumir, ele pede de novo à IA; se ainda faltar, avisa aqui." + origem }),
       linhas.length ? el("ul", {}, linhas) : el("p", { texto: "Nenhum conceito foi conferido nesta versão." }),
       m.estado !== "publicado" ? el("div", { classe: "campo" }, [
         el("label", { for: "conceitos-" + m.id, texto: "Ajustar a lista (separe com vírgula)" }), campo, b]) : null,
@@ -487,7 +487,7 @@
     var versoes = Object.keys(m.versoes).map(function (k) {
       var v = m.versoes[k];
       if (v.status === "pendente_ia") return el("li", {}, [el("strong", { texto: v.nome + ": " }),
-        "precisa da IA, e nenhuma IA foi escolhida. No computador do PRISMA, abra a página Administração, escolha a IA e use \"Gerar as versões de novo\"."]);
+        "precisa da IA, e nenhuma IA foi escolhida. No computador da PRISMA, abra a página Administração, escolha a IA e use \"Gerar as versões de novo\"."]);
       if (v.status === "falhou") return el("li", {}, [el("strong", { texto: v.nome + ": " }), "não saiu. " + (v.motivo || "")]);
       return el("li", {}, [el("a", { href: Prisma.api.url(v.url), target: "_blank", rel: "noopener", texto: "Abrir a versão " + v.nome }), " (abre em outra aba)"]);
     });
@@ -499,8 +499,8 @@
     if (m.estado === "processando") partes.push(el("p", { classe: "dica", texto: "As versões estão sendo produzidas. Acompanhe no quadro de produção; este cartão se atualiza no fim." }));
     if (m.estado === "falhou" && m.erro) partes.push(el("p", { classe: "erro", texto: "O que deu errado: " + m.erro + " Você pode gerar de novo ou apagar o material." }));
     if (m.transformacoes_aplicadas && m.transformacoes_aplicadas.length) {
-      partes.push(el("details", {}, [el("summary", { texto: "O que o PRISMA mudou (" + m.transformacoes_aplicadas.length + ")" }),
-        el("ul", {}, m.transformacoes_aplicadas.map(function (t) { return el("li", { texto: t }); }))]));
+      partes.push(el("details", {}, [el("summary", { texto: "O que a PRISMA mudou (" + m.transformacoes_aplicadas.length + ")" })]
+        .concat(avisosPorAssunto(m.transformacoes_aplicadas))));
     }
     if (m.estado !== "publicado" && m.estado !== "processando") {
       var caixaAj = caixaAjustes(m);
@@ -514,8 +514,8 @@
     }
     var pend = (m.pendencias_para_o_professor || []);
     if (pend.length) {
-      partes.push(el("details", { open: "" }, [el("summary", { texto: "Para você conferir (" + pend.length + ")" }),
-        el("ul", {}, pend.map(function (t) { return el("li", { texto: t }); }))]));
+      partes.push(el("details", { open: "" }, [el("summary", { texto: "Para você conferir (" + pend.length + ")" })]
+        .concat(avisosPorAssunto(pend))));
     }
     // sem descrição, ou descrita pela IA (o professor confere e corrige)
     var imagens = (m.imagens || []).filter(function (i) { return !i.alt || i.origem === "ia"; });
@@ -544,6 +544,46 @@
     acoes.appendChild(apagar);
     partes.push(acoes);
     return el("li", { classe: "cartao", "data-id": m.id }, partes);
+  }
+
+  // Avisos e mudanças agrupados por assunto, sem o código do Manual na frente ("P4.2:") (06/11).
+  // O código fica no title, para quem quiser achar o critério no Manual.
+  var ASSUNTOS = [
+    ["P4", "Imagens"], ["P3", "Texto mais direto"], ["P1", "Cores"], ["P2", "Letra e espaço"],
+    ["P5", "Versões"], ["P6", "Organização da aula"], ["P10", "Seus ajustes"]
+  ];
+  function assuntoDoAviso(t) {
+    var cod = /^(P\d+)(\.\d+)?(\s[^:(]*)?(\s\(([^)]*)\))?:\s*/.exec(t);
+    if (cod) {
+      var nome = "Outros";
+      ASSUNTOS.forEach(function (a) { if (a[0] === cod[1]) nome = a[1]; });
+      var versao = (cod[5] || "").replace(/^Leitura Fácil I$/, "nível I").replace(/^Leitura Fácil II$/, "");
+      return { assunto: nome + (versao && nome === "Texto mais direto" ? " (" + versao + ")" : ""),
+               codigo: cod[1] + (cod[2] || ""), texto: t.slice(cod[0].length) };
+    }
+    var antes = /^(Braille|Desafios para ir além|PDF escaneado):\s*/.exec(t);
+    if (antes) return { assunto: antes[1], codigo: "", texto: t.slice(antes[0].length) };
+    return { assunto: "Outros", codigo: "", texto: t };
+  }
+  function avisosPorAssunto(textos) {
+    var grupos = [], porNome = {};
+    textos.forEach(function (t) {
+      var a = assuntoDoAviso(t);
+      if (!porNome[a.assunto]) { porNome[a.assunto] = []; grupos.push(a.assunto); }
+      porNome[a.assunto].push(a);
+    });
+    if (grupos.length === 1 && grupos[0] === "Outros") {
+      return [el("ul", { classe: "avisos" }, textos.map(function (t) { return el("li", { texto: t }); }))];
+    }
+    return grupos.map(function (g) {
+      return el("div", { classe: "avisos-grupo" }, [
+        el("p", { classe: "avisos-assunto", texto: g }),
+        el("ul", { classe: "avisos" }, porNome[g].map(function (a) {
+          var texto = a.texto.charAt(0).toUpperCase() + a.texto.slice(1);
+          return el("li", a.codigo ? { texto: texto, title: "Manual PRISMA, critério " + a.codigo } : { texto: texto });
+        }))
+      ]);
+    });
   }
 
   function formularioImagens(m, imagens) {

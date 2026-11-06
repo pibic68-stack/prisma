@@ -14,7 +14,7 @@ As respostas não pedem dado de aluno.
 
 ## Tempo
 
-6. Do envio até aprovar, quanto tempo levou no PRISMA? [menos de 5 min / 5 a 15 min / 15 a 30 min / mais de 30 min]
+6. Do envio até aprovar, quanto tempo levou na PRISMA? [menos de 5 min / 5 a 15 min / 15 a 30 min / mais de 30 min]
 7. Quanto tempo você levaria para fazer à mão as mesmas versões? [menos de 30 min / 30 min a 1 h / 1 a 2 h /
    mais de 2 h / eu não faria]
 
@@ -28,8 +28,8 @@ As respostas não pedem dado de aluno.
 13. Braille (se testou) / Libras (se testou)
 
 14. Alguma versão mudou o sentido do conteúdo ou teve erro? Copie a frase e diga qual era o certo. [texto longo]
-15. Os conceitos-chave que o PRISMA listou eram os importantes da aula? [sim / quase todos / poucos / não]
-16. Algum conceito importante sumiu e o PRISMA não avisou? Qual? [texto curto]
+15. Os conceitos-chave que a PRISMA listou eram os importantes da aula? [sim / quase todos / poucos / não]
+16. Algum conceito importante sumiu e a PRISMA não avisou? Qual? [texto curto]
 17. Você usaria as versões em sala, como estão ou com poucos ajustes? [sim / com ajustes / não]
 
 ## Uso
@@ -37,12 +37,12 @@ As respostas não pedem dado de aluno.
 18. Conseguiu usar sozinho, sem ajuda do time? [sim / com uma dúvida / precisei de ajuda]
 19. O que foi mais difícil de entender ou de fazer? [texto longo]
 20. (Fase B) Os alunos usaram? Quais versões e ajustes eles mais escolheram? [texto longo]
-21. (Fase B) Conte a história de um aluno, sem nome: o que ele fez diferente com o PRISMA? [texto longo]
+21. (Fase B) Conte a história de um aluno, sem nome: o que ele fez diferente com a PRISMA? [texto longo]
 
 ## Valor
 
-22. De 0 a 10, quanto você indicaria o PRISMA a um colega? [0 a 10]
-23. Quem deveria pagar pelo PRISMA? [eu mesmo / a escola / a rede de ensino / não deveria ser pago]
+22. De 0 a 10, quanto você indicaria a PRISMA a um colega? [0 a 10]
+23. Quem deveria pagar pela PRISMA? [eu mesmo / a escola / a rede de ensino / não deveria ser pago]
 24. Se fosse você, quanto pagaria por mês? [nada / até R$ 15 / R$ 15 a 30 / R$ 30 a 50 / mais de R$ 50]
 25. O que faltou para você usar toda semana? [texto longo]
 26. Podemos falar com você de novo? Se sim, deixe um e-mail ou telefone. [texto curto, opcional]

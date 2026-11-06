@@ -17,7 +17,7 @@ Nunca edite o PDF à mão. Mudou a plataforma? Mude a página, tire as imagens d
 
 ## O que o guia cobre (os 10 passos)
 
-1. Abrir o PRISMA (entrada da coruja; conta de demonstração só para espiar).
+1. Abrir a PRISMA (entrada da coruja; conta de demonstração só para espiar).
 2. Criar a conta com o código `PILOTO-`.
 3. Criar uma turma (o código da turma é a "chave" dos alunos).
 4. Colocar 3 alunos fictícios e marcar o que ajuda cada um (nunca diagnóstico).
@@ -32,7 +32,7 @@ No fim: **"Se der algum problema"**, com as mensagens reais que o professor pode
 
 ## Mensagem pronta para mandar ao professor
 
-> Olá, [nome]! Obrigado por topar testar o PRISMA. 😊
+> Olá, [nome]! Obrigado por topar testar a PRISMA. 😊
 >
 > **Link do site:** [link]
 > **Seu código de piloto:** PILOTO-XXXXXX
@@ -43,6 +43,6 @@ No fim: **"Se der algum problema"**, com as mensagens reais que o professor pode
 
 ## Como as imagens foram feitas (para refazer)
 
-As imagens em `web/assets/guia/` são **telas reais** do PRISMA, tiradas por um navegador automático com uma
+As imagens em `web/assets/guia/` são **telas reais** da PRISMA, tiradas por um navegador automático com uma
 conta de teste e alunos fictícios (02/11). Quando a interface mudar, tire de novo as telas que mudaram com o
 mesmo tamanho (largura de até 1000 px, formato `.webp`) e mantenha o mesmo nome do arquivo.

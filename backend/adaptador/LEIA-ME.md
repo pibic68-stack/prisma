@@ -1,6 +1,6 @@
 # `adaptador/`: o código do servidor, arquivo por arquivo
 
-Leia na ordem em que **um material passa pelo PRISMA**: chega pela API, é lido, vira uma lista de blocos, ganha
+Leia na ordem em que **um material passa pela PRISMA**: chega pela API, é lido, vira uma lista de blocos, ganha
 as regras do Manual, passa pela IA (só onde precisa) e sai como páginas HTML.
 
 ```

@@ -75,3 +75,58 @@
 
 /* até 60 letras por linha também nas caixas do resultado (auditoria de 04/11) */
 .resultado .cartao p, .resultado .cartao li, .itens-raiox p { max-width: 28em; }
+
+/* ---------- topo com ilustração (05/11): a metade da direita não fica vazia em telas largas ---------- */
+.fora-topo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: clamp(24px, 4vw, 56px); align-items: center; }
+.fora-arte {
+  position: relative; background: var(--cor-fundo-2); padding: 12px 12px 20px;
+  box-shadow: 0 -3px 0 0 var(--cor-borda), 0 3px 0 0 var(--cor-borda), -3px 0 0 0 var(--cor-borda), 3px 0 0 0 var(--cor-borda), 8px 11px 0 0 var(--cor-sombra);
+  margin: 3px 11px 14px 3px;
+}
+.fora-arte svg { display: block; width: 100%; height: auto; shape-rendering: crispEdges; }
+.fora-avatar { position: absolute; left: -14px; bottom: -18px; width: 72px; height: 72px; box-shadow: 0 0 0 3px var(--cor-borda), 4px 4px 0 3px var(--cor-sombra); }
+.fora-arte--parceiros .fora-avatar { width: 78px; height: auto; box-shadow: none; left: auto; right: -10px; bottom: -22px; }
+@media (max-width: 860px) {
+  .fora-topo { grid-template-columns: 1fr; }
+  .fora-arte { max-width: 420px; }
+}
+@media (max-width: 640px) { .fora-arte { display: none; } } /* no celular o formulário vem logo depois do texto */
+:root[data-contraste="alto"] .fora-arte svg { filter: grayscale(1) contrast(1.4); }
+
+/* raio-x: a lupa passa por três barreiras e cada uma vira "certo" (9 s, devagar, em passos de pixel) */
+.marca-barreira > rect { fill: #FFAD60; }
+.marca-barreira .certo { opacity: 0; }
+.lupa { transform: translate(370px, 268px); }
+:root:not([data-movimento="reduzido"]) .lupa { animation: lupa 9s steps(54) infinite; }
+@keyframes lupa {
+  0% { transform: translate(370px, 268px); }
+  13%, 24% { transform: translate(316px, 76px); }
+  38%, 49% { transform: translate(206px, 158px); }
+  62%, 73% { transform: translate(166px, 208px); }
+  90%, 100% { transform: translate(370px, 268px); }
+}
+:root:not([data-movimento="reduzido"]) .marca-a > rect { animation: marca-a 9s steps(1) infinite; }
+:root:not([data-movimento="reduzido"]) .marca-a .alerta { animation: alerta-a 9s steps(1) infinite; }
+:root:not([data-movimento="reduzido"]) .marca-a .certo { animation: certo-a 9s steps(1) infinite; }
+:root:not([data-movimento="reduzido"]) .marca-b > rect { animation: marca-b 9s steps(1) infinite; }
+:root:not([data-movimento="reduzido"]) .marca-b .alerta { animation: alerta-b 9s steps(1) infinite; }
+:root:not([data-movimento="reduzido"]) .marca-b .certo { animation: certo-b 9s steps(1) infinite; }
+:root:not([data-movimento="reduzido"]) .marca-c > rect { animation: marca-c 9s steps(1) infinite; }
+:root:not([data-movimento="reduzido"]) .marca-c .alerta { animation: alerta-c 9s steps(1) infinite; }
+:root:not([data-movimento="reduzido"]) .marca-c .certo { animation: certo-c 9s steps(1) infinite; }
+@keyframes marca-a { 0%, 16% { fill: #FFAD60; } 17%, 92% { fill: #7BD389; } 93%, 100% { fill: #FFAD60; } }
+@keyframes alerta-a { 0%, 16% { opacity: 1; } 17%, 92% { opacity: 0; } 93%, 100% { opacity: 1; } }
+@keyframes certo-a { 0%, 16% { opacity: 0; } 17%, 92% { opacity: 1; } 93%, 100% { opacity: 0; } }
+@keyframes marca-b { 0%, 41% { fill: #FFAD60; } 42%, 92% { fill: #7BD389; } 93%, 100% { fill: #FFAD60; } }
+@keyframes alerta-b { 0%, 41% { opacity: 1; } 42%, 92% { opacity: 0; } 93%, 100% { opacity: 1; } }
+@keyframes certo-b { 0%, 41% { opacity: 0; } 42%, 92% { opacity: 1; } 93%, 100% { opacity: 0; } }
+@keyframes marca-c { 0%, 65% { fill: #FFAD60; } 66%, 92% { fill: #7BD389; } 93%, 100% { fill: #FFAD60; } }
+@keyframes alerta-c { 0%, 65% { opacity: 1; } 66%, 92% { opacity: 0; } 93%, 100% { opacity: 1; } }
+@keyframes certo-c { 0%, 65% { opacity: 0; } 66%, 92% { opacity: 1; } 93%, 100% { opacity: 0; } }
+
+/* parceiros: um pedaço da aula entra no prisma e as três versões acendem uma de cada vez */
+.pacote-p { opacity: 0; transform-box: fill-box; }
+:root:not([data-movimento="reduzido"]) .pacote-p { animation: pacote-p 3s steps(8) infinite; }
+@keyframes pacote-p { 0% { transform: translateX(0); opacity: 0; } 10%, 70% { opacity: 1; } 80%, 100% { transform: translateX(44px); opacity: 0; } }
+:root:not([data-movimento="reduzido"]) .versao-p { animation: versao-p 3s steps(1) infinite; animation-delay: calc(2.4s + var(--i) * .2s); }
+@keyframes versao-p { 0%, 100% { transform: none; } 10%, 30% { transform: translate(-3px, -3px); } }

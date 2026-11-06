@@ -1,8 +1,8 @@
-# Textos curtos sobre o PRISMA
+# Textos curtos sobre a PRISMA
 
 ## A frase do projeto (estava no README do hackathon)
 
-> **Uma aula entra e várias versões saem, para todos.** O professor envia o material, o PRISMA cria versões
+> **Uma aula entra e várias versões saem, para todos.** O professor envia o material, a PRISMA cria versões
 > acessíveis, o professor aprova e a turma estuda do jeito que aprende melhor.
 
 Descrição da página inicial do site:
@@ -15,7 +15,7 @@ Descrição da página inicial do site:
 Fomos finalistas do hackathon de educação da Liga de Empreendedorismo da Praia Vermelha (LEPV), entre 16 equipes,
 com nota máxima no critério de Educação.
 
-Nosso projeto é o PRISMA: o professor envia o material da aula e a plataforma devolve versões acessíveis do mesmo
+Nosso projeto é a PRISMA: o professor envia o material da aula e a plataforma devolve versões acessíveis do mesmo
 conteúdo, com texto mais direto, letras grandes, leitura em voz alta, um pedaço por vez, arquivo para braille e apoio
 em Libras. O professor confere e aprova tudo antes de chegar à turma.
 

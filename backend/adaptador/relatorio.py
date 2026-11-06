@@ -1,4 +1,4 @@
-"""Relatório do professor (05/11): tudo o que um professor fez no PRISMA, num .zip para levar embora.
+"""Relatório do professor (05/11): tudo o que um professor fez na PRISMA, num .zip para levar embora.
 
 Para quê: no fim do piloto, o time manda a cada professor o que ele produziu (e o professor também baixa sozinho,
 no painel, quando quiser). Dentro do .zip:
@@ -117,14 +117,14 @@ footer {{ margin-top: 32px; border-top: 3px dotted #1E2235; padding-top: 12px; f
 @media print {{ body {{ background: #fff; }} .num, .material {{ box-shadow: none; }} }}
 </style></head><body>
 <p class="rotulo">Relatório PRISMA · gerado em {e(d['gerado'])}</p>
-<h1>O que {e(prof.get('nome', 'você'))} fez no PRISMA</h1>
+<h1>O que {e(prof.get('nome', 'você'))} fez na PRISMA</h1>
 <div class="espectro" aria-hidden="true"><span style="background:#E5533D"></span><span style="background:#FFAD60"></span>
 <span style="background:#FFC93C"></span><span style="background:#7BD389"></span><span style="background:#57B3F9"></span>
 <span style="background:#B89AF0"></span></div>
 <div class="nums">{cartoes}</div>
 {''.join(blocos) or '<p>Nenhum material ainda.</p>'}
 <footer>As versões de cada material estão na pasta <strong>versoes</strong> deste arquivo .zip e abrem sem internet.
-Os alunos aparecem pelo apelido fictício. Obrigado por testar o PRISMA!</footer>
+Os alunos aparecem pelo apelido fictício. Obrigado por testar a PRISMA!</footer>
 </body></html>"""
 
 

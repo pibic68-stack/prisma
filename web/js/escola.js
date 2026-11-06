@@ -45,10 +45,10 @@
             a.periodo_nome + ": R$ " + a.valor.toLocaleString("pt-BR") + (a.periodo === "anual" ? " por ano" : " por semestre")]),
           el("p", {}, [el("strong", { texto: "Forma de pagamento: " }), a.pagamento_nome + ". ",
             el("span", { classe: "etiqueta etiqueta--sol", texto: "Pagamento em breve" })]),
-          el("p", { classe: "dica", texto: "A conta da escola está ativa e pode ser usada agora. A cobrança ainda não foi ligada ao PRISMA: os dados de pagamento chegam em breve." })
+          el("p", { classe: "dica", texto: "A conta da escola está ativa e pode ser usada agora. A cobrança ainda não foi ligada à PRISMA: os dados de pagamento chegam em breve." })
         ]));
       }
-      area.appendChild(el("p", { classe: "dica", texto: "O código para os professores foi criado no cadastro. Por segurança, o PRISMA guarda só uma impressão dele e não consegue mostrá-lo de novo." }));
+      area.appendChild(el("p", { classe: "dica", texto: "O código para os professores foi criado no cadastro. Por segurança, a PRISMA guarda só uma impressão dele e não consegue mostrá-lo de novo." }));
 
       // professores
       area.appendChild(el("h2", { texto: "Professores" }));

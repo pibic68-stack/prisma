@@ -1,0 +1,70 @@
+/* GERADO por docs/design/gerar_cena.py. Não edite à mão: mude o gerador e rode de novo. */
+
+.cena .palmeira-1 { left:84.157%;top:49.870%;width:7.703%; transform-origin: 49.1% 100.0%; }
+.cena .palmeira-2 { left:94.404%;top:52.474%;width:5.596%; transform-origin: 48.1% 100.0%; }
+.cena .palmeira-3 { left:43.314%;top:51.562%;width:6.977%; transform-origin: 56.2% 100.0%; }
+.cena .tulipas-1 { left:16.570%;top:92.708%;width:7.413%; transform-origin: 52.9% 100.0%; }
+.cena .tulipas-2 { left:23.983%;top:91.146%;width:7.413%; transform-origin: 49.0% 100.0%; }
+.cena .tulipas-3 { left:31.395%;top:93.750%;width:5.814%; transform-origin: 47.5% 100.0%; }
+.cena .margaridas { left:37.209%;top:91.146%;width:7.849%; transform-origin: 49.1% 100.0%; }
+.cena .nuvem-1 { top:9.766%; width:16.206%; }
+.nuvem-trilha--1 { --nx:5.015; --nw:16.206; }
+.cena .nuvem-2 { top:6.380%; width:20.058%; }
+.nuvem-trilha--2 { --nx:61.483; --nw:20.058; }
+.cena .janelas { left:50.945%;top:53.646%;width:30.959%; }
+.cena .estrelas { left:0.000%;top:0.000%;width:100.000%; }
+.cena .sol { width:11.483%; transform: translate(625.95%, 20.89%); }
+.cena .lua { width:5.233%; }
+@keyframes cena-sol {
+  0.0% { transform: translate(625.95%, 20.89%); }
+  2.0% { transform: translate(624.20%, 27.19%); }
+  4.0% { transform: translate(622.44%, 36.97%); }
+  6.0% { transform: translate(620.69%, 48.69%); }
+  8.0% { transform: translate(618.94%, 61.88%); }
+  10.0% { transform: translate(617.19%, 76.29%); }
+  12.0% { transform: translate(615.43%, 91.75%); }
+  14.0% { transform: translate(613.68%, 108.15%); }
+  16.0% { transform: translate(611.93%, 125.39%); }
+  18.0% { transform: translate(610.18%, 143.40%); }
+  20.0% { transform: translate(608.42%, 162.12%); }
+  22.0% { transform: translate(606.67%, 181.52%); }
+  24.0% { transform: translate(604.92%, 201.54%); }
+  26.0% { transform: translate(603.16%, 222.15%); }
+  77.9% { transform: translate(603.16%, 222.15%); }
+  78.0% { transform: translate(25.95%, 247.47%); }
+  80.0% { transform: translate(80.49%, 157.83%); }
+  82.0% { transform: translate(135.04%, 81.99%); }
+  84.0% { transform: translate(189.59%, 19.97%); }
+  86.0% { transform: translate(244.13%, -28.25%); }
+  88.0% { transform: translate(298.68%, -62.66%); }
+  90.0% { transform: translate(353.22%, -83.26%); }
+  92.0% { transform: translate(407.77%, -90.05%); }
+  94.0% { transform: translate(462.31%, -83.03%); }
+  96.0% { transform: translate(516.86%, -62.20%); }
+  98.0% { transform: translate(571.40%, -27.56%); }
+  100.0% { transform: translate(625.95%, 20.89%); }
+}
+@keyframes cena-lua {
+  0.0% { transform: translate(172.22%, 602.78%); }
+  36.0% { transform: translate(172.22%, 602.78%); }
+  38.0% { transform: translate(238.01%, 483.51%); }
+  40.0% { transform: translate(303.80%, 377.17%); }
+  42.0% { transform: translate(369.59%, 283.76%); }
+  44.0% { transform: translate(435.38%, 203.27%); }
+  46.0% { transform: translate(501.17%, 135.71%); }
+  48.0% { transform: translate(566.96%, 81.08%); }
+  50.0% { transform: translate(632.75%, 39.37%); }
+  52.0% { transform: translate(698.54%, 10.60%); }
+  54.0% { transform: translate(764.33%, -5.26%); }
+  56.0% { transform: translate(830.12%, -8.18%); }
+  58.0% { transform: translate(895.91%, 1.82%); }
+  60.0% { transform: translate(961.70%, 24.75%); }
+  62.0% { transform: translate(1027.49%, 60.61%); }
+  64.0% { transform: translate(1093.27%, 109.40%); }
+  66.0% { transform: translate(1159.06%, 171.11%); }
+  68.0% { transform: translate(1224.85%, 245.74%); }
+  70.0% { transform: translate(1290.64%, 333.31%); }
+  72.0% { transform: translate(1356.43%, 433.80%); }
+  74.0% { transform: translate(1422.22%, 547.22%); }
+  100.0% { transform: translate(1422.22%, 547.22%); }
+}

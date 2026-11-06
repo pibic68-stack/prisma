@@ -32,9 +32,9 @@
   <main id="conteudo" class="conteiner fora">
     <div class="leitura">
       <p class="rotulo">Cursinho Exemplo · painel do conteúdo</p>
-      <h1>Testar a API do PRISMA</h1>
+      <h1>Testar a API da PRISMA</h1>
       <p class="suave">É isto que uma plataforma parceira faria por dentro, em três passos. Cada passo mostra o pedido
-        que a plataforma manda e o que o PRISMA responde.</p>
+        que a plataforma manda e o que a PRISMA responde.</p>
     </div>
 
     <section class="cartao passo-api" aria-labelledby="p1">
@@ -64,7 +64,7 @@
       </form>
       <p>Pedido que a plataforma manda:</p>
       <pre class="pedido" id="pedido-envio"></pre>
-      <p>Resposta do PRISMA:</p>
+      <p>Resposta da PRISMA:</p>
       <pre class="resposta-api" id="resposta-envio" aria-live="polite"></pre>
     </section>
 
@@ -114,7 +114,7 @@
       }, function (e) { mostrar("resposta-envio", "Deu errado: " + e.message); });
     });
     function acompanhar(id) {
-      $("estado-api").textContent = "Perguntando ao PRISMA… (GET /api/v1/materiais/" + id + ")";
+      $("estado-api").textContent = "Perguntando à PRISMA… (GET /api/v1/materiais/" + id + ")";
       pedir("/api/v1/materiais/" + id, { headers: cab() }).then(function (s) {
         mostrar("resposta-situacao", s);
         if (s.estado === "processando") { setTimeout(function () { acompanhar(id); }, 2000); return; }

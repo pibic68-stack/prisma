@@ -53,7 +53,7 @@
     $("status").textContent = "";
     $("form-email").hidden = sim;
     $(form).hidden = !sim;
-    $("titulo-form").textContent = sim ? (escola ? "Boas-vindas, escola!" : "Bem-vindo(a) ao PRISMA!") : PERFIS[perfil].ola;
+    $("titulo-form").textContent = sim ? (escola ? "Boas-vindas, escola!" : "Bem-vindo(a) à PRISMA!") : PERFIS[perfil].ola;
     $(sim ? (escola ? "escola_nome" : "nome") : "email").focus();
   }
 

@@ -44,7 +44,7 @@ def main() -> int:
         print("A IA não está pronta:", erro)
         return 1
     if provedor is None:
-        print("Nenhuma IA escolhida. Abra a página Administração do PRISMA, cole a chave do Gemini e salve.")
+        print("Nenhuma IA escolhida. Abra a página Administração da PRISMA, cole a chave do Gemini e salve.")
         return 1
     quando = datetime.now().strftime("%Y-%m-%d_%H%M")
     saida = RAIZ / "backend" / "dados" / "teste-real" / quando

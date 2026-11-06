@@ -146,7 +146,7 @@ Prisma.ETAPAS = [
     id: "adaptacao", num: "3", nome: "Adaptação", icone: "zap",
     externos: null, /* vem da necessidade escolhida */
     titulo: "Aplica as regras do Manual de Acessibilidade",
-    texto: function (n) { return "A maioria das regras do Manual vira automação. O professor revisa o resto. Para " + n.nome.toLowerCase() + ", o PRISMA aplicou " + n.regras.length + " regras:"; },
+    texto: function (n) { return "A maioria das regras do Manual vira automação. O professor revisa o resto. Para " + n.nome.toLowerCase() + ", a PRISMA aplicou " + n.regras.length + " regras:"; },
     detalhe: function (n) {
       return '<ul class="lista-regras">' + n.regras.map(function (r) {
         return '<li><span class="etiqueta">' + r.id + "</span> " + r.texto + "</li>";

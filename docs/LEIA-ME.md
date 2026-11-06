@@ -6,6 +6,7 @@
 | [`pilotos/`](pilotos/) | o que vai para quem testa de fora: **guia do professor** (com imagens), checklist, questionário, termo, mensagem pronta | negócios, time todo |
 | [`pos-evento/`](pos-evento/) | relatório do Ricardo sobre o hackathon, **as 8 fases e quem faz o quê**, modelo de planilha de custos | time todo |
 | [`negocio/`](negocio/) | plano de negócio (preços, planos, projeção); o PDF é gerado por `gerar_pdf.py` a partir de `modelo.py` | Marianna e Raphael |
+| [`design/`](design/) | propostas de visual e animação (05/11: cena animada do topo, prisma, laptop) com os geradores das imagens | Ricardo, Gabriel |
 | [`ideias/`](ideias/) | ideias desenhadas, ainda não construídas, com perguntas para o time | time todo |
 | [`ia/`](ia/) | como ligar a IA (hoje só o Gemini) e como comparar modelos | Gabriel |
 | [`pesquisa/`](pesquisa/) | fontes lidas, lacunas, matriz de barreiras, braille e Libras | todos |

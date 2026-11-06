@@ -1,7 +1,7 @@
-"""Administração do PRISMA: escolher a IA, zerar os dados (guardando uma cópia) e criar códigos de piloto.
+"""Administração da PRISMA: escolher a IA, zerar os dados (guardando uma cópia) e criar códigos de piloto.
 
 Quem pode usar:
-- quem está no próprio computador que roda o PRISMA (como a página Compartilhar);
+- quem está no próprio computador que roda a PRISMA (como a página Compartilhar);
 - de fora (ex.: site na nuvem), só com a senha de administração (variável PRISMA_ADMIN_SENHA). Sem essa variável,
   a administração simplesmente não existe fora do computador.
 

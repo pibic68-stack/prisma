@@ -94,16 +94,58 @@
     });
     sincronizar();
     if (pref.libras) libras(true, false);
+    // "Pausar animações" só aparece onde há o que pausar (pedido do time, 06/11)
+    var botaoMov = barra.querySelector('[data-acao="movimento"]');
+    function conferirAnimacao() { botaoMov.hidden = !temAnimacao(); }
+    conferirAnimacao();
+    window.addEventListener("load", function () { conferirAnimacao(); setTimeout(conferirAnimacao, 1500); });
+  }
+
+  /* A página tem animação? Olha a cena animada e o que tem animation no estilo. Com as animações pausadas, o
+     estilo diz "none" para tudo; por isso a conta é feita um instante sem a pausa (a tela não chega a mudar). */
+  function temAnimacao() {
+    if (document.querySelector(".cena, [data-anima], .prisma-animado, canvas, video[autoplay]")) return true;
+    if (document.getAnimations && document.getAnimations().length) return true;
+    var pausado = raiz.getAttribute("data-movimento");
+    if (pausado) raiz.removeAttribute("data-movimento");
+    var achou = false, todos = document.body.getElementsByTagName("*");
+    for (var i = 0; i < todos.length && !achou; i++) {
+      if (todos[i].closest(".barra-acess")) continue;
+      var nome = getComputedStyle(todos[i]).animationName;
+      achou = !!nome && nome !== "none";
+    }
+    if (pausado) raiz.setAttribute("data-movimento", pausado);
+    return achou;
   }
 
   /* Libras em todo o site (pedido do time, 04/11). O VLibras é do governo federal, gratuito, e traduz o texto da
      página para Libras com um avatar. Só carrega quando a pessoa liga (ninguém paga o peso do avatar sem usar), e a
      escolha vale para as próximas páginas. Sem internet, avisa e segue. Os sinais variam por região: o avatar
      ajuda, mas não substitui intérprete nem vídeo gravado por pessoa surda. */
+  /* O VLibras 7 (2026) põe o botão em #vlibras-access-wrapper e o avatar em #vlibras-app-root, fora da caixa [vw]
+     da versão antiga. Desligar fecha o avatar e esconde tudo; ligar de novo mostra sem baixar outra vez (06/11). */
+  function partesDoVLibras() {
+    return Array.prototype.slice.call(document.querySelectorAll("[vw], #vlibras-access-wrapper, #vlibras-app-root"));
+  }
+  function abrirVLibras() {
+    var w = window.VLibrasWidget;
+    if (w && typeof w.open === "function") { w.open(); return; }
+    var b = document.querySelector("[vw-access-button]"); if (b) b.click();
+  }
   function libras(ligar, abrir) {
     var caixa = document.querySelector("[vw]");
-    if (!ligar) { if (caixa) caixa.hidden = true; return; }
-    if (caixa) { caixa.hidden = false; return; }
+    if (!ligar) {
+      var app = document.getElementById("vlibras-app-root");
+      if (app) app.dataset.active = "false";
+      try { localStorage.removeItem("@vlibras-widget"); } catch (e) { /* sem armazenamento: segue */ }
+      partesDoVLibras().forEach(function (p) { p.hidden = true; p.style.setProperty("display", "none", "important"); });
+      return;
+    }
+    if (caixa) {
+      partesDoVLibras().forEach(function (p) { p.hidden = false; p.style.removeProperty("display"); });
+      if (abrir) abrirVLibras();
+      return;
+    }
     caixa = document.createElement("div");
     caixa.setAttribute("vw", ""); caixa.className = "enabled";
     caixa.innerHTML = '<div vw-access-button class="active"></div><div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>';
@@ -115,7 +157,7 @@
         new window.VLibras.Widget("https://vlibras.gov.br/app");
         // o VLibras espera o "load" da página; aqui a página já carregou, então avisamos de novo
         if (document.readyState === "complete") window.dispatchEvent(new Event("load"));
-        if (abrir) setTimeout(function () { var b = document.querySelector("[vw-access-button]"); if (b) b.click(); }, 800);
+        if (abrir) setTimeout(abrirVLibras, 800);
       } catch (e) { anunciarTexto("Não deu para abrir o VLibras agora."); }
     };
     s.onerror = function () { anunciarTexto("O VLibras precisa de internet. Conecte e ligue de novo."); };

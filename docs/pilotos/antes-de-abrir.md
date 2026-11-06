@@ -1,4 +1,4 @@
-# O que falta para deixar o PRISMA na mão de outras pessoas (05/11)
+# O que falta para deixar a PRISMA na mão de outras pessoas (05/11)
 
 Pergunta do time: "o que falta para podermos deixar o site na mão de professores, alunos e escolas?"
 ✓ = pronto · ◐ = em parte · ✗ = falta. Em ordem de importância para o **piloto com professores**.

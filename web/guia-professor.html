@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Guia do professor · PRISMA</title>
-  <meta name="description" content="Passo a passo, com imagens, para o professor usar o PRISMA sozinho: criar a conta, a turma, enviar a aula, aprovar e ver como aluno.">
+  <meta name="description" content="Passo a passo, com imagens, para o professor usar a PRISMA sozinho: criar a conta, a turma, enviar a aula, aprovar e ver como aluno.">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
@@ -48,6 +48,20 @@
       box-shadow: 0 0 0 2px var(--cor-borda); padding: 0 .35em; white-space: nowrap;
     }
     @media (max-width: 420px) { .botao-texto { white-space: normal; } }
+    /* (05/11) os três botões do topo ficam numa linha só quando cabem na tela (antes quebravam em duas) */
+    .leitura .acoes-guia { width: max-content; max-width: calc(100vw - 2 * var(--gutter)); }
+    /* (05/11) tela larga: a lista dos 10 passos fica fixa à direita, como índice, e marca o passo que está na tela */
+    @media screen and (min-width: 1100px) {
+      .guia { grid-template-columns: minmax(0, 1fr) minmax(15rem, 19rem); column-gap: 56px; }
+      .guia > * { grid-column: 1; }
+      .guia > .indice {
+        grid-column: 2; grid-row: 1 / span 30; align-self: start; position: sticky; top: 96px;
+        max-height: calc(100vh - 120px); overflow: auto; padding: 18px 20px;
+        background: var(--cor-superficie); box-shadow: 0 0 0 3px var(--cor-borda), 6px 6px 0 3px var(--cor-sombra); margin: 3px;
+      }
+      .guia > .indice ol { columns: 1; }
+      .indice a[aria-current="step"] { font-weight: 700; color: var(--cor-texto); background: var(--sol-claro); text-decoration: none; padding: 0 .25em; box-shadow: 0 0 0 2px var(--cor-borda); }
+    }
     @media print {
       .barra-acess, #barra-acessibilidade, .topo, .acoes-guia, .pular-link, #copiado { display: none !important; }
       .guia { padding: 0; gap: 14px; }
@@ -71,12 +85,20 @@
         <img class="pixel" src="assets/img/prisma-logo.svg" alt="" width="45" height="27">
         <span>PRISMA</span>
       </a>
+      <button class="botao botao--secundario botao--pequeno menu-botao" type="button" aria-expanded="false" aria-controls="menu">
+        <span data-icone="menu"></span> Menu
+      </button>
+      <!-- menu igual em todas as páginas públicas (05/11) -->
       <nav class="menu" id="menu" aria-label="Principal">
         <ul>
-          <li><a href="index.html">Início</a></li>
-          <li><a href="entrar.html">Entrar</a></li>
-          <li><a href="guia-professor.html" aria-current="page">Guia do professor</a></li>
+          <li><a href="index.html#o-que-fazemos">O que fazemos</a></li>
+          <li><a href="index.html#como-funciona">Como funciona</a></li>
+          <li><a href="index.html#publicos">Para quem</a></li>
+          <li><a href="prisma-instrucoes/index.html">Instruções</a></li>
+          <li><a href="raio-x.html">Raio-x</a></li>
+          <li><a href="guia-professor.html" aria-current="page">Guia</a></li>
         </ul>
+        <a class="botao botao--escuro botao--pequeno" href="entrar.html"><span data-icone="login"></span> Entrar</a>
       </nav>
     </div>
   </header>
@@ -84,11 +106,11 @@
   <main id="conteudo" class="conteiner guia">
     <div class="leitura">
       <p class="rotulo">Guia do professor</p>
-      <h1>Como usar o PRISMA, passo a passo</h1>
-      <p class="suave">Você envia a sua aula. O PRISMA cria versões do mesmo conteúdo para cada jeito de aprender.
+      <h1>Como usar a PRISMA, passo a passo</h1>
+      <p class="suave">Você envia a sua aula. A PRISMA cria versões do mesmo conteúdo para cada jeito de aprender.
         Você confere e aprova. Só então os alunos veem.</p>
       <div class="acoes-guia">
-        <a class="botao" href="entrar.html">Abrir o PRISMA</a>
+        <a class="botao" href="entrar.html">Abrir a PRISMA</a>
         <button type="button" class="botao botao--secundario" id="imprimir">Salvar este guia em PDF</button>
         <button type="button" class="botao botao--secundario" id="copiar">Copiar o link deste guia</button>
       </div>
@@ -101,7 +123,7 @@
         <li><strong>Tempo:</strong> de 30 a 40 minutos, sem pressa.</li>
         <li><strong>Aparelho:</strong> um computador. O celular serve para ver como aluno.</li>
         <li><strong>O seu código de piloto:</strong> começa com <span class="botao-texto">PILOTO-</span>.
-          O time do PRISMA manda para você.</li>
+          O time da PRISMA manda para você.</li>
         <li><strong>Uma aula sua:</strong> um PDF, PowerPoint ou texto de até 5 páginas.
           Uma lista de exercícios ou um texto de leitura funcionam bem.</li>
         <li><strong>Sem dado de aluno:</strong> não envie nada com nome ou nota de aluno.</li>
@@ -111,7 +133,7 @@
     <nav class="indice leitura" aria-labelledby="t-indice">
       <h2 id="t-indice">Os 10 passos</h2>
       <ol>
-        <li><a href="#p1">Abrir o PRISMA</a></li>
+        <li><a href="#p1">Abrir a PRISMA</a></li>
         <li><a href="#p2">Criar a sua conta</a></li>
         <li><a href="#p3">Criar uma turma</a></li>
         <li><a href="#p4">Colocar alunos fictícios</a></li>
@@ -126,7 +148,7 @@
     </nav>
 
     <section class="passo" id="p1" aria-labelledby="t-p1">
-      <div class="passo-cab"><span class="num" aria-hidden="true">1</span><h2 id="t-p1">Abrir o PRISMA</h2></div>
+      <div class="passo-cab"><span class="num" aria-hidden="true">1</span><h2 id="t-p1">Abrir a PRISMA</h2></div>
       <ol class="leitura">
         <li>Abra o link que o time mandou.</li>
         <li>Clique em <span class="botao-texto">Entrar</span>, no alto da página.</li>
@@ -187,7 +209,7 @@
       <figure class="tela">
         <img src="assets/guia/adicionar-aluno.webp" width="1000" height="1129"
              alt="Formulário Adicionar aluno com o apelido Aluna B e as opções Letras grandes e alto contraste e Um pedaço por vez marcadas.">
-        <figcaption>Você marca o que ajuda. O PRISMA nunca pede diagnóstico.</figcaption>
+        <figcaption>Você marca o que ajuda. A PRISMA nunca pede diagnóstico.</figcaption>
       </figure>
       <div class="dica-caixa leitura"><p><strong>Sugestão para o teste:</strong> um aluno com
         <em>Texto mais direto</em>. Outro com <em>Letras grandes</em> e <em>Um pedaço por vez</em>.
@@ -226,7 +248,7 @@
              alt="Quadro Acompanhar a produção com a barra de progresso e a lista de etapas com o tempo de cada uma.">
       </figure>
       <div class="dica-caixa leitura"><p><strong>Demorou mais?</strong> A inteligência artificial gratuita às vezes
-        está ocupada. O PRISMA espera e tenta de novo sozinho. Não precisa enviar outra vez.</p></div>
+        está ocupada. A PRISMA espera e tenta de novo sozinha. Não precisa enviar outra vez.</p></div>
     </section>
 
     <section class="passo" id="p7" aria-labelledby="t-p7">
@@ -305,7 +327,7 @@
         <dt>O material ficou em "Deu errado"</dt>
         <dd>O cartão mostra o motivo. Clique em <span class="botao-texto">Gerar as versões de novo</span>.</dd>
         <dt>O texto mais direto ficou parecido com o original</dt>
-        <dd>A inteligência artificial estava ocupada. O PRISMA dividiu as frases sem mudar o sentido e avisou em
+        <dd>A inteligência artificial estava ocupada. A PRISMA dividiu as frases sem mudar o sentido e avisou em
           <em>Para você conferir</em>. Gere de novo mais tarde.</dd>
         <dt>Um conceito sumiu (✗)</dt>
         <dd>Escreva o conceito na lista do cartão e clique em <span class="botao-texto">Conferir de novo com esta lista</span>.</dd>
@@ -318,13 +340,26 @@
         time pelo WhatsApp ou e-mail combinado. Respondemos no mesmo dia.</p></div>
     </section>
 
-    <p class="dica leitura rodape-guia">Guia do PRISMA para o piloto com professores. Imagens com alunos fictícios.</p>
+    <p class="dica leitura rodape-guia">Guia da PRISMA para o piloto com professores. Imagens com alunos fictícios.</p>
   </main>
 
   <script src="js/icones.js"></script>
   <script>
   (function () {
     document.getElementById("imprimir").addEventListener("click", function () { window.print(); });
+    // (05/11) o índice fixo marca o passo que está na tela
+    if ("IntersectionObserver" in window) {
+      var links = {};
+      document.querySelectorAll(".indice a[href^='#p']").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
+      var vigia = new IntersectionObserver(function (itens) {
+        itens.forEach(function (i) {
+          if (!i.isIntersecting || !links[i.target.id]) return;
+          Object.keys(links).forEach(function (k) { links[k].removeAttribute("aria-current"); });
+          links[i.target.id].setAttribute("aria-current", "step");
+        });
+      }, { rootMargin: "-30% 0px -60% 0px" });
+      document.querySelectorAll(".passo").forEach(function (s) { vigia.observe(s); });
+    }
     var aviso = document.getElementById("copiado");
     document.getElementById("copiar").addEventListener("click", function () {
       var link = location.href.split("#")[0];

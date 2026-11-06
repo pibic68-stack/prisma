@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/componentes.css">
   <link rel="stylesheet" href="css/entrar.css">
+  <link rel="stylesheet" href="css/cena.css">
+  <link rel="stylesheet" href="css/cena-ciclo.css">
   <script src="js/acessibilidade.js"></script>
 </head>
 <body class="pagina-entrar">
@@ -27,7 +29,30 @@
 
   <main id="conteudo" class="entrar">
     <div class="entrar-arte pixel" aria-hidden="true">
-      <img src="assets/img/escola.jpg" alt="">
+      <!-- (05/11) a mesma cena animada da página inicial: nuvens, brisa, dia e noite -->
+      <div class="palco pixel cena">
+        <img class="cena-ceu" src="assets/img/cena/ceu.png" alt="">
+        <div class="cena-luz cena-luz--tarde"></div>
+        <div class="cena-luz cena-luz--noite"></div>
+        <div class="cena-luz cena-luz--aurora"></div>
+        <img class="estrelas" src="assets/img/cena/estrelas.png" alt="">
+        <img class="sol" src="assets/img/cena/sol.png" alt="">
+        <img class="lua" src="assets/img/cena/lua.png" alt="">
+        <div class="nuvem-trilha nuvem-trilha--1"><img class="nuvem nuvem-1" src="assets/img/cena/nuvem-1.png" alt=""></div>
+        <div class="nuvem-trilha nuvem-trilha--2"><img class="nuvem nuvem-2" src="assets/img/cena/nuvem-2.png" alt=""></div>
+        <div class="nuvem-trilha nuvem-trilha--3"><img class="nuvem nuvem-3" src="assets/img/cena/nuvem-1.png" alt=""></div>
+        <div class="cena-terra">
+          <img class="frente" src="assets/img/cena/frente.webp" alt="">
+          <img class="planta palmeira palmeira-1" src="assets/img/cena/palmeira-1.png" alt="">
+          <img class="planta palmeira palmeira-2" src="assets/img/cena/palmeira-2.png" alt="">
+          <img class="planta palmeira palmeira-3" src="assets/img/cena/palmeira-3.png" alt="">
+          <img class="planta tulipas-1" src="assets/img/cena/tulipas-1.png" alt="">
+          <img class="planta tulipas-2" src="assets/img/cena/tulipas-2.png" alt="">
+          <img class="planta tulipas-3" src="assets/img/cena/tulipas-3.png" alt="">
+          <img class="planta margaridas" src="assets/img/cena/margaridas.png" alt="">
+        </div>
+        <img class="janelas" src="assets/img/cena/janelas.png" alt="">
+      </div>
       <img class="entrar-carcara" src="assets/img/carcara.png" alt="">
     </div>
 
@@ -123,8 +148,8 @@
             <p class="erro" id="erro-senha_nova" hidden></p>
           </div>
           <fieldset class="campo planos-professor">
-            <legend>Como você vai usar o PRISMA?</legend>
-            <label class="opcao"><input type="radio" name="jeito" value="codigo" id="jeito" checked> <span><strong>Tenho um código</strong> · da minha escola ou do piloto do PRISMA</span></label>
+            <legend>Como você vai usar a PRISMA?</legend>
+            <label class="opcao"><input type="radio" name="jeito" value="codigo" id="jeito" checked> <span><strong>Tenho um código</strong> · da minha escola ou do piloto da PRISMA</span></label>
             <label class="opcao"><input type="radio" name="jeito" value="gratis"> <span><strong>Grátis</strong> · 5 materiais por mês, 1 turma, todas as versões</span></label>
             <label class="opcao"><input type="radio" name="jeito" value="mais"> <span><strong>Professor+</strong> · 40 materiais por mês, turmas sem limite · R$ 24,90 por mês ou R$ 249 por ano</span></label>
             <p class="erro" id="erro-jeito" hidden></p>
@@ -206,7 +231,7 @@
           <p id="escola-criada-resumo"></p>
           <p><strong>Pagamento:</strong> <span id="escola-criada-forma"></span> <span class="etiqueta etiqueta--sol">em breve</span></p>
           <p class="dica">A conta já está ativa: a escola entra no painel e os professores já podem se cadastrar com o código.
-            A cobrança ainda não está ligada ao PRISMA, então nenhum dado de Pix ou de cartão é pedido agora.</p>
+            A cobrança ainda não está ligada à PRISMA, então nenhum dado de Pix ou de cartão é pedido agora.</p>
           <a class="botao botao--largo" id="escola-criada-ir" href="painel/escola.html"><span data-icone="arrow-right"></span> Ir para o painel da escola</a>
         </section>
 
