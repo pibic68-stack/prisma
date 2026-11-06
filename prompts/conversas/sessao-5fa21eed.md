@@ -1,8 +1,8 @@
 # Conversa com IA · sessão `5fa21eed`
 
 - **Início:** 05/11 16:31
-- **Mensagens do time:** 11
-- **Exportado em:** 05/11/2026 21:02
+- **Mensagens do time:** 12
+- **Exportado em:** 05/11/2026 21:07
 - **Ferramenta:** Claude (Anthropic)
 
 > Exportação automática. Raciocínio interno e saídas brutas de ferramentas foram omitidos.
@@ -2862,3 +2862,17 @@ Medi no navegador as linhas da física de 2025 e da revisão bibliográfica: fic
 Está no commit `aa60c8e`, no mesmo ramo, e o `PRISMA-v2.3.zip` foi refeito e enviado acima. Ainda não enviei nada ao GitHub. Registrei a decisão no `CLAUDE.md`.
 
 Para alargar mais, o texto teria que passar de 60 letras por linha, o que muda um princípio do Manual. Isso é decisão do time.
+
+
+---
+
+## 🧑 Time · 05/11 21:07
+
+Keep it as is
+
+
+## 🤖 Claude · 05/11 21:07
+
+Combinado, fica assim: as versões continuam com no máximo 60 letras por linha e, na tela do computador, a letra é maior.
+
+O commit `aa60c8e` está no ramo de design, mas ainda não foi enviado ao GitHub. O `PRISMA-v2.3.zip` que mandei antes já é a versão final.
