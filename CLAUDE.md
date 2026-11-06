@@ -259,5 +259,8 @@ congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon
   piscando não trocam o endereço.
 - Raio-x das nossas versões geradas: 88 a 100. Página com login dá aviso claro no raio-x (antes, "erro 401").
 - "a PRISMA" também no `backend/adaptador/` (relatório do professor incluído). Testes novos: `test_leitura_0611.py`.
+- **Versões no computador** (Ricardo): a coluna continua com até 60 letras (P2.4), mas a letra cresce na tela
+  grande (14% a partir de 1024 px, 26% a partir de 1440 px), e a coluna cresce junto; figura e tabela soltas passam da
+  coluna; o cartão da questão cresce a própria borda. Celular e versão Letras grandes não mudam.
 - Falta: "Convenções" das provas como lista; seta sobre AB (reta) se perde; testar com a IA de verdade
   (`testar-com-ia-de-verdade.bat`) e regerar o PDF do guia.

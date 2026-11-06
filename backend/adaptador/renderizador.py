@@ -73,7 +73,7 @@ def _css(estilo: str, params: dict) -> str:
 * {{ box-sizing: border-box; }}
 html {{ background:var(--fundo); }}
 body {{ margin:0; background:var(--fundo); color:var(--texto); font-family:{FONTE};
-        font-size:calc({pt}pt * var(--escala)); line-height:{max(params['espacamento_minimo'], 1.8 if estilo == 'ampliada' else 1.6)};
+        font-size:calc({pt}pt * var(--escala) * var(--tela, 1)); line-height:{max(params['espacamento_minimo'], 1.8 if estilo == 'ampliada' else 1.6)};
         text-align:left; hyphens:none; font-style:normal; {"font-weight:700; letter-spacing:.01em;" if estilo == "ampliada" else ""} }}
 a {{ color:var(--link); text-decoration-thickness:2px; text-underline-offset:3px; }}
 /* fórmulas (MathML): mesma cor do texto, fonte de matemática do sistema */
@@ -81,7 +81,7 @@ math {{ font-family:"PRISMA Math","Latin Modern Math","STIX Two Math","Cambria M
 mfrac {{ padding:0 .1em; }}
 sup, sub {{ font-size:.75em; line-height:0; }}
 ul.itens {{ list-style:none; padding-left:0; }}
-ul.itens li {{ padding-left:2.2em; text-indent:-2.2em; }}
+ul.itens li {{ padding-left:1.5em; text-indent:-1.5em; }}
 /* barra de ajustes de leitura */
 .ajustes {{ display:flex; flex-wrap:wrap; gap:.6rem 1rem; align-items:center; margin:0 0 1.2rem; padding:.6rem .8rem;
   border:3px solid var(--borda); background:var(--quadro); font-size:max(14pt, .8em); font-weight:400; }}
@@ -103,6 +103,17 @@ details.sem-simbolos {{ margin:.5rem 0; }} details.sem-simbolos summary {{ curso
 /* P2.4: até 60 letras por linha. "60ch" mede o zero, e a Atkinson é mais estreita (dava 68 letras, 04/11):
    0,47em por letra foi medido na auditoria. */
 main {{ max-width:{params['caracteres_por_linha'] * 0.47:.1f}em; margin:0 auto; padding:1.5rem 1rem 4rem; }}
+/* Tela de computador (06/11, pedido do Ricardo: a coluna ficava fina demais): a letra cresce e a coluna cresce
+   junto, sem passar de 60 letras por linha (P2.4). Figura e tabela soltas podem passar da coluna do texto. */
+{"" if estilo == "ampliada" else '''@media (min-width: 64rem) { :root { --tela:1.14; } }
+@media (min-width: 90rem) { :root { --tela:1.26; } }'''}
+@media (min-width: 64rem) {{
+  main > section > figure, main > figure, main > section > .tabela-rolar, main > .tabela-rolar {{
+    width:min(130%, calc(100vw - 4rem)); margin-left:calc((100% - min(130%, 100vw - 4rem)) / 2); }}
+  main > section > figure img, main > figure img {{ display:block; margin:0 auto; }}
+  /* o cartão da questão cresce o tamanho da própria borda: o texto dentro dele também chega às 60 letras */
+  main .questao {{ margin-left:calc(-1.2rem - 3px); margin-right:calc(-1.2rem - 3px); }}
+}}
 h1, h2, h3 {{ line-height:1.25; color:var(--destaque); }}
 h1 {{ font-size:1.7em; }} h2 {{ font-size:1.35em; margin-top:2rem; }} h3 {{ font-size:1.15em; }}
 p, li {{ margin:.6em 0; }}
