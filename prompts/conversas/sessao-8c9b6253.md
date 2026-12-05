@@ -1,8 +1,8 @@
 # Conversa com IA · sessão `8c9b6253`
 
 - **Início:** 05/11 09:21
-- **Mensagens do time:** 17
-- **Exportado em:** 05/12/2026 15:29
+- **Mensagens do time:** 18
+- **Exportado em:** 05/12/2026 15:30
 - **Ferramenta:** Claude (Anthropic)
 
 > Exportação automática. Raciocínio interno e saídas brutas de ferramentas foram omitidos.
@@ -1500,3 +1500,36 @@ Feito: a padronização está pronta. O relatório de hoje já está na pasta `R
 Mantive o nome "Relatórios", com acento, porque é o da pasta que você já usa. Se preferir "relatorios", sem acento, é só falar que eu troco.
 
 Um detalhe: a sua pasta principal está desatualizada em relação ao main. Ela vai passar a ignorar a pasta `Relatórios` (hoje aparece como arquivo novo no Git) depois do merge e de um `git pull` nela.
+
+
+---
+
+## 🧑 Time · 05/12 15:29
+
+Sim, sobe
+
+<details><summary>Ações executadas pelo Claude (4)</summary>
+
+- 🔧 `Bash`: Sync with main and commit the standardization
+- 🔧 `Bash`: Push and open the PR
+- 🔧 `Bash`: Merge pull request 6 into main
+- 🔧 `ccd_turn / wrap_up`
+
+</details>
+
+
+## 🤖 Claude · 05/12 15:30
+
+Pronto: a padronização entrou no main pelo [pibic68-stack/prisma#6](https://github.com/pibic68-stack/prisma/pull/6), sem conflito.
+
+Daqui para frente, todo relatório gerado fica em dois lugares:
+- em `docs/pos-evento/`, que é o oficial e vai para o GitHub;
+- numa cópia em `Relatórios/`, na pasta principal da PRISMA, que fica só no computador.
+
+A regra está no CLAUDE.md, então quem usar o Claude no time segue o mesmo padrão.
+
+Falta só atualizar a sua pasta principal. Ela está parada em 05/11 e, sem isso, ainda mostra a pasta `Relatórios` como arquivo novo no Git. Abra um terminal na pasta da PRISMA e rode:
+
+```bash
+git -C "C:\Users\Ricardo Coelho\Desktop\prisma" pull
+```
