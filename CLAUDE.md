@@ -264,3 +264,17 @@ congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon
   coluna; o cartão da questão cresce a própria borda. Celular e versão Letras grandes não mudam.
 - Falta: "Convenções" das provas como lista; seta sobre AB (reta) se perde; testar com a IA de verdade
   (`testar-com-ia-de-verdade.bat`) e regerar o PDF do guia.
+
+## Decisões de 05/12 (Ricardo): um mês depois, a IA testada de verdade
+- Relatório `docs/pos-evento/a-prisma-um-mes-depois-2026-12-05.pdf` (gerador ao lado): resumo de tudo o que o time
+  fez, situação da varredura de 05/11 (21 de 24 itens abertos; nada mudou desde 06/11) e teste da Leitura Fácil com
+  o Gemini de verdade (4 materiais do time, 96 trechos, lidos um a um). 206 testes; 204 passam no Windows.
+- **Achado principal:** no texto corrido a IA vai bem; em listas de exercícios só 51% dos trechos saem bons. Ela
+  responde a questão ou dá o gabarito (11), tira a letra da alternativa ou o "( )" (12), troca trechos (8) e muda o
+  sentido (5). 17% caem no plano B porque a IA **inventa "[M1]"** (o pedido de nova tentativa sempre fala dos
+  marcadores) e a conferência recusa.
+- **Correções grátis testadas numa cópia** (G1 a G4: dizer à IA que é exercício e que não responde; item curto
+  fora da IA; "[M1]" só com fórmula e marcador inventado apagado; conferências de marca, números, trecho trocado,
+  resposta vazada e acentos): 97% bons, 0 erros graves, 9 pedidos em vez de 63. Ainda não entraram na plataforma.
+- IA paga para testes (preços de 05/12): ligar o faturamento do Gemini com limite de US$ 5 a 10 por mês (não treina
+  com o conteúdo); depois testar o Claude Haiku 5.5 (US$ 0,10 e 0,50 por milhão de tokens) no banco de provas.
