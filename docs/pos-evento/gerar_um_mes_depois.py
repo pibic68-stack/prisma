@@ -431,6 +431,7 @@ def main() -> None:
                margin={"top": "16mm", "bottom": "18mm", "left": "15mm", "right": "15mm"})
         nav.close()
     print(f"ok: {SAIDA_PDF.name}")
+    V.copiar_para_relatorios(SAIDA_PDF)
 
 
 if __name__ == "__main__":
