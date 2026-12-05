@@ -1,8 +1,8 @@
 # Conversa com IA · sessão `8c9b6253`
 
 - **Início:** 05/11 09:21
-- **Mensagens do time:** 16
-- **Exportado em:** 05/12/2026 15:23
+- **Mensagens do time:** 17
+- **Exportado em:** 05/12/2026 15:29
 - **Ferramenta:** Claude (Anthropic)
 
 > Exportação automática. Raciocínio interno e saídas brutas de ferramentas foram omitidos.
@@ -1427,3 +1427,76 @@ Entraram no main:
 - uma seção nova no CLAUDE.md, "Decisões de 05/12". Ela registra o achado principal (a IA responde questões nas listas e inventa o "[M1]"), os números do antes e depois e a recomendação de IA paga barata. Assim quem abrir o Claude depois já encontra esse contexto.
 
 A plataforma continua igual. As correções G1 a G4 da IA foram testadas só numa cópia separada. Quando o time decidir, elas podem virar uma proposta num ramo para o Gabriel revisar.
+
+
+---
+
+## 🧑 Time · 05/12 15:28
+
+pode padronizar colocar os relatórios gerados também na pasta relatorios dentro da pasta prisma?
+
+
+## 🤖 Claude · 05/12 15:28
+
+Vou ver como está a pasta "Relatórios" na pasta principal da PRISMA: se ela está no GitHub ou só neste computador.
+
+<details><summary>Ações executadas pelo Claude (5)</summary>
+
+- 🔧 `Bash`: Inspect Relatórios folder and its git status
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`: Check git version and generator main function
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\project-overview-report-bbe9bb\docs\pos-evento\gerar_varredura.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\project-overview-report-bbe9bb\docs\pos-evento\gerar_um_mes_depois.py
+
+</details>
+
+
+## 🤖 Claude · 05/12 15:29
+
+Agora vou testar a cópia com o relatório de hoje, chamando só a função nova, sem gerar o PDF de novo.
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`: Test copy of today's report into Relatórios
+
+</details>
+
+
+## 🤖 Claude · 05/12 15:29
+
+A cópia funcionou e é idêntica. Vou conferir se a varredura que está na pasta é a versão revista com as suas decisões, e não a primeira.
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`: Compare existing copies with repository PDFs
+
+</details>
+
+
+## 🤖 Claude · 05/12 15:29
+
+Os dois PDFs antigos que já estavam na pasta são iguais aos do repositório. Agora vou registrar a regra no CLAUDE.md e pôr a pasta no `.gitignore`.
+
+<details><summary>Ações executadas pelo Claude (3)</summary>
+
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`: Add rule to CLAUDE.md and ignore Relatórios folder
+- 🔧 `ccd_turn / wrap_up`
+
+</details>
+
+
+## 🤖 Claude · 05/12 15:29
+
+Feito: a padronização está pronta. O relatório de hoje já está na pasta `Relatórios`, junto com os dois de novembro, e a cópia é idêntica à do repositório.
+
+**Como ficou**
+- **Cópia automática:** os geradores de relatório (`gerar_varredura.py` e `gerar_um_mes_depois.py`) salvam o PDF em `docs/pos-evento/`, como antes, e agora também copiam para `C:\Users\Ricardo Coelho\Desktop\prisma\Relatórios`.
+- **Vale para o Claude também:** a cópia vai para a pasta principal mesmo quando o relatório é gerado numa cópia de trabalho do Claude. Para relatórios novos, basta usar a mesma função (`copiar_para_relatorios`).
+- **Fora do GitHub:** a pasta `Relatórios/` entrou no `.gitignore`. O PDF oficial continua sendo o de `docs/pos-evento/`, e o GitHub não guarda o mesmo arquivo duas vezes.
+- **Regra registrada:** o CLAUDE.md ganhou essa regra, para todo o time e para o Claude seguirem.
+
+Mantive o nome "Relatórios", com acento, porque é o da pasta que você já usa. Se preferir "relatorios", sem acento, é só falar que eu troco.
+
+Um detalhe: a sua pasta principal está desatualizada em relação ao main. Ela vai passar a ignorar a pasta `Relatórios` (hoje aparece como arquivo novo no Git) depois do merge e de um `git pull` nela.
