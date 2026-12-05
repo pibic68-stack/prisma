@@ -1,8 +1,8 @@
 # Conversa com IA · sessão `8c9b6253`
 
 - **Início:** 05/11 09:21
-- **Mensagens do time:** 14
-- **Exportado em:** 05/12/2026 15:04
+- **Mensagens do time:** 15
+- **Exportado em:** 05/12/2026 15:19
 - **Ferramenta:** Claude (Anthropic)
 
 > Exportação automática. Raciocínio interno e saídas brutas de ferramentas foram omitidos.
@@ -1200,3 +1200,185 @@ Estou mais ou menos na metade. Já tenho a parte mais importante, que é a avali
 4. Escrever o relatório: varredura, avaliação da IA, propostas grátis e baratas e o resumo de tudo o que o time fez até aqui.
 
 **Uma pergunta:** vi que você fechou a janela da pergunta sobre os pedidos extras. Posso usar uns 30 pedidos a mais no Gemini para testar o "depois"? Se preferir não usar, sigo sem esse teste, e o relatório traz a proposta sem a medida do resultado.
+
+
+---
+
+## 🧑 Time · 05/12 15:05
+
+pode
+
+
+## 🤖 Claude · 05/12 15:06
+
+Combinado. Vou montar a versão melhorada num arquivo separado, fora da plataforma, e rodar duas vezes sobre os mesmos 96 trechos:
+- **Rodada A:** mesmo modelo de hoje, com o prompt e as conferências novas. Mostra o ganho grátis, só de mudar o código.
+- **Rodada B:** prompt novo com um Gemini mais novo. Mostra o ganho de trocar de modelo.
+
+O limite é de 35 pedidos no total.
+
+<details><summary>Ações executadas pelo Claude (3)</summary>
+
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Write`: C:\Users\RICARD~1\AppData\Local\Temp\claude\336a9065c5dc5cbb\8c9b6253-f7ee-4269-9db8-91373d181b23\scratchpad\ia_teste\lf_v2.py
+- 🔧 `Bash`: Run improved LF prototype with current model
+
+</details>
+
+
+## 🤖 Claude · 05/12 15:07
+
+A rodada A usou só **9 pedidos**, contra 63 hoje, porque as alternativas curtas não vão mais para a IA e quase não houve nova tentativa. Vou ler os resultados.
+
+<details><summary>Ações executadas pelo Claude (3)</summary>
+
+- 🔧 `Bash`: Print improved run A outputs for review
+- 🔧 `Bash`: Run improved LF with Gemini 3.5 Flash and review
+- 🔧 `Bash`: Probe Gemini 3.5 Flash latency with low thinking
+
+</details>
+
+
+## 🤖 Claude · 05/12 15:12
+
+Com o raciocínio baixo, o 3.5 Flash respondeu em 2,7 segundos. Vou rodar a rodada B completa.
+
+<details><summary>Ações executadas pelo Claude (10)</summary>
+
+- 🔧 `Bash`: Run improved LF with Gemini 3.5 Flash and review
+- 🔧 `Bash`: Compare metrics across baseline, A and B
+- 🔧 `Bash`: Review AI image descriptions from baseline run
+- 🔧 `Read`: C:\Users\RICARD~1\AppData\Local\Temp\claude\336a9065c5dc5cbb\8c9b6253-f7ee-4269-9db8-91373d181b23\scratchpad\ia_teste\versoes\fisica_1em_lista\imagens\img-002.png
+- 🔧 `Read`: C:\Users\RICARD~1\AppData\Local\Temp\claude\336a9065c5dc5cbb\8c9b6253-f7ee-4269-9db8-91373d181b23\scratchpad\ia_teste\versoes\geografia_6ano_lista\imagens\img-001.png
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`: Run backend test suite on current main
+- 🔧 `ToolSearch`: select:WebSearch
+- 🔧 `WebSearch`: Gemini API pricing paid tier flash-lite flash per million tokens December 2026
+- 🔧 `WebSearch`: Claude API pricing Haiku per million tokens input output
+
+</details>
+
+
+## 🤖 Claude · 05/12 15:14
+
+A pesquisa trouxe uma surpresa: o Claude Haiku 5.5 aparece **mais barato** que o Gemini Flash. Como preço de IA muda rápido, vou confirmar o valor do Claude na referência oficial que tenho aqui.
+
+<details><summary>Ações executadas pelo Claude (3)</summary>
+
+- 🔧 `Skill`
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`: Gather project statistics for summary
+
+</details>
+
+
+## 🤖 Claude · 05/12 15:15
+
+Enquanto os testes rodam, vou conferir o estado de cada um dos 24 itens da varredura de 05/11 no código atual.
+
+<details><summary>Ações executadas pelo Claude (8)</summary>
+
+- 🔧 `Bash`: Check status of each review item in current code
+- 🔧 `Write`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\project-overview-report-bbe9bb\docs\pos-evento\gerar_um_mes_depois.py
+- 🔧 `Bash`: Read test suite results
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\project-overview-report-bbe9bb\docs\pos-evento\gerar_um_mes_depois.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\project-overview-report-bbe9bb\docs\pos-evento\gerar_um_mes_depois.py
+- 🔧 `Bash`: Generate the one-month report PDF
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Read`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\project-overview-report-bbe9bb\docs\pos-evento\a-prisma-um-mes-depois-2026-12-05.pdf
+
+</details>
+
+
+## 🤖 Claude · 05/12 15:18
+
+O PDF ficou bom, com 11 páginas. Faltam dois acertos pequenos: a data "out/2026" está vazando da etiqueta, e a página do G8 ficou quase vazia. Vou deixar a seção 6 começar logo depois dele.
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`: Fix layout details and regenerate PDF
+- 🔧 `Read`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\project-overview-report-bbe9bb\docs\pos-evento\a-prisma-um-mes-depois-2026-12-05.pdf
+
+</details>
+
+
+## 🤖 Claude · 05/12 15:18
+
+A última caixa da seção 6 passou sozinha para outra página. Vou encurtar um pouco o texto e o espaçamento das caixas.
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`: Tighten section 6 and regenerate
+- 🔧 `Read`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\project-overview-report-bbe9bb\docs\pos-evento\a-prisma-um-mes-depois-2026-12-05.pdf
+
+</details>
+
+
+## 🤖 Claude · 05/12 15:19
+
+O PDF ficou com 10 páginas e o layout está certo. Vou te mandar o arquivo.
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `SendUserFile`
+- 🔧 `Bash`: Show working tree status
+
+</details>
+
+
+## 🤖 Claude · 05/12 15:19
+
+Os testes automáticos deixaram dois arquivos novos no cache da IA. Vou conferir o que são antes de apagar.
+
+<details><summary>Ações executadas pelo Claude (3)</summary>
+
+- 🔧 `Bash`: Inspect new cache files from tests
+- 🔧 `Bash`: Remove test-generated fake cache files
+- 🔧 `ccd_turn / wrap_up`
+
+</details>
+
+
+## 🤖 Claude · 05/12 15:19
+
+O relatório está pronto: [a-prisma-um-mes-depois-2026-12-05.pdf](docs/pos-evento/a-prisma-um-mes-depois-2026-12-05.pdf), com 10 páginas, no mesmo visual dos anteriores. A plataforma não foi mudada.
+
+**O principal: a IA melhora muito sem gastar nada.** Testei com o Gemini de verdade em 96 trechos de 4 materiais do time e li cada resposta, comparando com o original.
+
+| | Hoje | Versão grátis testada |
+|---|---|---|
+| Trechos bons e fiéis | 49 (51%) | 93 (97%) |
+| Erros graves (responde a questão, troca trecho, tira a letra da alternativa) | 31 | 0 |
+| Trechos que caem no plano B | 16 (17%) | 0 |
+| Pedidos à IA | 63 | 9 |
+
+- **No texto corrido** (ciclo da água), a IA de hoje já vai bem.
+- **Nas listas de exercícios** ela erra: "O Sol nasce em qual ponto cardeal?" virou "O Sol nasce quase no lado leste", e uma questão ganhou "A alternativa correta é a letra b".
+- **A causa é o pedido, não o modelo.** A IA não sabe que está diante de um exercício. Além disso, um defeito faz ela inventar marcadores de fórmula "[M1]", e a conferência recusa esses trechos.
+- **As 4 correções grátis já testadas:**
+  1. dizer à IA que é exercício e que ela não pode responder;
+  2. não mandar alternativas curtas para a IA;
+  3. consertar o "[M1]" inventado;
+  4. criar conferências novas, sem IA.
+
+  As conferências pegaram 28 de 33 erros, com 1 alarme falso.
+- **A descrição de imagens está boa:** acertou as 4 figuras testadas e não entregou nenhuma resposta.
+
+**Opção paga barata para testes:**
+- **Agora:** ligar o faturamento do Gemini com limite de US$ 5 a 10 por mês. O código não muda, os pedidos deixam de servir para treinar a IA do Google e o limite de uso aumenta. Custa cerca de US$ 0,006 por material.
+- **Depois:** testar o Claude Haiku 5.5, que é o mais barato (cerca de US$ 0,002 por material) e também não treina com o conteúdo. Ele não lê áudio nem vídeo, então essas tarefas seguem no Gemini.
+- O Gemini 3.5 Flash foi o mais fiel no teste, mas o plano grátis dele recusou 6 de 16 pedidos por limite de uso.
+
+**A casa:**
+- Desde 06/11 nada mudou. Dos 24 itens da varredura de 05/11, 21 continuam abertos, inclusive os dois mais graves: dados da nuvem que podem se perder e a senha da Administração sem limite de tentativas.
+- Dos 206 testes automáticos, 204 passam. Os 2 que falham são os de Windows que já tinham aparecido em 05/11.
+
+O relatório também traz a linha do tempo de tudo o que o time fez, do hackathon até 06/11, e um plano em três colunas: esta semana, antes do piloto e depois do piloto.
+
+**Limites:**
+- A transcrição de áudio e vídeo, o PDF escaneado e os desafios não foram medidos.
+- Fui o único avaliador dos trechos. Vale uma professora conferir uma amostra.
+
+Usei cerca de 90 pedidos com a sua chave, no plano grátis. As respostas ficaram numa pasta temporária, fora do repositório.
+
+As correções G1 a G4 são o passo seguinte natural. Quando o time quiser, eu as preparo num ramo separado, como proposta para o Gabriel revisar antes de entrar no main.
