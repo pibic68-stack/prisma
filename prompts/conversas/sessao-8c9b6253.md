@@ -1,8 +1,8 @@
 # Conversa com IA · sessão `8c9b6253`
 
 - **Início:** 05/11 09:21
-- **Mensagens do time:** 15
-- **Exportado em:** 05/12/2026 15:19
+- **Mensagens do time:** 16
+- **Exportado em:** 05/12/2026 15:23
 - **Ferramenta:** Claude (Anthropic)
 
 > Exportação automática. Raciocínio interno e saídas brutas de ferramentas foram omitidos.
@@ -1382,3 +1382,48 @@ O relatório também traz a linha do tempo de tudo o que o time fez, do hackatho
 Usei cerca de 90 pedidos com a sua chave, no plano grátis. As respostas ficaram numa pasta temporária, fora do repositório.
 
 As correções G1 a G4 são o passo seguinte natural. Quando o time quiser, eu as preparo num ramo separado, como proposta para o Gabriel revisar antes de entrar no main.
+
+
+---
+
+## 🧑 Time · 05/12 15:23
+
+Sim, sobe
+
+
+## 🤖 Claude · 05/12 15:23
+
+Vou registrar o relatório no CLAUDE.md, como fizemos com a varredura de 05/11. Depois faço o commit, envio, abro o PR e faço o merge.
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`: Check main for new commits and CLAUDE.md end
+
+</details>
+
+
+## 🤖 Claude · 05/12 15:23
+
+No main só entraram registros de conversa. Vou atualizar esta cópia e acrescentar a nota no CLAUDE.md.
+
+<details><summary>Ações executadas pelo Claude (5)</summary>
+
+- 🔧 `Bash`: Fast-forward and append report note to CLAUDE.md
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`: Commit, push and open the report PR
+- 🔧 `Bash`: Merge pull request 5 into main
+- 🔧 `ccd_turn / wrap_up`
+
+</details>
+
+
+## 🤖 Claude · 05/12 15:23
+
+Pronto: o merge foi feito pelo [pibic68-stack/prisma#5](https://github.com/pibic68-stack/prisma/pull/5), sem conflito.
+
+Entraram no main:
+- o relatório `docs/pos-evento/a-prisma-um-mes-depois-2026-12-05.pdf` e o script que o gera;
+- uma seção nova no CLAUDE.md, "Decisões de 05/12". Ela registra o achado principal (a IA responde questões nas listas e inventa o "[M1]"), os números do antes e depois e a recomendação de IA paga barata. Assim quem abrir o Claude depois já encontra esse contexto.
+
+A plataforma continua igual. As correções G1 a G4 da IA foram testadas só numa cópia separada. Quando o time decidir, elas podem virar uma proposta num ramo para o Gabriel revisar.
