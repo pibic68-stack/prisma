@@ -1,8 +1,8 @@
 # Conversa com IA · sessão `8c9b6253`
 
 - **Início:** 05/11 09:21
-- **Mensagens do time:** 11
-- **Exportado em:** 05/12/2026 14:28
+- **Mensagens do time:** 14
+- **Exportado em:** 05/12/2026 15:04
 - **Ferramenta:** Claude (Anthropic)
 
 > Exportação automática. Raciocínio interno e saídas brutas de ferramentas foram omitidos.
@@ -1063,3 +1063,140 @@ Veja o passo a passo para colar a chave do Gemini. Leva uns 3 minutos.
 - Esse arquivo fica só no seu computador e nunca vai para o GitHub.
 
 Quando terminar, me avise que eu rodo o teste. Vão ser uns 30 a 60 pedidos, só com materiais do time, e a chave não aparece em nenhum momento.
+
+
+---
+
+## 🧑 Time · 05/12 14:31
+
+Pronto, colei
+
+
+## 🤖 Claude · 05/12 14:31
+
+Vou conferir se a chave está no arquivo, sem mostrá-la, e montar o teste.
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`: Check key presence without printing it
+
+</details>
+
+
+## 🤖 Claude · 05/12 14:31
+
+A chave está lá. Ela não começa com "AIza", mas o Google pode ter mudado o formato. Vou testar com um pedido simples, que só lista os modelos disponíveis.
+
+<details><summary>Ações executadas pelo Claude (4)</summary>
+
+- 🔧 `Write`: C:\Users\RICARD~1\AppData\Local\Temp\claude\336a9065c5dc5cbb\8c9b6253-f7ee-4269-9db8-91373d181b23\scratchpad\ia_teste\comum.py
+- 🔧 `Bash`: Test the key by listing Gemini models
+- 🔧 `Write`: C:\Users\RICARD~1\AppData\Local\Temp\claude\336a9065c5dc5cbb\8c9b6253-f7ee-4269-9db8-91373d181b23\scratchpad\ia_teste\rodar_base.py
+- 🔧 `Bash`: Check Roteador attribute names and adaptar signature
+
+</details>
+
+
+## 🤖 Claude · 05/12 14:31
+
+Vou simplificar a contagem de pedidos: em vez de embrulhar cada provedor, embrulho a própria classe do Gemini.
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`: Run baseline pipeline with real Gemini on 4 materials
+- 🔧 `Bash`: Analyze why formula check fails in history
+
+</details>
+
+
+## 🤖 Claude · 05/12 14:36
+
+Nenhum trecho de História tem fórmula. Mesmo assim, a conferência acusou "fórmulas perdidas". Vou olhar as respostas brutas da IA no cache do teste.
+
+<details><summary>Ações executadas pelo Claude (6)</summary>
+
+- 🔧 `Bash`: Find formula markers in raw AI responses
+- 🔧 `Write`: C:\Users\RICARD~1\AppData\Local\Temp\claude\336a9065c5dc5cbb\8c9b6253-f7ee-4269-9db8-91373d181b23\scratchpad\ia_teste\medidas.py
+- 🔧 `Write`: C:\Users\RICARD~1\AppData\Local\Temp\claude\336a9065c5dc5cbb\8c9b6253-f7ee-4269-9db8-91373d181b23\scratchpad\ia_teste\analisar.py
+- 🔧 `Bash`: Analyze baseline Leitura Fácil quality from cache
+- 🔧 `Bash`: Inspect number and negation changes
+- 🔧 `Bash`: Measure swapped/misaligned rewritten passages
+
+</details>
+
+
+## 🤖 Claude · 05/12 14:38
+
+O detector automático pegou 4 trechos trocados. Ele deixou passar alguns que eu vi a olho, como os de Geografia. Vou ler os 96 pares, original e versão da IA, e classificar cada um à mão.
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`: Print all original/rewritten pairs for manual review
+- 🔧 `Bash`: Evaluate proposed free checks against manual review
+
+</details>
+
+
+## 🤖 Claude · 05/12 14:38
+
+Os alarmes falsos vêm quase todos de diferenças de pontuação, como "(a)" virar "a)". Vou comparar só a letra ou o número.
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`: Re-evaluate checks with normalized markers
+- 🔧 `AskUserQuestion`
+
+</details>
+
+
+---
+
+## 🧑 Time · 05/12 14:49
+
+[Request interrupted by user for tool use]
+
+
+## 🤖 Claude · 05/12 15:04
+
+No response requested.
+
+
+---
+
+## 🧑 Time · 05/12 15:04
+
+como está o andamento
+
+
+## 🤖 Claude · 05/12 15:04
+
+Estou mais ou menos na metade. Já tenho a parte mais importante, que é a avaliação da IA com respostas reais. Faltam os testes automáticos, a pesquisa de preços e o relatório em PDF. Nada foi mudado na plataforma.
+
+**O que já está feito**
+- **O que mudou desde 05/11:** atualizei esta cópia com o main. A última mudança na plataforma foi em 06/11. Desde a varredura entraram:
+  - os sites de fachada para testar o raio-x;
+  - a cena animada no topo e "a PRISMA" no feminino;
+  - o leitor de PDF para provas do ITA (letras gregas, matrizes);
+  - a descrição de imagem mais didática e as mensagens mais calmas para o professor;
+  - as versões mais largas no computador.
+
+  Dos 24 itens da varredura, a maioria continua aberta: a senha da Administração sem limite de tentativas, o link dos parceiros bloqueado no iframe, os dados da nuvem e os nomes das versões, entre outros.
+- **Teste da IA de verdade:** rodei a PRISMA com a sua chave em 4 materiais do time: ciclo da água, História 7º ano, Física 1º EM e Geografia 6º ano. Foram 63 pedidos, nenhum falhou.
+
+**O que o teste mostrou, em 96 trechos lidos um a um**
+- **Texto corrido vai bem.** No ciclo da água, as frases ficaram curtas e os conceitos ficaram.
+- **Listas de exercícios vão mal.** Só cerca de metade dos trechos (49 de 96) ficou boa e fiel. Os problemas:
+  - **Responde as questões (11 trechos):** "O Sol nasce em qual ponto cardeal?" virou "O Sol nasce quase no lado leste"; uma questão de História ganhou "A alternativa correta é a letra b".
+  - **Troca trechos de lugar (8):** a pergunta da escala do mapa virou uma frase sobre o Noroeste.
+  - **Tira a letra das alternativas e o "( )" do verdadeiro ou falso (12):** o aluno não consegue mais marcar a resposta.
+  - **Caem no plano B sem simplificar (17% dos trechos):** a causa é um defeito. A IA inventa marcadores de fórmula "[M1]" porque o pedido de nova tentativa sempre fala deles, e a conferência recusa o texto.
+- **Correção grátis já testada:** escrevi conferências novas, sem IA, e rodei sobre as respostas guardadas. Elas pegariam 28 dos 33 erros graves, com só 1 alarme falso.
+
+**O que falta**
+1. Testar a versão melhorada da IA: prompt que não responde questões e um modelo Gemini mais novo. Sua conta já tem o 3.5, o 3.6 e o 3.7 Flash, e a PRISMA usa o 3.1 Flash-Lite. Isso precisa de uns 30 pedidos a mais, no plano grátis.
+2. Rodar os testes automáticos da plataforma.
+3. Pesquisar preços de IA paga barata para testes, por exemplo o Gemini pago, que não treina com o conteúdo.
+4. Escrever o relatório: varredura, avaliação da IA, propostas grátis e baratas e o resumo de tudo o que o time fez até aqui.
+
+**Uma pergunta:** vi que você fechou a janela da pergunta sobre os pedidos extras. Posso usar uns 30 pedidos a mais no Gemini para testar o "depois"? Se preferir não usar, sigo sem esse teste, e o relatório traz a proposta sem a medida do resultado.
