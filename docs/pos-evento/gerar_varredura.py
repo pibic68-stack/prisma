@@ -546,6 +546,29 @@ def main() -> None:
                margin={"top": "16mm", "bottom": "18mm", "left": "15mm", "right": "15mm"})
         nav.close()
     print(f"ok: {SAIDA_PDF.relative_to(RAIZ)}")
+    copiar_para_relatorios(SAIDA_PDF)
+
+
+def copiar_para_relatorios(pdf: Path) -> Path | None:
+    """Padrão do time (05/12): todo relatório gerado ganha uma cópia em "Relatórios", na pasta principal da PRISMA
+    (a do computador, não a cópia de trabalho do Claude). Essa pasta fica fora do Git: o PDF oficial é o de docs/."""
+    import shutil
+    import subprocess
+    try:
+        comum = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=AQUI,
+                               capture_output=True, text=True, check=True).stdout.strip()
+        principal = Path(comum).parent           # .../prisma/.git -> .../prisma (vale também dentro de um worktree)
+    except (OSError, subprocess.CalledProcessError):
+        principal = RAIZ
+    destino = principal / "Relatórios"
+    try:
+        destino.mkdir(exist_ok=True)
+        shutil.copy2(pdf, destino / pdf.name)
+    except OSError as erro:                      # a cópia é uma ajuda: o PDF de docs/ já está pronto
+        print(f"aviso: não copiei para {destino} ({erro})")
+        return None
+    print(f"cópia: {destino / pdf.name}")
+    return destino / pdf.name
 
 
 if __name__ == "__main__":

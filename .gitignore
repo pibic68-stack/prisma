@@ -281,3 +281,6 @@ docs/pos-evento/*.html
 # prévias do gerador da cena (docs/design/gerar_cena.py --previa)
 docs/design/previa/
 docs/design/voo-do-carcara/quadros/
+
+# cópia local dos relatórios gerados (o oficial fica em docs/pos-evento/)
+Relatórios/

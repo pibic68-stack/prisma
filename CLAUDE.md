@@ -21,6 +21,9 @@ congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon
 - **O repositório é público.** Tudo o que entra no Git (código, docs e as conversas em `prompts/conversas/`) qualquer
   pessoa pode ler. Nunca commitar segredos (chaves de IA, códigos de escola, códigos de piloto, senhas, endereço do
   banco) nem dados reais de alunos, professores ou escolas.
+- **Relatórios gerados** (varreduras, pós-evento) ficam em `docs/pos-evento/` (o oficial, no Git) e ganham uma
+  cópia em `Relatórios/`, na pasta principal da PRISMA (fora do Git, para abrir rápido). Os geradores fazem a cópia
+  sozinhos (`copiar_para_relatorios` em `docs/pos-evento/gerar_varredura.py`); relatório novo usa a mesma função.
 - Nunca editar à mão arquivos gerados: PDFs do manual, do plano de negócio e do guia do professor,
   `web/prisma-instrucoes/index.html`.
 - Antes de dizer que algo está pronto: rodar os testes (com o PyMuPDF de verdade) e OLHAR a versão gerada.
