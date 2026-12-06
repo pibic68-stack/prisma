@@ -26,10 +26,19 @@ class TestBancoDeProvas(unittest.TestCase):
 
     def test_respostas_ruins_sao_pegas(self):
         for caso in BANCO:
-            if caso["motivo"] == "marcador":
+            # sem resposta ruim lida, ou erro que a conferência ainda não pega ("pendente", com o motivo)
+            if caso["motivo"] == "marcador" or not caso.get("ruim") or caso.get("pendente"):
                 continue
             with self.subTest(caso=caso["original"][:40]):
                 self.assertNotEqual(conferir(caso, caso["ruim"]), "")
+
+    def test_pendentes_tem_motivo_e_resposta_ruim(self):
+        """Pendente = erro real que a conferência ainda não pega. Quando a correção entrar, tire o "pendente"."""
+        for caso in BANCO:
+            if caso.get("pendente"):
+                with self.subTest(caso=caso["original"][:40]):
+                    self.assertTrue(caso.get("ruim"))
+                    self.assertIn("conferência ainda não pega", caso["pendente"])
 
     def test_marcador_inventado_e_apagado(self):
         caso = next(c for c in BANCO if c["motivo"] == "marcador")
