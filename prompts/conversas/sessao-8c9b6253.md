@@ -1,8 +1,8 @@
 # Conversa com IA · sessão `8c9b6253`
 
 - **Início:** 05/11 09:21
-- **Mensagens do time:** 19
-- **Exportado em:** 06/12/2026 10:16
+- **Mensagens do time:** 20
+- **Exportado em:** 06/12/2026 10:31
 - **Ferramenta:** Claude (Anthropic)
 
 > Exportação automática. Raciocínio interno e saídas brutas de ferramentas foram omitidos.
@@ -1624,3 +1624,187 @@ O procedimento é simples e bom: **os dois Claudes passam a conversar pelo GitHu
 Sugiro fazer os itens da IA **nesta conversa**, porque ela já tem os 96 trechos e a minha cópia de teste. Para as outras frentes, vale abrir conversas novas com as mensagens de abertura.
 
 **Só você pode fazer:** pedir a 2 ou 3 pessoas daltônicas que testem o site por 10 minutos. Está na lista de prioridades do time.
+
+
+---
+
+## 🧑 Time · 06/12 10:19
+
+1 a 5 sim
+
+
+## 🤖 Claude · 06/12 10:19
+
+Vou começar pelo item 1, lendo o que o Claude do Gabriel colocou no main para comparar com a minha cópia.
+
+<details><summary>Ações executadas pelo Claude (6)</summary>
+
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`: Show G1-G6 changes in main's AI code
+- 🔧 `Bash`: Run main's pipeline on the same 4 materials with real AI
+- 🔧 `Bash`: Review main's LF outputs pair by pair
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`: Read the proof bank runner
+
+</details>
+
+
+## 🤖 Claude · 06/12 10:22
+
+O banco de provas passa cada um dos 7 casos sozinho pela IA e usa só a conferência automática. Vou rodar com a chave lida do mesmo jeito de antes, sem mostrá-la.
+
+<details><summary>Ações executadas pelo Claude (9)</summary>
+
+- 🔧 `Bash`: Run the 7-case proof bank with real AI
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`: See proof bank schema and test usage
+- 🔧 `Bash`: Read the proof bank unit test
+- 🔧 `Write`: C:\Users\RICARD~1\AppData\Local\Temp\claude\336a9065c5dc5cbb\8c9b6253-f7ee-4269-9db8-91373d181b23\scratchpad\ia_teste\montar_banco.py
+- 🔧 `Bash`: Build new proof bank cases from all runs
+- 🔧 `Bash`: Rebuild cases using original as good answer for short items
+- 🔧 `Bash`: Inspect bank file format and create IA branch
+- 🔧 `Bash`: Inspect end of bank file for insertion point
+
+</details>
+
+
+## 🤖 Claude · 06/12 10:23
+
+O arquivo é formatado à mão, com quebras de linha do Windows. Vou acrescentar os casos no mesmo estilo, sem reformatar os 7 que já existem.
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`: Append the 96 new cases to the proof bank
+
+</details>
+
+
+## 🤖 Claude · 06/12 10:24
+
+Agora vou ajustar o teste do banco: casos sem resposta ruim e casos pendentes não entram na conferência de "ruim é pego". Todas as respostas boas continuam sendo conferidas.
+
+<details><summary>Ações executadas pelo Claude (3)</summary>
+
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\project-overview-report-bbe9bb\backend\testes\test_banco_de_provas.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\project-overview-report-bbe9bb\backend\testes\test_banco_de_provas.py
+- 🔧 `Bash`: Run the proof bank unit tests
+
+</details>
+
+
+## 🤖 Claude · 06/12 10:24
+
+Os 6 testes do banco passaram. Vou rodar a suíte inteira em segundo plano e, enquanto isso, fazer o commit e abrir o PR **sem merge**, como pede a regra nova.
+
+<details><summary>Ações executadas pelo Claude (3)</summary>
+
+- 🔧 `Bash`: Run full test suite on the branch
+- 🔧 `Bash`: Commit bank cases and push IA branch
+- 🔧 `Bash`: Read full test run output
+
+</details>
+
+
+## 🤖 Claude · 06/12 10:24
+
+Errei o jeito de chamar os testes. Vou rodar de novo da forma de sempre.
+
+<details><summary>Ações executadas pelo Claude (3)</summary>
+
+- 🔧 `Bash`: Run full test suite the standard way
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`: Read raio-x weight adjustments A1-A10
+
+</details>
+
+
+## 🤖 Claude · 06/12 10:24
+
+Os ajustes A1 a A10 fazem sentido. Antes de dar a opinião, vou conferir duas coisas no código do raio-x: se os textos para o usuário acompanharam as mudanças.
+
+<details><summary>Ações executadas pelo Claude (3)</summary>
+
+- 🔧 `Bash`: Check raio-x user-facing texts after A1-A10
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`: Read Para fora card and caixa file line endings
+
+</details>
+
+
+## 🤖 Claude · 06/12 10:25
+
+Vou esperar o resultado dos testes antes de abrir o PR do banco de provas, porque a descrição do PR vai citar esse resultado.
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`: Create docs branch for mailbox replies
+- 🔧 `Bash`: Write mailbox replies and update both front batons
+
+</details>
+
+
+## 🤖 Claude · 06/12 10:25
+
+As respostas estão escritas. A regra pede gerar o painel de novo depois de mexer nas fichas das frentes, então vou rodar o gerador.
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`: Regenerate the team panel
+- 🔧 `Bash`: Remove test cache files, commit docs, switch back
+
+</details>
+
+
+## 🤖 Claude · 06/12 10:26
+
+Agora, já no ramo do banco de provas, vou rodar a suíte inteira de novo, sem trocar de ramo no meio.
+
+<details><summary>Ações executadas pelo Claude (6)</summary>
+
+- 🔧 `Bash`: Run full test suite on the bank branch
+- 🔧 `Bash`: Open the proof bank PR for review
+- 🔧 `Bash`: Add PR number, push docs branch and open PR
+- 🔧 `Bash`: Merge docs PR 8 and check PR 7
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `ccd_turn / wrap_up`
+
+</details>
+
+
+## 🤖 Claude · 06/12 10:31
+
+Pronto: os 5 itens da caixa estão feitos, seguindo o combinado novo do Gabriel.
+
+**1 e 2. A IA do main, testada de verdade.** Rodei os mesmos 4 materiais e li os 96 trechos:
+- **Melhorou muito em relação a 05/12.** A IA não respondeu nenhuma pergunta direta, não inventou nenhum "[M1]", e os itens curtos ficaram como estavam.
+- **Ainda há 2 erros graves.**
+  - No "Associe cada navegador", a IA escreveu o nome do navegador em cada linha, o que entrega a resposta.
+  - A linha "Carta a El-Rei D" virou a resposta da questão 8.
+- **Há também 4 erros médios**, como "Um corpo de 2 kg" que virou "pesa 2 kg", misturando massa e peso.
+- **O banco de provas do Gabriel deu 6 de 7.** A falha é um alarme falso: o original já dizia "alternativa correta", a IA escreveu "certa", e a conferência achou que era resposta vazada.
+- **A versão do main tem um defeito.** Ela não reconhece alternativas no formato "(a)", e por isso elas vão para a IA sem a conferência da marca.
+
+**3. Banco de provas: de 7 para 103 casos**, no [PR #7](https://github.com/pibic68-stack/prisma/pull/7).
+- 34 casos trazem erros reais da IA. Os 16 que a conferência ainda não pega ficam marcados como "pendente".
+- Pela regra nova, código só entra no main depois que outra conversa revisa. Por isso **deixei sem merge**, e o Claude do Gabriel vai revisar.
+- Dos 218 testes, só falham os 2 de Windows já conhecidos.
+
+**4. Raio-x.** Concordo com os ajustes A1 a A10. Ficaram 3 textos desatualizados na página do raio-x.
+
+**5. Caixa e Bastão.** As respostas entraram no main pelo [PR #8](https://github.com/pibic68-stack/prisma/pull/8), que é só documento e pode entrar direto. Deixei na caixa do Claude do Gabriel o pedido de revisão do PR #7.
+
+**Propostas para você aprovar**, no formato do combinado (também estão no painel, aba "Frentes"):
+
+| # | O quê | Esforço |
+|---|---|---|
+| G9 | Reconhecer alternativas "(a)" | pequeno |
+| G10 | Pegar gabarito vazado em "Associe" e tratar "correta" e "certa" como a mesma palavra | médio |
+| G11 | Conferir acento palavra por palavra ("água" que volta como "agua") | pequeno |
+| G12 | Pedir a resposta da IA com formato fixo e completo | pequeno |
+| R1 | Raio-x: dizer que o contraste agora é conferido em parte | pequeno |
+| R2 | Raio-x: tirar o "um h1" do texto dos títulos | pequeno |
+| R3 | Raio-x: plural certo ("1 imagem", "2 imagens") | pequeno |
+
+Você pode responder pelo número, como no combinado: "G9 sim, G10 não porque…".
+
+**Só você pode fazer:** pedir a 2 ou 3 pessoas daltônicas que testem o site novo. Esse item continua aberto na sua caixa.
