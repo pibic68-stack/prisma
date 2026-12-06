@@ -13,8 +13,9 @@ congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon
   `docs/design/trocar_o_prisma.py <pasta> --gravar` troca e aponta concordâncias para revisar.
 - Responder em português. Todos do time usam o Claude, cada um na sua frente. Se não der para saber quem está
   falando e isso mudar a resposta, perguntar.
-- Time: Gabriel Szpigel (backend), Ricardo Coelho, "RC" (design e divulgação), Marianna Nunes e Raphael Bechtinger
-  (negócios). Nomes antigos que apareciam aqui ("Adler", "João Paulo") estavam errados: "adler" é só o nome da
+- Time: Gabriel Szpigel (backend) e Ricardo Coelho, "RC" (design e divulgação). Marianna Nunes e Raphael
+  Bechtinger (negócios) estão fora do trabalho com o Claude por enquanto (06/12). Frentes: Gabriel = Coordenação,
+  Professor e escola, Versões, Manual e pesquisa, Revisor; Ricardo = IA, Interface e marca, Para fora, Negócio. Nomes antigos que apareciam aqui ("Adler", "João Paulo") estavam errados: "adler" é só o nome da
   pasta de usuário do computador.
 - Decisão nova vai para `coordenacao/decisoes.md` (uma linha, com motivo). Este arquivo guarda só regras e mapa.
 - Toda conversa é exportada para `prompts/conversas/` pelos hooks em `.claude/settings.json`. Não remover.
@@ -65,7 +66,7 @@ congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon
 ## Coordenação (desde 06/12)
 - `PAINEL.html` (gerado por `coordenacao/painel/gerar_painel.py`): Precisa de você, fila, auditoria com prints,
   frentes, estudos, base de pesquisa, decisões. `COMECE-AQUI.txt`: passo a passo para abrir a PRISMA.
-- `coordenacao/`: `LEIA-ME.md` (protocolo e frentes), `estado.md`, `decisoes.md`, `estudos.md`, `auditoria.md`,
+- `coordenacao/`: `LEIA-ME.md` (protocolo e frentes), `caixa/` (mensagens entre os Claudes; ler a sua no início), `estado.md`, `decisoes.md`, `estudos.md`, `auditoria.md`,
   `frentes/`, `base/` (catálogo dos PDFs que ficam fora do Git, em `Downloads\PRISMA_project\base`),
   `testes/vitrine.py` (erros já reclamados + prints).
 - Histórico de decisões de 30/10 a 05/12: `docs/historico-decisoes.md` (motivos de tudo o que veio antes).

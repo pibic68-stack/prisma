@@ -28,6 +28,12 @@ PRIMEIRA VEZ (uns 10 minutos, só uma vez por computador)
    A chave fica só no seu computador (arquivo backend\.env).
    NUNCA cole a chave no chat do Claude, no WhatsApp ou no GitHub.
 
+   TROCAR A CHAVE (quando ela vazar ou o time pedir):
+   a) Crie uma chave nova em aistudio.google.com ("Get API key").
+   b) Abra a PRISMA, vá para a página "Administração" (endereço: http://127.0.0.1:8000/admin.html),
+      seção "A IA da PRISMA": cole a chave nova, "Salvar a escolha", "Testar agora".
+   c) Volte ao aistudio.google.com e apague a chave antiga.
+
 TODA VEZ QUE FOR USAR
 ---------------------
 5. Dois cliques em "publicar.bat". Espere a página "Compartilhar" abrir.

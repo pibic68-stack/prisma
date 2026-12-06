@@ -24,16 +24,19 @@ Para IA: leia este arquivo inteiro no início de cada sessão, depois `estado.md
    A Coordenação junta tudo em `estado.md` e no painel.
 6. **Precisa de você.** Toda decisão humana vem com opções escritas (A, B, C) e uma recomendada. Fica no
    topo de `estado.md` com o nome de quem decide.
-7. **Relatório para humanos ≠ registro para IA.** No Git: texto denso, com caminhos, números e critérios.
+7. **Caixa de mensagens.** Para pedir algo ao outro Claude, escreva em `caixa/claude-do-<humano>.md` um
+   item `- [ ] (data, quem) pedido, com arquivos e o que é "pronto"`. Quem lê marca `[x]` e responde logo abaixo.
+8. **Relatório para humanos ≠ registro para IA.** No Git: texto denso, com caminhos, números e critérios.
    No chat, para o Ricardo ou o Gabriel: resumo curto em linguagem simples (cópia em `para-humanos/`).
-8. **Repositório público.** Nada de chave, senha, código de escola ou de piloto, nem dado real de aluno.
+9. **Repositório público.** Nada de chave, senha, código de escola ou de piloto, nem dado real de aluno.
    O Evo (`pibic68-stack/Evo`, privado, do Gabriel) pode inspirar práticas, mas nada do PIBIC vem para cá.
 
 ## 2. Começo de toda sessão (rotina do Claude)
 
 1. `git fetch --all` na PRISMA; ver commits novos dos colegas (`git log --oneline HEAD..origin/main`) e ramos
    `claude/*` ainda não juntados. Anotar divergência no bastão.
-2. Ler `estado.md` (Precisa de você, Fila da sua frente) e a sua ficha em `frentes/`.
+2. Ler a **sua caixa** em `caixa/` (mensagens deixadas pelo outro Claude): faça ou responda cada item e
+   marque `[x]`. Depois ler `estado.md` (Precisa de você, Fila da sua frente) e a sua ficha em `frentes/`.
 3. Só na sessão do Gabriel, e se o Evo estiver na sessão: `git -C <evo> pull` e ver `aprendizado/ideias.md`.
    Se houver algo útil para a PRISMA, escrever em `estudos.md` (sem dados do PIBIC).
 4. Antes de dizer "pronto": `cd backend && python -m pytest -q testes` (com o PyMuPDF) e
@@ -46,13 +49,13 @@ Para IA: leia este arquivo inteiro no início de cada sessão, depois `estado.md
 |---|---|---|---|
 | Coordenação | Gabriel | `coordenacao/`, `CLAUDE.md`, `README.md`, junção na `main` | `frentes/coordenacao.md` |
 | Versões (leitor e visual) | Gabriel | `backend/adaptador/leitor_pdf.py`, `leitores.py`, `tipografia.py`, `renderizador.py`, `braille.py` | `frentes/versoes.md` |
-| IA | Gabriel | `ia.py`, `transformacoes.py`, `teste_real.py`, `comparar_ias.py`, `docs/ia/` | `frentes/ia.md` |
+| IA | Ricardo | `ia.py`, `transformacoes.py`, `teste_real.py`, `comparar_ias.py`, `docs/ia/` | `frentes/ia.md` |
 | Professor e escola | Gabriel | `web/js/professor.js`, `painel/`, `contas.py`, `api.py`, `relatorio.py`, `docs/pilotos/`, guia | `frentes/professor.md` |
 | Manual e pesquisa | Gabriel | `docs/manual/`, `docs/pesquisa/`, `coordenacao/base/`, curso (`web/prisma-instrucoes/`) | `frentes/manual-pesquisa.md` |
 | Interface e marca | Ricardo | `web/index.html`, `web/css/`, cena, `docs/design/`, divulgação | `frentes/interface.md` |
 | Para fora | Ricardo | `raiox.py`, `api_fora.py`, `web/raio-x.html`, `parceiros.html`, `teste-plataforma/` | `frentes/para-fora.md` |
-| Negócio | Marianna e Raphael | `docs/negocio/`, custos | `frentes/negocio.md` |
-| Revisor (sob demanda) | quem chamar | não escreve código; comenta o PR | `frentes/revisor.md` |
+| Negócio | Ricardo | `docs/negocio/`, custos | `frentes/negocio.md` |
+| Revisor (sob demanda) | Gabriel | não escreve código; revisa às cegas antes de juntar | `frentes/revisor.md` |
 
 Um arquivo de dono de outra frente pode ser mudado por você só se for indispensável para a sua tarefa; diga
 isso no PR e avise no bastão.

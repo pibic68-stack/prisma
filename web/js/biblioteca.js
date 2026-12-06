@@ -153,6 +153,10 @@
       linha.appendChild(el("div", { classe: "lado-estrelas" }, [el("span", { classe: "rotulo-estrelas", texto: "Avalie a aula:" }), av.estrelas]));
       partes.push(av.form);
     }
+    if (u.perfil === "familia" && m.guia_familia) {
+      partes.push(el("div", { classe: "guia-familia", role: "note" }, [
+        el("h4", { texto: "Como ajudar em casa" }), el("p", { texto: m.guia_familia })]));
+    }
     if (u.perfil === "familia") {
       var tirar = el("button", { type: "button", classe: "botao botao--fantasma botao--pequeno", texto: "Tirar do painel de " + u.apelido });
       tirar.addEventListener("click", function () {

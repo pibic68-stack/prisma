@@ -1,7 +1,7 @@
 """Gera PAINEL.html (pasta principal) a partir dos arquivos de coordenacao/. Nunca editar o HTML à mão.
 Uso: python coordenacao/painel/gerar_painel.py
 """
-import html, json, re
+import base64, html, json, re
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -58,11 +58,19 @@ def secao(arquivo):
     return md(p.read_text(encoding="utf-8")) if p.exists() else "<p>(ainda vazio)</p>"
 
 
+def _figura(p):
+    """Imagem embutida no próprio painel (abre em qualquer lugar). Clique para ver em tela cheia."""
+    tipo = "jpeg" if p.suffix == ".jpg" else "png"
+    b64 = base64.b64encode(p.read_bytes()).decode()
+    return (f'<figure tabindex="0" role="button" aria-label="Ampliar: {p.stem}"><div class="moldura">'
+            f'<img loading="lazy" src="data:image/{tipo};base64,{b64}" alt="Print: {p.stem}"></div>'
+            f'<figcaption>{p.stem}</figcaption></figure>')
+
+
 def prints():
     pasta = C / "painel" / "prints"
-    figs = []
-    for p in sorted(pasta.glob("*.png")):
-        figs.append(f'<figure><img src="coordenacao/painel/prints/{p.name}" alt="Versão gerada: {p.stem}"><figcaption>{p.stem}</figcaption></figure>')
+    site = [_figura(p) for p in sorted(pasta.glob("site-*.jpg"))]
+    versoes = [_figura(p) for p in sorted(pasta.glob("versao-*.jpg"))]
     res = C / "testes" / "resultado.json"
     resumo = ""
     if res.exists():
@@ -71,7 +79,9 @@ def prints():
         resumo = f"<p><b>Vitrine:</b> {len(r)} materiais, {len(ruins)} com problema.</p>"
         if ruins:
             resumo += "<ul>" + "".join(f"<li>{html.escape(x['arquivo'])}: {html.escape(x.get('erro') or ', '.join(x['achados']))}</li>" for x in ruins) + "</ul>"
-    return resumo + '<div class="prints">' + "".join(figs) + "</div>"
+    return (resumo + "<p>Clique numa imagem para ver em tela cheia (Esc fecha). Dentro da moldura dá para rolar.</p>"
+            + "<h3>O site (servidor de verdade, modo demonstração)</h3><div class=\"prints\">" + "".join(site) + "</div>"
+            + "<h3>Versões geradas dos materiais de teste</h3><div class=\"prints\">" + "".join(versoes) + "</div>")
 
 
 def main():
@@ -102,13 +112,15 @@ section{{padding:1rem 1.5rem 3rem;max-width:72rem}} h2{{color:var(--ceu);border-
 .rolar{{overflow-x:auto}} table{{border-collapse:collapse;margin:.5rem 0;font-size:.95rem}} th,td{{border:1px solid #9a9a9a;padding:.35rem .5rem;text-align:left;vertical-align:top}} th{{background:#EDE6D6}}
 code{{background:#EDE6D6;padding:0 .2rem;font-size:.9em}} pre{{background:#fff;border:2px solid var(--tinta);padding:.8rem;overflow-x:auto;white-space:pre-wrap}}
 pre.tutorial{{font-size:1rem;max-width:52rem}} details{{border:2px solid var(--tinta);background:#fff;margin:.5rem 0;padding:.3rem .8rem}} summary{{cursor:pointer;font-weight:bold}}
-.prints{{display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:1rem;align-items:start}} figure{{margin:0;border:2px solid var(--tinta);background:#fff}} figure img{{width:100%;height:26rem;object-fit:cover;object-position:top;display:block}} figcaption{{padding:.3rem .5rem;font-size:.9rem}}
+.prints{{display:grid;grid-template-columns:repeat(auto-fill,minmax(26rem,1fr));gap:1rem;align-items:start}} figure{{margin:0;border:2px solid var(--tinta);background:#fff}} figure .moldura{{max-height:30rem;overflow:auto}} figure img{{width:100%;display:block}} figure{{cursor:zoom-in}} figure.aberta{{position:fixed;inset:0;z-index:50;margin:0;background:#000c;padding:2rem;cursor:zoom-out}} figure.aberta .moldura{{height:calc(100vh - 5rem);max-width:60rem;margin:auto}} figure.aberta figcaption{{color:#fff;text-align:center}} figcaption{{padding:.3rem .5rem;font-size:.9rem}}
 </style></head><body><header><h1>Painel do time da PRISMA</h1><p>Gerado de <code>coordenacao/</code> por <code>gerar_painel.py</code>. Para mudar, mude os arquivos de lá.</p></header>
 <div role="tablist" aria-label="Seções do painel">{botoes}</div>{paineis}
 <script>
 var bs=document.querySelectorAll('[role=tab]');
 function abre(b){{bs.forEach(function(x){{x.setAttribute('aria-selected',x===b);document.getElementById(x.getAttribute('aria-controls')).hidden=x!==b;}});b.focus();}}
 bs.forEach(function(b,k){{b.addEventListener('click',function(){{abre(b)}});b.addEventListener('keydown',function(e){{if(e.key==='ArrowRight')abre(bs[(k+1)%bs.length]);if(e.key==='ArrowLeft')abre(bs[(k+bs.length-1)%bs.length]);}});}});
+document.querySelectorAll('figure').forEach(function(f){{function t(){{f.classList.toggle('aberta');}}f.addEventListener('click',t);f.addEventListener('keydown',function(e){{if(e.key==='Enter'||e.key===' '){{e.preventDefault();t();}}if(e.key==='Escape')f.classList.remove('aberta');}});}});
+document.addEventListener('keydown',function(e){{if(e.key==='Escape')document.querySelectorAll('figure.aberta').forEach(function(f){{f.classList.remove('aberta');}});}});
 </script></body></html>"""
     (RAIZ / "PAINEL.html").write_text(pagina, encoding="utf-8")
     print("PAINEL.html", len(pagina) // 1024, "KB")

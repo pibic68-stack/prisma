@@ -19,6 +19,20 @@
   }
   function plural(n, um, varios) { return n + " " + (n === 1 ? um : varios); }
 
+  // esqueci a senha (06/12): a escola gera um código de uso único para o professor dela
+  function botaoRecuperar(p) {
+    var saida = el("p", { role: "status" });
+    var b = el("button", { type: "button", classe: "botao botao--secundario botao--pequeno", texto: "Professor esqueceu a senha" });
+    b.addEventListener("click", function () {
+      saida.textContent = "Gerando…";
+      Prisma.api.recuperacaoEscola(p.email).then(function (r) {
+        saida.textContent = "Código para " + p.nome + ": " + r.codigo + ". Vale por 24 horas e só uma vez. " +
+          "Passe ao professor. Ele usa em Entrar, em \u201cEsqueci a senha\u201d.";
+      }).catch(function (e) { saida.textContent = e.message; });
+    });
+    return el("div", { classe: "recuperar-escola" }, [b, saida]);
+  }
+
   document.addEventListener("prisma:painel", function (ev) {
     if (ev.detail.perfil !== "escola") return;
     var area = document.getElementById("area-escola");
@@ -59,6 +73,7 @@
           return el("li", { classe: "cartao" }, [
             el("h3", { texto: p.nome }),
             el("p", { classe: "dica", texto: p.email + " · " + plural(p.turmas.length, "turma", "turmas") }),
+            botaoRecuperar(p),
             p.turmas.length ? el("ul", { classe: "turmas-escola" }, p.turmas.map(function (t) {
               return el("li", {}, [
                 el("strong", { texto: t.nome }), " · " + plural(t.alunos.length, "aluno", "alunos"),

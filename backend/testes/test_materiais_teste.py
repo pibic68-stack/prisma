@@ -31,6 +31,8 @@ class IAdeMentira:
     def gerar(self, sistema, usuario, imagem=None):
         if "conceitos-chave que um estudante" in sistema:
             return json.dumps({"conceitos": ["força", "energia", "água"]})
+        if "como ajudar em casa" in sistema:
+            return json.dumps({"guia": "Hoje a turma estudou este assunto. Conversem em casa sobre ele."})
         if "diferencie" in sistema.lower():
             return json.dumps({"desafios": [{"titulo": "Investigue", "proposta": "Faça um teste simples."}]})
         if "escaneadas" in sistema:

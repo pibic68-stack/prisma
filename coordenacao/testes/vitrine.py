@@ -67,19 +67,31 @@ def main(extras):
     for r in ruins: print(" -", r["arquivo"], r.get("erro") or list(r["achados"]))
 
 def _prints(prints):
+    """Página inteira, com as fontes de verdade (as versões pedem /assets/...; aqui vêm de web/assets)."""
     from playwright.sync_api import sync_playwright
     destino = RAIZ / "coordenacao/painel/prints"; destino.mkdir(parents=True, exist_ok=True)
+    for velho in destino.glob("*.png"):
+        velho.unlink()
+    assets = RAIZ / "web"
+
+    def servir(route):
+        caminho = assets / route.request.url.split("file://", 1)[1].lstrip("/")
+        route.fulfill(path=str(caminho)) if caminho.exists() else route.continue_()
+
     with sync_playwright() as pw:
-        nav = pw.chromium.launch(executable_path="/usr/bin/google-chrome") if Path("/usr/bin/google-chrome").exists() else pw.chromium.launch()
+        chrome = "/usr/bin/google-chrome"
+        nav = pw.chromium.launch(executable_path=chrome) if Path(chrome).exists() else pw.chromium.launch()
         for nome, pasta in prints:
-            for versao, largura in (("universal", 1280), ("ampliada", 390)):
+            for versao, largura in (("universal", 900), ("ampliada", 390)):
                 arq = pasta / f"{versao}.html"
                 if not arq.exists(): continue
                 pg = nav.new_page(viewport={"width": largura, "height": 900})
-                pg.goto(arq.as_uri()); pg.wait_for_timeout(400)
-                pg.screenshot(path=str(destino / f"{nome}-{versao}.png"))
+                pg.route("file:///assets/**", servir)
+                pg.goto(arq.as_uri()); pg.wait_for_timeout(700)
+                pg.screenshot(path=str(destino / f"versao-{nome}-{versao}.jpg"), type="jpeg", quality=60, full_page=True)
                 pg.close()
         nav.close()
+
 
 if __name__ == "__main__":
     main(sys.argv[1:])

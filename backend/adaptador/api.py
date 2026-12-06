@@ -210,6 +210,7 @@ def _detalhe(id_: str, pasta: Path) -> dict:
         "imagens_sem_descricao": [i["arquivo"] for i in revisao.get("imagens", []) if not i["alt"]],
         "conceitos": revisao.get("conceitos") or {"lista": [], "origem": "", "conferencia": []},
         "desafios": revisao.get("desafios") or [],
+        "guia_familia": revisao.get("guia_familia") or {"texto": "", "origem": ""},
         "sinais": (_ler(pasta, "estado.json").get("perfil") or {}).get("sinais") or {},
         "trechos": revisao.get("trechos") or {},
         "pedido_ia": revisao.get("pedido_ia", ""),
@@ -696,6 +697,7 @@ def mudar_conceitos(id_: str, corpo: Conceitos, request: Request) -> dict:
 class Ajustes(BaseModel):
     pedido_ia: str | None = None                       # "use exemplos de cozinha", "não troque a palavra soluto"
     trechos: dict[str, dict[str, str]] | None = None   # {"lf2": {"texto original": "texto do professor"}}
+    guia_familia: str | None = None                    # texto do professor para a família ("" = volta a ser da IA)
 
 
 @app.post("/api/materiais/{id_}/ajustes")
@@ -723,6 +725,8 @@ def mudar_ajustes(id_: str, corpo: Ajustes, request: Request) -> dict:
                     atual.pop(original, None)           # apagar o texto do professor = volta a ser da IA
             guardados[versao] = atual
         perfil["trechos_professor"] = guardados
+    if corpo.guia_familia is not None:
+        perfil["guia_familia_professor"] = re.sub(r"\s+", " ", corpo.guia_familia).strip()[:900]
     estado["perfil"] = perfil
     _gravar(pasta, "estado.json", estado)
     descricoes = _ler(pasta, "descricoes.json") if (pasta / "descricoes.json").exists() else None
@@ -887,7 +891,9 @@ def feedbacks(request: Request) -> list[dict]:
         saida.append({"id": id_, "titulo": _resumo(id_, pasta)["titulo"], "turma": estado.get("turma_nome"),
                       "estado": estado["estado"], "publicado": estado.get("publicado"),
                       "media": round(sum(notas) / len(notas), 1) if notas else None,
-                      "total": len(lista), "avaliacoes": lista, "aberturas": contas.aberturas_do_material(id_)})
+                      "total": len(lista), "avaliacoes": lista, "aberturas": contas.aberturas_do_material(id_),
+                      # P9.4 (06/12): média abaixo de 3 estrelas avisa o professor
+                      "alerta": bool(notas) and sum(notas) / len(notas) < 3})
     return sorted(saida, key=lambda m: m.get("publicado") or "", reverse=True)
 
 
@@ -924,6 +930,13 @@ def _recomendadas(u: dict) -> set[str]:
                                            "preferencias": u.get("preferencias", [])})) - {"universal"}
 
 
+def _guia_familia(pasta) -> str:
+    try:
+        return ((_ler(pasta, "revisao.json").get("guia_familia") or {}).get("texto") or "").strip()
+    except Exception:          # material antigo, sem guia
+        return ""
+
+
 @app.get("/api/biblioteca")
 def biblioteca(request: Request) -> list[dict]:
     """Só o que foi publicado para a turma de quem está logado.
@@ -945,6 +958,7 @@ def biblioteca(request: Request) -> list[dict]:
             "id": id_, "material": item["material"], "titulo": item["titulo"], "publicado": estado.get("publicado"),
             "oculto": id_ in ocultos,
             **({"avaliacao": avaliacoes.get(id_)} if u["perfil"] == "aluno" else {}),
+            **({"guia_familia": _guia_familia(pasta)} if u["perfil"] == "familia" else {}),
             "versoes": {n: {"url": f"/api/biblioteca/{id_}/{v['arquivo']}" + (_hash_ajustes(u) if n == "combinada" else ""),
                             "rotulo": v["rotulo"], "recomendada": n in recomendadas or (n == "combinada" and bool(_hash_ajustes(u)))}
                         for n, v in item["versoes"].items() if v["status"] == "gerada" and n != "braille"},
@@ -1228,6 +1242,37 @@ def admin_pilotos(corpo: NovosPilotos, request: Request) -> dict:
 
 # Raio-x, selo e API de parceiros (04/11): as rotas "para fora" ficam em api_fora.py
 from . import api_fora  # noqa: E402
+# ---------- esqueci a senha (06/12) ----------
+class PedidoRecuperacao(BaseModel):
+    email: str
+
+
+class Recuperar(BaseModel):
+    email: str
+    codigo: str
+    senha: str
+
+
+@app.post("/api/escola/recuperacao")
+def recuperacao_pela_escola(corpo: PedidoRecuperacao, request: Request) -> dict:
+    """A escola gera o código para um professor DELA (válido por 24 h, uso único)."""
+    escola = exigir(request, "escola")
+    return {"codigo": contas.criar_recuperacao(corpo.email, escola["id"], "escola"), "validade_horas": 24}
+
+
+@app.post("/api/admin/recuperacao")
+def recuperacao_pelo_time(corpo: PedidoRecuperacao, request: Request) -> dict:
+    """O time gera o código para qualquer professor (quem não tem escola: planos Grátis, Professor+ e Piloto)."""
+    _admin(request)
+    return {"codigo": contas.criar_recuperacao(corpo.email, None, "admin"), "validade_horas": 24}
+
+
+@app.post("/api/recuperar")
+def recuperar(corpo: Recuperar, request: Request) -> dict:
+    contas.redefinir_senha(corpo.email, corpo.codigo, corpo.senha, _ip(request))
+    return {"ok": True}
+
+
 app.include_router(api_fora.rotas)
 
 # O mesmo servidor entrega o site: um endereço só, sem problema de CORS nem de cookie.
@@ -1242,3 +1287,4 @@ if __name__ == "__main__":
     uvicorn.run(app, host=os.environ.get("PRISMA_HOST", "0.0.0.0"), port=int(os.environ.get("PORT", "8000")),
                 # na nuvem, o proxy do serviço (Railway) traz o IP de quem acessa: PRISMA_PROXY_CONFIAVEL=*
                 proxy_headers=True, forwarded_allow_ips=os.environ.get("PRISMA_PROXY_CONFIAVEL", "127.0.0.1"))
+

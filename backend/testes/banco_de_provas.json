@@ -1,0 +1,27 @@
+{
+ "sobre": "Banco de provas da Leitura Fácil (G8, 06/12). Trechos escritos pelo time no estilo das listas de materiais-teste/. 'ruim' = resposta que a IA já deu em teste real (05/12) e a conferência precisa pegar; 'boa' = resposta aceitável que NÃO pode ser recusada (alarme falso). Rodar com IA de verdade: python -m adaptador.banco_de_provas",
+ "casos": [
+  {"nivel": "lf2", "original": "1. Explique por que a água do mar não pode ser bebida diretamente, citando o processo de dessalinização.",
+   "boa": "1. Explique por que não podemos beber a água do mar. Fale do processo de dessalinização.",
+   "ruim": "1. A água do mar tem muito sal. Por isso não podemos beber. A resposta é a dessalinização.", "motivo": "resposta"},
+  {"nivel": "lf2", "original": "b) A Revolução Francesa começou em 1789, com a queda da Bastilha.",
+   "boa": "b) A Revolução Francesa começou em 1789. Ela começou com a queda da Bastilha.",
+   "ruim": "b) A Revolução Francesa começou com a queda da Bastilha.", "motivo": "números"},
+  {"nivel": "lf2", "original": "( ) A fotossíntese acontece somente durante a noite, quando não há luz solar disponível.",
+   "boa": "( ) A fotossíntese acontece só à noite. À noite não há luz do sol.",
+   "ruim": "A fotossíntese acontece durante o dia, com a luz do sol.", "motivo": "marca"},
+  {"nivel": "lf2", "original": "3. Leia o texto e indique a alternativa correta sobre o ciclo da água e a condensação.",
+   "boa": "3. Leia o texto. Indique a alternativa correta sobre o ciclo da água e a condensação.",
+   "ruim": "3. Leia o texto. A alternativa correta é a letra c, sobre a condensação.", "motivo": "resposta"},
+  {"nivel": "lf2", "original": "Os lençóis freáticos são reservas de água que ficam embaixo da terra, entre as rochas.",
+   "boa": "Embaixo da terra, entre as rochas, existe água guardada. Essas reservas se chamam lençóis freáticos.",
+   "ruim": "Os lencois freaticos sao reservas de agua. Eles ficam embaixo da terra, entre as rochas.", "motivo": "acentos"},
+  {"nivel": "lf2", "original": "2. Calcule a velocidade média de um carro que percorre 120 km em 2 horas de viagem.",
+   "boa": "2. Um carro anda 120 km em 2 horas. Calcule a velocidade média dele.",
+   "ruim": "2. Calcule a velocidade média [M1] de um carro. Ele anda 120 km em 2 horas.", "motivo": "marcador"},
+  {"nivel": "lf2", "original": "4. Descreva as principais características do clima tropical brasileiro e dê exemplos de regiões.",
+   "vizinho": "5. Compare a economia colonial do açúcar com a economia do ouro em Minas Gerais.",
+   "boa": "4. Descreva o clima tropical do Brasil. Dê exemplos de regiões com esse clima.",
+   "ruim": "4. Compare a economia do açúcar com a economia do ouro em Minas Gerais.", "motivo": "trocado"}
+ ]
+}

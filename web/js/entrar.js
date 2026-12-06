@@ -103,7 +103,22 @@
     $("abrir-cadastro-escola").addEventListener("click", function () { mostrarCadastro(true); });
     $("voltar-entrar-escola").addEventListener("click", function () { mostrarCadastro(false); });
     $("esqueci").addEventListener("click", function () {
-      $("status").textContent = "Ainda não dá para trocar a senha sozinho. Peça ajuda à coordenação da escola.";
+      var f = $("form-recuperar");
+      f.hidden = !f.hidden;
+      if (!f.hidden) { $("rec-email").value = ($("email") && $("email").value) || ""; $("rec-email").focus(); }
+    });
+    $("form-recuperar").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var st = $("rec-status");
+      st.textContent = "Trocando…";
+      Prisma.api.recuperar({ email: $("rec-email").value, codigo: $("rec-codigo").value, senha: $("rec-senha").value })
+        .then(function () {
+          st.textContent = "Pronto. A senha foi trocada. Entre com a senha nova.";
+          $("form-recuperar").hidden = true;
+          if ($("email")) $("email").value = $("rec-email").value;
+          $("senha").value = ""; $("senha").focus();
+        })
+        .catch(function (e) { st.textContent = e.message; });
     });
 
     $("mostrar-senha").addEventListener("click", function () {

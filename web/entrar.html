@@ -127,6 +127,19 @@
           <button type="submit" class="botao botao--largo"><span data-icone="login"></span> Entrar</button>
           <p class="links"><button type="button" class="link" id="esqueci">Esqueci a senha</button><span id="criar-conta"> · <button type="button" class="link" id="abrir-cadastro">Criar conta de professor</button></span><span id="criar-escola"> · <button type="button" class="link" id="abrir-cadastro-escola">Cadastrar a escola</button></span></p>
         </form>
+          <form id="form-recuperar" class="recuperar" hidden novalidate>
+            <h3>Trocar a senha com um código</h3>
+            <p class="dica">Peça um código à coordenação da sua escola. Ela gera o código no painel da escola.
+              Sem escola? Peça ao time da PRISMA. O código vale por 24 horas e só uma vez.</p>
+            <label for="rec-email">Seu e-mail</label>
+            <input id="rec-email" type="email" autocomplete="username" required>
+            <label for="rec-codigo">Código (começa com REC)</label>
+            <input id="rec-codigo" autocomplete="one-time-code" required>
+            <label for="rec-senha">Senha nova (pelo menos 8 letras ou números)</label>
+            <input id="rec-senha" type="password" autocomplete="new-password" minlength="8" required>
+            <button type="submit" class="botao">Trocar a senha</button>
+            <p id="rec-status" role="status"></p>
+          </form>
 
         <!-- professor: criar conta (código da escola, código do piloto ou plano próprio) -->
         <form id="form-cadastro" class="form" novalidate hidden>

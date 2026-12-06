@@ -53,6 +53,8 @@ Prisma.api = (function () {
     base: base,
     url: function (caminho) { return base + caminho; },
     saude: function () { return chamar("/api/saude"); },
+    recuperar: function (dados) { return chamar("/api/recuperar", json("POST", dados)); },
+    recuperacaoEscola: function (email) { return chamar("/api/escola/recuperacao", json("POST", { email: email })); },
     opcoes: function () { return chamar("/api/opcoes"); },
     turmas: function () { return chamar("/api/turmas"); },
     novaTurma: function (nome) { return chamar("/api/turmas", json("POST", { nome: nome })); },

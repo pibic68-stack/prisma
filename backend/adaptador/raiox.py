@@ -223,6 +223,47 @@ class _Leitor(HTMLParser):
 # ---------------------------------------------------------------- conferências
 
 LINK_VAGO = re.compile(r"^(clique aqui|clique|aqui|saiba mais|leia mais|veja mais|mais|link|acesse|click here|here|read more)\.?$", re.I)
+ALT_GENERICO = re.compile(r"^(imagem|image|img|foto|photo|figura|picture|pic|banner|logo|icone|ícone|gráfico|grafico)\s*\d*$"
+                          r"|^[\w\-]+\.(png|jpe?g|gif|svg|webp)$|^(img|dsc|photo|screenshot)[_\-]?\d+", re.I)
+
+
+def _luminancia(hexa: str) -> float:
+    hexa = hexa.lstrip("#")
+    if len(hexa) == 3:
+        hexa = "".join(c * 2 for c in hexa)
+    canais = [int(hexa[k:k + 2], 16) / 255 for k in (0, 2, 4)]
+    canais = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in canais]
+    return 0.2126 * canais[0] + 0.7152 * canais[1] + 0.0722 * canais[2]
+
+
+def _contrastes_baixos(css: str) -> list[str] | None:
+    """Pares cor/fundo com contraste abaixo de 4,5:1. None = não achou nenhum par para conferir."""
+    fundo_body, pares = None, []
+    regras = re.findall(r"([^{}]+)\{([^}]*)\}", css)
+    for seletor, corpo in regras:
+        fundo = re.search(r"background(?:-color)?\s*:\s*(#[0-9a-f]{3}(?:[0-9a-f]{3})?)\b", corpo, re.I)
+        if fundo and re.search(r"(^|[\s,])(body|html)\b", seletor):
+            fundo_body = fundo.group(1)
+    for seletor, corpo in regras:
+        cor = re.search(r"(?<![-\w])color\s*:\s*(#[0-9a-f]{3}(?:[0-9a-f]{3})?)\b", corpo, re.I)
+        fundo = re.search(r"background(?:-color)?\s*:\s*(#[0-9a-f]{3}(?:[0-9a-f]{3})?)\b", corpo, re.I)
+        # só a cor com o fundo da MESMA regra (o fundo herdado de outro bloco não dá para saber sem o navegador);
+        # o texto do body usa o fundo do body
+        if cor and fundo:
+            pares.append((seletor.strip()[:30], cor.group(1), fundo.group(1)))
+        elif cor and fundo_body and re.search(r"(^|[\s,])(body|html|main|p|article)\s*$", seletor.strip()):
+            pares.append((seletor.strip()[:30], cor.group(1), fundo_body))
+    if not pares:
+        return None
+    baixos = []
+    for seletor, a, b in pares:
+        la, lb = sorted((_luminancia(a), _luminancia(b)), reverse=True)
+        razao = (la + 0.05) / (lb + 0.05)
+        if razao < 4.5:
+            baixos.append(f"{seletor}: {a} em {b}, {razao:.1f}:1".replace(".", ",", 1) if False else f"{seletor}: {a} em {b}, {razao:.1f}:1")
+    return baixos
+
+
 ABREVIACOES = re.compile(r"\b(ex\.|etc\.|obs\.|p\. ?ex\.|pág\.|cf\.|vs\.)", re.I)
 
 
@@ -258,17 +299,22 @@ def analisar_html(html: str, url: str = "") -> dict:
                        L.titulo.strip()[:80] or "Sem <title>.", "Dê um título que diga do que a página trata."))
     h1 = L.titulos.count(1)
     pulos = [f"h{a} → h{b}" for a, b in zip(L.titulos, L.titulos[1:]) if b > a + 1]
-    itens.append(_item("P6.4", "1.3.1", "Títulos em ordem (um h1, sem pular nível)", h1 == 1 and not pulos, 2,
+    itens.append(_item("P6.4", "1.3.1", "Títulos em ordem (h1 e sem pular nível)", h1 >= 1 and not pulos, 2,
                        f"{h1} título(s) h1; {len(pulos)} pulo(s) de nível." if L.titulos else "Nenhum título na página.",
                        "Use um h1 com o assunto da página e h2, h3 em ordem. Quem usa leitor de tela navega pelos títulos.",
                        pulos))
     sem_alt = [i["src"] for i in L.imagens if i["alt"] is None and not i["decorativa"]]
-    itens.append(_item("P4.1", "1.1.1", "Imagens com texto alternativo", not sem_alt, 3,
-                       f"{len(sem_alt)} de {len(L.imagens)} imagem(ns) sem alt." if L.imagens else "Nenhuma imagem.",
+    # A1 (06/12): alt que não descreve ("imagem", "foto", nome de arquivo) vale como sem alt
+    genericos = [i["src"] for i in L.imagens if i["alt"] is not None and not i["decorativa"] and ALT_GENERICO.match(i["alt"].strip())]
+    sem_alt += genericos
+    itens.append(_item("P4.1", "1.1.1", "Imagens com texto alternativo", not sem_alt, 5,
+                       (f"{len(sem_alt)} de {len(L.imagens)} imagem(ns) sem descrição"
+                        + (f" ({len(genericos)} com alt que não descreve, como \"imagem\")" if genericos else "") + ".")
+                       if L.imagens else "Nenhuma imagem.",
                        'Toda imagem que informa ganha alt com o que ela mostra. Enfeite ganha alt="".', sem_alt,
                        nao_se_aplica=not L.imagens))
     vagos = [l["texto"].strip() or "(link vazio)" for l in L.links
-             if not l["aria"] and (LINK_VAGO.match(l["texto"].strip()) or not l["texto"].strip())]
+             if (not l["aria"] or LINK_VAGO.match(l["aria"].strip())) and (LINK_VAGO.match(l["texto"].strip()) or not l["texto"].strip())]
     itens.append(_item("P5.4", "2.4.4", "Links que dizem para onde vão", not vagos, 2,
                        f'{len(vagos)} link(s) vago(s) ("clique aqui", "saiba mais" ou vazio).' if vagos else "Os links têm texto claro.",
                        'Troque "clique aqui" pelo destino: "Baixar a lista de exercícios (PDF)".', vagos,
@@ -282,15 +328,19 @@ def analisar_html(html: str, url: str = "") -> dict:
                        f"{len(sem_nome)} botão(ões) sem nome (só ícone)." if sem_nome else "Os botões têm nome.",
                        'Botão só com ícone precisa de aria-label ("Fechar", "Buscar").', nao_se_aplica=not L.botoes))
     trava = re.search(r"user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(\.0)?\b", L.viewport, re.I)
-    itens.append(_item("P2.2", "1.4.4", "Zoom liberado", not trava, 2,
+    # A6 (06/12): o zoom também trava pelo CSS (touch-action sem pinch-zoom)
+    trava = trava or re.search(r"touch-action\s*:\s*(?![^;}]*pinch-zoom)(none|pan-[xy][^;}]*)", "\n".join(L.estilos), re.I)
+    itens.append(_item("P2.2", "1.4.4", "Zoom liberado", not trava, 3,
                        "A página proíbe aumentar com os dedos." if trava else "Dá para aumentar a página.",
                        "Tire user-scalable=no e maximum-scale=1 da meta viewport. Quem tem baixa visão precisa do zoom."))
     sem_legenda = [v["tipo"] for v in L.videos if v["tipo"] == "video" and not v["legenda"]]
-    itens.append(_item("P5.1", "1.2.2", "Vídeos com legenda", not sem_legenda, 2,
+    itens.append(_item("P5.1", "1.2.2", "Vídeos com legenda", not sem_legenda, 4,
                        f"{len(sem_legenda)} vídeo(s) sem faixa de legenda." if sem_legenda else "Os vídeos têm legenda.",
                        'Acrescente <track kind="captions">. A PRISMA transcreve o áudio do vídeo para você.',
                        nao_se_aplica=not L.videos))
     auto = [v["tipo"] for v in L.videos if v["autoplay"]]
+    if L.videos and re.search(r"\.play\(\s*\)", html):           # A8 (06/12): play pelo JavaScript
+        auto = auto or ["video (pelo JavaScript)"]
     if auto:
         itens.append(_item("P2.7", "1.4.2", "Som e vídeo sem tocar sozinhos", False, 1,
                            f"{len(auto)} mídia(s) tocam sozinhas.", "Deixe a pessoa apertar o play."))
@@ -301,15 +351,19 @@ def analisar_html(html: str, url: str = "") -> dict:
 
     css = "\n".join(L.estilos)
     pequenas = sorted({float(m.group(1)) for m in re.finditer(r"font-size\s*:\s*(\d+(?:\.\d+)?)px", css) if float(m.group(1)) < 12})
+    # A2 (06/12): rem e em também (1rem = 16 px no padrão do navegador)
+    pequenas += sorted({round(float(m.group(1)) * 16, 1) for m in re.finditer(r"font-size\s*:\s*(\d*\.?\d+)r?em\b", css)
+                        if float(m.group(1)) * 16 < 12})
     itens.append(_item("P2.2", "1.4.4", "Letra de tamanho legível", not pequenas, 1,
                        f"Há letra de {', '.join(f'{p:g}' for p in pequenas[:4])} px no estilo." if pequenas else "Nenhuma letra abaixo de 12 px no estilo lido.",
                        "O Manual pede no mínimo 14 pt (cerca de 19 px) no texto de leitura."))
     justificado = bool(re.search(r"text-align\s*:\s*justify", css, re.I))
-    itens.append(_item("P2.5", "1.4.8", "Texto alinhado à esquerda, sem justificar", not justificado, 1,
+    itens.append(_item("P2.5", "1.4.8", "Texto alinhado à esquerda, sem justificar", not justificado, 2,
                        "Há texto justificado." if justificado else "Sem texto justificado no estilo lido.",
                        "Texto justificado abre buracos entre as palavras e atrapalha quem tem dislexia."))
     maiusculas = [t for t in L.textos if len(t) > 25 and sum(c.isupper() for c in t if c.isalpha()) > 0.85 * max(1, sum(c.isalpha() for c in t))]
-    caps_css = bool(re.search(r"text-transform\s*:\s*uppercase", css, re.I))
+    caps_css = bool(re.search(r"(?:^|[},\s])(?:body|html|main|p|article|li)\s*\{[^}]*text-transform\s*:\s*uppercase", css, re.I)
+                    or re.search(r"font-variant\s*:\s*all-small-caps", css, re.I))
     itens.append(_item("P2.3", "", "Sem frases inteiras em maiúsculas", not maiusculas and not caps_css, 1,
                        f"{len(maiusculas)} trecho(s) longo(s) em maiúsculas" + (" e text-transform: uppercase no estilo." if caps_css else "."),
                        "Frase toda em maiúsculas perde o formato das palavras e fica mais difícil de ler.", maiusculas))
@@ -318,7 +372,7 @@ def analisar_html(html: str, url: str = "") -> dict:
     longas = [f for f in frases if len(f.split()) > 20]
     media = round(sum(len(f.split()) for f in frases) / len(frases), 1) if frases else 0
     parte = len(longas) / len(frases) if frases else 0
-    itens.append(_item("P3.1", "3.1.5", "Frases curtas (até 20 palavras)", parte <= 0.15, 2,
+    itens.append(_item("P3.1", "3.1.5", "Frases curtas (até 20 palavras)", parte <= 0.15, 3,
                        f"{len(longas)} de {len(frases)} frase(s) passam de 20 palavras (média de {media})." if frases else "Pouco texto corrido.",
                        "Divida as frases longas. A PRISMA faz uma versão em Leitura Fácil e confere cada frase.",
                        [f[:140] + "…" for f in longas], nao_se_aplica=not frases))
@@ -329,11 +383,36 @@ def analisar_html(html: str, url: str = "") -> dict:
     itens.append(_item("P5.4", "2.4.1", 'Atalho "pular para o conteúdo"', L.pular, 1,
                        "Tem atalho no começo da página." if L.pular else "Sem atalho para pular o menu.",
                        'Um link no começo, "Pular para o conteúdo", ajuda quem navega pelo teclado.'))
-    return _fechar(itens, {"url": url, "titulo": L.titulo.strip()[:120], "tipo": "pagina",
-                           "palavras": sum(len(t.split()) for t in L.textos)},
+    palavras = sum(len(t.split()) for t in L.textos)
+    # A3 (06/12): a lista de exercícios em foto. Muita imagem e quase nenhum texto = o conteúdo está na imagem
+    informativas = [i for i in L.imagens if not i["decorativa"]]
+    so_imagem = len(informativas) >= 2 and palavras < 40 * len(informativas) and palavras < 200
+    itens.append(_item("P4.1", "1.4.5", "Conteúdo em texto, não só em imagem", not so_imagem, 5,
+                       f"{len(informativas)} imagem(ns) e só {palavras} palavras de texto: o conteúdo parece estar nas imagens."
+                       if so_imagem else "O conteúdo principal está em texto.",
+                       "Publique o texto (ou o PDF com texto). A PRISMA lê e gera versões; a foto não serve a quem usa leitor de tela.",
+                       nao_se_aplica=not informativas))
+    # A5 (06/12): contraste simples, só das regras de CSS que trazem cor e fundo juntos (ou do body)
+    baixos = _contrastes_baixos(css)
+    if baixos is not None:
+        itens.append(_item("P2.1", "1.4.3", "Contraste entre texto e fundo", not baixos, 4,
+                           (f"{len(baixos)} combinação(ões) abaixo de 4,5:1 (" + ", ".join(baixos[:3]) + ").") if baixos
+                           else "As cores lidas no estilo têm contraste suficiente.",
+                           "Texto cinza-claro no branco some. Use cor escura no fundo claro (4,5:1 ou mais)."))
+    # A10 (06/12): página montada por JavaScript: o raio-x não vê o conteúdo e não pode dar selo
+    montada_por_js = palavras < 30 and bool(re.search(r"<script\b", html, re.I))
+    if montada_por_js:
+        itens.append(_item("P5.4", "", "Conteúdo no HTML (sem depender de JavaScript)", False, 4,
+                           "A página chega quase vazia e é montada pelo JavaScript. O raio-x não conseguiu ler o conteúdo.",
+                           "Mande o HTML já com o texto (renderização no servidor) ou envie o material pelo raio-x de material."))
+    resultado = _fechar(itens, {"url": url, "titulo": L.titulo.strip()[:120], "tipo": "pagina",
+                           "palavras": palavras},
                    ["Contraste real entre texto e fundo (P2.1): confira no navegador, por exemplo com o Lighthouse.",
                     "Se as descrições das imagens são boas (P4.2) e se a ordem de leitura faz sentido: revisão humana.",
                     "Páginas montadas por JavaScript depois de abrir podem ter mais conteúdo do que o raio-x leu."])
+    if montada_por_js:          # sem conteúdo lido não há nota boa nem selo (06/12)
+        resultado.update(nota=min(resultado["nota"], 40), faixa="baixa", selo=False)
+    return resultado
 
 
 def analisar_documento(doc) -> dict:
@@ -358,7 +437,7 @@ def analisar_documento(doc) -> dict:
     frases = _frases([leitor_pdf.para_texto_simples(t) for t in texto_corrido])
     longas = [f for f in frases if len(f.split()) > 20]
     parte = len(longas) / len(frases) if frases else 0
-    itens.append(_item("P3.1", "3.1.5", "Frases curtas (até 20 palavras)", parte <= 0.15, 2,
+    itens.append(_item("P3.1", "3.1.5", "Frases curtas (até 20 palavras)", parte <= 0.15, 3,
                        f"{len(longas)} de {len(frases)} frase(s) passam de 20 palavras." if frases else "Pouco texto corrido.",
                        "A versão Texto mais direto divide e simplifica, sem perder os conceitos.",
                        [f[:140] + "…" for f in longas], nao_se_aplica=not frases))

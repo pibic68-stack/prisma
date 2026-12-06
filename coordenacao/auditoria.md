@@ -1,4 +1,4 @@
-# Auditoria da plataforma (06/12/2026)
+# Auditoria da plataforma (06/12/2026, atualizada na 2ª rodada)
 
 Feita pela Coordenação no `main` de 05/12 (commit 8cb71f7) com o PyMuPDF de verdade. Os testes com a IA
 real não rodaram aqui (o Google é bloqueado neste ambiente); os números da IA vêm do teste do Ricardo de 05/12.
@@ -10,9 +10,9 @@ Nota: **alta** (resolve uma barreira real e é usada), **média** (útil, mas po
 
 | # | Função | Utilidade | Por quê | Ação |
 |---|---|---|---|---|
-| U1 | Modos de daltonismo do **site** | **baixa** | Trocam 7 das 21 cores da paleta; 138 cores escritas direto no CSS e a imagem da escola não mudam. E o site já não depende de cor para nada importante (regra P1), então o daltônico quase não precisa do modo | **decidir** (Precisa de você, 2) |
+| U1 | Cores do **site** | média (era baixa) | **Feito 06/12:** os 4 modos (trocavam 7 de 21 cores) viraram "Cores com sinais" (sublinhado, ✓ ✗ !, borda dupla no escolhido, foco tracejado) e "Ver como um daltônico vê" (simulador da página inteira, com aviso e botão de voltar) | testar com pessoas daltônicas |
 | U2 | Legenda de cores e símbolos nas **imagens dos materiais** | alta | É onde a cor carrega informação ("a seta vermelha é a evaporação") | melhorar: o xadrez de símbolos sobre a água fica carregado (print `2-imagem-cores-ampliada`); testar com daltônicos |
-| U3 | Leitura Fácil | alta | Núcleo da proposta | melhorar: em listas de exercícios só 51% dos trechos saem bons (G1 a G4 levam a 97%) |
+| U3 | Leitura Fácil | alta | Núcleo da proposta. **G1 a G6 entraram em 06/12** (o teste do Ricardo com essas regras deu 97% bons) | medir com o banco de provas e a IA real |
 | U4 | Ouvir (voz do navegador, lê fórmulas) | alta | Sem custo, sem IA | manter |
 | U5 | Letras grandes (amarelo no preto) | alta | Baixa visão | manter |
 | U6 | Do meu jeito | média | Junta os ajustes; pouca gente sabe que existe | manter; explicar no guia do aluno |
@@ -20,12 +20,14 @@ Nota: **alta** (resolve uma barreira real e é usada), **média** (útil, mas po
 | U8 | Libras (VLibras) | média | O avatar ajuda em palavras soltas; não substitui intérprete | manter como opção; não prometer mais que isso |
 | U9 | Desafios para ir além | média | Bom para altas habilidades; qualidade da IA não medida | medir no banco de provas |
 | U10 | Questões em cartões, fórmulas, tabelas, caixas | alta | Visual que o time pediu; raio-x das versões 88 a 100 | manter |
-| U11 | Estrelas e sugestão do aluno | média | Existe, mas o alerta de nota baixa (P9.4) não existe | melhorar (Fila A) |
+| U11 | Estrelas e sugestão do aluno | alta | **Feito 06/12:** média abaixo de 3 gera aviso no painel do professor (P9.4) | manter |
 | U12 | Envio em lote, relatório do professor (.zip) | alta | Economiza tempo do professor; relatório serve ao piloto | manter |
-| U13 | Raio-x e selo | média | Vitrine boa, mas a nota engana (página "maquiada" ganha 100) | melhorar antes de divulgar; selo congelado |
+| U13 | Raio-x e selo | média | **Feito 06/12:** A1 a A10 (seção 4); as armadilhas caem na faixa justa | Ricardo revisa os pesos; selo continua congelado |
 | U14 | API de parceiros | baixa | Nenhum parceiro ainda | congelar |
 | U15 | Painel da escola e pagamento "em breve" | baixa | Ninguém paga ainda | congelar |
 | U16 | Família tira material do painel do aluno | baixa | Ninguém pediu | congelar |
+| U21 | Guia para a família | média (nova) | **Feito 06/12:** a IA propõe 3 a 5 frases, o professor confere e pode reescrever; só a família vê | medir no piloto |
+| U22 | Esqueci a senha | alta (nova) | **Feito 06/12:** código de uso único, 24 h, pela escola ou pela Administração; derruba as sessões antigas | manter |
 | U17 | Cena animada (dia e noite) | média | Marca e encanto; tem "Pausar animações" | manter |
 | U18 | Mini curso e certificado | média | Bom para formar o professor; texto precisa seguir o manual v1.2 | revisar junto com a decisão 3 |
 | U19 | Modo do time e diagnóstico | alta (para o time) | Esconde detalhes técnicos do professor | manter |
@@ -33,42 +35,51 @@ Nota: **alta** (resolve uma barreira real e é usada), **média** (útil, mas po
 
 ## 2. Manual × plataforma (fidelidade)
 
-37 critérios são marcados como "automático" no manual; 21 aparecem no código pelo número. Conferindo à mão os
-que não aparecem, a maioria existe (fórmulas, tabelas, Libras, Do meu jeito, cartões, estrelas). **Divergências
-de verdade** (o manual diz, a plataforma não faz):
+**Feito 06/12:** cada critério de `padroes.json` ganhou `situacao` (e às vezes `situacao_nota`). O PDF do manual
+(v1.3) mostra a coluna "Hoje" (✓ na plataforma, ½ em parte, ○ planejado) e o título "O que a PRISMA vai fazer
+(planejado)" nos padrões ainda não construídos. Hoje: **45 na plataforma, 3 em parte, 10 planejados.**
 
-| Critério | O que o manual diz | Situação | Recomendação |
-|---|---|---|---|
-| P7.1 a P7.4 | Material concreto (Cuisenaire, material dourado) e sequência concreto → símbolo | não existe | marcar "planejado"; depois caixa "Para fazer com as mãos" sugerida pela IA (C) |
-| P8.1 a P8.3 | Conexões com outras disciplinas e Temas Transversais da BNCC | só em parte (desafio do tipo "conexão") | escrever no manual que hoje é pelo Desafio "conexão" |
-| P8.4 | Sala dos professores (ver materiais dos colegas) | não existe (ideia em `docs/ideias/biblioteca-de-professores.md`) | marcar "planejado" |
-| P9.3 | Histórico de republicação | só "Gerar de novo", sem histórico | marcar "em parte" |
-| P9.4 | Alerta com menos de 3 estrelas | não existe | **mudar a plataforma** (fácil, Fila A) |
-| P10.4 | Guia para a família | só na demonstração da página inicial | mudar a plataforma (Fila B) |
-| P10.5 | Exportar histórico para o PEI | não existe (relatório do professor é parecido) | marcar "planejado" |
-| P5.2 | Duas formas de resposta em toda atividade | não existe | marcar "planejado" (ideia "atividade com resposta") |
-| P3.8 | Texto testado com o público | depende do piloto | manter como meta do piloto |
+| Critério | Situação | Por quê |
+|---|---|---|
+| P9.4 alerta de estrelas | na plataforma (06/12) | construído |
+| P10.4 guia para a família | na plataforma (06/12) | construído |
+| P8.1 conexões | em parte | pelo desafio "conexão" |
+| P9.3 histórico | em parte | só "Gerar de novo" |
+| P4.3 mesmo ícone | em parte | ícones da PRISMA são fixos; os do professor não são conferidos |
+| P7.1 a P7.4, P8.2 a P8.4, P10.5, P5.2, P3.8 | planejado | ver `docs/ideias/` (fila B) |
 
-Regra proposta: o manual pode prometer o futuro, mas tem que dizer que é futuro (decisão 3).
+## 3. Testes de hoje (2ª rodada)
 
-## 3. Testes de hoje
+- **217 testes, todos passam, nenhum pulado** (o FastAPI veio do computador do Gabriel, então os testes da API
+  rodaram aqui). Novos: `test_banco_de_provas.py`, `test_leitura_0612.py` (ligadura, questão em letra maior),
+  `test_escola_avaliacao.py` (alerta de estrelas, esqueci a senha, guia da família), `test_fachadas.py` (faixas novas).
+- **Vitrine:** 34 materiais (todas as listas, os do time e 4 PDFs reais desta conversa, sem print), todas as
+  versões; 0 com os erros já reclamados.
+- **Achado e corrigido:** na Geografia 1ª série as questões em letra maior viravam título; a caixa "Hoje vamos"
+  listava as questões e elas não viravam cartões. Agora viram cartões (print `versao-geografia_1em_lista-universal`).
+- **Banco de provas da IA:** 7 casos com a resposta ruim que a IA deu em teste real e uma resposta boa. A
+  conferência pega as 6 ruins que dá para pegar (o marcador inventado é apagado) e aceita as 7 boas.
+- **Prints do site de verdade** (servidor local, demonstração): página inicial normal, com sinais e no simulador;
+  esqueci a senha; alerta de estrelas no painel do professor; guia na conta da família. Prints das versões com as
+  fontes de verdade e a página inteira (rolar dentro da moldura; clique amplia).
+- **Ainda sem conferência automática:** a IA real (Google bloqueado aqui). Rodar `testar-com-ia-de-verdade.bat`.
 
-- **206 testes**: 155 passam e 51 ficam de fora aqui (os da API precisam do FastAPI, que não instala neste
-  ambiente sem internet). No Windows do time, 204 de 206 passaram em 05/12 (as 2 falhas são de arquivo aberto
-  na cópia de segurança, só no Windows).
-- **Vitrine** (`coordenacao/testes/vitrine.py`): 30 materiais (todas as listas, os do time e 4 PDFs reais
-  mandados nesta conversa, que não ganham print) passados por todas as versões, procurando os erros que o time
-  já reclamou: marcador [M1] vazando, "[INSERIR IMAGEM]", LaTeX cru, acento solto ("Fra¸c˜oes"), ligadura
-  trocada, "o PRISMA", pontilhado solto, número de página "1 / 2".
-  - Achado e corrigido: a ligadura "ﬁ" escrita como um caractere só passava crua para o braille e para a busca
-    ("topográﬁca", "ﬁctícia"). Teste novo `test_leitura_0612.py`.
-  - Achado e corrigido: PDF escaneado sem título ganhava o nome do arquivo ("quimica_1em_lista").
-  - **Achado, ainda aberto (frente Versões):** na lista de Geografia 1ª série (print `geografia_1em_lista-ampliada`)
-    as questões "01. Às 10h em São Paulo…" e "02. A projeção de Mercator…" entram dentro da caixa "Hoje vamos",
-    como itens com bolinha **e** número, em vez de virarem cartões de questão. A caixa engole o que vem depois.
-  - Sem regressão nos outros itens.
-- **Ainda sem conferência automática** (precisa da IA real, no computador do time): conceitos que somem
-  ("condensação", "lençóis freáticos", pedido da banca), gabarito vazado, letra da alternativa perdida.
-  Isso entra no banco de provas (Fila A).
-- Prints em `coordenacao/painel/prints/` (versão padrão a 1280 px e Letras grandes a 390 px). Neles a fonte
-  aparece como a do sistema porque o arquivo foi aberto fora do servidor; no servidor a fonte é a Atkinson.
+## 4. Raio-x: ajustes de 06/12
+
+| # | Ajuste | Por quê |
+|---|---|---|
+| A1 | alt genérico ("imagem", "foto", nome de arquivo) conta como sem descrição | a maquiada passava com alt="imagem" |
+| A2 | letra em rem e em também é conferida (abaixo de 12 px) | 0.65rem passava |
+| A3 | novo item "Conteúdo em texto, não só em imagem" (peso 5) | a lista em foto ganhava nota média |
+| A4 | pesos: imagem 3 → 5, vídeo com legenda 2 → 4, zoom 2 → 3, frases 2 → 3, justificado 1 → 2 | barreiras que impedem o acesso pesam mais que detalhes |
+| A5 | contraste (peso 4), só quando a cor e o fundo estão na mesma regra de CSS (ou no body) | cinza-claro no branco passava; fundo herdado não dá para saber sem o navegador |
+| A6 | zoom travado pelo CSS (`touch-action` sem pinch-zoom) | a maquiada travava o zoom assim |
+| A7 | `font-variant: all-small-caps` conta como maiúsculas; `text-transform: uppercase` só reprova no texto corrido | a maquiada usava small-caps; a "injusta" perdia ponto por uma etiqueta |
+| A8 | vídeo que toca pelo JavaScript (`.play()`) conta como autoplay | a maquiada fazia isso |
+| A9 | link com `title` ou `aria-label` vago ("link") continua vago | "clique aqui" com title="link" passava |
+| A10 | página quase vazia que depende de JavaScript: no máximo 40 e sem selo, com aviso | o raio-x não vê o conteúdo |
+| + | mais de um h1 não reprova (a regra pede h1 e nenhum nível pulado) | a WCAG não exige um h1 só; a "injusta" perdia o selo |
+
+Resultado nos sites de fachada (justa → nota): Girassol alta → 100; Trilha alta → 100; Blog alta → 97; Editora
+média → 79; Colégio antigo baixa → 32; EAD baixa → 23; Lista em foto baixa → 48; Maquiada baixa → 40 (era 100);
+App em JavaScript baixa → 40 (era 75); Injusta alta → 92 (era 74). Todas na faixa justa.

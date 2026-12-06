@@ -381,6 +381,31 @@
 
   // Conceitos-chave (pedido da banca): cada termo, em cada versão com texto mais direto, conferido pela PRISMA.
   // O professor muda o que a IA fez (05/11): um pedido para refazer e/ou o trecho reescrito à mão.
+  // Guia para a família (P10.4, 06/12): a IA propõe, o professor confere e pode reescrever
+  function caixaGuiaFamilia(m, gf) {
+    var publicado = m.estado === "publicado";
+    var origem = gf.origem === "professor" ? "escrito por você" : (gf.origem === "ia" ? "proposto pela IA, confira" : "vazio");
+    var texto = el("textarea", { id: "guia-familia-" + m.id, rows: "4", maxlength: "900",
+      placeholder: "Exemplo: hoje a turma estudou o ciclo da água. Em casa, observem juntos uma panela com água fervendo." });
+    texto.value = gf.texto || "";
+    if (publicado) texto.setAttribute("readonly", "");
+    var filhos = [el("summary", { texto: "Guia para a família (" + origem + ")" }),
+      el("p", { classe: "dica", texto: "A família vê este texto junto com o material. Sem texto, a família vê só o material." }),
+      el("label", { "for": "guia-familia-" + m.id, texto: "Como ajudar em casa" }), texto];
+    if (!publicado) {
+      var salvar = el("button", { type: "button", classe: "botao botao--secundario botao--pequeno", texto: "Salvar o guia" });
+      salvar.addEventListener("click", function () {
+        salvar.disabled = true;
+        acompanhar("Salvando o guia para a família: " + (m.titulo || m.material), function (codigo) {
+          return Prisma.api.ajustes(m.id, { guia_familia: texto.value.trim() }, codigo);
+        }).then(function () { avisar("Pronto. O guia para a família foi salvo."); return recarregar(m.id); })
+          .catch(function (e) { avisar(e.message, "erro"); salvar.disabled = false; });
+      });
+      filhos.push(salvar);
+    }
+    return el("details", { classe: "caixa-guia-familia" }, filhos);
+  }
+
   function caixaAjustes(m) {
     var trechos = m.trechos || {};
     var versao = trechos.lf2 && trechos.lf2.length ? "lf2" : (trechos.lf1 && trechos.lf1.length ? "lf1" : "");
@@ -512,6 +537,8 @@
       partes.push(el("details", {}, [el("summary", { texto: "Desafios para ir além, propostos pela IA (" + m.desafios.length + ")" }),
         el("ul", {}, m.desafios.map(function (d) { return el("li", {}, [el("strong", { texto: d.titulo + ": " }), d.proposta]); }))]));
     }
+    var gf = m.guia_familia || {};
+    if (gf.texto || (m.estado !== "publicado" && m.estado !== "processando")) partes.push(caixaGuiaFamilia(m, gf));
     var pend = (m.pendencias_para_o_professor || []);
     if (pend.length) {
       partes.push(el("details", { open: "" }, [el("summary", { texto: "Para você conferir (" + pend.length + ")" })]
@@ -682,6 +709,14 @@
         lista.textContent = "";
         var publicados = mats.filter(function (m) { return m.estado === "publicado"; });
         if (!publicados.length) { lista.appendChild(el("li", { classe: "dica", texto: "Quando você publicar um material, as avaliações da turma aparecem aqui." })); return; }
+        var baixos = publicados.filter(function (m) { return m.alerta; });
+        if (baixos.length) {
+          lista.appendChild(el("li", { classe: "cartao alerta-estrelas", role: "status" }, [
+            el("h3", { texto: baixos.length === 1 ? "Um material pede a sua atenção" : baixos.length + " materiais pedem a sua atenção" }),
+            el("p", { texto: "A média ficou abaixo de 3 estrelas. Leia as sugestões e veja se vale ajustar o material." }),
+            el("ul", {}, baixos.map(function (m) { return el("li", { texto: m.titulo + " (média " + String(m.media).replace(".", ",") + ")" }); }))
+          ]));
+        }
         publicados.forEach(function (m) {
           var corpo = m.total
             ? el("ul", { classe: "avaliacoes-alunos" }, m.avaliacoes.map(function (a) {
@@ -692,8 +727,9 @@
                 ]);
               }))
             : el("p", { classe: "dica", texto: "Ninguém avaliou ainda." });
-          lista.appendChild(el("li", { classe: "cartao" }, [
+          lista.appendChild(el("li", { classe: "cartao" + (m.alerta ? " com-alerta" : "") }, [
             el("h3", { texto: m.titulo }),
+            m.alerta ? el("p", { classe: "aviso-estrelas", texto: "Atenção: média abaixo de 3 estrelas." }) : null,
             el("p", { classe: "dica", texto: (m.turma ? "Turma " + m.turma + ". " : "") + m.total + (m.total === 1 ? " avaliação." : " avaliações.") }),
             Object.keys(m.aberturas || {}).length ? el("p", { classe: "dica", texto: "Versões que os alunos abriram: " +
               Object.keys(m.aberturas).map(function (k) { var a = m.aberturas[k]; return (NOMES_VERSAO[k] || k) + " (" + a.alunos + (a.alunos === 1 ? " aluno)" : " alunos)"); }).join(", ") + "." }) : null,

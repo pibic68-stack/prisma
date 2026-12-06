@@ -60,11 +60,30 @@ a { color: var(--cor-link); text-underline-offset: 3px; text-decoration-thicknes
 }
 :root[data-movimento="reduzido"] { scroll-behavior: auto; }
 
-/* Com um modo de daltonismo ligado: links sempre sublinhados e grossos,
-   etiquetas e caixas de status com borda tracejada para não depender só da cor. */
+/* "Cores com sinais" (06/12): tudo o que a cor diz ganha um sinal que não depende de cor.
+   Links sublinhados e grossos; status com ícone e borda (✓ certo, ✗ erro, ! atenção);
+   botão escolhido com borda dupla; foco com contorno grosso e tracejado. */
 :root[data-daltonismo] main a:not(.botao), :root[data-daltonismo] .rodape a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 :root[data-daltonismo] .etiqueta--ok,
 :root[data-daltonismo] .mc.ok { outline: 2px dashed var(--cor-borda); outline-offset: -6px; }
+:root[data-daltonismo] a:not(.botao) { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+:root[data-daltonismo] .etiqueta--ok::before, :root[data-daltonismo] .ok::before { content: "✓ "; font-weight: 700; }
+:root[data-daltonismo] .etiqueta--erro::before, :root[data-daltonismo] .erro::before { content: "✗ "; font-weight: 700; }
+:root[data-daltonismo] .aviso::before, :root[data-daltonismo] .aviso-estrelas::before { content: "! "; font-weight: 700; }
+:root[data-daltonismo] .erro, :root[data-daltonismo] .etiqueta--erro { border: 2px solid currentColor; }
+:root[data-daltonismo] [aria-pressed="true"], :root[data-daltonismo] [aria-selected="true"],
+:root[data-daltonismo] [aria-current] { outline: 4px double currentColor; outline-offset: 2px; }
+:root[data-daltonismo] :focus-visible { outline: 4px dashed currentColor !important; outline-offset: 3px; }
+
+/* Simulador "Ver como um daltônico vê" (06/12): para professor, família e time entenderem a barreira.
+   O filtro vale para a página inteira, menos o aviso do topo (que diz como voltar). */
+:root[data-simular="protanopia"] body > :not(#aviso-simulacao) { filter: url(#prisma-sim-protanopia); }
+:root[data-simular="deuteranopia"] body > :not(#aviso-simulacao) { filter: url(#prisma-sim-deuteranopia); }
+:root[data-simular="tritanopia"] body > :not(#aviso-simulacao) { filter: url(#prisma-sim-tritanopia); }
+:root[data-simular="acromatopsia"] body > :not(#aviso-simulacao) { filter: url(#prisma-sim-acromatopsia); }
+#aviso-simulacao { position: sticky; top: 0; z-index: 1000; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+  justify-content: space-between; padding: 12px 20px; background: var(--tinta); color: var(--papel); border-bottom: 4px solid var(--sol, #F2C14E); }
+#aviso-simulacao p { margin: 0; max-width: 60ch; font-size: max(var(--letra-min), 1rem); }
 
 /* (05/11) títulos no celular: as quebras feitas para a tela larga deixavam uma palavra sozinha na linha.
    No celular a quebra some (o HTML tem um espaço depois do <br>) e o navegador equilibra as linhas. */

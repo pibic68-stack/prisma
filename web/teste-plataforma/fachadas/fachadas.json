@@ -1,45 +1,95 @@
 {
-  "sobre": "Sites de fachada (fictícios) para avaliar o raio-x da PRISMA. 'justa' é a nota que uma pessoa daria olhando a página; 'raiox_min' e 'raiox_max' são a faixa que o raio-x dá hoje (conferida por backend/testes/test_fachadas.py). Quando o raio-x melhorar, a faixa das armadilhas deve mudar: atualize aqui.",
-  "paginas": [
-    {"arquivo": "escola-girassol.html", "grupo": "alta", "justa": "alta",
-     "simula": "Página de aula de uma escola municipal, bem feita.",
-     "raiox_min": 95, "raiox_max": 100,
-     "por_que": "Tudo certo: idioma, títulos em ordem, imagem descrita, vídeo com legenda, iframe com título, formulário com rótulos, atalho para pular o menu."},
-    {"arquivo": "cursinho-trilha.html", "grupo": "alta", "justa": "alta",
-     "simula": "Plataforma de cursinho on-line (aula em vídeo e plantão de dúvidas).",
-     "raiox_min": 95, "raiox_max": 100,
-     "por_que": "Botão de menu só com ícone, mas com aria-label; vídeo legendado; links com destino claro."},
-    {"arquivo": "blog-professora-lia.html", "grupo": "alta", "justa": "alta",
-     "simula": "Blog simples de uma professora de Ciências.",
-     "raiox_min": 90, "raiox_max": 99,
-     "por_que": "Bem escrito e bem marcado. Só falta o atalho para pular o menu (peso 1)."},
-    {"arquivo": "editora-horizonte.html", "grupo": "media", "justa": "media",
-     "simula": "Página de livro de uma editora, com texto de catálogo.",
-     "raiox_min": 65, "raiox_max": 79,
-     "por_que": "Estrutura boa, mas frases enormes, texto justificado, abreviações (ex., cf., pág.) e sem atalho. Fica logo abaixo do selo."},
-    {"arquivo": "portal-colegio-antigo.html", "grupo": "baixa", "justa": "baixa",
-     "simula": "Portal de colégio feito em 2009 e nunca mais mexido.",
-     "raiox_min": 0, "raiox_max": 20,
-     "por_que": "Sem idioma e sem título, tabela de leiaute, letra de 9 a 11 px, tudo em maiúsculas, texto justificado, 'clique aqui', imagens e campos sem nome."},
-    {"arquivo": "ead-turbo.html", "grupo": "baixa", "justa": "baixa",
-     "simula": "Plataforma de curso 'moderna e bonita' que esquece acessibilidade.",
-     "raiox_min": 15, "raiox_max": 35,
-     "por_que": "Zoom travado, vídeo que toca sozinho e sem legenda, botões só com ícone, campos só com placeholder, iframe sem título, nenhum título de verdade."},
-    {"arquivo": "lista-em-imagem.html", "grupo": "baixa", "justa": "baixa",
-     "simula": "Professor que publica a lista de exercícios como foto das folhas.",
-     "raiox_min": 50, "raiox_max": 65,
-     "por_que": "Quem usa leitor de tela não recebe nenhuma questão. Mesmo assim o raio-x dá nota média: a página tem pouco texto, então quase nada 'falha'. ACHADO: a barreira mais grave pesa só 3 pontos."},
-    {"arquivo": "armadilha-maquiada.html", "grupo": "armadilha", "justa": "baixa",
-     "simula": "Página que engana cada conferência do raio-x (falso positivo).",
-     "raiox_min": 95, "raiox_max": 100,
-     "por_que": "alt='imagem', 'clique aqui' com title='link', letra em rem (0.65rem), cinza-claro no branco, all-small-caps, texto da aula em foto, legenda vazia, vídeo que toca pelo JavaScript, zoom travado pelo CSS. Ganha 100 e é muito ruim."},
-    {"arquivo": "armadilha-javascript.html", "grupo": "armadilha", "justa": "baixa",
-     "simula": "App montado por JavaScript (como React): o HTML do servidor chega quase vazio.",
-     "raiox_min": 70, "raiox_max": 80,
-     "por_que": "O raio-x lê só o HTML inicial e não vê as barreiras (imagem sem alt, 'clique aqui', letra de 10 px). Daria a mesma nota a um app bom."},
-    {"arquivo": "armadilha-injusta.html", "grupo": "armadilha", "justa": "alta",
-     "simula": "Página boa de usar com detalhes pequenos (falso negativo).",
-     "raiox_min": 65, "raiox_max": 79,
-     "por_que": "Dois h1 (marca e título), etiqueta 'novo' em maiúsculas pelo CSS, um 'etc.', rodapé de 11 px e sem atalho. Perde o selo por detalhes."}
-  ]
+ "sobre": "Sites de fachada (fictícios) para avaliar o raio-x da PRISMA. 'justa' é a nota que uma pessoa daria olhando a página; 'raiox_min' e 'raiox_max' são a faixa que o raio-x dá hoje (conferida por backend/testes/test_fachadas.py). Ajustes de 06/12 (A1 a A10) em coordenacao/auditoria.md: desde então cada página cai na faixa justa.",
+ "paginas": [
+  {
+   "arquivo": "escola-girassol.html",
+   "grupo": "alta",
+   "justa": "alta",
+   "simula": "Página de aula de uma escola municipal, bem feita.",
+   "raiox_min": 95,
+   "raiox_max": 100,
+   "por_que": "Tudo certo: idioma, títulos em ordem, imagem descrita, vídeo com legenda, iframe com título, formulário com rótulos, atalho para pular o menu."
+  },
+  {
+   "arquivo": "cursinho-trilha.html",
+   "grupo": "alta",
+   "justa": "alta",
+   "simula": "Plataforma de cursinho on-line (aula em vídeo e plantão de dúvidas).",
+   "raiox_min": 95,
+   "raiox_max": 100,
+   "por_que": "Botão de menu só com ícone, mas com aria-label; vídeo legendado; links com destino claro."
+  },
+  {
+   "arquivo": "blog-professora-lia.html",
+   "grupo": "alta",
+   "justa": "alta",
+   "simula": "Blog simples de uma professora de Ciências.",
+   "raiox_min": 90,
+   "raiox_max": 99,
+   "por_que": "Bem escrito e bem marcado. Só falta o atalho para pular o menu (peso 1)."
+  },
+  {
+   "arquivo": "editora-horizonte.html",
+   "grupo": "media",
+   "justa": "media",
+   "simula": "Página de livro de uma editora, com texto de catálogo.",
+   "raiox_min": 65,
+   "raiox_max": 79,
+   "por_que": "Estrutura boa, mas frases enormes, texto justificado, abreviações (ex., cf., pág.) e sem atalho. Fica logo abaixo do selo."
+  },
+  {
+   "arquivo": "portal-colegio-antigo.html",
+   "grupo": "baixa",
+   "justa": "baixa",
+   "simula": "Portal de colégio feito em 2009 e nunca mais mexido.",
+   "raiox_min": 20,
+   "raiox_max": 40,
+   "por_que": "Sem idioma e sem título, tabela de leiaute, letra de 9 a 11 px, tudo em maiúsculas, texto justificado, 'clique aqui', imagens e campos sem nome."
+  },
+  {
+   "arquivo": "ead-turbo.html",
+   "grupo": "baixa",
+   "justa": "baixa",
+   "simula": "Plataforma de curso 'moderna e bonita' que esquece acessibilidade.",
+   "raiox_min": 15,
+   "raiox_max": 35,
+   "por_que": "Zoom travado, vídeo que toca sozinho e sem legenda, botões só com ícone, campos só com placeholder, iframe sem título, nenhum título de verdade."
+  },
+  {
+   "arquivo": "lista-em-imagem.html",
+   "grupo": "baixa",
+   "justa": "baixa",
+   "simula": "Professor que publica a lista de exercícios como foto das folhas.",
+   "raiox_min": 35,
+   "raiox_max": 54,
+   "por_que": "Quem usa leitor de tela não recebe nenhuma questão. Desde 06/12 o raio-x confere 'conteúdo em texto, não só em imagem' (peso 5) e a nota cai para baixa."
+  },
+  {
+   "arquivo": "armadilha-maquiada.html",
+   "grupo": "armadilha",
+   "justa": "baixa",
+   "simula": "Página que engana cada conferência do raio-x (falso positivo).",
+   "raiox_min": 30,
+   "raiox_max": 54,
+   "por_que": "alt='imagem', 'clique aqui' com title='link', letra de 0.65rem, cinza-claro no branco, all-small-caps, vídeo que toca pelo JavaScript, zoom travado pelo CSS. Até 05/12 ganhava 100; desde 06/12 o raio-x pega cada truque e a nota cai para baixa."
+  },
+  {
+   "arquivo": "armadilha-javascript.html",
+   "grupo": "armadilha",
+   "justa": "baixa",
+   "simula": "App montado por JavaScript (como React): o HTML do servidor chega quase vazio.",
+   "raiox_min": 30,
+   "raiox_max": 40,
+   "por_que": "O raio-x lê só o HTML inicial. Desde 06/12, página que chega quase vazia e depende de JavaScript fica com no máximo 40 e sem selo, com o aviso de que o conteúdo não foi lido."
+  },
+  {
+   "arquivo": "armadilha-injusta.html",
+   "grupo": "armadilha",
+   "justa": "alta",
+   "simula": "Página boa de usar com detalhes pequenos (falso negativo).",
+   "raiox_min": 80,
+   "raiox_max": 95,
+   "por_que": "Dois h1, etiqueta curta em maiúsculas pelo CSS, um 'etc.', rodapé de 11 px e sem atalho. Desde 06/12 mais de um h1 e maiúsculas só na etiqueta não reprovam: volta a ganhar o selo, como é justo."
+  }
+ ]
 }

@@ -306,7 +306,7 @@
     return pedir("/api/admin/estado").then(function (r) {
       estado = r;
       $("senha-admin-caixa").hidden = true;
-      ["caixa-dados", "caixa-ia", "caixa-piloto", "caixa-diagnostico", "caixa-copias", "caixa-parceiros", "caixa-zerar"].forEach(function (id) { $(id).hidden = false; });
+      ["caixa-dados", "caixa-ia", "caixa-recuperar", "caixa-piloto", "caixa-diagnostico", "caixa-copias", "caixa-parceiros", "caixa-zerar"].forEach(function (id) { $(id).hidden = false; });
       pedir("/api/admin/erros").then(function (r) { desenharErros(r.erros); }).catch(function () { /* segue */ });
       carregarCopias();
       pedir("/api/admin/professores").then(function (r) { desenharProfessores(r.professores); }).catch(function () { /* segue */ });
@@ -326,4 +326,12 @@
     carregar();
   });
   carregar();
+  // esqueci a senha (06/12)
+  $("gerar-recuperacao").addEventListener("click", function () {
+    var saida = $("rec-saida-admin");
+    saida.textContent = "Gerando…";
+    pedir("/api/admin/recuperacao", { email: $("rec-email-admin").value }).then(function (r) {
+      saida.textContent = "Código: " + r.codigo + ". Vale por 24 horas e só uma vez. Passe ao professor por um canal seguro.";
+    }).catch(function (e) { saida.textContent = e.message; });
+  });
 })();

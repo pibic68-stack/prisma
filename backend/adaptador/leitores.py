@@ -158,6 +158,20 @@ def _bloco_de_linhas(linhas: list[str]) -> Bloco | None:
     return Bloco("paragrafo", texto=" ".join(linhas))
 
 
+QUESTAO_NUMERADA = re.compile(r"^\s*(?:quest[aã]o\s*)?\d{1,3}\s*[.)\-–]\s*\S", re.I)
+
+
+def _questao_nao_e_titulo(blocos: list[Bloco]) -> list[Bloco]:
+    """Enunciado numerado em letra maior ("01. Às 10h em São Paulo…?") não é título: vira parágrafo, para
+    ganhar o cartão de questão e não entrar no quadro "Hoje vamos" (06/12, lista de Geografia)."""
+    for b in blocos:
+        t = (b.texto or "").strip()
+        if (b.tipo == "titulo" and QUESTAO_NUMERADA.match(t)
+                and (t.endswith(("?", ":")) or len(t.split()) >= 12)):
+            b.tipo, b.nivel = "paragrafo", 0
+    return blocos
+
+
 def _parece_titulo(linha: str) -> bool:
     linha = linha.strip()
     return (
@@ -496,6 +510,7 @@ def _ler_pdf(caminho: Path, pasta_trabalho: Path) -> Documento:
     blocos = _juntar_paragrafo_partido(blocos)
     blocos = _juntar_itens_de_letra(blocos)
     blocos = _juntar_titulo_cortado(blocos)
+    blocos = _questao_nao_e_titulo(blocos)
     titulo, blocos, rotulo_prova = _tirar_titulo(blocos, _titulo_do_arquivo(caminho))
     if rotulo_prova and not rotulo:
         rotulo = rotulo_prova

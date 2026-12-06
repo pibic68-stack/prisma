@@ -16,11 +16,53 @@
   var pref = ler();
   var sistemaReduz = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  var NOMES_SIM = { protanopia: "protanopia (não vê o vermelho)", deuteranopia: "deuteranopia (não vê o verde)",
+    tritanopia: "tritanopia (confunde azul e amarelo)", acromatopsia: "acromatopsia (não vê cores)" };
+  var MATRIZES = { // Machado et al., 2009 (as mesmas da demonstração da página inicial)
+    protanopia: "0.152286 1.052583 -0.204868 0 0  0.114503 0.786281 0.099216 0 0  -0.003882 -0.048116 1.051998 0 0  0 0 0 1 0",
+    deuteranopia: "0.367322 0.860646 -0.227968 0 0  0.280085 0.672501 0.047413 0 0  -0.011820 0.042940 0.968881 0 0  0 0 0 1 0",
+    tritanopia: "1.255528 -0.076749 -0.178779 0 0  -0.078411 0.930809 0.147602 0 0  0.004733 0.691367 0.303900 0 0  0 0 0 1 0" };
+  function avisoSimulacao(tipo) {
+    if (!document.body) { document.addEventListener("DOMContentLoaded", function () { avisoSimulacao(tipo); }); return; }
+    if (!document.getElementById("prisma-filtros-sim")) {
+      var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.id = "prisma-filtros-sim"; svg.setAttribute("aria-hidden", "true"); svg.setAttribute("focusable", "false");
+      svg.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
+      svg.innerHTML = Object.keys(MATRIZES).map(function (k) {
+        return '<filter id="prisma-sim-' + k + '"><feColorMatrix type="matrix" values="' + MATRIZES[k] + '"/></filter>';
+      }).join("") + '<filter id="prisma-sim-acromatopsia"><feColorMatrix type="saturate" values="0"/></filter>';
+      document.body.appendChild(svg);
+    }
+    var aviso = document.getElementById("aviso-simulacao");
+    if (!tipo) { if (aviso) aviso.remove(); return; }
+    if (!aviso) {
+      aviso = document.createElement("div");
+      aviso.id = "aviso-simulacao"; aviso.setAttribute("role", "status");
+      document.body.insertBefore(aviso, document.body.firstChild);
+    }
+    aviso.innerHTML = "";
+    var p = document.createElement("p");
+    p.textContent = "Você está vendo a página como uma pessoa com " + NOMES_SIM[tipo] + " vê. " +
+      "Isto serve para entender a barreira. Para quem é daltônico, use \u201cCores com sinais\u201d.";
+    var b = document.createElement("button"); b.type = "button"; b.className = "botao"; b.textContent = "Voltar às cores normais";
+    b.addEventListener("click", function () {
+      pref.daltonismo = undefined; salvar(pref); aplicar();
+      var sel = document.querySelector('[data-acao="daltonismo"]'); if (sel) sel.value = "";
+    });
+    aviso.appendChild(p); aviso.appendChild(b);
+  }
+
   function aplicar() {
     raiz.style.setProperty("--escala", ESCALAS[pref.escala || 0]);
     pref.contraste ? raiz.setAttribute("data-contraste", "alto") : raiz.removeAttribute("data-contraste");
     pref.dislexia ? raiz.setAttribute("data-fonte", "dislexia") : raiz.removeAttribute("data-fonte");
-    pref.daltonismo ? raiz.setAttribute("data-daltonismo", pref.daltonismo) : raiz.removeAttribute("data-daltonismo");
+    // 06/12: os 4 modos que trocavam poucas cores viraram "Cores com sinais" (ajuda quem é daltônico)
+    // e "Ver como…" (simulador, para quem NÃO é daltônico entender). Preferência antiga vira "sinais".
+    if (pref.daltonismo && pref.daltonismo !== "sinais" && pref.daltonismo.indexOf("simular-") !== 0) pref.daltonismo = "sinais";
+    var simular = pref.daltonismo && pref.daltonismo.indexOf("simular-") === 0 ? pref.daltonismo.slice(8) : "";
+    pref.daltonismo === "sinais" ? raiz.setAttribute("data-daltonismo", "sinais") : raiz.removeAttribute("data-daltonismo");
+    simular ? raiz.setAttribute("data-simular", simular) : raiz.removeAttribute("data-simular");
+    avisoSimulacao(simular);
     var reduzir = pref.movimento === undefined ? sistemaReduz : pref.movimento;
     reduzir ? raiz.setAttribute("data-movimento", "reduzido") : raiz.removeAttribute("data-movimento");
     document.dispatchEvent(new CustomEvent("prisma:movimento", { detail: { reduzido: reduzir } }));
@@ -46,14 +88,16 @@
       '<div class="grupo">' +
       '<button type="button" data-acao="contraste" aria-pressed="false" aria-label="Alto contraste"><span data-icone="invert"></span> <span class="longo">Alto contraste</span><span class="curto">Contraste</span></button>' +
       '<button type="button" data-acao="dislexia" aria-pressed="false" aria-label="Fonte para dislexia"><span data-icone="text-add"></span> <span class="longo">Fonte para dislexia</span><span class="curto">Dislexia</span></button>' +
-      '<label class="cores"><span data-icone="colors-swatch"></span> <span class="longo">Daltonismo</span><span class="curto">Cores</span>' +
-      '<select data-acao="daltonismo" aria-label="Ajustar cores para daltonismo">' +
+      '<label class="cores"><span data-icone="colors-swatch"></span> <span class="longo">Cores</span><span class="curto">Cores</span>' +
+      '<select data-acao="daltonismo" aria-label="Cores: sinais para daltonismo ou simulador">' +
       '<option value="">Cores padrão</option>' +
-      '<option value="protanopia">Protanopia</option>' +
-      '<option value="deuteranopia">Deuteranopia</option>' +
-      '<option value="tritanopia">Tritanopia</option>' +
-      '<option value="acromatopsia">Acromatopsia</option>' +
-      "</select></label>" +
+      '<option value="sinais">Cores com sinais (daltonismo)</option>' +
+      '<optgroup label="Ver como um daltônico vê">' +
+      '<option value="simular-protanopia">Ver como: protanopia</option>' +
+      '<option value="simular-deuteranopia">Ver como: deuteranopia</option>' +
+      '<option value="simular-tritanopia">Ver como: tritanopia</option>' +
+      '<option value="simular-acromatopsia">Ver como: acromatopsia</option>' +
+      "</optgroup></select></label>" +
       '<button type="button" data-acao="movimento" aria-pressed="false" aria-label="Pausar animações"><span data-icone="pause"></span> <span class="longo">Pausar animações</span><span class="curto">Pausar</span></button>' +
       '<button type="button" data-acao="libras" aria-pressed="false" aria-label="Libras: o VLibras traduz o site"><span data-icone="human-handsup"></span> <span class="longo">Libras</span><span class="curto">Libras</span></button>' +
       "</div></div></section>";
@@ -90,7 +134,7 @@
       var opcao = e.target.selectedOptions[0];
       anunciarTexto("Cores: " + opcao.textContent);
       // na página inicial, a demonstração mostra a ficha para o mesmo tipo
-      if (pref.daltonismo && window.Prisma && Prisma.escolherNecessidade) Prisma.escolherNecessidade(pref.daltonismo);
+      if (pref.daltonismo && pref.daltonismo.indexOf("simular-") === 0 && window.Prisma && Prisma.escolherNecessidade) Prisma.escolherNecessidade(pref.daltonismo.slice(8));
     });
     sincronizar();
     if (pref.libras) libras(true, false);

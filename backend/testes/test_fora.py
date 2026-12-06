@@ -44,7 +44,7 @@ class TestRaioX(unittest.TestCase):
         falhas = {i["titulo"] for i in r["itens"] if not i["ok"] and not i["nao_se_aplica"]}
         for esperado in ("Idioma da página declarado", "Imagens com texto alternativo", "Links que dizem para onde vão",
                          "Campos de formulário com rótulo", "Botões com nome", "Zoom liberado", "Vídeos com legenda",
-                         "Títulos em ordem (um h1, sem pular nível)", "Letra de tamanho legível", "Sem abreviações",
+                         "Títulos em ordem (h1 e sem pular nível)", "Letra de tamanho legível", "Sem abreviações",
                          "Texto alinhado à esquerda, sem justificar"):
             self.assertIn(esperado, falhas)
         self.assertLess(r["nota"], 40)

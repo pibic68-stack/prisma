@@ -89,6 +89,17 @@
       <ul class="resultado-teste" id="resultado-teste" aria-live="polite"></ul>
     </section>
 
+    <section class="cartao" aria-labelledby="t-recuperar" id="caixa-recuperar" hidden>
+      <h2 id="t-recuperar">Professor esqueceu a senha</h2>
+      <p>Para quem não tem escola (planos Grátis, Professor+ e Piloto). Professor de escola pede à coordenação dele.
+        O código vale por 24 horas e só uma vez. O professor usa em Entrar, em "Esqueci a senha".</p>
+      <div class="acoes">
+        <label for="rec-email-admin">E-mail do professor</label><input type="email" id="rec-email-admin">
+        <button type="button" class="botao" id="gerar-recuperacao">Gerar código</button>
+      </div>
+      <p id="rec-saida-admin" role="status"></p>
+    </section>
+
     <section class="cartao" aria-labelledby="t-piloto" id="caixa-piloto" hidden>
       <h2 id="t-piloto">Códigos do piloto com professores</h2>
       <p>Cada professor do piloto cria a própria conta com um código. Ele ganha tudo liberado, sem custo.</p>

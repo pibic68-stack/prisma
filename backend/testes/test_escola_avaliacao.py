@@ -41,6 +41,25 @@ class TestEscola(Base):
         self.assertEqual(r.json()["assinatura"]["valor"], 21000)
         return c
 
+    def test_esqueci_a_senha_com_codigo_da_escola(self):
+        """06/12: a escola gera o código; o professor troca a senha; o código não vale de novo."""
+        escola = self.escola()
+        prof = self.cliente()
+        prof.post("/api/contas/professor", json={"nome": "Ana", "email": "ana@escola.br", "senha": "12345678",
+                                                 "codigo_escola": "CODIGO-PROF-2026"})
+        self.assertEqual(escola.post("/api/escola/recuperacao", json={"email": "outro@x.br"}).status_code, 404)
+        codigo = escola.post("/api/escola/recuperacao", json={"email": "ana@escola.br"}).json()["codigo"]
+        c = self.cliente()
+        r = c.post("/api/recuperar", json={"email": "ana@escola.br", "codigo": "REC-ERRADO1", "senha": "nova-senha-1"})
+        self.assertEqual(r.status_code, 403)
+        r = c.post("/api/recuperar", json={"email": "ana@escola.br", "codigo": codigo, "senha": "nova-senha-1"})
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertIsNone(prof.get("/api/eu").json())                   # sessões antigas caem
+        r = c.post("/api/entrar", json={"perfil": "professor", "email": "ana@escola.br", "senha": "nova-senha-1"})
+        self.assertEqual(r.status_code, 200, r.text)
+        r = c.post("/api/recuperar", json={"email": "ana@escola.br", "codigo": codigo, "senha": "outra-senha-2"})
+        self.assertEqual(r.status_code, 403)                            # uso único
+
     def test_professor_entra_com_codigo_da_escola_cadastrada(self):
         self.escola()
         c = self.cliente()
@@ -93,6 +112,22 @@ class TestAvaliacao(Base):
         familia.post("/api/entrar", json={"perfil": "familia", "codigo": a["codigo_familia"]})
         return prof, aluno, familia, m["id"]
 
+    def test_guia_para_a_familia(self):
+        """P10.4 (06/12): o professor escreve (ou confere) o guia; só a família vê."""
+        prof = self.professor()
+        t, a = self.turma_com_aluno(prof)
+        m = self.enviar_aula(prof, t["id"]).json()
+        r = prof.post(f"/api/materiais/{m['id']}/ajustes", json={"guia_familia": "Hoje a turma estudou a água. Conversem sobre a chuva."})
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(prof.get(f"/api/materiais/{m['id']}").json()["guia_familia"]["origem"], "professor")
+        prof.post(f"/api/materiais/{m['id']}/aprovar")
+        familia = self.cliente()
+        familia.post("/api/entrar", json={"perfil": "familia", "codigo": a["codigo_familia"]})
+        self.assertIn("Conversem sobre a chuva", familia.get("/api/biblioteca").json()[0]["guia_familia"])
+        aluno = self.cliente()
+        aluno.post("/api/entrar", json={"perfil": "aluno", "turma": t["codigo"], "figuras": a["figuras"]})
+        self.assertNotIn("guia_familia", aluno.get("/api/biblioteca").json()[0])
+
     def test_aluno_avalia_e_professor_le(self):
         prof, aluno, _, mid = self.preparar()
         r = aluno.post(f"/api/biblioteca/{mid}/avaliacao", json={"estrelas": 4, "sugestao": "Gostei do áudio."})
@@ -102,6 +137,14 @@ class TestAvaliacao(Base):
         self.assertEqual((f["media"], f["total"]), (4.0, 1))
         self.assertEqual(f["avaliacoes"][0]["aluno"], "Aluno A")
         self.assertEqual(f["avaliacoes"][0]["sugestao"], "Gostei do áudio.")
+        self.assertFalse(f["alerta"])
+
+    def test_media_baixa_gera_alerta(self):
+        """P9.4 (06/12): média abaixo de 3 estrelas avisa o professor."""
+        prof, aluno, _, mid = self.preparar()
+        aluno.post(f"/api/biblioteca/{mid}/avaliacao", json={"estrelas": 2, "sugestao": "Muito difícil."})
+        f = prof.get("/api/feedbacks").json()[0]
+        self.assertTrue(f["alerta"])
 
     def test_so_sugestao_so_estrelas_ou_pular(self):
         _, aluno, _, mid = self.preparar()

@@ -22,6 +22,7 @@ echo  Ponha em materiais-teste\do-time os arquivos que quiser testar (ex.: o sem
 echo  Essa pasta nao vai para o GitHub. Leva alguns minutos.
 echo.
 pushd "%~dp0..\backend"
+%PY% -X utf8 -m adaptador.banco_de_provas
 %PY% -X utf8 -m adaptador.teste_real
 popd
 for /f "delims=" %%D in ('dir /b /o-d "%~dp0..\backend\dados\teste-real\*.zip" 2^>nul') do (

@@ -71,7 +71,7 @@ def preparar(caminho: Path, manual: dict, ia=None, modelo_audio: str = "small",
     quem = ""
     if ia is not None:
         quem = ia_mod._quem(ia, "audio" if caminho.suffix.lower() in leitores.EXT_MIDIA else "imagem")
-    chave = cache.arquivo(caminho, extras=modelo_audio + "|leitor-v14|" + quem)   # v14 (06/12): ligadura "ﬁ" de um caractere vira "fi"; v13 (06/11): fontes do LaTeX
+    chave = cache.arquivo(caminho, extras=modelo_audio + "|leitor-v15|" + quem)   # v15 (06/12): enunciado numerado em letra maior não é título; v14 (06/12): ligadura "ﬁ" de um caractere vira "fi"; v13 (06/11): fontes do LaTeX
     pasta = cache.pasta_de(chave)
     guardado = cache.ler(chave, "documento")
     if guardado:
@@ -173,6 +173,15 @@ def mensagem_legivel(texto: str) -> str:
     return _PLURAL.sub(concorda, texto)
 
 
+def _contexto_ia(doc) -> str:
+    """G5 (05/12): a IA sabe para quem escreve (disciplina, série, tipo de material)."""
+    tipo = "lista de exercícios" if sum(1 for b in doc.blocos if getattr(b, "tipo", "") in ("questao", "item")) >= 3 \
+        or len(re.findall(r"(?m)^\s*\d{1,2}\s*[.)-]", "\n".join(getattr(b, "texto", "") or "" for b in doc.blocos))) >= 3 \
+        else "texto de aula"
+    partes = [p for p in (getattr(doc, "rotulo", "") or "", getattr(doc, "titulo", "") or "", tipo) if p]
+    return "; ".join(partes)
+
+
 def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRAO,
             ia=None, modelo_audio: str = "small", descricoes: dict | None = None,
             nome_pasta: str | None = None) -> dict:
@@ -212,7 +221,8 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
             try:
                 versao_doc = t.leitura_facil(
                     doc, v, lambda textos, refazer=False, obrigatorios=None, v=v, m=maximo:
-                    ia_mod.leitura_facil(ia, textos, v, m, refazer, obrigatorios, (perfil or {}).get("pedido_ia", "")),
+                    ia_mod.leitura_facil(ia, textos, v, m, refazer, obrigatorios, (perfil or {}).get("pedido_ia", ""),
+                                         _contexto_ia(doc)),
                     maximo, lista_conceitos, ((perfil or {}).get("trechos_professor") or {}).get(v))
                 for c in versao_doc.conceitos:
                     conferencia.setdefault(c["termo"], {})[v] = c["ok"]
@@ -273,6 +283,20 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
         if desafios:
             extra_pendencias.append(f"Desafios para ir além: a IA propôs {len(desafios)}. Leia antes de aprovar.")
 
+    # Guia para a família (P10.4, 06/12): o professor pode reescrever; sem texto do professor, a IA propõe
+    guia_familia = ((perfil or {}).get("guia_familia_professor") or "").strip()
+    origem_guia = "professor" if guia_familia else ""
+    if not guia_familia and ia and len(texto_desafios.split()) >= 40:
+        progresso.etapa("Escrevendo o guia para a família")
+        try:
+            guia_familia = ia_mod.guia_familia(ia, texto_desafios)
+            origem_guia = "ia" if guia_familia else ""
+        except Exception as erro:
+            from . import diario_erros
+            diario_erros.registrar('guia_familia', erro)
+        if guia_familia:
+            extra_pendencias.append("Guia para a família: leia o texto proposto antes de aprovar (você pode reescrever).")
+
     # Do meu jeito: junta tudo numa página, e cada aluno liga o que ajuda
     progresso.etapa("Gerando a versão Do meu jeito")
     direto = docs_diretos.get("lf2") or docs_diretos.get("lf1")
@@ -319,6 +343,7 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
                     for b in doc.blocos if b.tipo == "imagem"],
         "ajustes": ajustes_do_perfil(perfil),
         "desafios": desafios,
+        "guia_familia": {"texto": guia_familia, "origem": origem_guia},
         # o professor revisa o texto mais direto trecho por trecho e pode reescrever (05/11)
         "trechos": {v: getattr(d, "trechos", []) for v, d in docs_diretos.items()},
         "pedido_ia": (perfil or {}).get("pedido_ia", ""),

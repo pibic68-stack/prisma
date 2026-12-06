@@ -1,6 +1,7 @@
 """Testes da IA, do áudio e da Leitura Fácil. Não usam internet nem chave: o provedor é simulado."""
 import io
 import json
+import re
 import os
 import shutil
 import sys
@@ -327,7 +328,7 @@ class TestTarefas(IsolaCache):
             ia.leitura_facil(Falso(quebra), ["A água evapora quando o sol esquenta o mar."], "lf2", 15)
 
     def test_lotes_pequenos_para_a_ia_pequena(self):
-        prov = Falso(lambda s, u, i: json.dumps({"textos": [f"Frase nova número {k} para ler." for k, _ in enumerate(json.loads(u)["textos"])]}))
+        prov = Falso(lambda s, u, i: json.dumps({"textos": [f"Frase nova {re.findall(r'[0-9]+', t)[0]} para ler." for t in json.loads(u)["textos"]]}))
         entrada = [f"Este é o texto original de número {n} da aula de hoje." for n in range(13)]
         textos, _, _ = ia.leitura_facil(prov, entrada, "lf1", 10)
         self.assertEqual(len(textos), 13)

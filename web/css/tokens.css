@@ -97,53 +97,10 @@
   --tinta-3: #FFFFFF;
 }
 
-/* ---------- daltonismo (escolhido na barra de acessibilidade) ----------
-   Cada tipo troca as cores que ele confunde por outras que ele separa bem.
-   Além das cores, todos os modos reforçam sinais que não dependem de cor (ver base.css). */
-
-/* protanopia e deuteranopia: confundem vermelho e verde → verde vira azul, vermelho vira âmbar escuro */
-:root[data-daltonismo="protanopia"],
-:root[data-daltonismo="deuteranopia"] {
-  --grama: #E8D44D;
-  --grama-claro: #FAF3C2;
-  --grama-escuro: #6B5A00;
-  --laranja: #F2B266;
-  --laranja-escuro: #8A4B00;
-  --cor-erro: #8A4B00;
-  --cor-erro-fundo: #FFF3E0;
-}
-
-/* tritanopia: confunde azul com verde e amarelo com rosa → verde vira vermelho, azuis ficam mais escuros */
-:root[data-daltonismo="tritanopia"] {
-  --ceu-escuro: #0E5A87;
-  --grama: #E57373;
-  --grama-claro: #FADADD;
-  --grama-escuro: #B0232F;
-  --sol-claro: #FFF1C2;
-  --cor-link: #0E5A87;
-  --cor-foco: #B0232F;
-}
-
-/* acromatopsia: não vê cores → tudo em tons de cinza bem separados pela claridade */
-:root[data-daltonismo="acromatopsia"] {
-  --ceu: #9A9A9A;
-  --ceu-claro: #E6E6E6;
-  --ceu-escuro: #2B2B2B;
-  --sol: #CFCFCF;
-  --sol-claro: #F2F2F2;
-  --laranja: #B3B3B3;
-  --laranja-escuro: #5A5A5A;
-  --grama: #7A7A7A;
-  --grama-claro: #D0D0D0;
-  --grama-escuro: #1A1A1A;
-  --carcara: #555555;
-  --lousa: #333333;
-  --lilas: #A6A6A6;
-  --cor-link: #1A1A1A;
-  --cor-foco: #000000;
-  --cor-erro: #000000;
-  --cor-erro-fundo: #EDEDED;
-}
+/* ---------- daltonismo (06/12) ----------
+   Os 4 modos que trocavam a paleta saíram: trocavam 7 de 21 cores e o site já não depende de cor.
+   Agora: "Cores com sinais" (base.css, :root[data-daltonismo="sinais"]) e o simulador "Ver como…"
+   (:root[data-simular], filtro SVG criado por acessibilidade.js). Decisão em coordenacao/decisoes.md. */
 
 /* ---------- fonte para dislexia ---------- */
 :root[data-fonte="dislexia"] {

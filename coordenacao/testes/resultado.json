@@ -2,7 +2,7 @@
  {
   "arquivo": "2-imagem-cores.pdf",
   "do_time": true,
-  "segundos": 1.0,
+  "segundos": 0.9,
   "versoes": [
    "ampliada",
    "audio",
@@ -19,7 +19,7 @@
  {
   "arquivo": "geografia_1em_lista.pdf",
   "do_time": true,
-  "segundos": 0.9,
+  "segundos": 0.8,
   "versoes": [
    "ampliada",
    "audio",
@@ -36,7 +36,7 @@
  {
   "arquivo": "quimica_1em_lista.pdf",
   "do_time": true,
-  "segundos": 1.6,
+  "segundos": 1.5,
   "versoes": [
    "ampliada",
    "audio",
@@ -53,7 +53,7 @@
  {
   "arquivo": "historia_8ano_lista.pdf",
   "do_time": true,
-  "segundos": 0.9,
+  "segundos": 0.8,
   "versoes": [
    "ampliada",
    "audio",
@@ -87,7 +87,7 @@
  {
   "arquivo": "fisica_2em_lista.pdf",
   "do_time": true,
-  "segundos": 1.8,
+  "segundos": 1.4,
   "versoes": [
    "ampliada",
    "audio",
@@ -104,7 +104,7 @@
  {
   "arquivo": "fisica_3em_lista.pdf",
   "do_time": true,
-  "segundos": 0.5,
+  "segundos": 0.4,
   "versoes": [
    "ampliada",
    "audio",
@@ -138,7 +138,7 @@
  {
   "arquivo": "geografia_2em_lista.pdf",
   "do_time": true,
-  "segundos": 0.9,
+  "segundos": 0.8,
   "versoes": [
    "ampliada",
    "audio",
@@ -172,7 +172,7 @@
  {
   "arquivo": "geografia_6ano_lista.pdf",
   "do_time": true,
-  "segundos": 0.7,
+  "segundos": 0.6,
   "versoes": [
    "ampliada",
    "audio",
@@ -189,7 +189,7 @@
  {
   "arquivo": "geografia_7ano_lista.pdf",
   "do_time": true,
-  "segundos": 1.0,
+  "segundos": 0.8,
   "versoes": [
    "ampliada",
    "audio",
@@ -206,7 +206,7 @@
  {
   "arquivo": "geografia_8ano_lista.pdf",
   "do_time": true,
-  "segundos": 0.8,
+  "segundos": 0.7,
   "versoes": [
    "ampliada",
    "audio",
@@ -274,7 +274,7 @@
  {
   "arquivo": "historia_3em_lista.pdf",
   "do_time": true,
-  "segundos": 0.8,
+  "segundos": 0.7,
   "versoes": [
    "ampliada",
    "audio",
@@ -291,7 +291,7 @@
  {
   "arquivo": "historia_6ano_lista.pdf",
   "do_time": true,
-  "segundos": 3.5,
+  "segundos": 3.4,
   "versoes": [
    "ampliada",
    "audio",
@@ -308,7 +308,7 @@
  {
   "arquivo": "historia_7ano_lista.pdf",
   "do_time": true,
-  "segundos": 1.6,
+  "segundos": 1.5,
   "versoes": [
    "ampliada",
    "audio",
@@ -325,7 +325,7 @@
  {
   "arquivo": "historia_9ano_lista.pdf",
   "do_time": true,
-  "segundos": 1.0,
+  "segundos": 0.7,
   "versoes": [
    "ampliada",
    "audio",
@@ -376,7 +376,7 @@
  {
   "arquivo": "portugues_3em_lista.pdf",
   "do_time": true,
-  "segundos": 0.5,
+  "segundos": 0.6,
   "versoes": [
    "ampliada",
    "audio",
@@ -410,7 +410,7 @@
  {
   "arquivo": "portugues_7ano_lista.pdf",
   "do_time": true,
-  "segundos": 2.8,
+  "segundos": 2.5,
   "versoes": [
    "ampliada",
    "audio",
@@ -427,7 +427,7 @@
  {
   "arquivo": "portugues_8ano_lista.pdf",
   "do_time": true,
-  "segundos": 0.8,
+  "segundos": 0.7,
   "versoes": [
    "ampliada",
    "audio",
@@ -444,7 +444,7 @@
  {
   "arquivo": "portugues_9ano_lista.pdf",
   "do_time": true,
-  "segundos": 0.7,
+  "segundos": 0.6,
   "versoes": [
    "ampliada",
    "audio",
@@ -478,7 +478,7 @@
  {
   "arquivo": "quimica_3em_lista.pdf",
   "do_time": true,
-  "segundos": 0.6,
+  "segundos": 0.5,
   "versoes": [
    "ampliada",
    "audio",
@@ -495,7 +495,75 @@
  {
   "arquivo": "quimica_9ano_lista.pdf",
   "do_time": true,
-  "segundos": 0.8,
+  "segundos": 0.7,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "extra-31 (fora do Git)",
+  "do_time": false,
+  "segundos": 0.2,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "extra-32 (fora do Git)",
+  "do_time": false,
+  "segundos": 0.4,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "extra-33 (fora do Git)",
+  "do_time": false,
+  "segundos": 3.4,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": true,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "extra-34 (fora do Git)",
+  "do_time": false,
+  "segundos": 6.8,
   "versoes": [
    "ampliada",
    "audio",

@@ -98,6 +98,9 @@ CREATE TABLE IF NOT EXISTS parceiros (
   limite_mes INTEGER NOT NULL DEFAULT 100, ativo INTEGER NOT NULL DEFAULT 1, criado REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS parceiros_usos (
   parceiro_id INTEGER NOT NULL REFERENCES parceiros(id) ON DELETE CASCADE, tipo TEXT NOT NULL, quando REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS recuperacoes (
+  codigo_hash TEXT PRIMARY KEY, professor_id INTEGER NOT NULL REFERENCES professores(id) ON DELETE CASCADE,
+  expira REAL NOT NULL, quem TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS ocultos (
   aluno_id INTEGER NOT NULL REFERENCES alunos(id) ON DELETE CASCADE, material_id TEXT NOT NULL, quando REAL NOT NULL,
   PRIMARY KEY (aluno_id, material_id));
@@ -736,3 +739,43 @@ def usar_parceiro(parceiro: dict, tipo: str) -> int:
                     (parceiro["id"], tipo, time.time()))
     return parceiro["limite_mes"] - usados - 1
 
+
+
+# ---------- esqueci a senha (06/12) ----------
+# A PRISMA não manda e-mail. A escola (para os professores dela) ou o time (Administração, para quem não tem
+# escola) gera um código de uso único, válido por 24 h, e passa ao professor por um canal que já usam.
+# O código fica guardado só como impressão digital; ao trocar a senha, todas as sessões do professor caem.
+VALIDADE_RECUPERACAO = 24 * 3600
+
+
+def criar_recuperacao(email: str, escola_id: int | None = None, quem: str = "admin") -> str:
+    """Devolve o código (mostrado uma vez). Com `escola_id`, só vale para professor daquela escola."""
+    email = (email or "").strip().lower()
+    with conexao() as con:
+        p = con.execute("SELECT id, escola_id FROM professores WHERE lower(email) = ?", (email,)).fetchone()
+        if not p or (escola_id is not None and p["escola_id"] != escola_id):
+            raise ErroConta("Não achei um professor com esse e-mail" + (" nesta escola." if escola_id else "."),
+                            "email", 404)
+        con.execute("DELETE FROM recuperacoes WHERE professor_id = ? OR expira < ?", (p["id"], time.time()))
+        codigo = "REC-" + _codigo(8)
+        con.execute("INSERT INTO recuperacoes VALUES (?, ?, ?, ?)",
+                    (_hash_codigo(codigo), p["id"], time.time() + VALIDADE_RECUPERACAO, quem))
+    return codigo
+
+
+def redefinir_senha(email: str, codigo: str, nova: str, ip: str) -> None:
+    email = (email or "").strip().lower()
+    if len(nova or "") < 8:
+        raise ErroConta("A senha nova precisa de pelo menos 8 letras ou números.", "senha_nova")
+    with conexao() as con:
+        _limitar(con, f"recuperar:{ip}")
+        r = con.execute("""SELECT r.professor_id FROM recuperacoes r JOIN professores p ON p.id = r.professor_id
+                           WHERE r.codigo_hash = ? AND lower(p.email) = ? AND r.expira > ?""",
+                        (_hash_codigo(codigo), email, time.time())).fetchone()
+        if not r:
+            _falhou(con, f"recuperar:{ip}")
+            raise ErroConta("Código ou e-mail não conferem, ou o código passou de 24 horas. Peça um novo à escola.",
+                            "codigo_recuperacao", 403)
+        con.execute("UPDATE professores SET senha = ? WHERE id = ?", (_hash_senha(nova), r["professor_id"]))
+        con.execute("DELETE FROM recuperacoes WHERE professor_id = ?", (r["professor_id"],))
+        con.execute("DELETE FROM sessoes WHERE perfil = 'professor' AND ref_id = ?", (r["professor_id"],))

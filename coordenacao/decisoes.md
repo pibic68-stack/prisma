@@ -14,3 +14,11 @@ de 30/10 a 05/12: `docs/historico-decisoes.md`.
 | 06/12 | Gabriel | Manual × plataforma | cada critério ganha "situação" (na plataforma, em parte, planejado), visível no PDF | o manual pode prometer o futuro, mas dizendo que é futuro |
 | 06/12 | Gabriel | Junção na main | código do produto só com revisão de outra sessão; docs e relatórios direto | quem escreveu não revisa o próprio código |
 | 06/12 | Gabriel | Próxima sessão | G1 a G4 da IA; alerta de nota baixa + caixa "Hoje vamos"; daltonismo | ordem da fila A |
+| 06/12 | Gabriel | Marianna e Raphael | fora do trabalho com o Claude por enquanto | concentrar o trabalho; Negócio fica com o Ricardo |
+| 06/12 | Gabriel | Divisão das frentes | Gabriel: Coordenação, Professor e escola, Versões, Manual e pesquisa, Revisor. Ricardo: IA, Interface e marca, Para fora, Negócio | dividir mais com o Ricardo |
+| 06/12 | Gabriel | Esqueci a senha | código de uso único (24 h) gerado pela escola ou pela Administração | a PRISMA não manda e-mail |
+| 06/12 | Gabriel | Guia para a família | a IA propõe 3 a 5 frases; o professor confere e pode reescrever | P10.4, com o professor no comando |
+| 06/12 | Gabriel | Raio-x | aplicar A1 a A4 e ponderar outros ajustes (A5 a A10, explicados na auditoria) | a nota enganava (maquiada ganhava 100) |
+| 06/12 | Gabriel | Alerta de queda | espera o site público voltar | site público congelado |
+| 06/12 | Gabriel | Chave do Gemini | continua; troca depois, pela Administração | ainda funciona |
+| 06/12 | Gabriel | Site público na Vercel | continua sendo o do repositório do hackathon | congelado |

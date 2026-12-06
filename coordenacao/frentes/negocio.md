@@ -1,6 +1,8 @@
 # Frente: Negócio
 
-Humano: Marianna e Raphael. Dono de: ver `coordenacao/LEIA-ME.md`, seção 3.
+Marianna e Raphael ficam fora do trabalho com o Claude por enquanto (decisão do Gabriel, 06/12). A frente fica com o Ricardo.
+
+Humano: Ricardo (desde 06/12). Dono de: ver `coordenacao/LEIA-ME.md`, seção 3.
 
 ## Papel
 Plano de negócio, custos (fase 1 do relatório pós-evento), preço, quem paga. Nada de gastar antes de saber os custos.

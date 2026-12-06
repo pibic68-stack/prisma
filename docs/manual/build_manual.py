@@ -101,12 +101,27 @@ def evid(lista):
         for e in lista) + "</ul>"
 
 
+def _titulo_faz(p):
+    sits = {c.get("situacao", "na plataforma") for c in p["criterios"]}
+    if sits == {"planejado"}:
+        return "O que a PRISMA vai fazer (planejado)"
+    if sits != {"na plataforma"}:
+        return "O que a PRISMA faz (parte ainda planejada)"
+    return "O que a PRISMA faz"
+
+
+def _nota_situacao(c):
+    return '<span class="como">' + ESC(c["situacao_nota"]) + "</span>" if c.get("situacao_nota") else ""
+
+
 def tabela_criterios(p):
     linhas = "".join(
         f'<tr><td class="mono">{c["id"]}</td><td>{ESC(c["criterio"])}<span class="como">{ESC(c["como_medir"])}</span></td>'
-        f'<td><b>{ESC(c["limite"])}</b></td><td><span class="auto auto-{c["automacao"]}">{AUTO[c["automacao"]]}</span></td></tr>'
+        f'<td><b>{ESC(c["limite"])}</b></td><td><span class="auto auto-{c["automacao"]}">{AUTO[c["automacao"]]}</span></td>'
+        f'<td><span class="sit sit-{c.get("situacao", "na plataforma").replace(" ", "-")}">{ESC(c.get("situacao", "na plataforma"))}</span>'
+        f'{_nota_situacao(c)}</td></tr>'
         for c in p["criterios"])
-    return ('<table class="crit"><thead><tr><th>Código</th><th>Critério e como medir</th><th>Limite</th><th>Quem faz</th></tr></thead>'
+    return ('<table class="crit"><thead><tr><th>Código</th><th>Critério e como medir</th><th>Limite</th><th>Quem faz</th><th>Hoje</th></tr></thead>'
             f"<tbody>{linhas}</tbody></table>")
 
 
@@ -121,7 +136,7 @@ def padrao(p):
   <div class="simples"><b>Em palavras simples.</b> {ESC(p["em_palavras_simples"])}</div>
   <div class="duas">
     <div><h4>Exemplos</h4><ul>{"".join(f"<li>{ESC(x)}</li>" for x in p["exemplos"])}</ul>
-         <h4>O que a PRISMA faz</h4><ul>{"".join(f"<li>{ESC(x)}</li>" for x in p["como_a_plataforma_aplica"])}</ul>{niveis}</div>
+         <h4>{_titulo_faz(p)}</h4><ul>{"".join(f"<li>{ESC(x)}</li>" for x in p["como_a_plataforma_aplica"])}</ul>{niveis}</div>
     <div class="lado"><h4>Como conferir</h4><p>{ESC(p["verificacao"])}</p><h4>Também ajuda</h4><p>{ESC(p["ajuda_tambem"])}</p></div>
   </div>
   <h4>Critérios que o código verifica</h4>{tabela_criterios(p)}
@@ -479,6 +494,9 @@ figcaption.fonte { font-size:8.5pt; color:var(--muted); margin-top:4pt; }
 .auto-automatico { background:var(--ink); color:#fff; }
 .auto-ia_revisao { background:var(--soft); }
 .auto-manual { border-style:dashed; }
+.sit { font-family:var(--mono); font-size:8.5pt; padding:1pt 4pt; border:1px solid var(--ink); white-space:nowrap; }
+.sit-na-plataforma::before { content:"✓ "; } .sit-em-parte { border-style:dashed; } .sit-em-parte::before { content:"½ "; }
+.sit-planejado { border-style:dotted; } .sit-planejado::before { content:"○ "; }
 .evid { list-style:none; padding:0; font-size:9.5pt; }
 .evid li { display:grid; grid-template-columns:20mm 1fr; gap:8pt; padding:4pt 0; border-top:1px solid var(--line); break-inside:avoid; }
 .evid cite { display:block; }
