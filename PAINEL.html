@@ -169,17 +169,12 @@ coordenacao/estado.md e coordenacao/frentes/ia.md. Trabalhe só nos arquivos da 
 Proponha em lista numerada antes de construir. No fim, atualize o Bastão desta ficha.
 Leia a caixa de mensagens, compare G1 a G6 com a sua cópia e rode o banco de provas.</pre>
 <h3>Bastão</h3>
-<p>Atualizado em 06/12 (Claude do Ricardo).</p>
+<p>Atualizado em 06/12, 2ª sessão (Claude do Ricardo).</p>
 <ul>
-<li>Resultado principal: <code>main</code> (G1 a G6) testada com o Gemini de verdade nos 4 materiais de 05/12: nenhuma questão direta respondida, nenhum "[M1]"; 2 erros graves e 4 médios (detalhes na <code>caixa/claude-do-ricardo.md</code>). Banco de provas (7 casos): 6 de 7. Banco ampliado para 103 casos (PR #7 (ramo <code>claude/ia-banco-de-provas</code>), 16 pendentes).</li>
-<li>Decisão que preciso (Ricardo), propostas para fechar os pendentes. Formato: N. o quê | por quê | esforço | risco | arquivos.</li>
-<li>G9. <code>MARCA_INICIO</code> aceita "(a)" e "(A)" | 5 pendentes de marca e as alternativas "(a)…(e)" que iam para a IA | P | baixo | <code>ia.py</code></li>
-<li>G10. <code>VAZOU</code> ampliado: nomes próprios que aparecem só na resposta de um item de "Associe" ou "Ligue" contam como resposta; "correta"/"certa" e "verdadeira"/"falsa" valem como a mesma palavra ao comparar com o original | 4 pendentes de resposta e o alarme falso do banco | M | médio (pode dar alarme falso; medir no banco) | <code>ia.py</code></li>
-<li>G11. Acentos por palavra: palavra que no original tem acento e volta sem ("água" → "agua") | 1 pendente; a regra de hoje só olha se não sobrou nenhum acento | P | baixo | <code>ia.py</code></li>
-<li>G12. Formato fixo com esquema (<code>responseSchema</code> com <code>i</code> e <code>texto</code>), como na cópia de 05/12 | resposta sempre na forma certa | P | baixo | <code>ia.py</code></li>
-<li>Sem proposta ainda para os 4 pendentes de "trecho trocado" e os 2 de "sentido": precisam de um juiz (IA ou pessoa).</li>
-<li>Pedidos para outras frentes: Revisor ou Coordenação, revisar o PR do banco de provas.</li>
-<li>Próximo prompt sugerido: "Frente IA: o Ricardo aprovou G9 a G12 (ou parte); construa num ramo, rode o banco de provas com a IA de verdade e tire o <code>pendente</code> dos casos que passarem."</li>
+<li>Resultado principal: G9 a G12 aprovados pelo Ricardo e construídos no PR #7 (junto com o banco de provas). Banco com o Gemini 3.1 Flash-Lite de verdade: <b>101 de 103 bons</b> (34 pedidos); antes, 6 de 7. Dos 16 pendentes, 11 agora são pegos. Achado: o pedido que espera JSON ia primeiro pelo caminho <code>interactions</code>, que ignora o formato; agora vai primeiro pelo <code>generateContent</code> (G12).</li>
+<li>Decisão que preciso: nenhuma agora. Os 5 pendentes que sobram (3 de trecho trocado, 2 de sentido) pedem um juiz; a proposta vem quando houver IA paga ou uma professora para conferir uma amostra.</li>
+<li>Pedidos para outras frentes: revisar e juntar o PR #7 (Revisor ou Coordenação).</li>
+<li>Próximo prompt sugerido: "Frente IA: o PR #7 foi revisado? Se sim, rode o teste real nos 4 materiais e compare com 06/12. Depois proponha o juiz para trecho trocado."</li>
 </ul></details><details><summary>Frente: Interface e marca</summary><h2>Frente: Interface e marca</h2>
 <p>Humano: Ricardo. Dono de: ver <code>coordenacao/LEIA-ME.md</code>, seção 3.</p>
 <h3>Papel</h3>
@@ -239,15 +234,12 @@ coordenacao/estado.md e coordenacao/frentes/para-fora.md. Trabalhe só nos arqui
 Proponha em lista numerada antes de construir. No fim, atualize o Bastão desta ficha.
 Proponha o ajuste da nota do raio-x usando os sites de fachada como teste.</pre>
 <h3>Bastão</h3>
-<p>Atualizado em 06/12 (Claude do Ricardo, revisão dos pesos A1 a A10).</p>
+<p>Atualizado em 06/12, 2ª sessão (Claude do Ricardo).</p>
 <ul>
-<li>Resultado principal: concordo com A1 a A10 e com "mais de um h1 não reprova". Os 10 sites de fachada ficam na faixa justa.</li>
-<li>Decisão que preciso (Ricardo), propostas. Formato: N. o quê | por quê | esforço | risco | arquivos.</li>
-<li>R1. "O que o raio-x não confere": dizer que o contraste é conferido em parte (só cor e fundo na mesma regra de CSS) | o texto contradiz A5 | P | nenhum | <code>raiox.py</code></li>
-<li>R2. Item de títulos: "títulos em ordem, sem pular nível" (sem "um h1") | a regra mudou e o texto não | P | nenhum | <code>raiox.py</code></li>
-<li>R3. Plural certo nos 14 textos do raio-x ("1 imagem", "2 imagens"), reusando <code>pipeline.mensagem_legivel</code> | item I8 de 05/11; o raio-x fala com quem é de fora | P | baixo | <code>raiox.py</code></li>
-<li>Pedidos para outras frentes: nenhum.</li>
-<li>Próximo prompt sugerido: "Frente Para fora: o Ricardo aprovou R1 a R3; construa num ramo e rode test_fachadas."</li>
+<li>Resultado principal: R1 a R3 aprovados pelo Ricardo e construídos no PR #9 (textos do raio-x, teste novo <code>test_raiox_textos</code>). As notas dos 10 sites de fachada não mudam.</li>
+<li>Decisão que preciso: nenhuma agora.</li>
+<li>Pedidos para outras frentes: revisar e juntar o PR #9 (Revisor ou Coordenação).</li>
+<li>Próximo prompt sugerido: "Frente Para fora: o PR #9 foi revisado? Depois, proponha como divulgar o raio-x (só depois do piloto, regra das 8 fases)."</li>
 </ul></details><details><summary>Frente: Professor e escola</summary><h2>Frente: Professor e escola</h2>
 <p>Humano: Gabriel. Dono de: ver <code>coordenacao/LEIA-ME.md</code>, seção 3.</p>
 <h3>Papel</h3>
