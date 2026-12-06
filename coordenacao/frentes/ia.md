@@ -14,17 +14,13 @@ Leia a caixa de mensagens, compare G1 a G6 com a sua cópia e rode o banco de pr
 ```
 
 ## Bastão
-Atualizado em 06/12 (Claude do Ricardo).
-- Resultado principal: `main` (G1 a G6) testada com o Gemini de verdade nos 4 materiais de 05/12: nenhuma questão
-  direta respondida, nenhum "[M1]"; 2 erros graves e 4 médios (detalhes na `caixa/claude-do-ricardo.md`). Banco de
-  provas (7 casos): 6 de 7. Banco ampliado para 103 casos (PR #7 (ramo `claude/ia-banco-de-provas`), 16 pendentes).
-- Decisão que preciso (Ricardo), propostas para fechar os pendentes. Formato: N. o quê | por quê | esforço | risco | arquivos.
-  - G9. `MARCA_INICIO` aceita "(a)" e "(A)" | 5 pendentes de marca e as alternativas "(a)…(e)" que iam para a IA | P | baixo | `ia.py`
-  - G10. `VAZOU` ampliado: nomes próprios que aparecem só na resposta de um item de "Associe" ou "Ligue" contam como
-    resposta; "correta"/"certa" e "verdadeira"/"falsa" valem como a mesma palavra ao comparar com o original | 4 pendentes de resposta e o alarme falso do banco | M | médio (pode dar alarme falso; medir no banco) | `ia.py`
-  - G11. Acentos por palavra: palavra que no original tem acento e volta sem ("água" → "agua") | 1 pendente; a regra de hoje só olha se não sobrou nenhum acento | P | baixo | `ia.py`
-  - G12. Formato fixo com esquema (`responseSchema` com `i` e `texto`), como na cópia de 05/12 | resposta sempre na forma certa | P | baixo | `ia.py`
-  - Sem proposta ainda para os 4 pendentes de "trecho trocado" e os 2 de "sentido": precisam de um juiz (IA ou pessoa).
-- Pedidos para outras frentes: Revisor ou Coordenação, revisar o PR do banco de provas.
-- Próximo prompt sugerido: "Frente IA: o Ricardo aprovou G9 a G12 (ou parte); construa num ramo, rode o banco de
-  provas com a IA de verdade e tire o `pendente` dos casos que passarem."
+Atualizado em 06/12, 2ª sessão (Claude do Ricardo).
+- Resultado principal: G9 a G12 aprovados pelo Ricardo e construídos no PR #7 (junto com o banco de provas).
+  Banco com o Gemini 3.1 Flash-Lite de verdade: **101 de 103 bons** (34 pedidos); antes, 6 de 7. Dos 16 pendentes,
+  11 agora são pegos. Achado: o pedido que espera JSON ia primeiro pelo caminho `interactions`, que ignora o formato;
+  agora vai primeiro pelo `generateContent` (G12).
+- Decisão que preciso: nenhuma agora. Os 5 pendentes que sobram (3 de trecho trocado, 2 de sentido) pedem um juiz;
+  a proposta vem quando houver IA paga ou uma professora para conferir uma amostra.
+- Pedidos para outras frentes: revisar e juntar o PR #7 (Revisor ou Coordenação).
+- Próximo prompt sugerido: "Frente IA: o PR #7 foi revisado? Se sim, rode o teste real nos 4 materiais e compare
+  com 06/12. Depois proponha o juiz para trecho trocado."
