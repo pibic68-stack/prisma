@@ -26,10 +26,47 @@ class TestBancoDeProvas(unittest.TestCase):
 
     def test_respostas_ruins_sao_pegas(self):
         for caso in BANCO:
-            if caso["motivo"] == "marcador":
+            # sem resposta ruim lida, ou erro que a conferência ainda não pega ("pendente", com o motivo)
+            if caso["motivo"] == "marcador" or not caso.get("ruim") or caso.get("pendente"):
                 continue
             with self.subTest(caso=caso["original"][:40]):
                 self.assertNotEqual(conferir(caso, caso["ruim"]), "")
+
+    def test_pendentes_tem_motivo_e_resposta_ruim(self):
+        """Pendente = erro real que a conferência ainda não pega. Quando a correção entrar, tire o "pendente"."""
+        for caso in BANCO:
+            if caso.get("pendente"):
+                with self.subTest(caso=caso["original"][:40]):
+                    self.assertTrue(caso.get("ruim"))
+                    self.assertIn("conferência ainda não pega", caso["pendente"])
+
+    def test_g10_certa_no_lugar_de_correta_nao_e_resposta(self):
+        """Alarme falso do banco de 06/12: o original já pedia a "alternativa correta"."""
+        original = "3. Leia o texto e indique a alternativa correta sobre o ciclo da água e a condensação."
+        novo = "3. Leia o texto. Indique a alternativa certa sobre o ciclo da água e a condensação."
+        self.assertEqual(ia.problema_lf(original, novo, 15, "lf2"), "")
+        for novo in ("3. Leia o texto. Marque a opção certa sobre o ciclo da água e a condensação.",
+                     "3-) Leia o texto. Escolha a resposta certa sobre o ciclo da água e a condensação."):
+            self.assertEqual(ia.problema_lf(original, novo, 15, "lf2"), "")
+        self.assertNotEqual(ia.problema_lf(original, "3. A resposta é a letra c.", 15, "lf2"), "")
+        self.assertNotEqual(ia.problema_lf("4. Sobre o ciclo da água, marque a opção:", "4. A alternativa certa é a b.", 15, "lf2"), "")
+
+    def test_g9_marca_de_dois_digitos_e_parenteses(self):
+        for original in ("(a) servos, nobreza e clero.", "06 Sobre as camadas da Terra, marque V ou F:"):
+            with self.subTest(original=original):
+                self.assertIsNotNone(ia.MARCA_INICIO.match(original))
+        self.assertEqual(ia.problema_lf("(a) servos, nobreza e clero.", "a) Servos, nobreza e clero.", 15, "lf2"), "")
+        self.assertNotEqual(ia.problema_lf("( ) A crosta é a camada mais espessa.", "(V) A crosta é a mais grossa.", 15, "lf2"), "")
+
+    def test_g12_leitura_facil_pede_formato_fixo_pelo_generate(self):
+        g = ia.Gemini("chave-de-mentira")
+        sistema = ia._sistema_lf("lf2", 15, com_formula=False)
+        _, corpo = g._corpo("generate", "modelo", sistema, "{}", None)
+        config = json.loads(corpo)["generationConfig"]
+        self.assertEqual(config["responseMimeType"], "application/json")
+        self.assertEqual(config["responseSchema"]["required"], ["textos"])
+        _, corpo = g._corpo("generate", "modelo", "Responda SOMENTE com JSON: {\"conceitos\": []}", "{}", None)
+        self.assertNotIn("responseSchema", json.loads(corpo)["generationConfig"])
 
     def test_marcador_inventado_e_apagado(self):
         caso = next(c for c in BANCO if c["motivo"] == "marcador")

@@ -280,7 +280,9 @@ class Gemini:
         ordem = [self.modelo] + [m for m in self.modelos if m != self.modelo]
         erros: list[_Proximo] = []
         for modelo in ordem:
-            for via in ("interactions", "generate"):
+            # G12 (06/12): pedido que espera JSON vai primeiro pelo generateContent, o caminho que respeita o formato
+            vias = ("generate", "interactions") if "SOMENTE com JSON" in sistema else ("interactions", "generate")
+            for via in vias:
                 try:
                     inicio = time.time()
                     texto = self._pedir(via, modelo, sistema, usuario, midia)
@@ -319,6 +321,8 @@ class Gemini:
         corpo = {"systemInstruction": {"parts": [{"text": sistema}]}, "contents": [{"role": "user", "parts": partes}]}
         if "SOMENTE com JSON" in sistema:       # G6 (05/12): resposta sempre em JSON válido
             corpo["generationConfig"] = {"responseMimeType": "application/json"}
+            if '"textos": [{"i"' in sistema:    # G12 (06/12): Leitura Fácil com formato fixo (i e texto)
+                corpo["generationConfig"]["responseSchema"] = ESQUEMA_LF
         return f"{URL_BASE}/models/{modelo}:generateContent", json.dumps(corpo).encode("utf-8")
 
     def _pedir(self, via: str, modelo: str, sistema: str, usuario: str, midia) -> str:
@@ -835,10 +839,79 @@ def _inicio(texto: str, letras: int = 70) -> str:
     return corte.rstrip(",;:") + "…"
 
 
-MARCA_INICIO = re.compile(r"^\s*(\(\s*[VvFf]?\s*\)|\d{1,3}\s*(?:[.)]|-\)?|–)|[a-jA-J]\s*[).]|[IVX]{1,4}\s*[-–.)])")
+MARCA_INICIO = re.compile(r"^\s*(\(\s*[VvFf]?\s*\)|\(\s*[a-jA-J]\s*\)|\d{1,3}\s*(?:[.)]|-\)?|–)|\d{2}(?=\s+[A-ZÁÉÍÓÚÂÊÔ])|[a-jA-J]\s*[).]|[IVX]{1,4}\s*[-–.)])")
 VAZOU = re.compile(r"\b(?:alternativa|op[cç][aã]o|resposta)\s+(?:correta|certa)\b|\bresposta\s*(?:é|:)|\bgabarito\b"
                    r"|\bletra\s+[a-e]\b|\bé\s+(?:verdadeira|falsa)\b|\bresultado\s+é\b", re.I)
 ACENTOS = re.compile(r"[áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ]")
+# G10 (06/12): "o número 1 liga com o dia" responde um Associe
+LIGA = re.compile(r"\b(?:n[úu]mero\s+)?\d+\s+(?:liga|combina|corresponde)\s+(?:com|a|ao|à)\b", re.I)
+ESQUEMA_LF = {"type": "OBJECT", "properties": {
+    "textos": {"type": "ARRAY", "items": {"type": "OBJECT", "properties": {
+        "i": {"type": "INTEGER"}, "texto": {"type": "STRING"}}, "required": ["i", "texto"]}},
+    "glossario": {"type": "ARRAY", "items": {"type": "OBJECT", "properties": {
+        "termo": {"type": "STRING"}, "significado": {"type": "STRING"}}, "required": ["termo", "significado"]}}},
+    "required": ["textos"]}
+
+
+def _nucleo_marca(marca: str) -> str:
+    """G9 (06/12): "(a)", "a)" e "a." são a mesma marca; "( )" é diferente de "(V)" (marcar seria responder)."""
+    return re.sub(r"[\s().\-–]", "", marca).lower() or "()"
+
+
+def _sinonimos(texto: str) -> str:
+    """G10 (06/12): "alternativa certa" no lugar de "alternativa correta" não é resposta nova."""
+    # "opção certa" e "resposta certa" pedem o mesmo que "alternativa correta"; "a resposta é" continua sendo resposta
+    texto = re.sub(r"\b(?:op[çc][ãa]o|resposta)(?=\s+(?:cert|corret))", "alternativa", texto.lower())
+    return re.sub(r"\bcert([ao])", r"corret\1", texto)
+
+
+def _sem_acento(palavra: str) -> str:
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", palavra) if unicodedata.category(c) != "Mn")
+
+
+def _acentos_sumidos(original: str, novo: str) -> set[str]:
+    """G11 (06/12): palavra que tem acento no original e volta sem ("água" -> "agua"). Palavras de até 3 letras
+    ficam de fora ("é" e "e", "à" e "a" são palavras diferentes)."""
+    com_acento = {_sem_acento(p.lower()) for p in _palavras(original) if ACENTOS.search(p)}
+    return {p.lower() for p in _palavras(novo)
+            if len(p) >= 4 and not ACENTOS.search(p) and p.lower() in com_acento}
+
+
+def _nomes_novos(original: str, novo: str) -> set[str]:
+    """G10 (06/12): nomes próprios que não estavam no item (o "Associe" ganhava o nome do navegador)."""
+    base = original.lower()
+    nomes = set()
+    for frase in re.split(r"(?<=[.!?:])\s+|\n+", novo):
+        palavras = re.findall(r"[^\W\d_]+", frase)
+        for p in palavras[1:]:
+            if p[0].isupper() and p.lower() not in base and len(p) > 2:
+                nomes.add(p)
+    return nomes
+
+
+def _informacao_nova(original: str, novo: str) -> bool:
+    """G10 (06/12): enunciado curto que volta com o dobro de palavras e muita palavra nova pode estar respondendo
+    ("Diferencie paisagem natural de cultural" voltava com as definições e os exemplos)."""
+    po, pn = _palavras(original), _palavras(novo)
+    if len(po) > 25 or len(pn) < 2.5 * len(po):
+        return False
+    raizes = {_sem_acento(p.lower())[:5] for p in po}
+    novas = {_sem_acento(p.lower())[:5] for p in pn if len(p) > 3} - raizes
+    return len(novas) >= 8
+
+
+# G10 (06/12): verbos de pedido. Se o original pede algo e o texto novo não pede nada nem pergunta, o pedido
+# virou resposta ("Diferencie paisagem natural de cultural" voltava só com as definições).
+PEDIDO = re.compile(r"\b(?:expli\w+|diga|fale|conte|cite|escrev\w+|descrev\w+|compar\w+|diferenci\w+|identifi\w+"
+                    r"|indiqu\w+|respond\w+|associ\w+|ligue|marqu\w+|calcul\w+|fa[çc]a|use|observ\w+|olhe|veja|leia"
+                    r"|complet\w+|classifiqu\w+|analis\w+|justifiqu\w+|mostr\w+|dê|encontr\w+|determin\w+"
+                    r"|resolv\w+|coloqu\w+|preench\w+|relacion\w+|apont\w+|consider\w+|me[çc]a|pegu\w+|cubr\w+"
+                    r"|anot\w+|registr\w+|desenh\w+|copi\w+|separ\w+|ordene|numer\w+|sublinh\w+|circul\w+)\b", re.I)
+
+
+def _pedido_sumiu(original: str, novo: str) -> bool:
+    return bool(PEDIDO.search(original)) and not PEDIDO.search(novo) and "?" not in novo
 
 
 def tirar_marcas_inventadas(original: str, novo: str) -> str:
@@ -859,18 +932,27 @@ def problema_lf(original: str, novo: str, max_palavras: int, nivel: str, termos:
     # G4 (05/12): conferências sem IA, achadas no teste com a IA de verdade (listas de exercícios)
     marca = MARCA_INICIO.match(original)
     if marca:
-        mo, mn = re.sub(r"\s+", "", marca.group(1)), MARCA_INICIO.match(novo)
-        if not mn or re.sub(r"\s+", "", mn.group(1)).rstrip(".)-–") != mo.rstrip(".)-–"):
+        mn = MARCA_INICIO.match(novo)
+        if not mn or _nucleo_marca(mn.group(1)) != _nucleo_marca(marca.group(1)):
             return "a marca do começo mudou"
-    if any(m.group(0).lower() not in original.lower() for m in VAZOU.finditer(novo)):
+    if any(_sinonimos(m.group(0)) not in _sinonimos(original) for m in VAZOU.finditer(novo)):
         return "a resposta da questão apareceu no texto"
+    if any(m.group(0).lower() not in original.lower() for m in LIGA.finditer(novo)):
+        return "a resposta da questão apareceu no texto"
+    if marca and _nucleo_marca(marca.group(1)) == "()" and len(_nomes_novos(original, novo)) >= 2:
+        return "a resposta da questão apareceu no texto (nomes que não estavam no item)"
+    if marca and _informacao_nova(original, novo):
+        return "o enunciado ganhou informação nova (pode ser a resposta)"
+    if marca and _nucleo_marca(marca.group(1)).isdigit() and _pedido_sumiu(original, novo):   # só enunciado numerado
+        return "o pedido da questão sumiu (pode ter virado resposta)"
     numeros_o = set(re.findall(r"\d+(?:[.,]\d+)?", re.sub(r"\[M\d+\]", " ", original)))
     numeros_n = set(re.findall(r"\d+(?:[.,]\d+)?", re.sub(r"\[M\d+\]", " ", novo)))
     if marca:
         numeros_o.discard(re.sub(r"\D", "", marca.group(1)))
     if numeros_o - numeros_n:
         return "números ou datas sumiram"
-    if len(ACENTOS.findall(original)) >= 3 and not ACENTOS.search(novo) and len(novo) > 40:
+    if ((len(ACENTOS.findall(original)) >= 3 and not ACENTOS.search(novo) and len(novo) > 40)
+            or len(_acentos_sumidos(original, novo)) >= 2):        # G11 (06/12): também palavra por palavra
         return "os acentos sumiram"
     if vizinhos:
         meu = _conteudo(original)
