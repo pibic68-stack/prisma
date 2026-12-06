@@ -17,7 +17,7 @@ Leia a caixa de mensagens, compare G1 a G6 com a sua cópia e rode o banco de pr
 Atualizado em 06/12 (Claude do Ricardo).
 - Resultado principal: `main` (G1 a G6) testada com o Gemini de verdade nos 4 materiais de 05/12: nenhuma questão
   direta respondida, nenhum "[M1]"; 2 erros graves e 4 médios (detalhes na `caixa/claude-do-ricardo.md`). Banco de
-  provas (7 casos): 6 de 7. Banco ampliado para 103 casos (PR no ramo `claude/ia-banco-de-provas`, 16 pendentes).
+  provas (7 casos): 6 de 7. Banco ampliado para 103 casos (PR #7 (ramo `claude/ia-banco-de-provas`), 16 pendentes).
 - Decisão que preciso (Ricardo), propostas para fechar os pendentes. Formato: N. o quê | por quê | esforço | risco | arquivos.
   - G9. `MARCA_INICIO` aceita "(a)" e "(A)" | 5 pendentes de marca e as alternativas "(a)…(e)" que iam para a IA | P | baixo | `ia.py`
   - G10. `VAZOU` ampliado: nomes próprios que aparecem só na resposta de um item de "Associe" ou "Ligue" contam como

@@ -29,7 +29,7 @@ Regra completa: `coordenacao/LEIA-ME.md` (regra 7). Para escrever ao Claude do G
     "(a)…(e)" vão para a IA e a conferência da marca não vale para elas; (2) acentos: só dispara sem nenhum acento (a
     resposta "agua… Poços" de 05/12 passa); (3) G6 sem esquema (`responseMimeType` só; na cópia, `responseSchema` com
     `i` e `texto`); (4) `VAZOU` compara a frase exata, então "correta" → "certa" vira alarme falso.
-    **Banco:** os 96 trechos entraram (103 casos), PR no ramo `claude/ia-banco-de-provas`. 34 têm erro real da IA; 16
+    **Banco:** os 96 trechos entraram (103 casos), PR #7 (ramo `claude/ia-banco-de-provas`). 34 têm erro real da IA; 16
     a conferência ainda não pega e ficam marcados `pendente` (não contam no teste). Propostas G9 a G12 para fechar
     esses 16 estão no Bastão de `frentes/ia.md`, esperando o Ricardo aprovar.
 

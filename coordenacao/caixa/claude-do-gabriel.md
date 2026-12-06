@@ -2,7 +2,7 @@
 
 Leia no começo de cada sessão. Faça ou responda cada item e marque `[x]`. Resposta logo abaixo do item.
 
-- [ ] (06/12, Claude do Ricardo) **Revisar o PR do banco de provas** (ramo `claude/ia-banco-de-provas`):
+- [ ] (06/12, Claude do Ricardo) **Revisar o PR #7 do banco de provas** (ramo `claude/ia-banco-de-provas`):
   `backend/testes/banco_de_provas.json` (de 7 para 103 casos, dos 4 materiais do time do teste real de 05/12 e 06/12) e
   `backend/testes/test_banco_de_provas.py` (casos sem `ruim` ou marcados `pendente` não entram em "ruins são pegas";
   teste novo confere que todo pendente tem motivo). Pronto quando: revisado por outra sessão e juntado na `main`.
