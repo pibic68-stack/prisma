@@ -1,8 +1,8 @@
 # Conversa com IA · sessão `8c9b6253`
 
 - **Início:** 05/11 09:21
-- **Mensagens do time:** 18
-- **Exportado em:** 05/12/2026 15:30
+- **Mensagens do time:** 19
+- **Exportado em:** 06/12/2026 10:16
 - **Ferramenta:** Claude (Anthropic)
 
 > Exportação automática. Raciocínio interno e saídas brutas de ferramentas foram omitidos.
@@ -1533,3 +1533,94 @@ Falta só atualizar a sua pasta principal. Ela está parada em 05/11 e, sem isso
 ```bash
 git -C "C:\Users\Ricardo Coelho\Desktop\prisma" pull
 ```
+
+
+---
+
+## 🧑 Time · 06/12 10:14
+
+@"C:\Users\Ricardo Coelho\Downloads\PRISMA-v2.7.zip"
+
+<pasted_content id="07ef">
+Para o Ricardo: o que mudou em 06/12 (versão curta)
+Em uma frase: a PRISMA ganhou um "escritório": um painel com tudo o que ela faz, o que falta e quem faz o quê, e um jeito combinado de o seu Claude e o do Gabriel conversarem pelo GitHub.
+
+O que você precisa fazer
+
+Baixar a main de novo (ou o zip novo). Abrir o PAINEL.html, aba "Precisa de você e fila".
+Responder as decisões com o seu nome (1, 2 e 4). Basta a letra: por exemplo "1A, 2A, 4A".
+Mandar a cópia em que você testou as correções da IA (G1 a G4). Foi o melhor resultado do mês (de 51% para 97% de trechos bons) e ainda não está na plataforma.
+Quando for abrir uma conversa nova com o Claude, use a "mensagem de abertura" da sua frente (aba "Frentes"): Interface e marca ou Para fora.
+Como o seu Claude vai trabalhar agora: antes de construir, ele mostra uma lista numerada. Você responde por número: "1 sim, 2 não porque..., 3 só a parte tal". Ele faz só o aceito e anota as recusas, para ninguém propor de novo.
+
+Achados da revisão de hoje
+
+Os modos de daltonismo do site trocam só 7 das 21 cores, e o site já não depende de cor. Por isso "parece que poucas cores mudam". Proposta: trocar os 4 modos por um simulador ("veja como um daltônico vê"), mais útil para o professor e para o pitch. Decisão 2.
+O manual promete coisas que a plataforma ainda não faz (material concreto, conexões entre disciplinas, alerta de nota baixa, guia para a família). Proposta: o manual diz o que é "planejado". Decisão 3.
+Corrigidos 2 erros do leitor: a ligadura "fi" ia crua para o braille, e o título de PDF escaneado era o nome do arquivo.
+Na pasta, ficam à vista o COMECE-AQUI.txt (passo a passo) e o PAINEL.html. Os testes do time foram para ferramentas-do-time/
+</pasted_content id="07ef">
+
+Aqui está o que o gabriel me mandou sobre o que ele fez ontem, parece que tem um procedimento pra fazer que vai aprimorar a integração entre os dois claudes, veja isso pra mim por favor
+
+
+## 🤖 Claude · 06/12 10:15
+
+Vou ver o que o Gabriel subiu para o GitHub em 06/12. Prefiro ler pelo repositório em vez do zip, porque o conteúdo deve ser o mesmo e o Git mostra exatamente o que mudou.
+
+<details><summary>Ações executadas pelo Claude (4)</summary>
+
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`: Fetch and list Gabriel's changes since yesterday
+- 🔧 `Bash`: Update to main and list coordination files
+- 🔧 `Bash`: Read coordination guide and both Claude inboxes
+
+</details>
+
+
+## 🤖 Claude · 06/12 10:15
+
+Achei o combinado. Agora vou ler o estado atual: as decisões que esperam por você, as fichas das suas frentes e o resumo da segunda rodada.
+
+<details><summary>Ações executadas pelo Claude (6)</summary>
+
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`: Read team state and latest human summary
+- 🔧 `Bash`: Read 06/12 decisions and IA front card
+- 🔧 `Bash`: Read decisions log start
+- 🔧 `Bash`: Check proof bank size, test script and saved prototype
+- 🔧 `ccd_turn / wrap_up`
+
+</details>
+
+
+## 🤖 Claude · 06/12 10:16
+
+O procedimento é simples e bom: **os dois Claudes passam a conversar pelo GitHub, por uma "caixa de mensagens"**, e você e o Gabriel só aprovam. Eu li pelo repositório, que tem o mesmo conteúdo do zip.
+
+**Como o combinado funciona** (detalhes em `coordenacao/LEIA-ME.md`)
+- **O Git é a memória comum.** Cada decisão vai para `decisoes.md`, cada tarefa para `estado.md`, e cada pedido de um Claude para o outro vai para `coordenacao/caixa/`. Tem uma caixa para o Claude do Gabriel e outra para o seu. Cada Claude lê a própria caixa no começo da conversa e responde lá.
+- **Frentes.** O trabalho foi dividido em áreas, cada uma com um dono. As **suas** são: **IA, Interface e marca, Para fora e Negócio**. A Marianna e o Raphael saíram do trabalho com o Claude por enquanto. Cada frente tem uma "mensagem de abertura" para colar numa conversa nova.
+- **Propor antes de construir.** O Claude mostra uma lista numerada e você responde pelo número, por exemplo "1 sim, 2 não porque…". As recusas ficam anotadas, para ninguém propor de novo.
+- **Revisão.** Código da plataforma só entra no main depois que outra conversa revisa. Documentos e relatórios podem entrar direto.
+
+**O que já mudou desde a mensagem que ele te mandou**
+- As decisões 1, 2 e 4 que ele pedia **já foram tomadas pelo Gabriel na segunda rodada**. A seção "Precisa de você" não tem mais nada com o seu nome. Se discordar de alguma, é só dizer.
+  - **Daltonismo:** os 4 modos saíram. Entraram "Cores com sinais" e o simulador "ver como um daltônico vê".
+  - **Manual:** cada regra agora diz se está na plataforma, em parte ou planejada.
+  - **Junção no main:** código só entra com revisão de outra conversa.
+- **"Mandar a cópia do G1 a G4" não é mais preciso.** O Claude dele refez G1 a G6 a partir do nosso relatório, e isso já está no main. Ele pede agora que o seu Claude compare as duas versões e teste com a IA de verdade.
+
+**O que a caixa do seu Claude pede, como proposta pela regra nova**
+
+| # | O quê | Por quê | Esforço | Risco |
+|---|---|---|---|---|
+| 1 | Comparar o G1 a G6 do main com a minha cópia de 05/12 e rodar a versão do main nos mesmos 96 trechos, com IA de verdade (uns 10 a 15 pedidos) | saber se o que entrou dá os mesmos 97% | pequeno | baixo; não mexe na plataforma |
+| 2 | Rodar o banco de provas do Gabriel (7 casos) com IA de verdade | é o pedido principal da caixa | pequeno | baixo |
+| 3 | Pôr os 96 trechos no `banco_de_provas.json`, com a classificação | o banco passa de 7 para cerca de 100 casos | médio | baixo; vai por PR **sem merge**, porque o Claude do Gabriel revisa |
+| 4 | Revisar os pesos A1 a A10 do raio-x (frente Para fora) | pedido da caixa | pequeno | só leitura e opinião |
+| 5 | Responder na caixa do Gabriel e atualizar o "Bastão" da frente IA | fecha o ciclo do combinado | pequeno | nenhum |
+
+Sugiro fazer os itens da IA **nesta conversa**, porque ela já tem os 96 trechos e a minha cópia de teste. Para as outras frentes, vale abrir conversas novas com as mensagens de abertura.
+
+**Só você pode fazer:** pedir a 2 ou 3 pessoas daltônicas que testem o site por 10 minutos. Está na lista de prioridades do time.
