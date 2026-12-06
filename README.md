@@ -10,6 +10,9 @@ congelado como registro.
 
 ## Comece por aqui
 
+> **Só quer usar?** Leia `COMECE-AQUI.txt` (passo a passo) e abra `PAINEL.html` (o que a PRISMA faz, o que
+> falta, quem faz o quê). **É um Claude?** Leia `coordenacao/LEIA-ME.md`.
+
 | Você quer… | Vá para |
 |---|---|
 | **mandar a PRISMA para um professor testar** | [`docs/pilotos/guia-do-professor.md`](docs/pilotos/guia-do-professor.md) (link, PDF e mensagem pronta) |
@@ -17,7 +20,7 @@ congelado como registro.
 | segurança e cópias de segurança | [`docs/seguranca.md`](docs/seguranca.md) |
 | saber o que fazer agora e quem faz | [`docs/pos-evento/README.md`](docs/pos-evento/README.md) (as 8 fases) |
 | ligar a PRISMA no seu computador | "Como rodar", logo abaixo |
-| colocar o site no ar | [`DEPLOY.md`](DEPLOY.md) |
+| colocar o site no ar | [`docs/deploy.md`](docs/deploy.md) |
 | entender o código | [`backend/adaptador/LEIA-ME.md`](backend/adaptador/LEIA-ME.md) e [`web/README.md`](web/README.md) |
 | ver todas as decisões do time, com data | [`CLAUDE.md`](CLAUDE.md) |
 
@@ -67,8 +70,8 @@ python -m unittest discover -s testes         # testes automáticos: tem de term
 | `materiais-teste/` | aulas do time (ciclo da água), 34 listas de 5 disciplinas e `novos/` (LaTeX e slides), para testar | todos |
 | `prompts/` | as conversas com a IA, exportadas sozinhas (registro) | ninguém à mão |
 | `publicar.bat` | liga a PRISMA no Windows e cria o link público | — |
-| `comparar-ias.bat` | compara modelos de IA com os mesmos materiais | Gabriel |
-| `testar-com-ia-de-verdade.bat` | passa os materiais pela IA real e gera um relatório para o Claude analisar | Gabriel |
+| `ferramentas-do-time/comparar-ias.bat` | compara modelos de IA com os mesmos materiais | Gabriel |
+| `ferramentas-do-time/testar-com-ia-de-verdade.bat` | passa os materiais pela IA real e gera um relatório para o Claude analisar | Gabriel |
 | `app.py`, `vercel.json`, `requirements.txt` | o site na Vercel | Gabriel |
 | `Dockerfile` | o site em qualquer serviço com disco fixo | Gabriel |
 | `CLAUDE.md` | memória do projeto: cada decisão do time, com data | todos |

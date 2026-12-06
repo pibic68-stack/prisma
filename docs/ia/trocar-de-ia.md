@@ -54,4 +54,4 @@ O plano grátis do Gemini **pode usar o conteúdo para treinar**. Por isso:
 ## Na nuvem (Vercel)
 
 A Administração não grava na Vercel. Use as variáveis do projeto: `GEMINI_API_KEY` (obrigatória) e, se quiser,
-`PRISMA_GEMINI_MODELO` e `PRISMA_IA_RESERVA`. Depois, **Redeploy**. Veja `DEPLOY.md`.
+`PRISMA_GEMINI_MODELO` e `PRISMA_IA_RESERVA`. Depois, **Redeploy**. Veja `docs/deploy.md`.

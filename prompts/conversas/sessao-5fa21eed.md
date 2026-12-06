@@ -2784,7 +2784,7 @@ PRISMA v2.3 está pronta e enviada: o zip anexado acima, no mesmo modelo da v2.2
 - link público que não troca de endereço à toa.
 
 **Caveats:**
-- Sem chave de IA aqui, não testei com a IA de verdade a Leitura Fácil, a descrição de imagens nem as provas escaneadas de 2026. Para isso, rodem o `testar-com-ia-de-verdade.bat`.
+- Sem chave de IA aqui, não testei com a IA de verdade a Leitura Fácil, a descrição de imagens nem as provas escaneadas de 2026. Para isso, rodem o `ferramentas/testar-com-ia-de-verdade.bat`.
 - Ainda falta:
   - transformar as "Convenções" das provas em lista;
   - não perder a seta sobre AB (a reta);

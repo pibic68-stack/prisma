@@ -1,0 +1,512 @@
+[
+ {
+  "arquivo": "2-imagem-cores.pdf",
+  "do_time": true,
+  "segundos": 1.0,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "geografia_1em_lista.pdf",
+  "do_time": true,
+  "segundos": 0.9,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "quimica_1em_lista.pdf",
+  "do_time": true,
+  "segundos": 1.6,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": true,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "historia_8ano_lista.pdf",
+  "do_time": true,
+  "segundos": 0.9,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "fisica_1em_lista.pdf",
+  "do_time": true,
+  "segundos": 0.7,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "fisica_2em_lista.pdf",
+  "do_time": true,
+  "segundos": 1.8,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": true,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "fisica_3em_lista.pdf",
+  "do_time": true,
+  "segundos": 0.5,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "fisica_9ano_lista.pdf",
+  "do_time": true,
+  "segundos": 0.6,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "geografia_2em_lista.pdf",
+  "do_time": true,
+  "segundos": 0.9,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "geografia_3em_lista.pdf",
+  "do_time": true,
+  "segundos": 0.6,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "geografia_6ano_lista.pdf",
+  "do_time": true,
+  "segundos": 0.7,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "geografia_7ano_lista.pdf",
+  "do_time": true,
+  "segundos": 1.0,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "geografia_8ano_lista.pdf",
+  "do_time": true,
+  "segundos": 0.8,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "geografia_9ano_lista.pdf",
+  "do_time": true,
+  "segundos": 1.6,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": true,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "historia_1em_lista.pdf",
+  "do_time": true,
+  "segundos": 0.6,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "historia_2em_lista.pdf",
+  "do_time": true,
+  "segundos": 0.7,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "historia_3em_lista.pdf",
+  "do_time": true,
+  "segundos": 0.8,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "historia_6ano_lista.pdf",
+  "do_time": true,
+  "segundos": 3.5,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "historia_7ano_lista.pdf",
+  "do_time": true,
+  "segundos": 1.6,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": true,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "historia_9ano_lista.pdf",
+  "do_time": true,
+  "segundos": 1.0,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "portugues_1em_lista.pdf",
+  "do_time": true,
+  "segundos": 1.5,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": true,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "portugues_2em_lista.pdf",
+  "do_time": true,
+  "segundos": 0.5,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "portugues_3em_lista.pdf",
+  "do_time": true,
+  "segundos": 0.5,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "portugues_6ano_lista.pdf",
+  "do_time": true,
+  "segundos": 0.7,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "portugues_7ano_lista.pdf",
+  "do_time": true,
+  "segundos": 2.8,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "portugues_8ano_lista.pdf",
+  "do_time": true,
+  "segundos": 0.8,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "portugues_9ano_lista.pdf",
+  "do_time": true,
+  "segundos": 0.7,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "quimica_2em_lista.pdf",
+  "do_time": true,
+  "segundos": 0.7,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "quimica_3em_lista.pdf",
+  "do_time": true,
+  "segundos": 0.6,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ },
+ {
+  "arquivo": "quimica_9ano_lista.pdf",
+  "do_time": true,
+  "segundos": 0.8,
+  "versoes": [
+   "ampliada",
+   "audio",
+   "braille",
+   "combinada",
+   "lf2",
+   "universal"
+  ],
+  "achados": {},
+  "escaneado_pela_ia": false,
+  "titulo_e_nome_do_arquivo": false,
+  "avisos": 0
+ }
+]

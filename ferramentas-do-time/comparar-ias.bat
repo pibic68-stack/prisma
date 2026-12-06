@@ -7,7 +7,7 @@ rem ============================================================
 setlocal EnableExtensions
 title PRISMA - comparar IAs
 chcp 65001 >nul
-cd /d "%~dp0"
+cd /d "%~dp0.."
 set "PY="
 python -c "import sys" >nul 2>nul && set "PY=python"
 if not defined PY ( py -3 -c "import sys" >nul 2>nul && set "PY=py -3" )
@@ -20,11 +20,11 @@ echo  Comparando as IAs. Leva alguns minutos ^(a IA gratuita tem limite por minu
 echo  Para escolher os materiais, edite a linha abaixo ou rode no terminal:
 echo    python -m adaptador.comparar_ias --materiais ..\materiais-teste\listas\fisica --max 4
 echo.
-pushd "%~dp0backend"
+pushd "%~dp0..\backend"
 %PY% -X utf8 -m adaptador.comparar_ias --max 6
 popd
-for /f "delims=" %%D in ('dir /b /ad /o-d "%~dp0backend\comparacoes" 2^>nul') do (
-  start "" "%~dp0backend\comparacoes\%%D\relatorio.html"
+for /f "delims=" %%D in ('dir /b /ad /o-d "%~dp0..\backend\comparacoes" 2^>nul') do (
+  start "" "%~dp0..\backend\comparacoes\%%D\relatorio.html"
   goto :fim
 )
 :fim

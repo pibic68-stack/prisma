@@ -71,7 +71,7 @@ def preparar(caminho: Path, manual: dict, ia=None, modelo_audio: str = "small",
     quem = ""
     if ia is not None:
         quem = ia_mod._quem(ia, "audio" if caminho.suffix.lower() in leitores.EXT_MIDIA else "imagem")
-    chave = cache.arquivo(caminho, extras=modelo_audio + "|leitor-v13|" + quem)   # v13 (06/11): fontes do LaTeX, figuras, títulos, segmento com barra
+    chave = cache.arquivo(caminho, extras=modelo_audio + "|leitor-v14|" + quem)   # v14 (06/12): ligadura "ﬁ" de um caractere vira "fi"; v13 (06/11): fontes do LaTeX
     pasta = cache.pasta_de(chave)
     guardado = cache.ler(chave, "documento")
     if guardado:

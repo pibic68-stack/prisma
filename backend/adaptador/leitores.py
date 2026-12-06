@@ -496,7 +496,7 @@ def _ler_pdf(caminho: Path, pasta_trabalho: Path) -> Documento:
     blocos = _juntar_paragrafo_partido(blocos)
     blocos = _juntar_itens_de_letra(blocos)
     blocos = _juntar_titulo_cortado(blocos)
-    titulo, blocos, rotulo_prova = _tirar_titulo(blocos, caminho.stem)
+    titulo, blocos, rotulo_prova = _tirar_titulo(blocos, _titulo_do_arquivo(caminho))
     if rotulo_prova and not rotulo:
         rotulo = rotulo_prova
     # a legenda de cores só fala de cor que ficou marcada em algum trecho

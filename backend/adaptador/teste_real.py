@@ -1,6 +1,6 @@
 """Teste com a IA de verdade e com a internet de verdade (05/11), para rodar no computador do time.
 
-    testar-com-ia-de-verdade.bat     (ou: cd backend && python -m adaptador.teste_real)
+    ferramentas-do-time/testar-com-ia-de-verdade.bat     (ou: cd backend && python -m adaptador.teste_real)
 
 Por que existe: o Claude testa tudo com uma "IA de mentira" e sem internet (o ambiente dele bloqueia o Google).
 Este roteiro faz no computador de vocês o que ele não consegue: passa materiais pela IA escolhida na Administração,

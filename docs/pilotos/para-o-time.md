@@ -4,7 +4,7 @@
 
 **Link na nuvem.** Com o zip, o professor teria de extrair a pasta, instalar o Python, escolher a IA e colar uma chave,
 e o PC dele viraria o servidor (os alunos só entrariam com o PC ligado). Isso derruba qualquer piloto. O zip fica
-para o time (desenvolver, apresentar, comparar IAs). Então: **primeiro sobe a Vercel nova** (`DEPLOY.md`), depois
+para o time (desenvolver, apresentar, comparar IAs). Então: **primeiro sobe a Vercel nova** (`docs/deploy.md`), depois
 chama os professores.
 
 ## A conta de demonstração basta?
@@ -16,7 +16,7 @@ sem custo). A demonstração continua lá para quem quer só "dar uma olhada" an
 
 ## Antes (1 hora)
 
-1. Subir a Vercel nova com a IA escolhida (`DEPLOY.md`) e testar na página Administração.
+1. Subir a Vercel nova com a IA escolhida (`docs/deploy.md`) e testar na página Administração.
 2. Na Administração, **Começar do zero** (guarda uma cópia do que havia) e **Criar códigos** (um por professor,
    `Para quem` = nome da escola).
 3. Mandar a cada professor: o link, o código e os três arquivos `guia-do-professor.md`, `checklist-do-professor.md`
@@ -35,7 +35,7 @@ sem custo). A demonstração continua lá para quem quer só "dar uma olhada" an
 
 | Pergunta | De onde vem | Bom sinal |
 |---|---|---|
-| A IA mantém o conteúdo? | questionário (14, 16) + conceitos ✗ na revisão + `comparar-ias.bat` | nenhum erro de conteúdo; 0 conceitos sumidos |
+| A IA mantém o conteúdo? | questionário (14, 16) + conceitos ✗ na revisão + `ferramentas-do-time/comparar-ias.bat` | nenhum erro de conteúdo; 0 conceitos sumidos |
 | A IA responde sem travar? | relatório do comparador (falhas, novas tentativas) | menos de 1 falha a cada 10 materiais |
 | O texto ficou mais fácil de verdade? | comparador (palavras por frase, plano B) + nota da versão Texto mais direto | até 12 palavras por frase; pouco plano B |
 | Os alunos gostam? | CSV (estrelas por IA, versões abertas) | média de estrelas maior que 3,5 |

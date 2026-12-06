@@ -5,7 +5,7 @@ Hoje o PRISMA usa só o Gemini (veja `trocar-de-ia.md`). O comparador mede **os 
 uma IA paga antes de contratar.
 
 1. Ligue o Gemini na página **Administração** e clique em **Testar agora**.
-2. Dois cliques em **`comparar-ias.bat`** (raiz do repositório). Ele roda o modelo principal e os 2 primeiros
+2. Dois cliques em **`ferramentas-do-time/comparar-ias.bat`** (raiz do repositório). Ele roda o modelo principal e os 2 primeiros
    reservas em até 6 materiais de teste e abre o relatório.
 3. No terminal, dá para escolher:
    ```

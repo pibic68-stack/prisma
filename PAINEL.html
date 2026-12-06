@@ -1,0 +1,333 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel do time · PRISMA</title><style>
+:root{--papel:#FBF7EE;--tinta:#1E2235;--ceu:#1F6FB2;--laranja:#A3401F}
+body{margin:0;background:var(--papel);color:var(--tinta);font:1.1rem/1.6 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif}
+header{background:var(--tinta);color:var(--papel);padding:1rem 1.5rem} header h1{margin:0;font-size:1.6rem} header p{margin:.2rem 0 0} header code{background:#333a55;color:#fff}
+[role=tablist]{display:flex;flex-wrap:wrap;gap:.4rem;padding:.8rem 1.5rem;border-bottom:3px solid var(--tinta);position:sticky;top:0;background:var(--papel)}
+[role=tab]{font:inherit;font-size:1rem;padding:.4rem .8rem;border:2px solid var(--tinta);background:#fff;color:var(--tinta);cursor:pointer}
+[role=tab][aria-selected=true]{background:var(--ceu);color:#fff} [role=tab]:focus-visible{outline:3px solid var(--laranja);outline-offset:2px}
+section{padding:1rem 1.5rem 3rem;max-width:72rem} h2{color:var(--ceu);border-bottom:2px solid var(--ceu)} h3{color:var(--laranja)}
+.rolar{overflow-x:auto} table{border-collapse:collapse;margin:.5rem 0;font-size:.95rem} th,td{border:1px solid #9a9a9a;padding:.35rem .5rem;text-align:left;vertical-align:top} th{background:#EDE6D6}
+code{background:#EDE6D6;padding:0 .2rem;font-size:.9em} pre{background:#fff;border:2px solid var(--tinta);padding:.8rem;overflow-x:auto;white-space:pre-wrap}
+pre.tutorial{font-size:1rem;max-width:52rem} details{border:2px solid var(--tinta);background:#fff;margin:.5rem 0;padding:.3rem .8rem} summary{cursor:pointer;font-weight:bold}
+.prints{display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:1rem;align-items:start} figure{margin:0;border:2px solid var(--tinta);background:#fff} figure img{width:100%;height:26rem;object-fit:cover;object-position:top;display:block} figcaption{padding:.3rem .5rem;font-size:.9rem}
+</style></head><body><header><h1>Painel do time da PRISMA</h1><p>Gerado de <code>coordenacao/</code> por <code>gerar_painel.py</code>. Para mudar, mude os arquivos de lá.</p></header>
+<div role="tablist" aria-label="Seções do painel"><button role="tab" aria-controls="comece" aria-selected="true" id="b-comece">Como abrir</button><button role="tab" aria-controls="estado" aria-selected="false" id="b-estado">Precisa de você e fila</button><button role="tab" aria-controls="auditoria" aria-selected="false" id="b-auditoria">Auditoria e testes</button><button role="tab" aria-controls="frentes" aria-selected="false" id="b-frentes">Frentes (conversas)</button><button role="tab" aria-controls="estudos" aria-selected="false" id="b-estudos">Estudos</button><button role="tab" aria-controls="base" aria-selected="false" id="b-base">Base de pesquisa</button><button role="tab" aria-controls="decisoes" aria-selected="false" id="b-decisoes">Decisões</button><button role="tab" aria-controls="humanos" aria-selected="false" id="b-humanos">Relatórios</button></div><section role="tabpanel" id="comece" aria-labelledby="b-comece"><pre class="tutorial">PRISMA - COMO ABRIR E USAR NO SEU COMPUTADOR (Windows)
+========================================================
+
+Você só precisa de 2 coisas desta pasta: este arquivo e o &quot;publicar.bat&quot;.
+O resto é código e documentos do time (veja &quot;O que ignorar&quot;, no fim).
+Para ver tudo o que a PRISMA faz e o que vem depois: abra o PAINEL.html.
+
+PRIMEIRA VEZ (uns 10 minutos, só uma vez por computador)
+--------------------------------------------------------
+1. Se veio em .zip: clique com o botão direito &gt; &quot;Extrair tudo&quot;.
+   (Abrir o .bat de dentro do zip não funciona.)
+
+2. Dois cliques em &quot;publicar.bat&quot;.
+   Uma janela preta abre e instala o que falta (Python e bibliotecas).
+   Pode levar até 5 minutos. NÃO feche a janela preta.
+   Se o Windows perguntar sobre o firewall: &quot;Permitir&quot;.
+
+3. O navegador abre sozinho.
+   - Se abriu a página &quot;Administração&quot;, falta escolher a IA (passo 4).
+   - Se abriu a página &quot;Compartilhar&quot;, a IA já está pronta: pule para o passo 5.
+
+4. Chave da IA (sim, ainda precisa, uma vez por computador):
+   a) Entre em https://aistudio.google.com com sua conta Google.
+   b) Clique em &quot;Get API key&quot; &gt; &quot;Create API key&quot;. É grátis e não pede cartão.
+   c) Na página &quot;Administração&quot; da PRISMA: escolha &quot;Gemini&quot;, cole a chave,
+      clique em &quot;Salvar a escolha&quot; e depois em &quot;Testar agora&quot;.
+   Cada pessoa usa a SUA chave (assim a cota grátis não é dividida).
+   A chave fica só no seu computador (arquivo backend\.env).
+   NUNCA cole a chave no chat do Claude, no WhatsApp ou no GitHub.
+
+TODA VEZ QUE FOR USAR
+---------------------
+5. Dois cliques em &quot;publicar.bat&quot;. Espere a página &quot;Compartilhar&quot; abrir.
+   Ali estão o link (para abrir em outro aparelho) e as contas de demonstração.
+
+6. Como professora: &quot;Entrar&quot; &gt; &quot;Experimentar sem cadastro&quot; &gt; &quot;Professora&quot;.
+   - &quot;Enviar material&quot; &gt; escolha o PDF, os slides, o áudio ou o vídeo.
+   - Espere a barra de produção chegar ao fim.
+   - Abra o cartão &quot;Esperando a sua aprovação&quot;, confira as versões
+     e clique em &quot;Aprovar e publicar&quot;.
+
+7. Como aluno: &quot;Entrar&quot; &gt; &quot;Experimentar sem cadastro&quot; &gt; Bia, Caio ou Duda.
+   O material aprovado aparece na biblioteca do aluno.
+
+8. Para desligar: feche a janela preta e a janela &quot;PRISMA servidor&quot;.
+
+SE ALGO DER ERRADO
+------------------
+- &quot;Python não encontrado&quot; e não instalou sozinho: instale em python.org
+  e MARQUE &quot;Add python.exe to PATH&quot;. Depois abra o publicar.bat de novo.
+- &quot;O servidor não respondeu&quot;: feche todas as janelas da PRISMA e abra de novo.
+- A versão saiu com aviso de &quot;tente de novo&quot;: a IA grátis do Google estava
+  ocupada. Espere 1 minuto e clique em &quot;Gerar as versões de novo&quot;.
+- Qualquer outra coisa: tire um print da tela e mande ao Gabriel,
+  com o código curto que aparece na mensagem (por exemplo, &quot;código E4F2A1&quot;).
+
+O QUE IGNORAR NA PASTA (é do time, não precisa abrir)
+-----------------------------------------------------
+backend/          o servidor (Python)
+web/              as páginas do site
+docs/             manual, pesquisa, plano de negócio, relatórios
+coordenacao/      como o time e os Claudes se organizam (o PAINEL.html sai daqui)
+ferramentas-do-time/  testes de IA (só o Gabriel usa)
+materiais-teste/  PDFs de exemplo para testar
+prompts/          registro das conversas com o Claude
+app.py, vercel.json, Dockerfile, requirements.txt: site público na internet
+</pre></section><section role="tabpanel" id="estado" aria-labelledby="b-estado" hidden><h2>Estado da PRISMA</h2>
+<p>Atualizado em 06/12/2026 pela Coordenação. Fonte para o painel (<code>PAINEL.html</code>). Prioridade: A (agora), B (em seguida), C (quando der). Esforço: P (horas), M (1 a 2 sessões), G (várias). Situação do site público: congelado (decisão de 06/12); o foco é a versão no computador do time.</p>
+<h3>Precisa de você</h3>
+<div class="rolar"><table><thead><tr><th>#</th><th>Quem</th><th>Decisão</th><th>Opções (recomendada primeiro)</th></tr></thead><tbody><tr><td>1</td><td>Ricardo</td><td>Correções G1 a G4 da IA (05/12) rodaram numa cópia fora do Git</td><td><b>A)</b> mandar a cópia (pasta ou zip) para a frente IA aplicar · B) a frente IA refaz pelo relatório</td></tr><tr><td>2</td><td>Ricardo e Gabriel</td><td>Modos de daltonismo do site trocam poucas cores (auditoria, item U1)</td><td><b>A)</b> trocar os 4 modos por "Cores com sinais" + "Ver como um daltônico vê" (simulador) · B) manter e recolorir tudo (caro) · C) tirar</td></tr><tr><td>3</td><td>Gabriel</td><td>Manual promete coisas que a plataforma não faz (auditoria, seção 2)</td><td><b>A)</b> campo "situação" em cada critério (na plataforma, em parte, planejado), visível no PDF · B) implementar tudo antes · C) tirar do manual</td></tr><tr><td>4</td><td>Gabriel e Ricardo</td><td>Quem junta na <code>main</code></td><td><b>A)</b> código do produto só com revisão de outra sessão; docs direto (LEIA-ME, regra 4) · B) tudo pela Coordenação</td></tr><tr><td>5</td><td>Gabriel</td><td>Site da Vercel ligado ao repositório novo?</td><td>A) sim · B) não (o público ainda é o do hackathon)</td></tr><tr><td>6</td><td>Time</td><td>E-mail de contato para parceiros e pilotos</td><td>escrever o endereço</td></tr><tr><td>7</td><td>Gabriel</td><td>Trocar a chave do Gemini colada no chat em 05/11</td><td>A) já troquei · B) trocar agora em aistudio.google.com</td></tr></tbody></table></div>
+<h3>Fila (por frente)</h3>
+<div class="rolar"><table><thead><tr><th>Prio</th><th>Frente</th><th>Tarefa</th><th>Esforço</th><th>Pronto quando</th></tr></thead><tbody><tr><td>A</td><td>IA</td><td>Aplicar G1 a G4 (pedido diz que é exercício e que não responde; item curto fora da IA; [M1] só com fórmula; conferências de gabarito vazado, letra perdida, trecho trocado)</td><td>M</td><td><code>test_materiais_teste</code> + banco de provas com 95% bons</td></tr><tr><td>A</td><td>IA</td><td>Banco de provas da Leitura Fácil: os 96 trechos do teste de 05/12 viram arquivo de avaliação (entrada, o que não pode acontecer)</td><td>M</td><td><code>comparar_ias</code> usa o banco</td></tr><tr><td>A</td><td>Versões</td><td>Caixa "Hoje vamos" engole as questões seguintes (Geografia 1ª série: "01.", "02." viram itens com bolinha, não cartões)</td><td>P</td><td>teste novo; questões em cartões</td></tr><tr><td>A</td><td>Professor</td><td>Alerta de avaliação baixa (P9.4: média abaixo de 3 estrelas avisa o professor)</td><td>P</td><td>aparece no painel; teste na API</td></tr><tr><td>A</td><td>Interface</td><td>Decisão 2 (daltonismo) e implementação</td><td>M</td><td>modos com efeito visível ou retirados</td></tr><tr><td>A</td><td>Coordenação</td><td>Regerar o PDF do guia do professor e fotos das telas</td><td>P</td><td>PDF com as telas de dezembro</td></tr><tr><td>B</td><td>Manual e pesquisa</td><td>Decisão 3 e marcar a situação de cada critério</td><td>M</td><td>PDF do manual honesto</td></tr><tr><td>B</td><td>Para fora</td><td>Nota do raio-x: "maquiada" (alt genérico, letra em rem) não pode ter 100; lista em foto não pode ter 58</td><td>M</td><td><code>test_fachadas</code> com as notas novas</td></tr><tr><td>B</td><td>Professor</td><td>"Esqueci a senha" (professor e escola)</td><td>M</td><td>fluxo sem e-mail real: código pela escola</td></tr><tr><td>B</td><td>Versões</td><td>Convenções das provas como lista; seta sobre AB (reta)</td><td>P</td><td>testes novos</td></tr><tr><td>B</td><td>Professor</td><td>Guia para a família (P10.4): um parágrafo simples gerado com o material, aprovado pelo professor</td><td>M</td><td>aparece na conta da família</td></tr><tr><td>C</td><td>Manual e pesquisa</td><td>Material concreto (P7) e conexões (P8): caixa "Para fazer com as mãos" e "Liga com" sugeridas pela IA</td><td>G</td><td>depende da decisão 3</td></tr><tr><td>C</td><td>Coordenação</td><td>Alerta de queda do site (fase 3 do relatório)</td><td>P</td><td>aviso no celular</td></tr><tr><td>C</td><td>Negócio</td><td>Custo da IA paga por material (Gemini pago e Claude Haiku)</td><td>P</td><td>planilha de custos</td></tr></tbody></table></div>
+<h3>Base de dados: o que falta conseguir</h3>
+<div class="rolar"><table><thead><tr><th>Prio</th><th>O quê</th><th>Para quê</th><th>Como</th></tr></thead><tbody><tr><td>A</td><td>2 ou 3 pessoas daltônicas testando o site e os símbolos nas imagens</td><td>decidir a utilidade do modo (decisão 2)</td><td>conhecidos do IME; roteiro curto em <code>docs/pilotos/</code></td></tr><tr><td>A</td><td>1 professora de AEE (atendimento educacional especializado) olhando as versões</td><td>validar Leitura Fácil, Letras grandes e Ouvir</td><td>piloto com código</td></tr><tr><td>A</td><td>Banco de provas da IA (ver Fila)</td><td>medir cada mudança da IA</td><td>trechos dos materiais do time</td></tr><tr><td>B</td><td>Materiais novos: escaneado de celular torto, alfabetização, matemática do 5º ano, slide com foto</td><td>cobrir P7 e casos reais</td><td>time produz (sem direitos de terceiros)</td></tr><tr><td>B</td><td>Evidência brasileira de que a Leitura Fácil melhora a compreensão</td><td>pitch e manual</td><td><code>001296397</code> (instrumentos de compreensão) mostra como medir</td></tr><tr><td>B</td><td>Norma brasileira de acessibilidade web (ABNT NBR 17225) [CONFIRMAR ano e acesso]</td><td>raio-x e manual</td><td>pesquisa</td></tr><tr><td>C</td><td>Sinais de Libras de ciências por região</td><td>P5.5</td><td>sinalários (já na base)</td></tr></tbody></table></div>
+<h3>Feito recentemente</h3>
+<ul>
+<li>06/12: estrutura de coordenação (esta pasta), painel, tutorial <code>COMECE-AQUI.txt</code>, ferramentas do time em <code>ferramentas-do-time/</code>, catálogo da base (57 PDFs), vitrine de testes; leitor: ligadura "ﬁ" virava letra crua no braille (corrigido, <code>leitor-v14</code>), título de PDF escaneado era o nome do arquivo com "_" (corrigido).</li>
+<li>05/12 (Ricardo): relatório "um mês depois" e teste da IA de verdade.</li>
+<li>06/11: leitor de provas do ITA, mensagens que passam confiança, versões maiores no computador.</li>
+</ul></section><section role="tabpanel" id="auditoria" aria-labelledby="b-auditoria" hidden><h2>Auditoria da plataforma (06/12/2026)</h2>
+<p>Feita pela Coordenação no <code>main</code> de 05/12 (commit 8cb71f7) com o PyMuPDF de verdade. Os testes com a IA real não rodaram aqui (o Google é bloqueado neste ambiente); os números da IA vêm do teste do Ricardo de 05/12.</p>
+<h3>1. Utilidade de cada função</h3>
+<p>Nota: <b>alta</b> (resolve uma barreira real e é usada), <b>média</b> (útil, mas pouco usada ou com defeito), <b>baixa</b> (pouco efeito hoje). Ação: manter, melhorar, congelar (não investir até ter usuário) ou decidir.</p>
+<div class="rolar"><table><thead><tr><th>#</th><th>Função</th><th>Utilidade</th><th>Por quê</th><th>Ação</th></tr></thead><tbody><tr><td>U1</td><td>Modos de daltonismo do <b>site</b></td><td><b>baixa</b></td><td>Trocam 7 das 21 cores da paleta; 138 cores escritas direto no CSS e a imagem da escola não mudam. E o site já não depende de cor para nada importante (regra P1), então o daltônico quase não precisa do modo</td><td><b>decidir</b> (Precisa de você, 2)</td></tr><tr><td>U2</td><td>Legenda de cores e símbolos nas <b>imagens dos materiais</b></td><td>alta</td><td>É onde a cor carrega informação ("a seta vermelha é a evaporação")</td><td>melhorar: o xadrez de símbolos sobre a água fica carregado (print <code>2-imagem-cores-ampliada</code>); testar com daltônicos</td></tr><tr><td>U3</td><td>Leitura Fácil</td><td>alta</td><td>Núcleo da proposta</td><td>melhorar: em listas de exercícios só 51% dos trechos saem bons (G1 a G4 levam a 97%)</td></tr><tr><td>U4</td><td>Ouvir (voz do navegador, lê fórmulas)</td><td>alta</td><td>Sem custo, sem IA</td><td>manter</td></tr><tr><td>U5</td><td>Letras grandes (amarelo no preto)</td><td>alta</td><td>Baixa visão</td><td>manter</td></tr><tr><td>U6</td><td>Do meu jeito</td><td>média</td><td>Junta os ajustes; pouca gente sabe que existe</td><td>manter; explicar no guia do aluno</td></tr><tr><td>U7</td><td>Braille (.txt para o Braille Fácil)</td><td>média</td><td>Só serve a quem tem impressora braille; matemática ainda linear</td><td>manter escondido do aluno; matemática pelo CMU (C)</td></tr><tr><td>U8</td><td>Libras (VLibras)</td><td>média</td><td>O avatar ajuda em palavras soltas; não substitui intérprete</td><td>manter como opção; não prometer mais que isso</td></tr><tr><td>U9</td><td>Desafios para ir além</td><td>média</td><td>Bom para altas habilidades; qualidade da IA não medida</td><td>medir no banco de provas</td></tr><tr><td>U10</td><td>Questões em cartões, fórmulas, tabelas, caixas</td><td>alta</td><td>Visual que o time pediu; raio-x das versões 88 a 100</td><td>manter</td></tr><tr><td>U11</td><td>Estrelas e sugestão do aluno</td><td>média</td><td>Existe, mas o alerta de nota baixa (P9.4) não existe</td><td>melhorar (Fila A)</td></tr><tr><td>U12</td><td>Envio em lote, relatório do professor (.zip)</td><td>alta</td><td>Economiza tempo do professor; relatório serve ao piloto</td><td>manter</td></tr><tr><td>U13</td><td>Raio-x e selo</td><td>média</td><td>Vitrine boa, mas a nota engana (página "maquiada" ganha 100)</td><td>melhorar antes de divulgar; selo congelado</td></tr><tr><td>U14</td><td>API de parceiros</td><td>baixa</td><td>Nenhum parceiro ainda</td><td>congelar</td></tr><tr><td>U15</td><td>Painel da escola e pagamento "em breve"</td><td>baixa</td><td>Ninguém paga ainda</td><td>congelar</td></tr><tr><td>U16</td><td>Família tira material do painel do aluno</td><td>baixa</td><td>Ninguém pediu</td><td>congelar</td></tr><tr><td>U17</td><td>Cena animada (dia e noite)</td><td>média</td><td>Marca e encanto; tem "Pausar animações"</td><td>manter</td></tr><tr><td>U18</td><td>Mini curso e certificado</td><td>média</td><td>Bom para formar o professor; texto precisa seguir o manual v1.2</td><td>revisar junto com a decisão 3</td></tr><tr><td>U19</td><td>Modo do time e diagnóstico</td><td>alta (para o time)</td><td>Esconde detalhes técnicos do professor</td><td>manter</td></tr><tr><td>U20</td><td>Cópias de segurança</td><td>alta</td><td>Sem isso, um erro apaga o piloto</td><td>manter; ligar <code>PRISMA_COPIA_PASTA</code> no OneDrive</td></tr></tbody></table></div>
+<h3>2. Manual × plataforma (fidelidade)</h3>
+<p>37 critérios são marcados como "automático" no manual; 21 aparecem no código pelo número. Conferindo à mão os que não aparecem, a maioria existe (fórmulas, tabelas, Libras, Do meu jeito, cartões, estrelas). **Divergências de verdade** (o manual diz, a plataforma não faz):</p>
+<div class="rolar"><table><thead><tr><th>Critério</th><th>O que o manual diz</th><th>Situação</th><th>Recomendação</th></tr></thead><tbody><tr><td>P7.1 a P7.4</td><td>Material concreto (Cuisenaire, material dourado) e sequência concreto → símbolo</td><td>não existe</td><td>marcar "planejado"; depois caixa "Para fazer com as mãos" sugerida pela IA (C)</td></tr><tr><td>P8.1 a P8.3</td><td>Conexões com outras disciplinas e Temas Transversais da BNCC</td><td>só em parte (desafio do tipo "conexão")</td><td>escrever no manual que hoje é pelo Desafio "conexão"</td></tr><tr><td>P8.4</td><td>Sala dos professores (ver materiais dos colegas)</td><td>não existe (ideia em <code>docs/ideias/biblioteca-de-professores.md</code>)</td><td>marcar "planejado"</td></tr><tr><td>P9.3</td><td>Histórico de republicação</td><td>só "Gerar de novo", sem histórico</td><td>marcar "em parte"</td></tr><tr><td>P9.4</td><td>Alerta com menos de 3 estrelas</td><td>não existe</td><td><b>mudar a plataforma</b> (fácil, Fila A)</td></tr><tr><td>P10.4</td><td>Guia para a família</td><td>só na demonstração da página inicial</td><td>mudar a plataforma (Fila B)</td></tr><tr><td>P10.5</td><td>Exportar histórico para o PEI</td><td>não existe (relatório do professor é parecido)</td><td>marcar "planejado"</td></tr><tr><td>P5.2</td><td>Duas formas de resposta em toda atividade</td><td>não existe</td><td>marcar "planejado" (ideia "atividade com resposta")</td></tr><tr><td>P3.8</td><td>Texto testado com o público</td><td>depende do piloto</td><td>manter como meta do piloto</td></tr></tbody></table></div>
+<p>Regra proposta: o manual pode prometer o futuro, mas tem que dizer que é futuro (decisão 3).</p>
+<h3>3. Testes de hoje</h3>
+<ul>
+<li><b>206 testes</b>: 155 passam e 51 ficam de fora aqui (os da API precisam do FastAPI, que não instala neste ambiente sem internet). No Windows do time, 204 de 206 passaram em 05/12 (as 2 falhas são de arquivo aberto na cópia de segurança, só no Windows).</li>
+<li><b>Vitrine</b> (<code>coordenacao/testes/vitrine.py</code>): 30 materiais (todas as listas, os do time e 4 PDFs reais mandados nesta conversa, que não ganham print) passados por todas as versões, procurando os erros que o time já reclamou: marcador [M1] vazando, "[INSERIR IMAGEM]", LaTeX cru, acento solto ("Fra¸c˜oes"), ligadura trocada, "o PRISMA", pontilhado solto, número de página "1 / 2".</li>
+<li>Achado e corrigido: a ligadura "ﬁ" escrita como um caractere só passava crua para o braille e para a busca ("topográﬁca", "ﬁctícia"). Teste novo <code>test_leitura_0612.py</code>.</li>
+<li>Achado e corrigido: PDF escaneado sem título ganhava o nome do arquivo ("quimica_1em_lista").</li>
+<li><b>Achado, ainda aberto (frente Versões):</b> na lista de Geografia 1ª série (print <code>geografia_1em_lista-ampliada</code>) as questões "01. Às 10h em São Paulo…" e "02. A projeção de Mercator…" entram dentro da caixa "Hoje vamos", como itens com bolinha <b>e</b> número, em vez de virarem cartões de questão. A caixa engole o que vem depois.</li>
+<li>Sem regressão nos outros itens.</li>
+<li><b>Ainda sem conferência automática</b> (precisa da IA real, no computador do time): conceitos que somem ("condensação", "lençóis freáticos", pedido da banca), gabarito vazado, letra da alternativa perdida. Isso entra no banco de provas (Fila A).</li>
+<li>Prints em <code>coordenacao/painel/prints/</code> (versão padrão a 1280 px e Letras grandes a 390 px). Neles a fonte aparece como a do sistema porque o arquivo foi aberto fora do servidor; no servidor a fonte é a Atkinson.</li>
+</ul><h2>Prints das versões</h2><p><b>Vitrine:</b> 30 materiais, 0 com problema.</p><div class="prints"><figure><img src="coordenacao/painel/prints/2-imagem-cores-ampliada.png" alt="Versão gerada: 2-imagem-cores-ampliada"><figcaption>2-imagem-cores-ampliada</figcaption></figure><figure><img src="coordenacao/painel/prints/2-imagem-cores-universal.png" alt="Versão gerada: 2-imagem-cores-universal"><figcaption>2-imagem-cores-universal</figcaption></figure><figure><img src="coordenacao/painel/prints/geografia_1em_lista-ampliada.png" alt="Versão gerada: geografia_1em_lista-ampliada"><figcaption>geografia_1em_lista-ampliada</figcaption></figure><figure><img src="coordenacao/painel/prints/geografia_1em_lista-universal.png" alt="Versão gerada: geografia_1em_lista-universal"><figcaption>geografia_1em_lista-universal</figcaption></figure><figure><img src="coordenacao/painel/prints/historia_8ano_lista-ampliada.png" alt="Versão gerada: historia_8ano_lista-ampliada"><figcaption>historia_8ano_lista-ampliada</figcaption></figure><figure><img src="coordenacao/painel/prints/historia_8ano_lista-universal.png" alt="Versão gerada: historia_8ano_lista-universal"><figcaption>historia_8ano_lista-universal</figcaption></figure><figure><img src="coordenacao/painel/prints/quimica_1em_lista-ampliada.png" alt="Versão gerada: quimica_1em_lista-ampliada"><figcaption>quimica_1em_lista-ampliada</figcaption></figure><figure><img src="coordenacao/painel/prints/quimica_1em_lista-universal.png" alt="Versão gerada: quimica_1em_lista-universal"><figcaption>quimica_1em_lista-universal</figcaption></figure></div></section><section role="tabpanel" id="frentes" aria-labelledby="b-frentes" hidden><h2>Coordenação da PRISMA: como os humanos e os Claudes trabalham juntos</h2>
+<p>Para IA: leia este arquivo inteiro no início de cada sessão, depois <code>estado.md</code> e a ficha da sua frente em <code>frentes/</code>. Para humanos: abra <code>PAINEL.html</code> (na pasta principal); ele mostra tudo isto de forma visual.</p>
+<h3>1. Regras de comunicação (valem para o Claude do Gabriel e o do Ricardo)</h3>
+<ul>
+<li><b>O Git é a memória comum.</b> O que não está no repositório não existe para o outro Claude. Conversa de chat some; decisão vai para <code>decisoes.md</code>, tarefa vai para <code>estado.md</code>, estudo vai para <code>estudos.md</code>.</li>
+<li><b>Cada arquivo tem um dono</b> (tabela da seção 3). Só o dono reescreve. Os outros pedem pela fila (<code>estado.md</code>, seção "Fila") ou pelo bastão da própria frente.</li>
+<li><b>Propor antes de construir.</b> Para qualquer coisa que não seja correção pequena e óbvia, o Claude mostra ao seu humano uma lista numerada: <code>N. o quê | por quê | esforço (P/M/G) | risco | arquivos</code>. O humano responde por número: <code>1 sim · 2 não: &lt;motivo&gt; · 3 parcial: só &lt;parte&gt;</code>. O Claude constrói só o aceito e registra recusas e partes cortadas em <code>decisoes.md</code>, com o motivo. <b>Ninguém repropõe algo recusado sem um fato novo</b> (citar a linha de <code>decisoes.md</code> e o que mudou).</li>
+<li><b>Ramos e junção.</b> Cada Claude trabalha num ramo <code>claude/&lt;frente&gt;-&lt;tema&gt;</code> e abre um pull request (PR). A descrição do PR segue o formato da regra 3, com o que foi aceito. Código do produto (<code>backend/</code> e <code>web/</code>) só entra na <code>main</code> depois de revisado por outra sessão (a Coordenação ou a frente Revisor). Quem escreveu não revisa o próprio código. Documentos e relatórios da própria frente podem ir direto.</li>
+<li><b>Bastão no fim da sessão.</b> Cada frente atualiza a seção "Bastão" da sua ficha em <code>frentes/</code> (resultado, decisão que precisa com opções A/B/C, pedidos para outras frentes, próximo prompt sugerido). A Coordenação junta tudo em <code>estado.md</code> e no painel.</li>
+<li><b>Precisa de você.</b> Toda decisão humana vem com opções escritas (A, B, C) e uma recomendada. Fica no topo de <code>estado.md</code> com o nome de quem decide.</li>
+<li><b>Relatório para humanos ≠ registro para IA.</b> No Git: texto denso, com caminhos, números e critérios. No chat, para o Ricardo ou o Gabriel: resumo curto em linguagem simples (cópia em <code>para-humanos/</code>).</li>
+<li><b>Repositório público.</b> Nada de chave, senha, código de escola ou de piloto, nem dado real de aluno. O Evo (<code>pibic68-stack/Evo</code>, privado, do Gabriel) pode inspirar práticas, mas nada do PIBIC vem para cá.</li>
+</ul>
+<h3>2. Começo de toda sessão (rotina do Claude)</h3>
+<ul>
+<li><code>git fetch --all</code> na PRISMA; ver commits novos dos colegas (<code>git log --oneline HEAD..origin/main</code>) e ramos <code>claude/*</code> ainda não juntados. Anotar divergência no bastão.</li>
+<li>Ler <code>estado.md</code> (Precisa de você, Fila da sua frente) e a sua ficha em <code>frentes/</code>.</li>
+<li>Só na sessão do Gabriel, e se o Evo estiver na sessão: <code>git -C &lt;evo&gt; pull</code> e ver <code>aprendizado/ideias.md</code>. Se houver algo útil para a PRISMA, escrever em <code>estudos.md</code> (sem dados do PIBIC).</li>
+<li>Antes de dizer "pronto": <code>cd backend &amp;&amp; python -m pytest -q testes</code> (com o PyMuPDF) e <code>python coordenacao/testes/vitrine.py</code>; olhar os prints em <code>coordenacao/painel/prints/</code>.</li>
+<li>Depois de mudar <code>estado.md</code>, <code>frentes/</code> ou a auditoria: <code>python coordenacao/painel/gerar_painel.py</code>.</li>
+</ul>
+<h3>3. Frentes (uma conversa por frente; economiza contexto)</h3>
+<div class="rolar"><table><thead><tr><th>Frente</th><th>Humano</th><th>Dono de</th><th>Ficha</th></tr></thead><tbody><tr><td>Coordenação</td><td>Gabriel</td><td><code>coordenacao/</code>, <code>CLAUDE.md</code>, <code>README.md</code>, junção na <code>main</code></td><td><code>frentes/coordenacao.md</code></td></tr><tr><td>Versões (leitor e visual)</td><td>Gabriel</td><td><code>backend/adaptador/leitor_pdf.py</code>, <code>leitores.py</code>, <code>tipografia.py</code>, <code>renderizador.py</code>, <code>braille.py</code></td><td><code>frentes/versoes.md</code></td></tr><tr><td>IA</td><td>Gabriel</td><td><code>ia.py</code>, <code>transformacoes.py</code>, <code>teste_real.py</code>, <code>comparar_ias.py</code>, <code>docs/ia/</code></td><td><code>frentes/ia.md</code></td></tr><tr><td>Professor e escola</td><td>Gabriel</td><td><code>web/js/professor.js</code>, <code>painel/</code>, <code>contas.py</code>, <code>api.py</code>, <code>relatorio.py</code>, <code>docs/pilotos/</code>, guia</td><td><code>frentes/professor.md</code></td></tr><tr><td>Manual e pesquisa</td><td>Gabriel</td><td><code>docs/manual/</code>, <code>docs/pesquisa/</code>, <code>coordenacao/base/</code>, curso (<code>web/prisma-instrucoes/</code>)</td><td><code>frentes/manual-pesquisa.md</code></td></tr><tr><td>Interface e marca</td><td>Ricardo</td><td><code>web/index.html</code>, <code>web/css/</code>, cena, <code>docs/design/</code>, divulgação</td><td><code>frentes/interface.md</code></td></tr><tr><td>Para fora</td><td>Ricardo</td><td><code>raiox.py</code>, <code>api_fora.py</code>, <code>web/raio-x.html</code>, <code>parceiros.html</code>, <code>teste-plataforma/</code></td><td><code>frentes/para-fora.md</code></td></tr><tr><td>Negócio</td><td>Marianna e Raphael</td><td><code>docs/negocio/</code>, custos</td><td><code>frentes/negocio.md</code></td></tr><tr><td>Revisor (sob demanda)</td><td>quem chamar</td><td>não escreve código; comenta o PR</td><td><code>frentes/revisor.md</code></td></tr></tbody></table></div>
+<p>Um arquivo de dono de outra frente pode ser mudado por você só se for indispensável para a sua tarefa; diga isso no PR e avise no bastão.</p>
+<h3>4. Como alimentar a base de estudos</h3>
+<p>Estudou algo sobre IA, acessibilidade ou negócio (post, vídeo, artigo, conversa)? Cole no chat da Coordenação com a frase "entra na base". O Claude escreve uma entrada em <code>estudos.md</code> com: fonte e data, o que diz (sem copiar texto longo), o que é fato e o que é opinião, onde isso toca a PRISMA, status (ideia, aceita, feita, recusada). PDF de pesquisa vai para a pasta <code>PRISMA_project\base</code> do computador e ganha linha em <code>base/catalogo.py</code> (o PDF não entra no Git).</p><h2>Fichas</h2><details><summary>Frente: Coordenação</summary><h2>Frente: Coordenação</h2>
+<p>Humano: Gabriel. Dono de: ver <code>coordenacao/LEIA-ME.md</code>, seção 3.</p>
+<h3>Papel</h3>
+<p>Junta os bastões, mantém <code>estado.md</code>, <code>decisoes.md</code>, <code>estudos.md</code>, o painel e o <code>CLAUDE.md</code>; revisa e junta PRs na <code>main</code>; confere o que os colegas subiram. Não implementa funções grandes: passa para a frente certa.</p>
+<h3>Mensagem de abertura (colar numa conversa nova)</h3>
+<pre>Você é a frente &quot;Coordenação&quot; da PRISMA. Leia CLAUDE.md, coordenacao/LEIA-ME.md,
+coordenacao/estado.md e coordenacao/frentes/coordenacao.md. Trabalhe só nos arquivos da sua frente.
+Proponha em lista numerada antes de construir. No fim, atualize o Bastão desta ficha.
+Faça a rotina do início de sessão e me mostre o &quot;Precisa de você&quot; atualizado.</pre>
+<h3>Bastão</h3>
+<p>Atualizado em 06/12 (Coordenação, na criação da ficha).</p>
+<ul>
+<li>Resultado principal: ficha criada. Fila inicial em <code>estado.md</code>.</li>
+<li>Decisão que preciso: nenhuma ainda.</li>
+<li>Pedidos para outras frentes: nenhum.</li>
+<li>Próximo prompt sugerido: o da mensagem de abertura.</li>
+</ul></details><details><summary>Frente: IA</summary><h2>Frente: IA</h2>
+<p>Humano: Gabriel. Dono de: ver <code>coordenacao/LEIA-ME.md</code>, seção 3.</p>
+<h3>Papel</h3>
+<p>Tudo o que passa pela IA: Leitura Fácil, descrição de imagem, transcrição, conceitos-chave, desafios. Prioridade atual: as correções G1 a G4 testadas pelo Ricardo em 05/12 (listas de exercícios: de 51% para 97% de trechos bons). Teste com IA de verdade só no computador do time (<code>ferramentas-do-time/testar-com-ia-de-verdade.bat</code>); aqui o Google é bloqueado.</p>
+<h3>Mensagem de abertura (colar numa conversa nova)</h3>
+<pre>Você é a frente &quot;IA&quot; da PRISMA. Leia CLAUDE.md, coordenacao/LEIA-ME.md,
+coordenacao/estado.md e coordenacao/frentes/ia.md. Trabalhe só nos arquivos da sua frente.
+Proponha em lista numerada antes de construir. No fim, atualize o Bastão desta ficha.
+Aplique as correções G1 a G4 com testes e me diga como conferir no meu computador.</pre>
+<h3>Bastão</h3>
+<p>Atualizado em 06/12 (Coordenação, na criação da ficha).</p>
+<ul>
+<li>Resultado principal: ficha criada. Fila inicial em <code>estado.md</code>.</li>
+<li>Decisão que preciso: nenhuma ainda.</li>
+<li>Pedidos para outras frentes: nenhum.</li>
+<li>Próximo prompt sugerido: o da mensagem de abertura.</li>
+</ul></details><details><summary>Frente: Interface e marca</summary><h2>Frente: Interface e marca</h2>
+<p>Humano: Ricardo. Dono de: ver <code>coordenacao/LEIA-ME.md</code>, seção 3.</p>
+<h3>Papel</h3>
+<p>Site público, identidade visual, animações, acessibilidade do próprio site (modos de daltonismo, contraste, Libras), divulgação. Mostra ao Ricardo a lista numerada antes de construir; o Ricardo aceita, recusa ou aceita em parte.</p>
+<h3>Mensagem de abertura (colar numa conversa nova)</h3>
+<pre>Você é a frente &quot;Interface e marca&quot; da PRISMA. Leia CLAUDE.md, coordenacao/LEIA-ME.md,
+coordenacao/estado.md e coordenacao/frentes/interface.md. Trabalhe só nos arquivos da sua frente.
+Proponha em lista numerada antes de construir. No fim, atualize o Bastão desta ficha.
+Leia o &quot;Precisa de você&quot; e a sua fila. Comece pela decisão sobre os modos de daltonismo.</pre>
+<h3>Bastão</h3>
+<p>Atualizado em 06/12 (Coordenação, na criação da ficha).</p>
+<ul>
+<li>Resultado principal: ficha criada. Fila inicial em <code>estado.md</code>.</li>
+<li>Decisão que preciso: nenhuma ainda.</li>
+<li>Pedidos para outras frentes: nenhum.</li>
+<li>Próximo prompt sugerido: o da mensagem de abertura.</li>
+</ul></details><details><summary>Frente: Manual e pesquisa</summary><h2>Frente: Manual e pesquisa</h2>
+<p>Humano: Gabriel. Dono de: ver <code>coordenacao/LEIA-ME.md</code>, seção 3.</p>
+<h3>Papel</h3>
+<p>Manual (<code>padroes.json</code>, fonte única; PDF gerado), fidelidade Manual × plataforma, fontes, catálogo da base, curso e certificado. Quando o manual promete o que a plataforma não faz, propõe: mudar a plataforma ou marcar no manual como planejado.</p>
+<h3>Mensagem de abertura (colar numa conversa nova)</h3>
+<pre>Você é a frente &quot;Manual e pesquisa&quot; da PRISMA. Leia CLAUDE.md, coordenacao/LEIA-ME.md,
+coordenacao/estado.md e coordenacao/frentes/manual-pesquisa.md. Trabalhe só nos arquivos da sua frente.
+Proponha em lista numerada antes de construir. No fim, atualize o Bastão desta ficha.
+Atualize a tabela de fidelidade Manual × plataforma e proponha o que fazer com cada divergência.</pre>
+<h3>Bastão</h3>
+<p>Atualizado em 06/12 (Coordenação, na criação da ficha).</p>
+<ul>
+<li>Resultado principal: ficha criada. Fila inicial em <code>estado.md</code>.</li>
+<li>Decisão que preciso: nenhuma ainda.</li>
+<li>Pedidos para outras frentes: nenhum.</li>
+<li>Próximo prompt sugerido: o da mensagem de abertura.</li>
+</ul></details><details><summary>Frente: Negócio</summary><h2>Frente: Negócio</h2>
+<p>Humano: Marianna e Raphael. Dono de: ver <code>coordenacao/LEIA-ME.md</code>, seção 3.</p>
+<h3>Papel</h3>
+<p>Plano de negócio, custos (fase 1 do relatório pós-evento), preço, quem paga. Nada de gastar antes de saber os custos.</p>
+<h3>Mensagem de abertura (colar numa conversa nova)</h3>
+<pre>Você é a frente &quot;Negócio&quot; da PRISMA. Leia CLAUDE.md, coordenacao/LEIA-ME.md,
+coordenacao/estado.md e coordenacao/frentes/negocio.md. Trabalhe só nos arquivos da sua frente.
+Proponha em lista numerada antes de construir. No fim, atualize o Bastão desta ficha.
+Preencha a planilha de custos com o custo da IA paga e me diga o que falta.</pre>
+<h3>Bastão</h3>
+<p>Atualizado em 06/12 (Coordenação, na criação da ficha).</p>
+<ul>
+<li>Resultado principal: ficha criada. Fila inicial em <code>estado.md</code>.</li>
+<li>Decisão que preciso: nenhuma ainda.</li>
+<li>Pedidos para outras frentes: nenhum.</li>
+<li>Próximo prompt sugerido: o da mensagem de abertura.</li>
+</ul></details><details><summary>Frente: Para fora</summary><h2>Frente: Para fora</h2>
+<p>Humano: Ricardo. Dono de: ver <code>coordenacao/LEIA-ME.md</code>, seção 3.</p>
+<h3>Papel</h3>
+<p>Raio-x, selo, API de parceiros, Cursinho Exemplo e sites de fachada. Antes de divulgar o raio-x, a nota precisa separar a página "maquiada" da boa (achado de 05/11).</p>
+<h3>Mensagem de abertura (colar numa conversa nova)</h3>
+<pre>Você é a frente &quot;Para fora&quot; da PRISMA. Leia CLAUDE.md, coordenacao/LEIA-ME.md,
+coordenacao/estado.md e coordenacao/frentes/para-fora.md. Trabalhe só nos arquivos da sua frente.
+Proponha em lista numerada antes de construir. No fim, atualize o Bastão desta ficha.
+Proponha o ajuste da nota do raio-x usando os sites de fachada como teste.</pre>
+<h3>Bastão</h3>
+<p>Atualizado em 06/12 (Coordenação, na criação da ficha).</p>
+<ul>
+<li>Resultado principal: ficha criada. Fila inicial em <code>estado.md</code>.</li>
+<li>Decisão que preciso: nenhuma ainda.</li>
+<li>Pedidos para outras frentes: nenhum.</li>
+<li>Próximo prompt sugerido: o da mensagem de abertura.</li>
+</ul></details><details><summary>Frente: Professor e escola</summary><h2>Frente: Professor e escola</h2>
+<p>Humano: Gabriel. Dono de: ver <code>coordenacao/LEIA-ME.md</code>, seção 3.</p>
+<h3>Papel</h3>
+<p>Tudo o que o professor, a escola, o aluno e a família tocam: painel, envio, aprovação, biblioteca, estrelas, relatório, contas, planos, guia do professor e pilotos. Pergunta-guia: isso economiza tempo do professor?</p>
+<h3>Mensagem de abertura (colar numa conversa nova)</h3>
+<pre>Você é a frente &quot;Professor e escola&quot; da PRISMA. Leia CLAUDE.md, coordenacao/LEIA-ME.md,
+coordenacao/estado.md e coordenacao/frentes/professor.md. Trabalhe só nos arquivos da sua frente.
+Proponha em lista numerada antes de construir. No fim, atualize o Bastão desta ficha.
+Pegue o primeiro item da sua fila e me proponha a lista numerada antes de construir.</pre>
+<h3>Bastão</h3>
+<p>Atualizado em 06/12 (Coordenação, na criação da ficha).</p>
+<ul>
+<li>Resultado principal: ficha criada. Fila inicial em <code>estado.md</code>.</li>
+<li>Decisão que preciso: nenhuma ainda.</li>
+<li>Pedidos para outras frentes: nenhum.</li>
+<li>Próximo prompt sugerido: o da mensagem de abertura.</li>
+</ul></details><details><summary>Frente: Revisor (sob demanda)</summary><h2>Frente: Revisor (sob demanda)</h2>
+<p>Humano: quem chamar. Dono de: ver <code>coordenacao/LEIA-ME.md</code>, seção 3.</p>
+<h3>Papel</h3>
+<p>Revisa um PR ou uma proposta sem ver a conversa de quem escreveu. Confere cada afirmação no código e nos testes, roda os testes e a vitrine e classifica cada achado em Erro, Dúvida ou Sugestão. Não escreve código.</p>
+<h3>Mensagem de abertura (colar numa conversa nova)</h3>
+<pre>Você é a frente &quot;Revisor (sob demanda)&quot; da PRISMA. Leia CLAUDE.md, coordenacao/LEIA-ME.md,
+coordenacao/estado.md e coordenacao/frentes/revisor.md. Trabalhe só nos arquivos da sua frente.
+Proponha em lista numerada antes de construir. No fim, atualize o Bastão desta ficha.
+Revise o PR &lt;número ou ramo&gt; e escreva o resultado como comentário no PR.</pre>
+<h3>Bastão</h3>
+<p>Atualizado em 06/12 (Coordenação, na criação da ficha).</p>
+<ul>
+<li>Resultado principal: ficha criada. Fila inicial em <code>estado.md</code>.</li>
+<li>Decisão que preciso: nenhuma ainda.</li>
+<li>Pedidos para outras frentes: nenhum.</li>
+<li>Próximo prompt sugerido: o da mensagem de abertura.</li>
+</ul></details><details><summary>Frente: Versões (leitor e visual)</summary><h2>Frente: Versões (leitor e visual)</h2>
+<p>Humano: Gabriel. Dono de: ver <code>coordenacao/LEIA-ME.md</code>, seção 3.</p>
+<h3>Papel</h3>
+<p>Leitura de PDF, slides, escaneados e mídia; desenho das versões (cartões, fórmulas, tabelas, caixas); braille. Regra: na dúvida, não mexe. Toda correção ganha teste em <code>backend/testes/</code> e sobe a versão do cache do leitor (<code>leitor-vNN</code> em <code>pipeline.py</code>).</p>
+<h3>Mensagem de abertura (colar numa conversa nova)</h3>
+<pre>Você é a frente &quot;Versões (leitor e visual)&quot; da PRISMA. Leia CLAUDE.md, coordenacao/LEIA-ME.md,
+coordenacao/estado.md e coordenacao/frentes/versoes.md. Trabalhe só nos arquivos da sua frente.
+Proponha em lista numerada antes de construir. No fim, atualize o Bastão desta ficha.
+Rode a vitrine, olhe os prints e corrija o item de maior prioridade da sua fila.</pre>
+<h3>Bastão</h3>
+<p>Atualizado em 06/12 (Coordenação, na criação da ficha).</p>
+<ul>
+<li>Resultado principal: ficha criada. Fila inicial em <code>estado.md</code>.</li>
+<li>Decisão que preciso: nenhuma ainda.</li>
+<li>Pedidos para outras frentes: nenhum.</li>
+<li>Próximo prompt sugerido: o da mensagem de abertura.</li>
+</ul></details></section><section role="tabpanel" id="estudos" aria-labelledby="b-estudos" hidden><h2>Base de estudos do time (IA, agentes, produto)</h2>
+<p>O que o time estuda e como isso vira prática na PRISMA. Status: <b>ideia</b> · <b>aceita</b> (falta fazer) · <b>feita</b> · <b>recusada</b> (com motivo em <code>decisoes.md</code>). Opinião de autor fica marcada como opinião. Entrada nova: copie o modelo do fim.</p>
+<h3>Como o time organiza o trabalho com IA</h3>
+<div class="rolar"><table><thead><tr><th>#</th><th>Fonte (data)</th><th>O que diz</th><th>Na PRISMA</th><th>Status</th></tr></thead><tbody><tr><td>E1</td><td>Post "Tico" (Seazone, nov/2026)</td><td>Coluna única "Precisa de você", com as opções virando botões; agente central distribui tarefas; aprendiz lê as correções do dia e propõe melhorias; nada irreversível sem ok</td><td>Time: "Precisa de você" no topo do painel; Coordenação = agente central; regra "propor antes de construir". <b>Produto:</b> coluna "Precisa de você" no painel do professor (rascunhos para aprovar, avaliação baixa, versão que falhou), com botões</td><td>time: <b>feita</b> (06/12) · produto: <b>ideia</b></td></tr><tr><td>E2</td><td>Post sobre "sistema que gera os próprios prompts" (engenheira da Anthropic)</td><td>Do .md básico a agentes que escrevem a própria memória; memória no meio da conversa tem limite; "sonhar" = revisar sessões e aprender entre execuções; versionamento</td><td><code>CLAUDE.md</code> curto + <code>estado.md</code> + bastão por frente = memória versionada; Aprendiz (abaixo) = sonhar. <b>Produto:</b> o "Pedido para a IA" e o "trecho por trecho" do professor viram preferências que a PRISMA lembra para os próximos materiais desse professor</td><td>time: <b>feita</b> · produto: <b>ideia</b></td></tr><tr><td>E3</td><td>Yudi Ganeko, vídeo "Daily" (nov/2026)</td><td>Esteira: ideia vira issue → um agente implementa → outro modelo revisa → junta sem humano. Motivo: quem escreveu tem os mesmos vieses e não deve revisar o próprio código (opinião dele, "pelo menos em novembro de 2026")</td><td>Frente Revisor e regra 4 (quem escreveu não revisa). <b>Diferença de propósito:</b> aqui o humano continua aprovando (princípio P10 e regra do time)</td><td><b>feita</b> (06/12)</td></tr><tr><td>E4</td><td>Yudi: segundo cérebro versionado, acessível por MCP (Cloudflare Workers)</td><td>Anotações num repositório na nuvem, acessíveis de qualquer IA e do celular</td><td>O repositório público é o cérebro comum do time. <b>Produto:</b> um MCP da PRISMA para o professor pedir versões de dentro do Claude ou do ChatGPT ("adapte esta lista para a minha turma")</td><td><b>ideia</b> (frente Para fora, depois do piloto)</td></tr><tr><td>E5</td><td>Yudi: Forward Deployed Engineer (FDE)</td><td>Engenheiro alocado no cliente, comunicação + técnica forte, soluções sob medida com IA (opinião e trajetória dele)</td><td>O piloto em escola é trabalho de FDE: alguém do time ao lado da professora, ajustando a PRISMA ao que ela precisa. Bom argumento de pitch: "não vendemos software parado"</td><td><b>ideia</b></td></tr><tr><td>E6</td><td>Yudi: como estudar IA</td><td>Fontes de fora e recentes; "prompt engineering" envelhece rápido (opinião)</td><td>Toda entrada aqui tem data; preferir documentação oficial e testes nossos a "dicas de prompt"</td><td><b>aceita</b></td></tr><tr><td>E7</td><td>Evo (sistema de agentes do Gabriel, nov/2026)</td><td>Documento com dono; bastão no fim da sessão; decisões com opções A/B/C; Revisor às cegas; Aprendiz sob demanda; arquivos grandes fora do Git com catálogo; "[CONFIRMAR]" em vez de inventar</td><td>Tudo isso adaptado em <code>coordenacao/</code> (LEIA-ME, frentes, base/catálogo)</td><td><b>feita</b> (06/12)</td></tr><tr><td>E8</td><td>Aprendiz (Evo + Tico)</td><td>Um agente lê as correções e recusas e propõe mudanças nas regras; só entra o que for aceito</td><td>Chamar a Coordenação com "rode o Aprendiz": lê <code>decisoes.md</code> e os bastões das últimas semanas e propõe mudanças em <code>LEIA-ME.md</code> e <code>CLAUDE.md</code></td><td><b>aceita</b> (sob demanda)</td></tr></tbody></table></div>
+<h3>Arquitetura e engenharia</h3>
+<div class="rolar"><table><thead><tr><th>#</th><th>Fonte (data)</th><th>O que diz</th><th>Na PRISMA</th><th>Status</th></tr></thead><tbody><tr><td>E9</td><td>Post "como sistemas distribuídos se comunicam"</td><td>Pedido e resposta (na hora), fila (depois), pub/sub (avisa muitos), streaming (sem parar), lote (de uma vez)</td><td>Pedido e resposta: a API. Fila: produção em segundo plano (02/11), mas é uma linha de execução por material, sem fila de verdade; o envio em lote do professor vai um por vez. Streaming: o progresso é lido a cada segundo (consulta repetida); dá para trocar por eventos do servidor (SSE; a biblioteca já existe no ambiente). Lote: <code>comparar_ias</code>, <code>preparar_demo</code>, vitrine. Pub/sub: candidato para "material publicado avisa alunos e famílias". <b>Entre os Claudes:</b> Git = quadro comum, <code>estado.md</code> = fila</td><td><b>ideia</b> (fila de verdade só quando houver vários professores ao mesmo tempo)</td></tr><tr><td>E10</td><td>Post "LLM + RAG + MCP + Skills + agente + engenharia de software"</td><td>Ligar ferramentas não basta: validação de parâmetros, permissões, recuperação de falha, observabilidade e testes</td><td>A PRISMA já tem: conferência de cada resposta da IA, plano B, códigos de erro, diário de erros, papéis (escola, professor, aluno, família), testes com IA de mentira. <b>Falta:</b> avaliação contínua com IA real (banco de provas) e alerta de queda</td><td><b>aceita</b> (Fila)</td></tr><tr><td>E11</td><td>Post "21 coisas para instalar no Claude Code"</td><td>Lista de plugins, skills e conectores</td><td>Só o que resolve problema nosso: <b>Skill-Creator</b> (rotinas repetidas viram comando: "rodar vitrine", "proposta de design", "consolidar estado"); <b>Frontend Design</b> (frente Interface); <b>MCP Builder</b> (ideia E4). Os de finanças, jurídico, LinkedIn e vídeo não servem agora</td><td><b>ideia</b></td></tr></tbody></table></div>
+<h3>Modelo de entrada</h3>
+<pre>| E&lt;n&gt; | &lt;fonte, autor, data&gt; | &lt;o que diz, em 1 a 2 frases; opinião marcada&gt; | &lt;onde toca a PRISMA: time e/ou produto&gt; | ideia |</pre></section><section role="tabpanel" id="base" aria-labelledby="b-base" hidden><h2>Base de pesquisa da PRISMA (catálogo)</h2>
+<p>Gerado por <code>catalogo.py</code>. Os PDFs ficam FORA do Git (direitos autorais e tamanho), no computador do Gabriel em <code>Downloads\PRISMA_project\base\</code>. Aqui fica o que cada um é e para que serve.</p>
+<h3>Normas oficiais e manuais (braille, matemática em braille, Libras) (9)</h3>
+<div class="rolar"><table><thead><tr><th>Arquivo na base</th><th>Para que serve na PRISMA</th></tr></thead><tbody><tr><td>MEC 2018 - Grafia Braille para a Língua Portuguesa</td><td>regras do braille.py (P5.6)</td></tr><tr><td>MEC - Código Matemático Unificado (CMU)</td><td>matemática em braille (falta)</td></tr><tr><td>MEC - Normas técnicas de textos em braille</td><td>formato do arquivo para o Braille Fácil</td></tr><tr><td>SECADI 2021 - Apostila de transcrição no Braille Fácil</td><td>anotações &lt;*<b> </b>*&gt;</td></tr><tr><td>Manual do Braille Fácil 4.0</td><td>importação do .txt</td></tr><tr><td>Anjos (UFSC) - Da tinta ao braille no CMU</td><td>lacuna: fórmulas em braille</td></tr><tr><td>INES - Dicionário Digital de Libras (material técnico)</td><td>links de sinais (P5.5)</td></tr><tr><td>INES - Iconographia (Libras)</td><td>sinais por conceito</td></tr><tr><td>Sinalários na divulgação científica</td><td>sinais de ciências variam por região</td></tr></tbody></table></div>
+<h3>Linguagem Simples, Leitura Fácil e adaptação de texto (6)</h3>
+<div class="rolar"><table><thead><tr><th>Arquivo na base</th><th>Para que serve na PRISMA</th></tr></thead><tbody><tr><td>Inclusion Europe - Information for all (Leitura Fácil)</td><td>base do P3</td></tr><tr><td>Campos (UFRN) - Linguagem Simples como inclusão</td><td>P3</td></tr><tr><td>Adaptação textual para pessoas com DI (2021)</td><td>níveis da Leitura Fácil</td></tr><tr><td>Leitura Fácil como acessibilidade cognitiva (DI)</td><td>P3</td></tr><tr><td>BRITO - Linguagem Simples com ChatGPT</td><td>como pedir à IA (ia.py)</td></tr><tr><td>Serôa (UFRGS) - Instrumentos de avaliação da compreensão leitora</td><td>medir se a Leitura Fácil ajuda (piloto)</td></tr></tbody></table></div>
+<h3>Deficiência intelectual e adaptação curricular (5)</h3>
+<div class="rolar"><table><thead><tr><th>Arquivo na base</th><th>Para que serve na PRISMA</th></tr></thead><tbody><tr><td>Inclusão de alunos com DI - práticas pedagógicas</td><td>P7</td></tr><tr><td>Trabalho colaborativo e adaptação curricular (DI)</td><td>P8.3</td></tr><tr><td>IA e metodologias ativas na formação para DI</td><td>argumento do pitch</td></tr><tr><td>Moscardini (UNESP 2011) - DI em classes comuns</td><td>matriz de barreiras</td></tr><tr><td>Adaptações de acesso ao currículo e materiais (2020)</td><td>P2 e P7</td></tr></tbody></table></div>
+<h3>Autismo (TEA) e TDAH (7)</h3>
+<div class="rolar"><table><thead><tr><th>Arquivo na base</th><th>Para que serve na PRISMA</th></tr></thead><tbody><tr><td>Tecnologia assistiva e DUA para autismo</td><td>P6</td></tr><tr><td>Suporte visual digital para TEA (mapeamento)</td><td>P6 estrutura previsível</td></tr><tr><td>Colaboração escola-família no autismo</td><td>conta da família, P10.4</td></tr><tr><td>Práticas baseadas em evidência para autismo (Práxis 2025)</td><td>nível de evidência</td></tr><tr><td>Práticas colaborativas para TEA e TDAH</td><td>P8</td></tr><tr><td>Quevedo (UFMA) - Ergonomia e design para crianças com autismo</td><td>P2 página limpa</td></tr><tr><td>Tsuchiya (UNESP 2022) - DUA e TEA</td><td>P5</td></tr></tbody></table></div>
+<h3>Baixa visão, cegueira e daltonismo (9)</h3>
+<div class="rolar"><table><thead><tr><th>Arquivo na base</th><th>Para que serve na PRISMA</th></tr></thead><tbody><tr><td>Daltonismo no ambiente educacional</td><td>P1; utilidade do modo daltonismo</td></tr><tr><td>Acessibilidade de pessoas com daltonismo (Inf. na Educação 2017)</td><td>P1</td></tr><tr><td>Bacelar (UFMA 2024) - Recursos educacionais para daltônicos</td><td>P1; testar com daltônicos</td></tr><tr><td>Ampliação de materiais para deficiência visual</td><td>versão Letras grandes</td></tr><tr><td>Educação freiriana e deficiência visual</td><td>fundamento</td></tr><tr><td>Escolarização de pessoas com deficiência visual (RBEE 2013)</td><td>fundamento</td></tr><tr><td>Adaptação de material de fonética para deficientes visuais</td><td>P4</td></tr><tr><td>Imagens estáticas acessíveis no ensino superior</td><td>P4 descrição de imagem</td></tr><tr><td>Tecnologias assistivas no ensino de Física (C&amp;E 2020)</td><td>listas de física</td></tr></tbody></table></div>
+<h3>Desenho Universal para a Aprendizagem e tecnologia assistiva (5)</h3>
+<div class="rolar"><table><thead><tr><th>Arquivo na base</th><th>Para que serve na PRISMA</th></tr></thead><tbody><tr><td>Tecnologia assistiva no planejamento do DUA (REE 2025)</td><td>P5</td></tr><tr><td>Silva (UERJ 2022) - DUA e autoscopia na formação</td><td>guia do professor</td></tr><tr><td>Tecnologia assistiva no contexto escolar</td><td>fundamento</td></tr><tr><td>Encaixe - Montessori e DUA na adaptação de materiais</td><td>P7 material concreto</td></tr><tr><td>Utopia em busca de possibilidade (UNILA) - interdisciplinar</td><td>P8</td></tr></tbody></table></div>
+<h3>Plano Educacional Individualizado e formação de professores (6)</h3>
+<div class="rolar"><table><thead><tr><th>Arquivo na base</th><th>Para que serve na PRISMA</th></tr></thead><tbody><tr><td>PEI e falta de formação continuada</td><td>ideia relatório PEI</td></tr><tr><td>A prática do professor na elaboração do PEI (RJ)</td><td>ideia relatório PEI</td></tr><tr><td>Revisão integrativa sobre o PEI (REE)</td><td>P10.5</td></tr><tr><td>Santos (UFSCar 2020) - PEI nos Institutos Federais</td><td>P10.5</td></tr><tr><td>Formação docente e educação inclusiva (RBEE 2016)</td><td>dor do professor</td></tr><tr><td>Onohara (UNESP 2024) - Adaptação de leitura e escrita</td><td>insegurança docente</td></tr></tbody></table></div>
+<h3>Altas habilidades e dislexia (4)</h3>
+<div class="rolar"><table><thead><tr><th>Arquivo na base</th><th>Para que serve na PRISMA</th></tr></thead><tbody><tr><td>Apostila - 30 atividades para altas habilidades</td><td>desafios (P5.8)</td></tr><tr><td>Enriquecimento para aluno com altas habilidades</td><td>desafios (P5.8)</td></tr><tr><td>Ribeiro (UFSC) - Desmistificando a dislexia</td><td>fonte para dislexia</td></tr><tr><td>Guia de estilo para dislexia</td><td>P2</td></tr></tbody></table></div>
+<h3>Dados oficiais e IA aplicada à leitura (3)</h3>
+<div class="rolar"><table><thead><tr><th>Arquivo na base</th><th>Para que serve na PRISMA</th></tr></thead><tbody><tr><td>INEP - Censo Escolar 2024 (notas)</td><td>números do pitch</td></tr><tr><td>INEP - Censo Escolar 2025 (notas)</td><td>números do pitch</td></tr><tr><td>Osmar (UFRGS) - Modelos BERT para nível de leitura</td><td>medir dificuldade do texto sem IA paga</td></tr></tbody></table></div>
+<h3>Arquivos da própria PRISMA (3)</h3>
+<div class="rolar"><table><thead><tr><th>Arquivo na base</th><th>Para que serve na PRISMA</th></tr></thead><tbody><tr><td>PRISMA - slides do pitch (hackathon)</td><td>histórico</td></tr><tr><td>PRISMA - relatório pós-evento (Ricardo)</td><td>fases</td></tr><tr><td>PRISMA - materiais de teste (zip)</td><td>testes</td></tr></tbody></table></div></section><section role="tabpanel" id="decisoes" aria-labelledby="b-decisoes" hidden><h2>Decisões, recusas e partes cortadas</h2>
+<p>Só acrescentar no fim. Uma linha por item. Recusa sem motivo não vale: peça o motivo. Histórico das decisões de 30/10 a 05/12: <code>docs/historico-decisoes.md</code>.</p>
+<div class="rolar"><table><thead><tr><th>Data</th><th>Quem</th><th>Item</th><th>Decisão</th><th>Motivo</th></tr></thead><tbody><tr><td>05/11</td><td>Ricardo</td><td>Voo do carcará na cena do topo</td><td>recusado por enquanto</td><td>"ainda não estava no ponto"; guardado em <code>docs/design/voo-do-carcara/</code></td></tr><tr><td>05/11</td><td>Ricardo</td><td>Fonte pixel nos botões</td><td>mantida</td><td>o modo "Fonte para dislexia" já troca tudo</td></tr><tr><td>05/11</td><td>Ricardo</td><td>Nomes TEA e Protanopia na demonstração da home</td><td>mantidos</td><td>ajudam quem já conhece a própria condição</td></tr><tr><td>06/12</td><td>Gabriel</td><td>Site público</td><td>congelado por um tempo</td><td>foco na versão do computador do time</td></tr><tr><td>06/12</td><td>Gabriel</td><td>Organização em frentes, com Coordenação</td><td>aceita</td><td>economizar contexto e dividir o trabalho</td></tr></tbody></table></div></section><section role="tabpanel" id="humanos" aria-labelledby="b-humanos" hidden><h2>Para o Ricardo: o que mudou em 06/12 (versão curta)</h2>
+<p><b>Em uma frase:</b> a PRISMA ganhou um "escritório": um painel com tudo o que ela faz, o que falta e quem faz o quê, e um jeito combinado de o seu Claude e o do Gabriel conversarem pelo GitHub.</p>
+<p><b>O que você precisa fazer</b></p>
+<ul>
+<li>Baixar a <code>main</code> de novo (ou o zip novo). Abrir o <code>PAINEL.html</code>, aba "Precisa de você e fila".</li>
+<li>Responder as decisões com o seu nome (1, 2 e 4). Basta a letra: por exemplo "1A, 2A, 4A".</li>
+<li>Mandar a cópia em que você testou as correções da IA (G1 a G4). Foi o melhor resultado do mês (de 51% para 97% de trechos bons) e ainda não está na plataforma.</li>
+<li>Quando for abrir uma conversa nova com o Claude, use a "mensagem de abertura" da sua frente (aba "Frentes"): <b>Interface e marca</b> ou <b>Para fora</b>.</li>
+</ul>
+<p><b>Como o seu Claude vai trabalhar agora:</b> antes de construir, ele mostra uma lista numerada. Você responde por número: "1 sim, 2 não porque..., 3 só a parte tal". Ele faz só o aceito e anota as recusas, para ninguém propor de novo.</p>
+<p><b>Achados da revisão de hoje</b></p>
+<ul>
+<li>Os modos de daltonismo do site trocam só 7 das 21 cores, e o site já não depende de cor. Por isso "parece que poucas cores mudam". Proposta: trocar os 4 modos por um simulador ("veja como um daltônico vê"), mais útil para o professor e para o pitch. Decisão 2.</li>
+<li>O manual promete coisas que a plataforma ainda não faz (material concreto, conexões entre disciplinas, alerta de nota baixa, guia para a família). Proposta: o manual diz o que é "planejado". Decisão 3.</li>
+<li>Corrigidos 2 erros do leitor: a ligadura "fi" ia crua para o braille, e o título de PDF escaneado era o nome do arquivo.</li>
+<li>Na pasta, ficam à vista o <code>COMECE-AQUI.txt</code> (passo a passo) e o <code>PAINEL.html</code>. Os testes do time foram para <code>ferramentas-do-time/</code>.</li>
+</ul></section>
+<script>
+var bs=document.querySelectorAll('[role=tab]');
+function abre(b){bs.forEach(function(x){x.setAttribute('aria-selected',x===b);document.getElementById(x.getAttribute('aria-controls')).hidden=x!==b;});b.focus();}
+bs.forEach(function(b,k){b.addEventListener('click',function(){abre(b)});b.addEventListener('keydown',function(e){if(e.key==='ArrowRight')abre(bs[(k+1)%bs.length]);if(e.key==='ArrowLeft')abre(bs[(k+bs.length-1)%bs.length]);});});
+</script></body></html>

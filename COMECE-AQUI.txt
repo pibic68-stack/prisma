@@ -1,0 +1,66 @@
+PRISMA - COMO ABRIR E USAR NO SEU COMPUTADOR (Windows)
+========================================================
+
+Você só precisa de 2 coisas desta pasta: este arquivo e o "publicar.bat".
+O resto é código e documentos do time (veja "O que ignorar", no fim).
+Para ver tudo o que a PRISMA faz e o que vem depois: abra o PAINEL.html.
+
+PRIMEIRA VEZ (uns 10 minutos, só uma vez por computador)
+--------------------------------------------------------
+1. Se veio em .zip: clique com o botão direito > "Extrair tudo".
+   (Abrir o .bat de dentro do zip não funciona.)
+
+2. Dois cliques em "publicar.bat".
+   Uma janela preta abre e instala o que falta (Python e bibliotecas).
+   Pode levar até 5 minutos. NÃO feche a janela preta.
+   Se o Windows perguntar sobre o firewall: "Permitir".
+
+3. O navegador abre sozinho.
+   - Se abriu a página "Administração", falta escolher a IA (passo 4).
+   - Se abriu a página "Compartilhar", a IA já está pronta: pule para o passo 5.
+
+4. Chave da IA (sim, ainda precisa, uma vez por computador):
+   a) Entre em https://aistudio.google.com com sua conta Google.
+   b) Clique em "Get API key" > "Create API key". É grátis e não pede cartão.
+   c) Na página "Administração" da PRISMA: escolha "Gemini", cole a chave,
+      clique em "Salvar a escolha" e depois em "Testar agora".
+   Cada pessoa usa a SUA chave (assim a cota grátis não é dividida).
+   A chave fica só no seu computador (arquivo backend\.env).
+   NUNCA cole a chave no chat do Claude, no WhatsApp ou no GitHub.
+
+TODA VEZ QUE FOR USAR
+---------------------
+5. Dois cliques em "publicar.bat". Espere a página "Compartilhar" abrir.
+   Ali estão o link (para abrir em outro aparelho) e as contas de demonstração.
+
+6. Como professora: "Entrar" > "Experimentar sem cadastro" > "Professora".
+   - "Enviar material" > escolha o PDF, os slides, o áudio ou o vídeo.
+   - Espere a barra de produção chegar ao fim.
+   - Abra o cartão "Esperando a sua aprovação", confira as versões
+     e clique em "Aprovar e publicar".
+
+7. Como aluno: "Entrar" > "Experimentar sem cadastro" > Bia, Caio ou Duda.
+   O material aprovado aparece na biblioteca do aluno.
+
+8. Para desligar: feche a janela preta e a janela "PRISMA servidor".
+
+SE ALGO DER ERRADO
+------------------
+- "Python não encontrado" e não instalou sozinho: instale em python.org
+  e MARQUE "Add python.exe to PATH". Depois abra o publicar.bat de novo.
+- "O servidor não respondeu": feche todas as janelas da PRISMA e abra de novo.
+- A versão saiu com aviso de "tente de novo": a IA grátis do Google estava
+  ocupada. Espere 1 minuto e clique em "Gerar as versões de novo".
+- Qualquer outra coisa: tire um print da tela e mande ao Gabriel,
+  com o código curto que aparece na mensagem (por exemplo, "código E4F2A1").
+
+O QUE IGNORAR NA PASTA (é do time, não precisa abrir)
+-----------------------------------------------------
+backend/          o servidor (Python)
+web/              as páginas do site
+docs/             manual, pesquisa, plano de negócio, relatórios
+coordenacao/      como o time e os Claudes se organizam (o PAINEL.html sai daqui)
+ferramentas-do-time/  testes de IA (só o Gabriel usa)
+materiais-teste/  PDFs de exemplo para testar
+prompts/          registro das conversas com o Claude
+app.py, vercel.json, Dockerfile, requirements.txt: site público na internet

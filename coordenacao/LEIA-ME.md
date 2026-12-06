@@ -1,0 +1,66 @@
+# Coordenação da PRISMA: como os humanos e os Claudes trabalham juntos
+
+Para IA: leia este arquivo inteiro no início de cada sessão, depois `estado.md` e a ficha da sua frente em
+`frentes/`. Para humanos: abra `PAINEL.html` (na pasta principal); ele mostra tudo isto de forma visual.
+
+## 1. Regras de comunicação (valem para o Claude do Gabriel e o do Ricardo)
+
+1. **O Git é a memória comum.** O que não está no repositório não existe para o outro Claude. Conversa de chat
+   some; decisão vai para `decisoes.md`, tarefa vai para `estado.md`, estudo vai para `estudos.md`.
+2. **Cada arquivo tem um dono** (tabela da seção 3). Só o dono reescreve. Os outros pedem pela fila
+   (`estado.md`, seção "Fila") ou pelo bastão da própria frente.
+3. **Propor antes de construir.** Para qualquer coisa que não seja correção pequena e óbvia, o Claude mostra
+   ao seu humano uma lista numerada:
+   `N. o quê | por quê | esforço (P/M/G) | risco | arquivos`.
+   O humano responde por número: `1 sim · 2 não: <motivo> · 3 parcial: só <parte>`.
+   O Claude constrói só o aceito e registra recusas e partes cortadas em `decisoes.md`, com o motivo.
+   **Ninguém repropõe algo recusado sem um fato novo** (citar a linha de `decisoes.md` e o que mudou).
+4. **Ramos e junção.** Cada Claude trabalha num ramo `claude/<frente>-<tema>` e abre um pull request
+   (PR). A descrição do PR segue o formato da regra 3, com o que foi aceito. Código do produto (`backend/` e
+   `web/`) só entra na `main` depois de revisado por outra sessão (a Coordenação ou a frente Revisor). Quem
+   escreveu não revisa o próprio código. Documentos e relatórios da própria frente podem ir direto.
+5. **Bastão no fim da sessão.** Cada frente atualiza a seção "Bastão" da sua ficha em `frentes/`
+   (resultado, decisão que precisa com opções A/B/C, pedidos para outras frentes, próximo prompt sugerido).
+   A Coordenação junta tudo em `estado.md` e no painel.
+6. **Precisa de você.** Toda decisão humana vem com opções escritas (A, B, C) e uma recomendada. Fica no
+   topo de `estado.md` com o nome de quem decide.
+7. **Relatório para humanos ≠ registro para IA.** No Git: texto denso, com caminhos, números e critérios.
+   No chat, para o Ricardo ou o Gabriel: resumo curto em linguagem simples (cópia em `para-humanos/`).
+8. **Repositório público.** Nada de chave, senha, código de escola ou de piloto, nem dado real de aluno.
+   O Evo (`pibic68-stack/Evo`, privado, do Gabriel) pode inspirar práticas, mas nada do PIBIC vem para cá.
+
+## 2. Começo de toda sessão (rotina do Claude)
+
+1. `git fetch --all` na PRISMA; ver commits novos dos colegas (`git log --oneline HEAD..origin/main`) e ramos
+   `claude/*` ainda não juntados. Anotar divergência no bastão.
+2. Ler `estado.md` (Precisa de você, Fila da sua frente) e a sua ficha em `frentes/`.
+3. Só na sessão do Gabriel, e se o Evo estiver na sessão: `git -C <evo> pull` e ver `aprendizado/ideias.md`.
+   Se houver algo útil para a PRISMA, escrever em `estudos.md` (sem dados do PIBIC).
+4. Antes de dizer "pronto": `cd backend && python -m pytest -q testes` (com o PyMuPDF) e
+   `python coordenacao/testes/vitrine.py`; olhar os prints em `coordenacao/painel/prints/`.
+5. Depois de mudar `estado.md`, `frentes/` ou a auditoria: `python coordenacao/painel/gerar_painel.py`.
+
+## 3. Frentes (uma conversa por frente; economiza contexto)
+
+| Frente | Humano | Dono de | Ficha |
+|---|---|---|---|
+| Coordenação | Gabriel | `coordenacao/`, `CLAUDE.md`, `README.md`, junção na `main` | `frentes/coordenacao.md` |
+| Versões (leitor e visual) | Gabriel | `backend/adaptador/leitor_pdf.py`, `leitores.py`, `tipografia.py`, `renderizador.py`, `braille.py` | `frentes/versoes.md` |
+| IA | Gabriel | `ia.py`, `transformacoes.py`, `teste_real.py`, `comparar_ias.py`, `docs/ia/` | `frentes/ia.md` |
+| Professor e escola | Gabriel | `web/js/professor.js`, `painel/`, `contas.py`, `api.py`, `relatorio.py`, `docs/pilotos/`, guia | `frentes/professor.md` |
+| Manual e pesquisa | Gabriel | `docs/manual/`, `docs/pesquisa/`, `coordenacao/base/`, curso (`web/prisma-instrucoes/`) | `frentes/manual-pesquisa.md` |
+| Interface e marca | Ricardo | `web/index.html`, `web/css/`, cena, `docs/design/`, divulgação | `frentes/interface.md` |
+| Para fora | Ricardo | `raiox.py`, `api_fora.py`, `web/raio-x.html`, `parceiros.html`, `teste-plataforma/` | `frentes/para-fora.md` |
+| Negócio | Marianna e Raphael | `docs/negocio/`, custos | `frentes/negocio.md` |
+| Revisor (sob demanda) | quem chamar | não escreve código; comenta o PR | `frentes/revisor.md` |
+
+Um arquivo de dono de outra frente pode ser mudado por você só se for indispensável para a sua tarefa; diga
+isso no PR e avise no bastão.
+
+## 4. Como alimentar a base de estudos
+
+Estudou algo sobre IA, acessibilidade ou negócio (post, vídeo, artigo, conversa)? Cole no chat da Coordenação
+com a frase "entra na base". O Claude escreve uma entrada em `estudos.md` com: fonte e data, o que diz (sem
+copiar texto longo), o que é fato e o que é opinião, onde isso toca a PRISMA, status (ideia, aceita, feita,
+recusada). PDF de pesquisa vai para a pasta `PRISMA_project\base` do computador e ganha linha em
+`base/catalogo.py` (o PDF não entra no Git).

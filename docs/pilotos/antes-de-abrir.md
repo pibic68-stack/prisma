@@ -13,7 +13,7 @@ Pergunta do time: "o que falta para podermos deixar o site na mão de professore
 | ✓ | Mudar o que a IA fez (pedido para refazer e trecho reescrito à mão) | 05/11 |
 | ✓ | Frase calma durante a produção; código curto quando falha | 05/11 |
 | ✓ | Baixar o próprio relatório (resumo, planilha, versões) | 05/11 |
-| ◐ | Teste com a IA de verdade dos materiais do time | `testar-com-ia-de-verdade.bat` (rodar e mandar o .zip) |
+| ◐ | Teste com a IA de verdade dos materiais do time | `ferramentas-do-time/testar-com-ia-de-verdade.bat` (rodar e mandar o .zip) |
 | ◐ | Fotos do guia com o visual novo das versões e o envio em lote | refazer as fotos |
 | ✗ | "Esqueci a senha" | precisa de e-mail de envio |
 | ✗ | E-mail de contato do time no site | o time escolhe |

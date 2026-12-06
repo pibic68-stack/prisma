@@ -4,7 +4,7 @@ Uso (de dentro de backend/):
     python -m adaptador.comparar_ias                          # todas as IAs com chave no backend/.env
     python -m adaptador.comparar_ias --ias groq,gemini        # só estas
     python -m adaptador.comparar_ias --materiais ../materiais-teste/listas/teoria --max 3
-No Windows: dois cliques em comparar-ias.bat (na raiz do repositório).
+No Windows: dois cliques em ferramentas-do-time/comparar-ias.bat (na raiz do repositório).
 
 O que é medido em cada IA (mesmo material, mesmo perfil de turma, sem respostas guardadas de outras IAs):
 - tempo total, pedidos à IA, novas tentativas e falhas (erro 429/503...);

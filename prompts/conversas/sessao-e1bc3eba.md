@@ -47,7 +47,7 @@ Making the guide uncovered three interface problems, now fixed:
 - **Tables with multi-line cells:** they are readable but still not ideal.
 
 Questions:
-1. **Vercel:** is it already connected to the new `prisma` repository? If so, it has already updated itself. If not, the steps are in `DEPLOY.md`.
+1. **Vercel:** is it already connected to the new `prisma` repository? If so, it has already updated itself. If not, the steps are in `docs/deploy.md`.
 2. **Tables:** should I turn tables into real tables in the versions? A screen reader would then read them row and column by row and column. It is the next big accessibility gain.
 3. **Next idea:** which of the 4 comes first? I'd suggest part 1 of offline mode (download the class as a zip), because it is small.
 4. **Ricardo's script:** his PDF mentions a generator (`docs/pos-evento/gerar_relatorio.py`) that isn't in the repository. Can he push it?
@@ -89,7 +89,7 @@ Summary:
    - `requirements.txt`, `backend/requirements.txt`, `backend/requirements-nuvem.txt` — added `pdfminer.six>=20231228`, `Pillow>=10`; `publicar.bat` import check `fastapi, uvicorn, multipart, pymupdf, pdfminer, PIL, pptx`.
    - `web/guia-professor.html` (new; 10 steps; `.leitura{max-width:28em}`; print CSS hides `.barra-acess`), `web/assets/guia/*.webp` (15 screenshots), `docs/pilotos/gerar_guia_pdf.py`, `docs/pilotos/guia-do-professor.pdf` (12 pages), `docs/pilotos/guia-do-professor.md`, `docs/pilotos/README.md` row.
    - `web/css/painel-api.css` — `.codigo` nowrap, summary arrow (`details:not(.sanfona details) > summary::before`), `.estrelas` wrap, `input[type=url]` min-height; `web/admin.html`, `web/js/biblioteca.js` (single `sugerida`), `web/js/material.js` (h3), `web/index.html` and `web/painel/professor.html` links to guide; `web/README.md` rows.
-   - Docs: `docs/ia/trocar-de-ia.md`, `docs/ia/comparar-ias.md`, `DEPLOY.md`, `docs/pos-evento/{README.md,relatorio-pos-evento-prisma.pdf,custos-modelo.csv}`, `docs/ideias/{README,biblioteca-de-professores,relatorio-pei,atividade-com-resposta,modo-sem-internet}.md`, `docs/LEIA-ME.md`, `backend/adaptador/LEIA-ME.md`, `backend/testes/LEIA-ME.md`, root `README.md` (map), `docs/historico-divisao-tarefas-hackathon.md`, `CLAUDE.md` (names, rules, 02/11 night decisions, 22h–23h decisions).
+   - Docs: `docs/ia/trocar-de-ia.md`, `docs/ia/comparar-ias.md`, `docs/deploy.md`, `docs/pos-evento/{README.md,relatorio-pos-evento-prisma.pdf,custos-modelo.csv}`, `docs/ideias/{README,biblioteca-de-professores,relatorio-pei,atividade-com-resposta,modo-sem-internet}.md`, `docs/LEIA-ME.md`, `backend/adaptador/LEIA-ME.md`, `backend/testes/LEIA-ME.md`, root `README.md` (map), `docs/historico-divisao-tarefas-hackathon.md`, `CLAUDE.md` (names, rules, 02/11 night decisions, 22h–23h decisions).
    - Delivered: `/mnt/user-data/outputs/PRISMA-v2.2.zip` (git archive of HEAD c21676f, prefix PRISMA/) and `PRISMA-guia-do-professor.pdf`, copied to `C:\Users\adler\Downloads\hack\Claude outputs\` and sent via SendUserFile.
    - Git commits pushed to origin/main: 4393b84, a1ffd8a, 67e6637, fa00f7f, c21676f (all with Co-Authored-By Claude Opus 5.5 + Claude-Session lines).
 

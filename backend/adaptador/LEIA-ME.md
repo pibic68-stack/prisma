@@ -62,7 +62,7 @@ professor envia ─► api.py ─► pipeline.py ─► leitores.py / leitor_pdf
 
 | Arquivo | O que faz |
 |---|---|
-| `comparar_ias.py` | compara modelos de IA com os mesmos materiais (`comparar-ias.bat`) |
+| `comparar_ias.py` | compara modelos de IA com os mesmos materiais (`ferramentas-do-time/comparar-ias.bat`) |
 | `preparar_demo.py` | passa os materiais pela IA antes de uma apresentação |
 | `__main__.py` | usar pelo terminal: `python -m adaptador material.pdf --perfil exemplos/perfil-exemplo.json` |
 
@@ -79,4 +79,4 @@ professor envia ─► api.py ─► pipeline.py ─► leitores.py / leitor_pdf
 |---|---|
 | `relatorio.py` | o relatório do professor (.zip): página de resumo, planilha e as versões. Botão no painel do professor e, para o time, na Administração |
 | `copia.py` | cópias de segurança: automática ao ligar e a cada 24 h, "Fazer cópia agora", baixar e restaurar (ver `docs/seguranca.md`) |
-| `teste_real.py` | teste com a IA e a internet de verdade, no computador do time (`testar-com-ia-de-verdade.bat`); gera um .zip para mandar ao Claude |
+| `teste_real.py` | teste com a IA e a internet de verdade, no computador do time (`ferramentas-do-time/testar-com-ia-de-verdade.bat`); gera um .zip para mandar ao Claude |

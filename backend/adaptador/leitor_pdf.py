@@ -438,6 +438,10 @@ def _ler_pymupdf(caminho: Path) -> list[Pagina]:
                             if c in "​    " and x1 - x0 > 0.1 * s["size"]:
                                 c = " "
                             c = _limpar_glifo(c, s["font"]) if c else ""
+                            # ligadura como um caractere só ("topográﬁca"): vira as letras, senão o braille e a
+                            # busca recebiam o "ﬁ" cru (06/12)
+                            if c and "\ufb00" <= c[0] <= "\ufb06":
+                                c = unicodedata.normalize("NFKC", c)
                             if not c:
                                 continue
                             # espaço que o PyMuPDF inventa entre o cedilha e o til do LaTeX ("distribuiç ão"):
