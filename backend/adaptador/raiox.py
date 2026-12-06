@@ -169,20 +169,23 @@ class _Leitor(HTMLParser):
             tipo = a.get("type", "text").lower()
             if tipo not in ("hidden", "submit", "button", "reset", "image"):
                 self.campos.append({"id": a.get("id", ""), "aria": a.get("aria-label", "") or a.get("aria-labelledby", "")
-                                    or a.get("title", ""), "dentro_label": self._dentro_label > 0, "tipo": tipo})
+                                    or a.get("title", ""), "dentro_label": self._dentro_label > 0, "tipo": tipo,
+                                    "onde": _etiqueta(tag, a)})
             elif tipo in ("submit", "button", "reset") and not (a.get("value") or a.get("aria-label")):
-                self.botoes.append({"texto": "", "aria": ""})
+                self.botoes.append({"texto": "", "aria": "", "onde": _etiqueta(tag, a)})
         elif tag == "button":
-            self._botao = {"texto": "", "aria": a.get("aria-label", "") or a.get("title", "") or a.get("aria-labelledby", "")}
+            n = sum(1 for _ in self.botoes) + 1
+            self._botao = {"texto": "", "aria": a.get("aria-label", "") or a.get("title", "") or a.get("aria-labelledby", ""),
+                           "onde": _etiqueta(tag, a) if len(a) else f"<button> (o {n}º botão da página)"}
         elif tag == "meta" and a.get("name", "").lower() == "viewport":
             self.viewport = a.get("content", "")
         elif tag in ("video", "audio"):
-            self._video = {"tipo": tag, "legenda": False, "autoplay": "autoplay" in a}
+            self._video = {"tipo": tag, "legenda": False, "autoplay": "autoplay" in a, "onde": _etiqueta(tag, a)}
             self.videos.append(self._video)
         elif tag == "track" and self._video is not None and a.get("kind", "subtitles") in ("captions", "subtitles"):
             self._video["legenda"] = True
         elif tag == "iframe":
-            self.iframes.append({"title": a.get("title", ""), "src": a.get("src", "")[:120]})
+            self.iframes.append({"title": a.get("title", ""), "src": a.get("src", "")[:120], "onde": _etiqueta(tag, a)})
         if tag in self.BLOCOS or tag == "br":
             self._fechar_texto()
 
@@ -227,6 +230,50 @@ ALT_GENERICO = re.compile(r"^(imagem|image|img|foto|photo|figura|picture|pic|ban
                           r"|^[\w\-]+\.(png|jpe?g|gif|svg|webp)$|^(img|dsc|photo|screenshot)[_\-]?\d+", re.I)
 
 
+def _passos_titulos(niveis: list[int]) -> list[str]:
+    """Passo a passo para quem vai mexer nos títulos: a troca de cada nível, numa rodada só (06/12)."""
+    usados = sorted(set(niveis))
+    novo = {n: k + (1 if 1 in usados else 2) for k, n in enumerate(usados)}
+    passos = [] if 1 in usados else ["acrescente um <h1> com o assunto da página, antes de tudo"]
+    passos += [f"troque <h{n}> por <h{novo[n]}>" for n in usados if novo[n] != n]
+    return passos
+
+
+def _etiqueta(tag: str, a: dict) -> str:
+    """Como a pessoa acha o elemento no código: a tag com id, name, class ou placeholder."""
+    # na ordem em que está escrito no código, para a pessoa achar com Ctrl+F (06/12)
+    attrs = " ".join(f'{k}="{v}"' for k, v in a.items() if k in ("id", "name", "class", "placeholder", "type", "src") and v)[:110]
+    return f"<{tag} {attrs}>" if attrs else f"<{tag}>"
+
+
+def _virgula(n: float) -> str:
+    return f"{n:g}".replace(".", ",")
+
+
+def _regras(css: str):
+    for seletor, corpo in re.findall(r"([^{}]+)\{([^}]*)\}", css):
+        yield re.sub(r"\s+", " ", seletor).strip(), corpo
+
+
+def _declaracoes(css: str, padrao: str, seletor_ok: str = "") -> list[str]:
+    """Declarações de estilo como estão escritas, com o seletor ("body { touch-action: pan-y }"), para a dica."""
+    achadas = []
+    for seletor, corpo in _regras(css):
+        if seletor_ok and not re.search(seletor_ok, seletor, re.I):
+            continue
+        for m in re.finditer(padrao + r"[^;}]*", corpo, re.I):
+            achadas.append(f"{seletor} {{ {m.group(0).strip()} }}")
+    return achadas
+
+
+def _tamanhos(css: str):
+    """(seletor, valor escrito, px) de cada font-size em px, rem ou em."""
+    for seletor, corpo in _regras(css):
+        for m in re.finditer(r"font-size\s*:\s*((\d*\.?\d+)(px|r?em)\b)", corpo, re.I):
+            n = float(m.group(2))
+            yield seletor, m.group(1), round(n if m.group(3).lower() == "px" else n * 16, 1)
+
+
 def _luminancia(hexa: str) -> float:
     hexa = hexa.lstrip("#")
     if len(hexa) == 3:
@@ -234,6 +281,16 @@ def _luminancia(hexa: str) -> float:
     canais = [int(hexa[k:k + 2], 16) / 255 for k in (0, 2, 4)]
     canais = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in canais]
     return 0.2126 * canais[0] + 0.7152 * canais[1] + 0.0722 * canais[2]
+
+
+def _razao(a: str, b: str) -> float:
+    la, lb = sorted((_luminancia(a), _luminancia(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def _cor_que_passa(fundo: str) -> tuple[str, float]:
+    """A cor da PRISMA que dá mais contraste naquele fundo: a tinta (#1E2235), o preto ou o branco."""
+    return max(((c, _razao(c, fundo)) for c in ("#1E2235", "#000000", "#FFFFFF")), key=lambda x: x[1])
 
 
 def _contrastes_baixos(css: str) -> list[str] | None:
@@ -260,7 +317,11 @@ def _contrastes_baixos(css: str) -> list[str] | None:
         la, lb = sorted((_luminancia(a), _luminancia(b)), reverse=True)
         razao = (la + 0.05) / (lb + 0.05)
         if razao < 4.5:
-            baixos.append(f"{seletor}: {a} em {b}, {razao:.1f}:1".replace(".", ",", 1) if False else f"{seletor}: {a} em {b}, {razao:.1f}:1")
+            sug, r2 = _cor_que_passa(b)
+            baixos.append(f"{seletor} {{ color: {a} }} no fundo {b} ({_virgula(round(razao, 1))}:1): troque a cor para {sug} "
+                          f"({_virgula(round(r2, 1))}:1)" if r2 >= 4.5 else
+                          f"{seletor} {{ color: {a} }} no fundo {b} ({_virgula(round(razao, 1))}:1): nenhuma cor passa nesse fundo; "
+                          f"escureça ou clareie o fundo")
     return baixos
 
 
@@ -310,7 +371,7 @@ def analisar_html(html: str, url: str = "") -> dict:
                        # R2 (06/12): mais de um h1 não reprova mais; o que conta é ter h1 e não pular nível
                        "Abra a página com um h1 com o assunto e siga com h2, h3 em ordem, sem pular nível. "
                        "Quem usa leitor de tela navega pelos títulos.",
-                       pulos))
+                       _passos_titulos(L.titulos) if (h1 < 1 or pulos) else []))
     sem_alt = [i["src"] for i in L.imagens if i["alt"] is None and not i["decorativa"]]
     # A1 (06/12): alt que não descreve ("imagem", "foto", nome de arquivo) vale como sem alt
     genericos = [i["src"] for i in L.imagens if i["alt"] is not None and not i["decorativa"] and ALT_GENERICO.match(i["alt"].strip())]
@@ -321,69 +382,90 @@ def analisar_html(html: str, url: str = "") -> dict:
                        if L.imagens else "Nenhuma imagem.",
                        'Toda imagem que informa ganha alt com o que ela mostra. Enfeite ganha alt="".', sem_alt,
                        nao_se_aplica=not L.imagens))
-    vagos = [l["texto"].strip() or "(link vazio)" for l in L.links
+    vagos = [l["texto"].strip() or f'<a href="{l.get("href", "")}"> (link sem texto)' for l in L.links
              if (not l["aria"] or LINK_VAGO.match(l["aria"].strip())) and (LINK_VAGO.match(l["texto"].strip()) or not l["texto"].strip())]
     itens.append(_item("P5.4", "2.4.4", "Links que dizem para onde vão", not vagos, 2,
                        _n(len(vagos), "link vago", "links vagos") + ' ("clique aqui", "saiba mais" ou vazio).'
                        if vagos else "Os links têm texto claro.",
-                       'Troque "clique aqui" pelo destino: "Baixar a lista de exercícios (PDF)".', vagos,
+                       'Troque o texto do link mostrado pelo destino: "Baixar a lista de exercícios (PDF)". Link sem texto (só ícone) ganha aria-label.', vagos,
                        nao_se_aplica=not L.links))
-    sem_rotulo = [c["tipo"] for c in L.campos if not (c["aria"] or c["dentro_label"] or (c["id"] and c["id"] in L.rotulos_para))]
+    sem_rotulo = [c.get("onde") or c["tipo"] for c in L.campos if not (c["aria"] or c["dentro_label"] or (c["id"] and c["id"] in L.rotulos_para))]
     itens.append(_item("P5.4", "3.3.2", "Campos de formulário com rótulo", not sem_rotulo, 2,
                        _n(len(sem_rotulo), "campo", "campos") + " sem rótulo." if sem_rotulo else "Os campos têm rótulo.",
-                       "Cada campo precisa de um <label> visível ligado a ele.", sem_rotulo, nao_se_aplica=not L.campos))
+                       'Para cada campo mostrado, ponha antes dele <label for="nome">Nome completo</label> e dê ao campo o '
+                       'id="nome" (o mesmo do for). O placeholder some quando a pessoa digita e não serve de rótulo.',
+                       sem_rotulo, nao_se_aplica=not L.campos))
     sem_nome = [b for b in L.botoes if not (b["texto"].strip() or b["aria"])]
     itens.append(_item("P5.4", "4.1.2", "Botões com nome", not sem_nome, 2,
                        _n(len(sem_nome), "botão", "botões") + " sem nome (só ícone)." if sem_nome else "Os botões têm nome.",
-                       'Botão só com ícone precisa de aria-label ("Fechar", "Buscar").', nao_se_aplica=not L.botoes))
-    trava = re.search(r"user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(\.0)?\b", L.viewport, re.I)
+                       'No botão mostrado, acrescente aria-label com o que ele faz: <button aria-label="Buscar">.',
+                       [b.get("onde", "") for b in sem_nome],
+                       nao_se_aplica=not L.botoes))
+    # dicas que um humano consegue seguir (06/12): cada item diz ONDE está o problema, como escrito no código
+    trava_meta = re.search(r"user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(\.0)?\b", L.viewport, re.I)
     # A6 (06/12): o zoom também trava pelo CSS (touch-action sem pinch-zoom)
-    trava = trava or re.search(r"touch-action\s*:\s*(?![^;}]*pinch-zoom)(none|pan-[xy][^;}]*)", "\n".join(L.estilos), re.I)
+    trava_css = [d for d in _declaracoes("\n".join(L.estilos), r"touch-action\s*:\s*(?![^;}]*pinch-zoom)(?:none|pan-[xy][^;}]*)")]
+    trava = trava_meta or trava_css
+    onde_zoom = ([f'<meta name="viewport" content="{L.viewport}">'] if trava_meta else []) + trava_css
     itens.append(_item("P2.2", "1.4.4", "Zoom liberado", not trava, 3,
                        "A página proíbe aumentar com os dedos." if trava else "Dá para aumentar a página.",
-                       "Tire user-scalable=no e maximum-scale=1 da meta viewport. Quem tem baixa visão precisa do zoom."))
-    sem_legenda = [v["tipo"] for v in L.videos if v["tipo"] == "video" and not v["legenda"]]
+                       ("Na meta viewport, apague user-scalable=no e maximum-scale=1. " if trava_meta else "")
+                       + ("No estilo, apague a declaração touch-action mostrada (ou use touch-action: manipulation). " if trava_css else "")
+                       + "Quem tem baixa visão precisa do zoom.", onde_zoom)),
+    sem_legenda = [v.get("onde") or v["tipo"] for v in L.videos if v["tipo"] == "video" and not v["legenda"]]
     itens.append(_item("P5.1", "1.2.2", "Vídeos com legenda", not sem_legenda, 4,
                        _n(len(sem_legenda), "vídeo", "vídeos") + " sem faixa de legenda." if sem_legenda else "Os vídeos têm legenda.",
-                       'Acrescente <track kind="captions">. A PRISMA transcreve o áudio do vídeo para você.',
-                       nao_se_aplica=not L.videos))
-    auto = [v["tipo"] for v in L.videos if v["autoplay"]]
-    if L.videos and re.search(r"\.play\(\s*\)", html):           # A8 (06/12): play pelo JavaScript
-        auto = auto or ["video (pelo JavaScript)"]
+                       'Dentro do <video> mostrado, acrescente <track kind="captions" src="legenda.vtt" srclang="pt">. '
+                       'A PRISMA transcreve o áudio do vídeo para você.', sem_legenda, nao_se_aplica=not L.videos))
+    auto = [f'<{v["tipo"]} autoplay>' for v in L.videos if v["autoplay"]]
+    play_js = [m.group(0).strip() for m in re.finditer(r"[^\n;{}]*\.play\(\s*\)[^\n;]*", html)] if L.videos else []
+    auto += play_js                                             # A8 (06/12): play pelo JavaScript
     if auto:
         itens.append(_item("P2.7", "1.4.2", "Som e vídeo sem tocar sozinhos", False, 1,
-                           _n(len(auto), "mídia toca sozinha.", "mídias tocam sozinhas."), "Deixe a pessoa apertar o play."))
-    iframes = [i["src"] for i in L.iframes if not i["title"]]
+                           _n(len(auto), "mídia toca sozinha.", "mídias tocam sozinhas."),
+                           ("Tire o atributo autoplay da tag. " if any("autoplay" in a for a in auto) else "")
+                           + ("Apague, no script, a linha que chama .play() quando a página abre. " if play_js else "")
+                           + "Deixe a pessoa apertar o play.", auto))
+    iframes = [i.get("onde") or i["src"] for i in L.iframes if not i["title"]]
     if L.iframes:
         itens.append(_item("P5.4", "4.1.2", "Quadros embutidos (iframe) com título", not iframes, 1,
-                           _n(len(iframes), "iframe", "iframes") + " sem title.", 'Dê title ao iframe ("Vídeo da aula").', iframes))
+                           _n(len(iframes), "iframe", "iframes") + " sem title.",
+                           'No <iframe> mostrado, acrescente title="Vídeo da aula" (diga o que tem dentro).', iframes))
 
     css = "\n".join(L.estilos)
-    pequenas = sorted({float(m.group(1)) for m in re.finditer(r"font-size\s*:\s*(\d+(?:\.\d+)?)px", css) if float(m.group(1)) < 12})
-    # A2 (06/12): rem e em também (1rem = 16 px no padrão do navegador)
-    pequenas += sorted({round(float(m.group(1)) * 16, 1) for m in re.finditer(r"font-size\s*:\s*(\d*\.?\d+)r?em\b", css)
-                        if float(m.group(1)) * 16 < 12})
+    # A2 (06/12): rem e em também (1rem = 16 px no padrão do navegador); o exemplo traz a regra como está escrita
+    letras = []
+    for seletor, valor, px in _tamanhos(css):
+        if px < 12:
+            letras.append((px, f"{seletor} {{ font-size: {valor} }} ({_virgula(px)} px)"))
+    pequenas = sorted({px for px, _ in letras})
     itens.append(_item("P2.2", "1.4.4", "Letra de tamanho legível", not pequenas, 1,
-                       f"Há letra de {', '.join(f'{p:g}' for p in pequenas[:4])} px no estilo." if pequenas else "Nenhuma letra abaixo de 12 px no estilo lido.",
-                       "O Manual pede no mínimo 14 pt (cerca de 19 px) no texto de leitura."))
+                       f"Há letra de {', '.join(_virgula(p) for p in pequenas[:4])} px no estilo." if pequenas
+                       else "Nenhuma letra abaixo de 12 px no estilo lido.",
+                       "Troque o font-size mostrado por 1rem (16 px) ou mais. O raio-x reprova abaixo de 12 px; o Manual "
+                       "recomenda 14 pt (cerca de 19 px) no texto de leitura.", [e for _, e in letras])),
     justificado = bool(re.search(r"text-align\s*:\s*justify", css, re.I))
     itens.append(_item("P2.5", "1.4.8", "Texto alinhado à esquerda, sem justificar", not justificado, 2,
                        "Há texto justificado." if justificado else "Sem texto justificado no estilo lido.",
                        "Texto justificado abre buracos entre as palavras e atrapalha quem tem dislexia."))
     maiusculas = [t for t in L.textos if len(t) > 25 and sum(c.isupper() for c in t if c.isalpha()) > 0.85 * max(1, sum(c.isalpha() for c in t))]
-    caps_css = bool(re.search(r"(?:^|[},\s])(?:body|html|main|p|article|li)\s*\{[^}]*text-transform\s*:\s*uppercase", css, re.I)
-                    or re.search(r"font-variant\s*:\s*all-small-caps", css, re.I))
+    caps_css = [d for d in _declaracoes(css, r"text-transform\s*:\s*uppercase", r"^(?:body|html|main|p|article|li)\b")]
+    caps_css += _declaracoes(css, r"font-variant(?:-caps)?\s*:\s*(?:all-)?small-caps")
+    partes_caps = ([_n(len(maiusculas), "trecho longo", "trechos longos") + " escrito em maiúsculas"] if maiusculas else []) + \
+                  ([_n(len(caps_css), "regra de estilo", "regras de estilo") + " que põe o texto em maiúsculas"] if caps_css else [])
     itens.append(_item("P2.3", "", "Sem frases inteiras em maiúsculas", not maiusculas and not caps_css, 1,
-                       _n(len(maiusculas), "trecho longo", "trechos longos") + " em maiúsculas"
-                       + (" e text-transform: uppercase no estilo." if caps_css else "."),
-                       "Frase toda em maiúsculas perde o formato das palavras e fica mais difícil de ler.", maiusculas))
+                       (" e ".join(partes_caps) + ".") if partes_caps else "Nenhum texto longo em maiúsculas.",
+                       ("Reescreva o trecho com letra normal (só a primeira maiúscula). " if maiusculas else "")
+                       + ("Apague do estilo a declaração mostrada (text-transform ou font-variant). " if caps_css else "")
+                       + "Frase toda em maiúsculas perde o formato das palavras e fica mais difícil de ler.",
+                       caps_css + [m[:80] for m in maiusculas]))
 
     frases = _frases(L.textos)
     longas = [f for f in frases if len(f.split()) > 20]
     media = round(sum(len(f.split()) for f in frases) / len(frases), 1) if frases else 0
     parte = len(longas) / len(frases) if frases else 0
     itens.append(_item("P3.1", "3.1.5", "Frases curtas (até 20 palavras)", parte <= 0.15, 3,
-                       f"{len(longas)} de {_n(len(frases), 'frase', 'frases')} passam de 20 palavras (média de {media})."
+                       f"{len(longas)} de {_n(len(frases), 'frase', 'frases')} passam de 20 palavras (média de {_virgula(media)})."
                        if frases else "Pouco texto corrido.",
                        "Divida as frases longas. A PRISMA faz uma versão em Leitura Fácil e confere cada frase.",
                        [f[:140] + "…" for f in longas], nao_se_aplica=not frases))
@@ -401,17 +483,19 @@ def analisar_html(html: str, url: str = "") -> dict:
     itens.append(_item("P4.1", "1.4.5", "Conteúdo em texto, não só em imagem", not so_imagem, 5,
                        f"{_n(len(informativas), 'imagem', 'imagens')} e só {palavras} palavras de texto: o conteúdo parece estar nas imagens."
                        if so_imagem else "O conteúdo principal está em texto.",
-                       "Publique o texto (ou o PDF com texto). A PRISMA lê e gera versões; a foto não serve a quem usa leitor de tela.",
-                       nao_se_aplica=not informativas))
+                       "Escreva na página o texto que está dentro das imagens mostradas (ou publique o PDF com texto). "
+                       "A PRISMA lê e gera versões; a foto não serve a quem usa leitor de tela.",
+                       [i["src"] for i in informativas] if so_imagem else [], nao_se_aplica=not informativas))
     # A5 (06/12): contraste simples, só das regras de CSS que trazem cor e fundo juntos (ou do body)
     baixos = _contrastes_baixos(css)
     if baixos is not None:
         itens.append(_item("P2.1", "1.4.3", "Contraste entre texto e fundo", not baixos, 4,
                            (_n(len(baixos), "combinação", "combinações") + " abaixo de 4,5:1 (" + ", ".join(baixos[:3]) + ").") if baixos
                            else "As cores lidas no estilo têm contraste suficiente.",
-                           "Texto cinza-claro no branco some. Use cor escura no fundo claro (4,5:1 ou mais)."))
+                           "Use a cor sugerida em cada combinação mostrada (ela passa naquele fundo). O mínimo é 4,5:1.", baixos))
     # A10 (06/12): página montada por JavaScript: o raio-x não vê o conteúdo e não pode dar selo
-    montada_por_js = palavras < 30 and bool(re.search(r"<script\b", html, re.I))
+    # só quando a página não explica o pouco texto por imagens (a lista em foto já tem item próprio)
+    montada_por_js = palavras < 30 and not informativas and bool(re.search(r"<script\b", html, re.I))
     if montada_por_js:
         itens.append(_item("P5.4", "", "Conteúdo no HTML (sem depender de JavaScript)", False, 4,
                            "A página chega quase vazia e é montada pelo JavaScript. O raio-x não conseguiu ler o conteúdo.",

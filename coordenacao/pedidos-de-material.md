@@ -19,6 +19,15 @@ material do time ou público pode entrar em `materiais-teste/`.
 | B | Slides (.pptx) com foto e vídeo | slide como imagem, ordem das fotos | 1 seminário |
 | B | Áudio e vídeo curtos de aula (até 5 min) | transcrição e "o que aparece na tela" | os do time |
 | C | Material em inglês ou espanhol | idioma, Leitura Fácil em outra língua | nenhum |
+| B | Tabela grande que passa de uma página (horário, tabela periódica) | tabela cortada pela página | nenhum |
+| B | Texto em duas colunas de jornal ou revista, com notas de rodapé | ordem de leitura, nota no meio do texto | nenhum |
+| B | Tirinha ou quadrinho (fala dentro do balão) | texto dentro da imagem, ordem dos quadros | nenhum |
+| B | Gráfico de função e mapa com legenda | descrição de imagem, legenda de cores | nenhum |
+| B | PDF de formulário (com campos) ou protegido contra cópia | leitor não consegue o texto | nenhum |
+| C | Apostila escaneada colorida, com marca d'água | escaneado com ruído, marca d'água no texto | nenhum |
+| C | Partitura ou material de música; material de Libras com fotos de sinais | símbolos fora do alfabeto, fotos em sequência | nenhum |
+
+Registro do que já testamos (sem os arquivos): `coordenacao/base/materiais-testados.md`.
 
 ## Dados e pessoas
 

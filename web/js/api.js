@@ -53,6 +53,13 @@ Prisma.api = (function () {
     base: base,
     url: function (caminho) { return base + caminho; },
     saude: function () { return chamar("/api/saude"); },
+    // criar com a PRISMA e avaliador do professor (06/12)
+    avaliarMaterial: function (arquivo, pedagogica) {
+      var f = new FormData(); f.append("arquivo", arquivo); f.append("pedagogica", pedagogica ? "true" : "false");
+      return chamar("/api/professor/avaliar", { method: "POST", body: f });
+    },
+    criarPedido: function (tipo, texto) { return chamar("/api/criar/pedido", json("POST", { tipo: tipo, texto: texto })); },
+    criarGerar: function (tipo, pedido, turmaId) { return chamar("/api/criar/gerar", json("POST", { tipo: tipo, pedido: pedido, turma_id: turmaId })); },
     recuperar: function (dados) { return chamar("/api/recuperar", json("POST", dados)); },
     recuperacaoEscola: function (email) { return chamar("/api/escola/recuperacao", json("POST", { email: email })); },
     opcoes: function () { return chamar("/api/opcoes"); },

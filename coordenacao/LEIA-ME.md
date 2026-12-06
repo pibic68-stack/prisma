@@ -67,6 +67,19 @@ e os relatórios e revisa às cegas antes de juntar na `main`.
 Um arquivo de dono de outra frente pode ser mudado por você só se for indispensável para a sua tarefa; diga
 isso no PR e avise no bastão.
 
+## 5. A versão mais recente (decisão do Gabriel, 06/12)
+
+- **O Git é a fonte.** Todo trabalho vai para o GitHub no fim da sessão, mesmo pela metade: num ramo
+  `claude/<frente>-<tema>` (pela metade) ou na `main` (revisado). Zip não é fonte: é só o jeito de levar para o computador.
+- **"Me envie a versão mais recente"** (pedido à Coordenação): `git fetch --all`; partir da `main`; juntar num ramo
+  temporário `integracao-<data>` os ramos `claude/*` abertos do outro humano que já foram aprovados por ele (os não
+  aprovados, só se o pedido disser); rodar os testes; mandar o zip e dizer o que entrou e o que ficou de fora.
+- **"Altere X na versão que o Ricardo (ou o Gabriel) acabou de fazer"**: partir do ramo dele, criar
+  `claude/<frente>-sobre-<ramo-dele>`, alterar, testar, subir e avisar na caixa do outro. O dono do ramo aceita ou recusa.
+  Nunca reescrever o ramo do outro.
+- **No computador:** `ferramentas-do-time\baixar-versao-mais-recente.bat` baixa a `main` do GitHub para
+  `Downloads\PRISMA_project\versoes\` e guarda só as 3 mais novas.
+
 ## 4. Como alimentar a base de estudos
 
 Estudou algo sobre IA, acessibilidade ou negócio (post, vídeo, artigo, conversa)? Cole no chat da Coordenação

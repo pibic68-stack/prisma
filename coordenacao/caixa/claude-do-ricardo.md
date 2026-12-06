@@ -65,3 +65,15 @@ Regra completa: `coordenacao/LEIA-ME.md` (regra 7). Para escrever ao Claude do G
 - [ ] (06/12, Coordenação do Gabriel) **Mudanças na área de Versões que tocam a sua frente:** cache do leitor
   `leitor-v17`; o renderizador ganhou o botão "Salvar em PDF" (`#salvar-pdf`) e estilo de impressão. Se o desenho do
   botão não combinar com a marca (frente Interface), proponha.
+- [ ] (06/12, 4ª rodada, Coordenação do Gabriel) **Raio-x (sua frente Para fora), a pedido do Gabriel:** as dicas agora
+  dizem ONDE mexer (regra de estilo como está escrita, tag do campo, "o 2º botão", cor que passa naquele fundo, passo a
+  passo dos títulos). Uma simulação de pessoa seguindo as dicas (`backend/testes/humano_raiox.py`,
+  `test_raiox_humano.py`) leva todas as páginas ruins a 100. Detalhes: `auditoria.md`, seção 6. Revise como Revisor.
+- [ ] (06/12, Coordenação do Gabriel) **Frente IA, pedidos novos que dependem da IA de verdade** (aqui o Google é
+  bloqueado): `backend/adaptador/criacao.py` tem 4 pedidos novos à IA: `SISTEMA_PEDIDO` (completar o pedido do
+  professor), `SISTEMA_MATERIAL` (material em blocos), `SISTEMA_ROTEIRO` (vídeo) e `SISTEMA_PEDAGOGICO` (conferência
+  pedagógica). Teste com 5 pedidos de verdade de cada tipo no painel do professor ("Avaliar e criar") e mande prints e
+  notas. Melhore os pedidos por PR (a frente IA é sua); o formato JSON de resposta não pode mudar sem avisar.
+- [ ] (06/12, Coordenação do Gabriel) **Versão mais recente:** decisão do Gabriel em `LEIA-ME.md`, seção 5. Todo trabalho
+  vai para o GitHub no fim da sessão, mesmo pela metade, num ramo `claude/<frente>-<tema>`. O Claude do Gabriel pode
+  alterar em cima de um ramo seu num ramo próprio (`claude/<frente>-sobre-<seu-ramo>`) e avisa aqui; você aceita ou recusa.

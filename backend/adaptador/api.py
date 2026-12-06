@@ -18,7 +18,9 @@ limite de tentativas de login e de envios por hora.
 """
 from __future__ import annotations
 
+import io
 import json
+import tempfile
 import os
 import re
 import shutil
@@ -35,7 +37,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import progresso
+from . import criacao, diario_erros, progresso
 from . import contas, ia, pipeline, regras
 from .leitores import EXT_MIDIA, EXT_PDF, EXT_PPT, EXT_TEXTO
 
@@ -1271,6 +1273,95 @@ def recuperacao_pelo_time(corpo: PedidoRecuperacao, request: Request) -> dict:
 def recuperar(corpo: Recuperar, request: Request) -> dict:
     contas.redefinir_senha(corpo.email, corpo.codigo, corpo.senha, _ip(request))
     return {"ok": True}
+
+
+# ---------- criar com a PRISMA e avaliador do professor (06/12) ----------
+class PedidoCriacao(BaseModel):
+    tipo: str                 # "material" ou "video"
+    texto: str
+
+
+class CriarComPedido(BaseModel):
+    tipo: str
+    pedido: dict
+    turma_id: int
+
+
+def _ia_ou_aviso():
+    provedor = ia.obter_provedor()
+    if not provedor:
+        raise HTTPException(503, "Para criar com a PRISMA, escolha a IA na página Administração.")
+    return provedor
+
+
+@app.post("/api/criar/pedido")
+def criar_pedido(corpo: PedidoCriacao, request: Request) -> dict:
+    """Passo 1: o pedido do professor volta completo, com o que a PRISMA supôs e o que ela não faz."""
+    exigir(request, "professor")
+    if corpo.tipo not in criacao.LIMITES or len(corpo.texto.strip()) < 10:
+        raise HTTPException(422, "Escreva o pedido com pelo menos uma frase.")
+    try:
+        return criacao.melhorar_pedido(_ia_ou_aviso(), corpo.tipo, corpo.texto)
+    except ia.ErroIA as erro:
+        raise HTTPException(503, diario_erros.para_pessoa("criar_pedido", erro))
+
+
+@app.post("/api/criar/gerar", status_code=201)
+def criar_gerar(corpo: CriarComPedido, request: Request) -> dict:
+    """Passo 2 (depois do professor confirmar o pedido): gera, confere com o raio-x e cria o rascunho."""
+    prof = exigir(request, "professor")
+    if corpo.tipo not in criacao.LIMITES:
+        raise HTTPException(422, "Tipo desconhecido.")
+    perfil_turma = contas.perfil_da_turma(prof["id"], corpo.turma_id)
+    _limitar_plano(prof["id"])
+    provedor = _ia_ou_aviso()
+    try:
+        if corpo.tipo == "video":
+            roteiro = criacao.roteiro(provedor, corpo.pedido)
+            spec = criacao.roteiro_como_material(roteiro)
+            pdf, descricoes = criacao.material_pdf(spec)
+            conferencia = criacao.conferir_pdf(pdf, descricoes)
+            extra = {"video": roteiro}
+        else:
+            feito = criacao.criar_material(provedor, corpo.pedido)
+            pdf, descricoes, conferencia, spec = feito["pdf"], feito["descricoes"], feito["conferencia"], feito["spec"]
+            conferencia["tentativas"] = feito["historico"]
+            extra = {}
+    except (ia.ErroIA, ValueError) as erro:
+        raise HTTPException(503, diario_erros.para_pessoa("criar_gerar", erro))
+    perfil_final = {"necessidades": perfil_turma["necessidades"], "preferencias": perfil_turma["preferencias"],
+                    "conceitos": [str(c) for c in (corpo.pedido.get("conceitos") or [])][:8],
+                    "criado_pela_prisma": {"tipo": corpo.tipo, "pedido": corpo.pedido, "conferencia": conferencia}, **extra}
+    nome = re.sub(r"[^\w -]+", "", str(spec.get("titulo") or "material"))[:60].strip() or "material"
+    material = criar_material(prof["id"], corpo.turma_id, perfil_turma, perfil_final, f"{nome}.pdf", io.BytesIO(pdf), request)
+    return {"material": material, "conferencia": conferencia}
+
+
+@app.post("/api/professor/avaliar")
+def professor_avaliar(request: Request, arquivo: UploadFile, pedagogica: bool = Form(True)) -> dict:
+    """O raio-x de material para o professor (sem limite por dia), com nível de leitura, conferência pedagógica,
+    a nota da versão que a PRISMA gera ("consertar com um clique") e o histórico do mesmo material."""
+    prof = exigir(request, "professor")
+    nome = Path(arquivo.filename or "material").name
+    ext = Path(nome).suffix.lower()
+    if ext not in (EXT_PDF | EXT_PPT | EXT_TEXTO):
+        raise HTTPException(415, "O avaliador aceita PDF, PowerPoint e texto.")
+    conteudo = arquivo.file.read(LIMITE_BYTES + 1)
+    if len(conteudo) > LIMITE_BYTES:
+        raise HTTPException(413, f"Arquivo maior que {LIMITE_BYTES // (1024 * 1024)} MB.")
+    with tempfile.TemporaryDirectory() as tmp:
+        caminho = Path(tmp) / re.sub(r"[^\w.-]+", "-", nome)
+        caminho.write_bytes(conteudo)
+        try:
+            provedor = ia.obter_provedor() if pedagogica else None
+            r = criacao.avaliar(caminho, provedor)
+            if pedagogica and provedor is None:
+                r["pedagogica_erro"] = "nenhuma IA escolhida na Administração"
+        except Exception as erro:
+            raise HTTPException(422, diario_erros.para_pessoa("avaliar", erro))
+    r["historico"] = criacao.registrar_historico(Path(contas.BANCO).parent, prof["id"], nome, conteudo, r["raiox"]["nota"],
+                                                 (r.get("depois") or {}).get("nota"))
+    return r
 
 
 app.include_router(api_fora.rotas)

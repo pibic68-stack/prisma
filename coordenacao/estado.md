@@ -1,6 +1,6 @@
 # Estado da PRISMA
 
-Atualizado em 06/12/2026, 3ª rodada, pela Coordenação do Gabriel. Fonte para o painel (`PAINEL.html`). Prioridade: A (agora), B (em
+Atualizado em 06/12/2026, 4ª rodada, pela Coordenação do Gabriel. Fonte para o painel (`PAINEL.html`). Prioridade: A (agora), B (em
 seguida), C (quando der). Esforço: P (horas), M (1 a 2 sessões), G (várias). Situação do site público: congelado
 (decisão de 06/12); o foco é a versão no computador do time.
 
@@ -14,6 +14,7 @@ seguida), C (quando der). Esforço: P (horas), M (1 a 2 sessões), G (várias). 
 | 1 | Gabriel | Dividir as conversas (frentes) | quando a colega liberar a conta; as mensagens de abertura estão em `frentes/` e o acesso em `ACESSO.md` |
 | 2 | Ricardo | Pasta do computador dele para o `ACESSO.md` (passo 2) | escrever o caminho na 1ª conversa dele |
 | 3 | Time | E-mail de contato para parceiros e pilotos | fica para depois (06/12) |
+| 4 | Gabriel | Mais ideias para o avaliador e para criar (V1 a V8, D1 a D3, M1 a M3) | escolher em `docs/ideias/avaliador-e-criacao-proximos.md` |
 
 ## Fila (por frente)
 
@@ -21,6 +22,8 @@ seguida), C (quando der). Esforço: P (horas), M (1 a 2 sessões), G (várias). 
 |---|---|---|---|---|
 | A | IA (Ricardo) | Imagem que é quase só texto (alternativas em foto) vira texto de verdade, conferido pelo professor (aprovado 06/12) | M | a questão 1 do desenho técnico sai com alternativas em cartão |
 | A | IA (Ricardo) | Rodar de novo o banco de provas e o teste real depois do PR #7 juntado | P | resultado na caixa do Gabriel |
+| A | IA (Ricardo) | Testar com a IA de verdade: completar pedido, criar material (nota e qualidade), roteiro do vídeo, conferência pedagógica | M | 5 pedidos de professor de verdade, com prints, na caixa do Gabriel |
+| A | Professor | Avaliador e criar: conferir no computador com a IA de verdade e ajustar as telas | P | prints no painel |
 | A | Versões | Figura pequena de desenho técnico fica pequena na tela; ampliar até a largura da coluna quando a resolução deixa | P | print do desenho técnico |
 | A | Revisor (Gabriel) | Passar as provas novas que chegarem por `vitrine.py` e anotar os erros (ver `pedidos-de-material.md`) | contínuo | auditoria atualizada |
 | A | Interface (Ricardo) | Testar "Cores com sinais" e o simulador com pessoas daltônicas | P | anotado em `decisoes.md` |
@@ -36,6 +39,11 @@ seguida), C (quando der). Esforço: P (horas), M (1 a 2 sessões), G (várias). 
 Lista completa do que pedimos: `coordenacao/pedidos-de-material.md` (aba "Pedimos a você" do painel).
 
 ## Feito recentemente
+- 06/12 (4ª rodada): raio-x com dicas que uma pessoa consegue seguir (simulação: todas as páginas ruins chegam a 100
+  seguindo as dicas uma vez); avaliador do professor (raio-x, nível de leitura, conferência pedagógica, histórico,
+  consertar com um clique); criar material e criar vídeo com a PRISMA (pedido completo, aprovação, raio-x ≥ 90,
+  desenhos próprios, vídeo em cartões); manual 1.4 (60 critérios, P10.7 e P10.8, versão "Vídeo"); painel com menu
+  "Seções"; versão mais recente pelo Git + `baixar-versao-mais-recente.bat` (3 últimas); registro dos materiais testados.
 - 06/12 (3ª rodada): PRs #7 e #9 do Ricardo revisados e juntados (banco de provas 103 casos, G9 a G12, textos do raio-x);
   provas do ITA e desenho técnico na vitrine: convenções em lista com a barra do segmento, lista em colunas na ordem
   do autor, "ê" de texto justificado, índice v_A e î perto da figura, seta ⇌ e letras da fonte Symbol, fórmula

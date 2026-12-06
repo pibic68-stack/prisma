@@ -93,6 +93,16 @@ def tirar():
         if g.count():
             g.first.scroll_into_view_if_needed()
         foto(pf, "familia-guia"); fam.close()
+        # avaliador do professor (sem IA: raio-x, nível de leitura e "com a PRISMA")
+        pp.goto(URL + "/painel/professor.html"); pp.wait_for_timeout(1500)
+        pp.set_input_files("#avaliar-arquivo", str(RAIZ / "materiais-teste/listas/geografia/geografia_1em_lista.pdf"))
+        pp.click(".area-criar .ferramenta[open] button.botao")
+        try:
+            pp.wait_for_selector(".nota-avaliacao", timeout=120000)
+        except Exception:
+            print("avaliador:", pp.locator(".resultado-avaliacao").inner_text()[:300])
+        pp.locator(".area-criar").scroll_into_view_if_needed()
+        foto(pp, "professor-avaliador")
         # versão gerada, servida pelo servidor (com as fontes de verdade)
         pp.goto(URL + f"/api/materiais/{mid}/arquivo/universal.html") if False else None
         prof.close()

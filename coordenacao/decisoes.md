@@ -29,3 +29,9 @@ de 30/10 a 05/12: `docs/historico-decisoes.md`.
 | 06/12 | Gabriel | Painel online | cópia privada do painel, atualizada a cada rodada | abrir no celular e em qualquer conversa |
 | 06/12 | Gabriel | Partes do "um pedaço por vez" | instrução curta (até 60 palavras) vai junto da questão 1 | parte só com instrução não ajuda |
 | 06/12 | Coordenação | "Seta sobre AB" (reta) do ITA 2024 | não é erro da PRISMA: o próprio PDF não tem a seta (conferido na imagem da página) | fecha o item da fila |
+| 06/12 | Gabriel | Vídeo didático | a PRISMA monta o vídeo em cartões (roteiro da IA aprovado pelo professor, desenho, narração, legenda) | grátis, segue o manual; a IA de vídeo do Google é paga e sem controle |
+| 06/12 | Gabriel | Criar material | desenhos da própria PRISMA, até 2 páginas, raio-x ≥ 90 antes de chegar ao professor | grátis e confere com a própria régua |
+| 06/12 | Gabriel | Onde ficam criar e avaliar | na aba do professor, com conta; nada de controle de gasto (tudo gratuito para nós e para quem usa) | foco na qualidade com o que é grátis |
+| 06/12 | Gabriel | Avaliador | raio-x, nível de leitura, conferência pedagógica (IA), histórico, consertar com um clique; mais ideias em `docs/ideias/avaliador-e-criacao-proximos.md` para decidir | pedido do Gabriel |
+| 06/12 | Gabriel | Versão mais recente | Git é a fonte; trabalho pela metade vai para ramo; zip baixado da main, só as 3 últimas | cada um altera o que o outro acabou de fazer sem baixar nada |
+| 06/12 | Gabriel | Trabalho pela metade do outro | pode alterar num ramo próprio a partir do ramo dele, e avisar na caixa | o dono aceita ou recusa |

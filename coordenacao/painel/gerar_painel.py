@@ -117,7 +117,7 @@ def main():
     abas = [
         ("comece", "Como abrir", "<pre class=\"tutorial\">" + html.escape((RAIZ / "COMECE-AQUI.txt").read_text(encoding="utf-8")) + "</pre>"),
         ("estado", "Precisa de você e fila", secao("estado.md")),
-        ("pedidos", "Pedimos a você", secao("pedidos-de-material.md")),
+        ("pedidos", "Pedimos a você", secao("pedidos-de-material.md") + "<h2>Materiais já testados</h2>" + secao("base/materiais-testados.md")),
         ("auditoria", "Auditoria e testes", secao("auditoria.md") + "<h2>Prints das versões</h2>" + prints()),
         ("frentes", "Frentes (conversas)", md((C / "LEIA-ME.md").read_text(encoding="utf-8")) + "<h2>Fichas</h2>" + frentes),
         ("manual", "Manual", manual()),
@@ -128,27 +128,41 @@ def main():
         ("decisoes", "Decisões", secao("decisoes.md")),
         ("humanos", "Relatórios", md(humanos[-1].read_text(encoding="utf-8")) if humanos else "<p>(nenhum)</p>"),
     ]
-    botoes = "".join(f'<button role="tab" aria-controls="{i}" aria-selected="{str(k == 0).lower()}" id="b-{i}">{t}</button>' for k, (i, t, _) in enumerate(abas))
-    paineis = "".join(f'<section role="tabpanel" id="{i}" aria-labelledby="b-{i}"{"" if k == 0 else " hidden"}>{h}</section>' for k, (i, _, h) in enumerate(abas))
+    # 06/12: as abas tapavam a tela; agora um botão "Seções" abre a lista e o topo fica numa linha só
+    itens_menu = "".join(f'<li><button type="button" data-alvo="{i}">{t}</button></li>' for i, t, _ in abas)
+    paineis = "".join(f'<section id="{i}" aria-label="{t}"{"" if k == 0 else " hidden"}>{h}</section>' for k, (i, t, h) in enumerate(abas))
     pagina = f"""<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Painel do time · PRISMA</title><style>
 :root{{--papel:#FBF7EE;--tinta:#1E2235;--ceu:#1F6FB2;--laranja:#A3401F}}
 body{{margin:0;background:var(--papel);color:var(--tinta);font:1.1rem/1.6 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif}}
-header{{background:var(--tinta);color:var(--papel);padding:1rem 1.5rem}} header h1{{margin:0;font-size:1.6rem}} header p{{margin:.2rem 0 0}} header code{{background:#333a55;color:#fff}}
-[role=tablist]{{display:flex;flex-wrap:wrap;gap:.4rem;padding:.8rem 1.5rem;border-bottom:3px solid var(--tinta);position:sticky;top:0;background:var(--papel)}}
-[role=tab]{{font:inherit;font-size:1rem;padding:.4rem .8rem;border:2px solid var(--tinta);background:#fff;color:var(--tinta);cursor:pointer}}
-[role=tab][aria-selected=true]{{background:var(--ceu);color:#fff}} [role=tab]:focus-visible{{outline:3px solid var(--laranja);outline-offset:2px}}
+header{{background:var(--tinta);color:var(--papel);padding:.5rem 1rem}} header h1{{margin:0;font-size:1.2rem}} header p{{margin:.2rem 0 0}} header code{{background:#333a55;color:#fff}} @media(max-width:600px){{header p{{display:none}}}}
+nav.topo{{display:flex;align-items:center;gap:.8rem;padding:.4rem 1rem;border-bottom:3px solid var(--tinta);position:sticky;top:0;background:var(--papel);z-index:20}}
+#abrir-menu{{font:inherit;font-size:1rem;padding:.35rem .8rem;border:2px solid var(--tinta);background:#fff;color:var(--tinta);cursor:pointer}}
+#abrir-menu:focus-visible,#menu button:focus-visible{{outline:3px solid var(--laranja);outline-offset:2px}} #atual{{font-weight:bold}}
+#menu{{position:absolute;top:100%;left:1rem;margin:0;padding:.4rem;list-style:none;background:#fff;border:2px solid var(--tinta);box-shadow:4px 4px 0 var(--tinta);max-height:75vh;overflow:auto;min-width:16rem}}
+#menu button{{display:block;width:100%;text-align:left;font:inherit;font-size:1rem;padding:.45rem .6rem;border:0;background:none;color:var(--tinta);cursor:pointer}}
+#menu button[aria-current=true]{{background:var(--ceu);color:#fff}} #menu button:hover{{background:#EDE6D6}}
 section{{padding:1rem 1.5rem 3rem;max-width:72rem}} h2{{color:var(--ceu);border-bottom:2px solid var(--ceu)}} h3{{color:var(--laranja)}}
 .rolar{{overflow-x:auto}} table{{border-collapse:collapse;margin:.5rem 0;font-size:.95rem}} th,td{{border:1px solid #9a9a9a;padding:.35rem .5rem;text-align:left;vertical-align:top}} th{{background:#EDE6D6}}
 code{{background:#EDE6D6;padding:0 .2rem;font-size:.9em}} pre{{background:#fff;border:2px solid var(--tinta);padding:.8rem;overflow-x:auto;white-space:pre-wrap}}
 pre.tutorial{{font-size:1rem;max-width:52rem}} details{{border:2px solid var(--tinta);background:#fff;margin:.5rem 0;padding:.3rem .8rem}} summary{{cursor:pointer;font-weight:bold}}
 .prints{{display:grid;grid-template-columns:repeat(auto-fill,minmax(26rem,1fr));gap:1rem;align-items:start}} figure{{margin:0;border:2px solid var(--tinta);background:#fff}} figure .moldura{{max-height:30rem;overflow:auto}} figure img{{width:100%;display:block}} figure{{cursor:zoom-in}} figure.aberta{{position:fixed;inset:0;z-index:50;margin:0;background:#000c;padding:2rem;cursor:zoom-out}} figure.aberta .moldura{{height:calc(100vh - 5rem);max-width:60rem;margin:auto}} figure.aberta figcaption{{color:#fff;text-align:center}} figcaption{{padding:.3rem .5rem;font-size:.9rem}}
 </style></head><body><header><h1>Painel do time da PRISMA</h1><p>Gerado de <code>coordenacao/</code> por <code>gerar_painel.py</code>. Para mudar, mude os arquivos de lá.</p></header>
-<div role="tablist" aria-label="Seções do painel">{botoes}</div>{paineis}
+<nav class="topo" aria-label="Seções do painel"><button type="button" id="abrir-menu" aria-expanded="false" aria-controls="menu">☰ Seções</button><span id="atual" aria-live="polite">{abas[0][1]}</span>
+<ul id="menu" hidden>{itens_menu}</ul></nav>{paineis}
 <script>
-var bs=document.querySelectorAll('[role=tab]');
-function abre(b){{bs.forEach(function(x){{x.setAttribute('aria-selected',x===b);document.getElementById(x.getAttribute('aria-controls')).hidden=x!==b;}});b.focus();}}
-bs.forEach(function(b,k){{b.addEventListener('click',function(){{abre(b)}});b.addEventListener('keydown',function(e){{if(e.key==='ArrowRight')abre(bs[(k+1)%bs.length]);if(e.key==='ArrowLeft')abre(bs[(k+bs.length-1)%bs.length]);}});}});
+var botao=document.getElementById('abrir-menu'),menu=document.getElementById('menu'),atual=document.getElementById('atual');
+function fecha(){{menu.hidden=true;botao.setAttribute('aria-expanded','false');}}
+function abre(id,foco){{document.querySelectorAll('main section, body > section').forEach(function(s){{s.hidden=s.id!==id;}});
+  menu.querySelectorAll('button').forEach(function(b){{b.setAttribute('aria-current',b.dataset.alvo===id);if(b.dataset.alvo===id)atual.textContent=b.textContent;}});
+  fecha(); if(location.hash!=='#'+id)history.replaceState(null,'','#'+id); window.scrollTo(0,0); if(foco)botao.focus();}}
+botao.addEventListener('click',function(){{var a=menu.hidden;menu.hidden=!a;botao.setAttribute('aria-expanded',a);if(a)(menu.querySelector('[aria-current=true]')||menu.querySelector('button')).focus();}});
+menu.addEventListener('click',function(e){{var b=e.target.closest('button');if(b)abre(b.dataset.alvo,true);}});
+menu.addEventListener('keydown',function(e){{var bs=[].slice.call(menu.querySelectorAll('button')),k=bs.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){{e.preventDefault();bs[(k+1)%bs.length].focus();}} if(e.key==='ArrowUp'){{e.preventDefault();bs[(k-1+bs.length)%bs.length].focus();}}
+  if(e.key==='Escape'){{fecha();botao.focus();}}}});
+document.addEventListener('click',function(e){{if(!e.target.closest('nav.topo'))fecha();}});
+var ini=(location.hash||'').slice(1); abre(document.getElementById(ini)?ini:'{abas[0][0]}',false);
 document.querySelectorAll('figure').forEach(function(f){{function t(){{f.classList.toggle('aberta');}}f.addEventListener('click',t);f.addEventListener('keydown',function(e){{if(e.key==='Enter'||e.key===' '){{e.preventDefault();t();}}if(e.key==='Escape')f.classList.remove('aberta');}});}});
 document.addEventListener('keydown',function(e){{if(e.key==='Escape')document.querySelectorAll('figure.aberta').forEach(function(f){{f.classList.remove('aberta');}});}});
 </script></body></html>"""

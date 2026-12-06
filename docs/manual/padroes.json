@@ -2,7 +2,7 @@
  "plataforma": "PRISMA",
  "sigla": "Plataforma de Recursos Inclusivos e Sala de Materiais Acessíveis",
  "lema": "Uma aula entra e várias versões saem. A Sala de Materiais é a biblioteca que os alunos acessam.",
- "versao": "1.3",
+ "versao": "1.4",
  "atualizado": "2026-12-06",
  "niveis_de_evidencia": {
   "dados": "Estudo com dados coletados: questionário, experimento, estatística oficial.",
@@ -174,6 +174,16 @@
     "P5"
    ],
    "para": "Estudantes cegos. A transcrição final é feita pelo Centro de Apoio Pedagógico (CAP) ou pela equipe do AEE."
+  },
+  {
+   "id": "video",
+   "nome": "Vídeo",
+   "rotulo_aluno": "Vídeo",
+   "aplica": [
+    "P2",
+    "P5"
+   ],
+   "para": "Material criado pela PRISMA a partir de um pedido do professor: cartões com desenho, narração pela voz do aparelho e legenda. O roteiro também sai como texto (as outras versões)."
   }
  ],
  "saidas_para_o_professor": [
@@ -1112,6 +1122,22 @@
      "como_medir": "Revisão de LGPD.",
      "limite": "Sempre",
      "automacao": "manual",
+     "situacao": "na plataforma"
+    },
+    {
+     "id": "P10.7",
+     "criterio": "Material ou vídeo criado pela PRISMA passa pelo raio-x da própria PRISMA antes de chegar ao professor e só é publicado depois da aprovação dele.",
+     "como_medir": "Nota do raio-x guardada no material; estado rascunho até a aprovação.",
+     "limite": "nota 90 ou mais (até 3 tentativas); 100% aprovado pelo professor",
+     "automacao": "automatico",
+     "situacao": "na plataforma"
+    },
+    {
+     "como_medir": "Relatório do avaliador no painel do professor.",
+     "id": "P10.8",
+     "criterio": "O professor pode avaliar um material antes de entregar: barreiras, nível de leitura, conferência pedagógica e histórico.",
+     "limite": "sem limite por dia para o professor",
+     "automacao": "automatico",
      "situacao": "na plataforma"
     }
    ],

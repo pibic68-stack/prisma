@@ -283,6 +283,18 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
         if desafios:
             extra_pendencias.append(f"Desafios para ir além: a IA propôs {len(desafios)}. Leia antes de aprovar.")
 
+    # Vídeo em cartões (06/12): material criado pela PRISMA a partir de um roteiro aprovado pelo professor
+    if (perfil or {}).get("video"):
+        try:
+            from . import criacao
+            (pasta / "video.html").write_text(criacao.video_html(perfil["video"]), encoding="utf-8")
+            versoes["video"] = {"status": "gerada", "arquivo": "video.html"}
+            extra_pendencias.append("Vídeo: assista inteiro antes de aprovar (texto de tela, desenho e narração).")
+        except Exception as erro:
+            from . import diario_erros
+            diario_erros.registrar("video", erro)
+            versoes["video"] = {"status": "falhou", "motivo": "O vídeo não saiu agora. Use \"Gerar as versões de novo\"."}
+
     # Guia para a família (P10.4, 06/12): o professor pode reescrever; sem texto do professor, a IA propõe
     guia_familia = ((perfil or {}).get("guia_familia_professor") or "").strip()
     origem_guia = "professor" if guia_familia else ""

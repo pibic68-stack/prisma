@@ -158,3 +158,11 @@ input[type="url"] { min-height: 44px; padding: .4rem .6rem; font: inherit; font-
 .guia-familia { border-left: 6px solid var(--grama-escuro, #2F6B2F); background: var(--papel); padding: 12px 16px; }
 .guia-familia h4 { margin: 0 0 6px; }
 .caixa-guia-familia textarea { width: 100%; font: inherit; }
+/* Avaliar e criar (06/12) */
+.area-criar { margin-top: 2rem; }
+.area-criar .ferramenta { margin: .8rem 0; }
+.area-criar .ferramenta > summary { cursor: pointer; font-weight: 700; font-size: 1.1em; }
+.area-criar textarea, .area-criar input:not([type=checkbox]):not([type=file]), .area-criar select { width: 100%; font: inherit; }
+.area-criar .nota-avaliacao { font-size: 1.15em; }
+.area-criar .aviso { border-left: 6px solid var(--laranja-escuro); padding-left: .6rem; }
+.area-criar h4 { font-family: var(--fonte-texto, "Atkinson Hyperlegible Next", sans-serif); font-size: 1.1em; margin: 1rem 0 .3rem; }

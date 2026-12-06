@@ -1,4 +1,4 @@
-# Auditoria da plataforma (06/12/2026, atualizada na 3ª rodada)
+# Auditoria da plataforma (06/12/2026, atualizada na 4ª rodada)
 
 Feita pela Coordenação no `main` de 05/12 (commit 8cb71f7) com o PyMuPDF de verdade. Os testes com a IA
 real não rodaram aqui (o Google é bloqueado neste ambiente); os números da IA vêm do teste do Ricardo de 05/12.
@@ -106,3 +106,44 @@ Materiais em `materiais-teste/do-time/` (fora do Git). Antes → depois, com o P
 Testes novos: `test_leitura_0612.py` (classes `TestProvasDoITA` e `TestDesenhoTecnico`; pulam se os arquivos não
 estiverem em `do-time/`). **229 testes passam.** Prints das provas do ITA na aba "Auditoria e testes" do painel
 (provas públicas). A lista de desenho técnico não ganha print (não é nossa).
+
+## 6. Raio-x: uma pessoa seguindo as dicas (4ª rodada, 06/12)
+
+Simulação em `backend/testes/humano_raiox.py`: a pessoa entrega a página, lê o relatório e muda **só o que as dicas e os
+exemplos mostram**, ao pé da letra. Teste: `test_raiox_humano.py`.
+
+| Achado da simulação | Correção |
+|---|---|
+| Dica de zoom falava da meta viewport, mas a trava era `touch-action` no estilo: seguir a dica não resolvia | a dica diz onde está a trava (meta ou estilo) e mostra a declaração |
+| "Letra de 10.4 px": a pessoa procura "10.4px" e não acha (estava escrito `0.65rem`) | mostra a regra como está escrita: `body { font-size: 0.65rem } (10,4 px)` |
+| Maiúsculas por `font-variant: all-small-caps` apareciam como "0 trechos" | diz a regra de estilo e manda apagá-la |
+| Contraste: a dica mandava usar #1E2235, que no fundo rosa (#FF2E63) dá 4,4:1 e continua reprovado | sugere, em cada combinação, a cor que passa NAQUELE fundo, com a razão |
+| Vídeo que toca pelo JavaScript: "deixe apertar o play" sem dizer onde | mostra a linha do script com `.play()` |
+| Campos e botões sem rótulo: exemplos "text", "<button>" (impossível achar) | a tag como está no código (`<input type="text" placeholder="Nome completo">`) e "o 2º botão da página" |
+| Títulos: corrigir o pulo h3 → h5 criava um novo pulo h1 → h3 (precisava de duas rodadas) | passo a passo numa rodada só: "acrescente um h1", "troque h3 por h2", "troque h5 por h3" |
+| Link sem texto: "(link vazio)" | `<a href="…"> (link sem texto)` |
+| Página só de imagens era tachada também de "montada por JavaScript" | o item de JavaScript só vale quando não há imagens explicando o pouco texto |
+| Números com ponto ("17.2", "1.7:1") | vírgula |
+
+Resultado: seguindo as dicas uma vez, **todas as páginas ruins e armadilhas chegam a 100** (antes: 23 a 79). A única
+que não sobe é a "montada por JavaScript", que exige mudar a tecnologia do site (a dica diz isso).
+
+## 7. Avaliar e criar (4ª rodada, 06/12)
+
+- **Avaliador do professor** (`/api/professor/avaliar`, painel do professor): raio-x do material, nível de leitura
+  (Flesch adaptado ao português, com ajuste por palavras longas; é estimativa), palavras para o glossário, conferência
+  pedagógica com a IA (questão ambígua, resposta no enunciado, pedido confuso), histórico do mesmo material e
+  "consertar com um clique" (a nota da versão que a PRISMA gera e o arquivo posto em "Enviar material"). Print:
+  `site-professor-avaliador`. Achado no print: a lista de Geografia do 1º EM saía "muito fácil (até o 5º ano)" porque
+  as frases são curtas; agora as palavras longas puxam a faixa para cima e o texto diz que é estimativa.
+- **Criar material**: pedido do professor → pedido completo (o que a PRISMA supôs, perguntas, o que ela não faz) →
+  o professor confirma → a IA escreve em blocos → a PRISMA monta o PDF (até 2 páginas, desenhos próprios: ciclo,
+  etapas, linha do tempo, comparação) → raio-x da própria PRISMA (do PDF e da versão Padrão) → abaixo de 90, a IA
+  corrige os itens reprovados (até 3 vezes) → rascunho no painel. Achado: material sem título reprovava em
+  "estrutura"; agora toda parte começa com título ("Para começar", "Para praticar").
+- **Criar vídeo**: roteiro (até 60 s, 4 a 6 cenas) → vídeo em cartões (desenho, texto de tela, narração pela voz do
+  aparelho, legenda, pausar, voltar, velocidade, sem animação para quem pede menos movimento) + o roteiro em PDF,
+  que vira as versões de sempre (quem não assiste lê). Versão "Vídeo" no manual.
+- **Ainda não testado com a IA de verdade** (o Google é bloqueado aqui): a qualidade do texto, das questões e do
+  roteiro depende do Gemini. Pedido na caixa do Ricardo (frente IA).
+- Testes: `test_criacao.py` (pedido, material com nota ≥ 90, vídeo, avaliador com histórico, limite de 2 páginas).
