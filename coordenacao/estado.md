@@ -4,6 +4,9 @@ Atualizado em 06/12/2026, 3ª rodada, pela Coordenação do Gabriel. Fonte para 
 seguida), C (quando der). Esforço: P (horas), M (1 a 2 sessões), G (várias). Situação do site público: congelado
 (decisão de 06/12); o foco é a versão no computador do time.
 
+**Painel online (privado, do Gabriel):** https://claude.ai/artifact/R2DYntaWw6hVP7fZwRP3Jn . Para atualizar: regerar o
+`PAINEL.html` e publicar de novo no mesmo artefato (slug `c286cdfe-9650-46de-90e6-01615a877fff`, `index.html`).
+
 ## Precisa de você
 
 | # | Quem | Decisão | Opções (recomendada primeiro) |
