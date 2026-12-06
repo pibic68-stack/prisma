@@ -158,6 +158,62 @@ def _bloco_de_linhas(linhas: list[str]) -> Bloco | None:
     return Bloco("paragrafo", texto=" ".join(linhas))
 
 
+CONVENCAO = re.compile(r"(?<=[.;])\s+(?=[^.;:]{1,40}\s:\s+denota\b)")
+TRAVESSAO = re.compile(r"(?<=[;.])\s+[–—-]\s+")
+
+
+SIGLAS = {"ITA", "IME", "ENEM", "BNCC", "PDF", "EF", "EM", "DNA", "RNA", "USP", "UFRJ", "ONU", "SI", "PH", "UV", "TV", "EUA"}
+
+
+def _frases_em_maiusculas(blocos: list[Bloco]) -> list[Bloco]:
+    """Parágrafo inteiro em maiúsculas ("AS QUESTÕES NUMÉRICAS DEVEM SER…") vira frase comum (P2.3: maiúsculas
+    cansam a leitura e atrapalham quem tem dislexia). Siglas curtas (ITA, BNCC) continuam como estão (06/12)."""
+    for b in blocos:
+        t = b.texto or ""
+        letras = [c for c in t if c.isalpha()]
+        if b.tipo == "paragrafo" and len(t.split()) >= 5 and letras and all(c.isupper() for c in letras) and "⟦" not in t:
+            palavras = [p if re.sub(r"\W", "", p) in SIGLAS or any(ch.isdigit() for ch in p) else p.lower() for p in t.split()]
+            frase = " ".join(palavras)
+            b.texto = frase[:1].upper() + frase[1:]
+    return blocos
+
+
+def _convencoes_em_lista(blocos: list[Bloco]) -> list[Bloco]:
+    """"Convenções" das provas (ℕ : denota…, AB : denota…) num parágrafo só viram lista, uma por item (06/12)."""
+    novos = []
+    for b in blocos:
+        if b.tipo == "paragrafo" and len(re.findall(r"\s:\s+denota\b", b.texto or "")) >= 3:
+            pedacos = CONVENCAO.split(b.texto)
+            if not re.search(r"\s:\s+denota\b", pedacos[0]):
+                novos.append(Bloco("paragrafo", pedacos.pop(0), nivel=b.nivel))
+            novos.append(Bloco("lista", itens=[p.strip() for p in pedacos if p.strip()], nivel=b.nivel))
+        else:
+            novos.append(b)
+    return novos
+
+
+def _lista_em_colunas(blocos: list[Bloco]) -> list[Bloco]:
+    """Lista de travessões em 2 ou 3 colunas ("– uma ponte liga A e B;   – uma ponte liga B e C;") era lida linha
+    por linha, misturando as colunas. Vira uma lista só, na ordem das colunas, como o autor escreveu (06/12)."""
+    novos, k = [], 0
+    while k < len(blocos):
+        linhas = []
+        while (k < len(blocos) and blocos[k].tipo == "paragrafo" and re.match(r"\s*[–—]\s", blocos[k].texto or "")
+               and TRAVESSAO.search(blocos[k].texto)):
+            linhas.append([re.sub(r"^\s*[–—-]\s*", "", p).strip() for p in TRAVESSAO.split(blocos[k].texto.strip())])
+            k += 1
+        if len(linhas) >= 2:
+            colunas = max(len(l) for l in linhas)
+            itens = [l[c] for c in range(colunas) for l in linhas if c < len(l)]
+            novos.append(Bloco("lista", itens=itens, nivel=2))
+            continue
+        if linhas:                       # uma linha só: não dá para saber as colunas; volta como estava
+            novos.append(blocos[k - 1])
+            continue
+        novos.append(blocos[k]); k += 1
+    return novos
+
+
 QUESTAO_NUMERADA = re.compile(r"^\s*(?:quest[aã]o\s*)?\d{1,3}\s*[.)\-–]\s*\S", re.I)
 
 
@@ -165,6 +221,11 @@ def _questao_nao_e_titulo(blocos: list[Bloco]) -> list[Bloco]:
     """Enunciado numerado em letra maior ("01. Às 10h em São Paulo…?") não é título: vira parágrafo, para
     ganhar o cartão de questão e não entrar no quadro "Hoje vamos" (06/12, lista de Geografia)."""
     for b in blocos:
+        # "2) Para os desenhos a seguir, fazer…" lido como lista de um item só: é enunciado de questão (06/12,
+        # desenho técnico). Sem isso, a questão não virava cartão nem parte própria no "um pedaço por vez".
+        if (b.tipo == "lista" and len(b.itens) == 1 and QUESTAO_NUMERADA.match(b.itens[0])
+                and len(b.itens[0].split()) >= 6):
+            b.tipo, b.texto, b.itens = "paragrafo", b.itens[0], []
         t = (b.texto or "").strip()
         if (b.tipo == "titulo" and QUESTAO_NUMERADA.match(t)
                 and (t.endswith(("?", ":")) or len(t.split()) >= 12)):
@@ -511,6 +572,9 @@ def _ler_pdf(caminho: Path, pasta_trabalho: Path) -> Documento:
     blocos = _juntar_itens_de_letra(blocos)
     blocos = _juntar_titulo_cortado(blocos)
     blocos = _questao_nao_e_titulo(blocos)
+    blocos = _convencoes_em_lista(blocos)
+    blocos = _frases_em_maiusculas(blocos)
+    blocos = _lista_em_colunas(blocos)
     titulo, blocos, rotulo_prova = _tirar_titulo(blocos, _titulo_do_arquivo(caminho))
     if rotulo_prova and not rotulo:
         rotulo = rotulo_prova

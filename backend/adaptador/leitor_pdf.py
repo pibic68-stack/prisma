@@ -257,8 +257,38 @@ def _juntar_delimitador_montado(cars: list, fontes_tex: set) -> None:
             f.base, f.tam = a.base, a.tam
 
 
+# Fontes do Word e do MathType gravam símbolos na área particular do Unicode (U+F0xx): sem tradução, a seta de
+# equilíbrio da química sumia ("2A(g)  B(g)", ITA 2019) e a letra grega da fonte Symbol virava "a" (06/12).
+_SYMBOL = dict(zip("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",
+                   "αβχδεφγηιϕκλμνοπθρστυϖωξψζΑΒΧΔΕΦΓΗΙϑΚΛΜΝΟΠΘΡΣΤΥςΩΞΨΖ"))
+_SYMBOL.update({chr(k): v for k, v in {0xA3: "≤", 0xB3: "≥", 0xB9: "≠", 0xBB: "≈", 0xB4: "×", 0xB8: "÷", 0xB1: "±",
+                0xB0: "°", 0xAE: "→", 0xAC: "←", 0xAB: "↔", 0xDE: "⇒", 0xDB: "⇔", 0xD6: "√", 0xE5: "∑", 0xF2: "∫",
+                0xA5: "∞", 0xB6: "∂", 0xCE: "∈", 0xC7: "∩", 0xC8: "∪", 0xD7: "·", 0x2D: "−", 0xA2: "′", 0xBA: "≡",
+                0xAD: "↑", 0xAF: "↓", 0xD0: "∠", 0xA0: "€"}.items()})
+_MT_EXTRA = {0x83: "⇌", 0x84: "⇌", 0x80: "→", 0x81: "←"}
+
+
+def _area_particular(c: str, f: str) -> str | None:
+    if len(c) != 1 or not 0xF020 <= ord(c) <= 0xF0FF:
+        return None
+    codigo = ord(c) - 0xF000
+    if codigo == 0x20:
+        return " "
+    if "extra" in f:                              # MT Extra, Euclid Extra (MathType)
+        return _MT_EXTRA.get(codigo)
+    if "symbol" in f:
+        letra = chr(codigo)
+        return _SYMBOL.get(letra, letra if 0x20 < codigo < 0x7F else None)
+    if "wingdings" in f:
+        return {0xFC: "✓", 0xFB: "✗", 0x6C: "●", 0x6E: "■", 0xA8: "◻"}.get(codigo)
+    return None                                   # outra fonte: segue como antes (não apaga nada)
+
+
 def _limpar_glifo(c: str, fonte: str) -> str:
     f = fonte.lower()
+    pua = _area_particular(c, f)
+    if pua is not None:
+        return pua
     if len(c) == 1 and (0xFE00 <= ord(c) <= 0xFE0F or unicodedata.category(c) == "Cf"):
         return ""          # seletor de variação e marcas invisíveis (o "︁" que vem junto do ∫ do LaTeX)
     if len(c) == 1 and 0x1D400 <= ord(c) <= 0x1D7FF:      # 𝑥, 𝐅, 𝜌: letras "matemáticas" do Word e do Chrome
@@ -491,6 +521,10 @@ def _ler_pymupdf(caminho: Path) -> list[Pagina]:
                 if sum(1 for c in todas if not c) > 0.4 * len(todas) or any(
                         re.match(r"(nome|turma|data|n\.?º)\s*:", c, re.I) for c in todas):
                     continue
+                # "Convenções" das provas (símbolo | ": denota…") é lista de definições, não tabela: lida como texto,
+                # a barra de AB (segmento) é conferida e cada convenção vira um item (06/12, ITA 2024)
+                if sum(1 for lin in linhas if len(lin) >= 2 and lin[-1].lstrip().startswith(":")) >= 0.7 * len(linhas):
+                    continue
                 # duas caixas lado a lado de "Associe" ou "V ou F" não são tabela: o "( )" é para o aluno marcar
                 if sum(1 for lin in linhas for c in lin if re.search(r"\(\s*[VFvf]?\s*\)", c)) >= 2:
                     continue
@@ -582,6 +616,7 @@ def _ler_pymupdf(caminho: Path) -> list[Pagina]:
                 # a grade de uma tabela já lida não é figura
                 tracos = [t for t in tracos if not any(a - 8 <= t[0] and t[2] <= c + 8 and b - 8 <= t[1] and t[3] <= e + 8
                                                        for a, b, c, e in lidas)]
+                fotos_soltas = list(pg.imagens)            # as fotos de verdade, lidas antes dos desenhos
                 for (x0, y0, x1, y1) in regioes_de_desenho(tracos, pg.cars, pg.largura, pg.altura):
                     # rótulos curtos logo fora da caixa do desenho ("D2" em cima, "incidente S1 C1 E" embaixo) vão
                     # junto na figura (06/11: ficavam soltos no texto como "D2 incidente C1 S1 E")
@@ -594,16 +629,35 @@ def _ler_pymupdf(caminho: Path) -> list[Pagina]:
                     png = page.get_pixmap(clip=clip, dpi=150).tobytes("png")
                     if cortadas:
                         png = _aparar_sobras(_apagar_letras(png, clip, cortadas, 150 / 72))
+                    # o quadro com várias fotos dentro (a grade de desenhos técnicos) já É a figura: as fotos de dentro
+                    # saem, senão a versão mostrava foto por foto E o quadro, fora de ordem e repetido (06/12)
+                    dentro = [f for f in fotos_soltas if _fracao_dentro((f.x0, f.y0, f.x1, f.y1), (clip.x0, clip.y0, clip.x1, clip.y1)) >= 0.85]
+                    if dentro:
+                        pg.imagens = [f for f in pg.imagens if all(f is not d for d in dentro)]
                     pg.imagens.append(Figura(clip.x0, clip.y0, clip.x1, clip.y1, png, "png"))
                     # os rótulos de dentro da figura (eixos, "30°", "2 kg") vão junto na imagem, não no texto.
                     # Um título que só passa por cima da caixa da figura ("Plano inclinado sem atrito", com o
                     # triângulo começando no meio dele) continua texto inteiro e é apagado da imagem (04/11).
+                    # índice, expoente e chapéu colados numa linha do enunciado que atravessa a figura (o "A" de
+                    # v_A, o ˆ de î) ficam no texto com a linha (06/12, ITA 2021: sumiam)
+                    linha_car = [c for c in pg.cars if id(c) in cortadas and c.c.strip()]
+                    cortadas = set(cortadas) | {id(c) for c in pg.cars if c.c.strip() and id(c) not in cortadas and any(
+                        abs(o.base - c.base) < 1.2 * o.tam and (abs(o.x1 - c.x0) < 0.5 * o.tam or abs(c.x1 - o.x0) < 0.5 * o.tam
+                                                                or _sobrepoe(o.x0, o.x1, c.x0, c.x1) > 0) and c.tam <= o.tam
+                        for o in linha_car)}
                     pg.cars = [c for c in pg.cars if id(c) in cortadas
                                or not (x0 - 2 <= c.cx <= x1 + 2 and y0 - 2 <= c.meio <= y1 + 2)]
             except Exception:                    # figura estranha: segue sem ela (o professor é avisado pela cor/P4)
                 pass
             paginas.append(pg)
     return paginas
+
+
+def _fracao_dentro(a: tuple, b: tuple) -> float:
+    """Quanto da caixa `a` está dentro da caixa `b` (0 a 1)."""
+    x0, y0, x1, y1 = max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])
+    area = max(1e-6, (a[2] - a[0]) * (a[3] - a[1]))
+    return max(0.0, x1 - x0) * max(0.0, y1 - y0) / area
 
 
 def _juntar_celula(a: str, b: str) -> str:
@@ -767,6 +821,24 @@ def _rotulos_da_figura(cars: list, x0: float, y0: float, x1: float, y1: float, s
         return []
     longas = _linhas_que_atravessam(cars, x0 - margem, y0 - margem, x1 + margem, y1 + margem)
     rotulos = [c for c in perto if id(c) not in longas]
+    # índice, expoente e chapéu de uma fórmula do enunciado ao lado (o "A" de v_A, o ˆ de î) não são rótulo:
+    # ficam colados (até meia letra) numa letra de linha comprida. Antes sumiam do texto (06/12, ITA 2021)
+    linhas_de_fora = {}            # base da linha -> ela começa ou termina fora da figura (é enunciado)
+    for o in cars:
+        if o.c.strip():
+            b = round(o.base)
+            ini, fim = linhas_de_fora.get(b, (o.x0, o.x1))
+            linhas_de_fora[b] = (min(ini, o.x0), max(fim, o.x1))
+
+    def de_texto(o):
+        ini, fim = linhas_de_fora.get(round(o.base), (o.x0, o.x1))
+        return id(o) in longas or ((ini < x0 - margem - 2 * o.tam or fim > x1 + margem + 2 * o.tam) and fim - ini > 12 * o.tam)
+
+    def colado_no_texto(c):
+        return any(o is not c and de_texto(o) and abs(o.base - c.base) < 1.2 * o.tam and
+                   (abs(o.x1 - c.x0) < 0.5 * o.tam or abs(c.x1 - o.x0) < 0.5 * o.tam or _sobrepoe(o.x0, o.x1, c.x0, c.x1) > 0)
+                   for o in cars if o.c.strip())
+    rotulos = [c for c in rotulos if not colado_no_texto(c)]
     # rótulo de verdade é pouco texto: mais de 60 letras é enunciado que passa perto da figura
     if not rotulos or len(rotulos) > 60:
         return []
@@ -862,7 +934,8 @@ def regioes_de_desenho(tracos: list[tuple], cars: list, largura: float, altura: 
     for L in compridas:
         if any(t[0] <= L[2] + 3 and t[2] >= L[0] - 3 and t[1] <= L[3] + 3 and t[3] >= L[1] - 3 for t in curtos):
             uteis.append(L)
-    # junta o que se toca ou está a menos de 10 pt (até não mudar mais)
+    # junta o que se toca ou está a menos de 10 pt (até não mudar mais); o 6º número conta os caminhos juntados
+    uteis = [list(t[:5]) + [1] for t in uteis]
     mudou = True
     while mudou:
         mudou = False
@@ -872,6 +945,7 @@ def regioes_de_desenho(tracos: list[tuple], cars: list, largura: float, altura: 
                 if r[0] <= g[2] + 10 and r[2] >= g[0] - 10 and r[1] <= g[3] + 10 and r[3] >= g[1] - 10:
                     g[0], g[1], g[2], g[3] = min(g[0], r[0]), min(g[1], r[1]), max(g[2], r[2]), max(g[3], r[3])
                     g[4] += r[4]
+                    g[5] += r[5]
                     mudou = True
                     break
             else:
@@ -885,9 +959,12 @@ def regioes_de_desenho(tracos: list[tuple], cars: list, largura: float, altura: 
         return a[0] >= m[0] - 1 and a[2] <= m[2] + 1 and a[1] >= m[1] - 1 and a[3] <= m[3] + 1
 
     figuras = []
-    for x0, y0, x1, y1, n in uteis:
+    for x0, y0, x1, y1, n, caminhos in uteis:
         w, h = x1 - x0, y1 - y0
-        if n < 3 or w < 50 or h < 40 or w * h > 0.5 * largura * altura:
+        # fórmula estrutural da química: muitos tracinhos (ligações) numa área estreita; antes ficava de fora
+        # (largura < 50) e as letras da estrutura ("H2C O C R") entravam no meio do enunciado (06/12, ITA 2019)
+        estreita_ok = caminhos >= 10 and w >= 25 and h >= max(40, 1.5 * w)   # 10 ligações separadas, não 1 selo
+        if n < 3 or (w < 50 and not estreita_ok) or h < 40 or w * h > 0.5 * largura * altura:
             continue
         letras = sum(1 for c in cars if x0 <= c.cx <= x1 and y0 <= c.meio <= y1 and c.c.strip())
         if letras > 0.004 * w * h + 40 or _tem_texto_corrido(cars, x0, y0, x1, y1):
@@ -1103,7 +1180,14 @@ def _compor_acentos(cars: list[Car]) -> None:
             if s > cobre:
                 melhor, cobre = L, s
         if not melhor or cobre < 0.5:
-            continue
+            # texto justificado: o PDF dá ao acento a largura dele e a letra começa onde o acento acaba
+            # ("frequˆencia", ITA 2021). Vale a vogal (ou c, n) colada logo depois, na mesma linha (06/12)
+            seguinte = [L for L in cars if not L.usado and len(L.c) == 1 and L.c.lower() in "aeiouıcn"
+                        and abs(L.base - a.base) < 0.2 * L.tam and -0.5 <= L.x0 - a.x1 < 0.3]
+            if a.c in "´`ˆ˜¸¨" and len(seguinte) == 1:
+                melhor = seguinte[0]
+            else:
+                continue
         base = {"ı": "i", "ȷ": "j"}.get(melhor.c, melhor.c)
         junto = ud.normalize("NFC", base + ACENTO_SOLTO[a.c])
         if len(junto) == 1:                      # existe a letra pronta (ã, ç, é…); "F" com til fica para o vetor

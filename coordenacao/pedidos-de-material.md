@@ -1,0 +1,31 @@
+# Pedimos a você: materiais de teste e dados
+
+Os erros mais importantes da PRISMA foram achados com material de verdade (provas do ITA, seminário exportado como
+imagem, lista de desenho técnico). Esta lista diz o que ainda falta. Como mandar: anexe no chat da Coordenação ou do
+Revisor com a frase "material de teste". Arquivo de terceiros fica em `materiais-teste/do-time/` (fora do Git);
+material do time ou público pode entrar em `materiais-teste/`.
+
+## Materiais de teste que queremos (prioridade)
+
+| Prio | O quê | Por quê (o que pode quebrar) | Já temos |
+|---|---|---|---|
+| A | Provas do ITA de outros anos e fases (Física, Química, Matemática, Português) | LaTeX sem T1, vetores, matrizes, figuras com rótulos, colunas | 3 (2019, 2021, 2024) |
+| A | Provas do IME e do ENEM (com imagem, gráfico e tabela) | gráfico como imagem, tabela, texto em duas colunas | nenhuma |
+| A | Listas feitas no Word com fórmula do MathType ou fonte Symbol | símbolos na área particular (⇌, α), equações quebradas | 1 (química ITA 2019) |
+| A | Lista com alternativas ou enunciado DENTRO de imagem | precisa virar texto (decisão 06/12) | 1 (desenho técnico) |
+| A | Foto de celular de uma folha (torta, com sombra) | PDF escaneado, leitura pela IA | nenhuma do time |
+| B | Desenho técnico, mapas, gráficos de física com muitas figuras | quadro de figuras, ordem, repetição | 1 |
+| B | Material de alfabetização e de matemática do 1º ao 5º ano | Leitura Fácil e P7 (concreto) | ciclo da água |
+| B | Slides (.pptx) com foto e vídeo | slide como imagem, ordem das fotos | 1 seminário |
+| B | Áudio e vídeo curtos de aula (até 5 min) | transcrição e "o que aparece na tela" | os do time |
+| C | Material em inglês ou espanhol | idioma, Leitura Fácil em outra língua | nenhum |
+
+## Dados e pessoas
+
+| Prio | O quê | Para quê |
+|---|---|---|
+| A | 2 ou 3 pessoas daltônicas testando "Cores com sinais" e o simulador (10 min) | decidir se fica |
+| A | 1 professora de AEE (atendimento educacional especializado) olhando 3 versões | validar Leitura Fácil, Letras grandes, Ouvir |
+| B | Alunos com baixa visão ou dislexia, com termo (piloto) | P3.8: texto testado com o público |
+| B | Evidência brasileira de que a Leitura Fácil melhora a compreensão | pitch e manual |
+| C | Norma ABNT NBR 17225 (acessibilidade web) [CONFIRMAR ano e acesso] | raio-x e manual |

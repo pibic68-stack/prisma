@@ -1,10 +1,17 @@
-# Frente: Revisor (sob demanda)
+# Frente: Revisor (Gabriel)
 
-Humano: Gabriel (quem chama). Não escreve código. Revisão "às cegas": não vê a conversa de quem escreveu.
+Humano: Gabriel. Cada um tem o seu Revisor (06/12): ele **centraliza os testes e os relatórios** das frentes do Gabriel e revisa às cegas o que vai para a `main`. Não escreve código de produto. Revisão "às cegas": não vê a conversa de quem escreveu.
 
 ## Por que existe
 Quem escreveu o código tem os mesmos pontos cegos na hora de revisar. Uma conversa nova, que só vê o
 resultado (o ramo ou o pull request), acha o que a outra deixou passar (estudo E3 em `estudos.md`).
+
+## Testes e relatórios (centralizados aqui)
+- Roda, a cada rodada: `cd backend && python -m pytest -q testes`, `python coordenacao/testes/vitrine.py` (materiais do
+  time + provas em `materiais-teste/do-time/`) e `python coordenacao/testes/telas.py` (prints do site).
+- No computador do humano, com a IA de verdade: `ferramentas-do-time/testar-com-ia-de-verdade.bat` (banco de provas).
+- Escreve o resultado em `coordenacao/auditoria.md` (seção de testes) e o relatório curto em `para-humanos/`.
+- Erro de outra frente vai para a caixa do dono, com arquivo, linha e como reproduzir.
 
 ## Quando chamar
 - Antes de juntar na `main` qualquer mudança em `backend/` ou `web/` (regra 4 do `LEIA-ME.md`).
@@ -31,8 +38,8 @@ resultado (o ramo ou o pull request), acha o que a outra deixou passar (estudo E
 
 ## Mensagem de abertura (colar numa conversa nova)
 ```
-Você é o Revisor da PRISMA. Revise o ramo/PR <RAMO> sem ler a conversa de quem escreveu.
-Leia CLAUDE.md, coordenacao/LEIA-ME.md e coordenacao/frentes/revisor.md e siga "O que o Revisor confere".
+Você é o Revisor do Gabriel na PRISMA. Siga coordenacao/ACESSO.md. Revise o ramo/PR <RAMO> sem ler a conversa de quem escreveu.
+Leia CLAUDE.md, coordenacao/LEIA-ME.md e coordenacao/frentes/revisor-gabriel.md e siga "O que o Revisor confere".
 Responda em 3 listas (Erro, Dúvida, Sugestão), cada item com arquivo:linha e como reproduzir.
 Não corrija nada; só aponte.
 ```

@@ -221,8 +221,15 @@ figure img { box-shadow:var(--px) var(--px) 0 var(--borda); }
   font-family:__MONO__; font-size:max(14pt, .75em); }
 .colofao img { width:44px; height:auto; image-rendering:pixelated; border:0; box-shadow:none; background:transparent; }
 .colofao p { margin:0; }
-@media print { .ajustes, .barra-audio, .navegar, .meu-jeito { display:none !important; }
-  .questao, .caixa, figure { box-shadow:none; } }
+@media print { .ajustes, .barra-audio, .navegar, .meu-jeito, .pular, #salvar-pdf { display:none !important; }
+  /* no PDF: todas as partes aparecem (mesmo com "um pedaço por vez"), fundo branco, figura e questão sem cortar */
+  section.pagina, section.pagina[hidden] { display:block !important; }
+  html, body, main { background:#fff !important; color:#000 !important; }
+  .questao, .caixa, figure, table, .alternativas li { box-shadow:none !important; break-inside:avoid; }
+  figure img { max-height:none; max-width:100%; }
+  .questao + .questao { break-before:page; }
+  a[href^="http"]::after { content:" (" attr(href) ")"; font-size:.85em; }
+  @page { margin:1.6cm; } }
 @media (max-width: 30rem) { .caixa-dica.com-mascote { display:block; } .caixa-dica .mascote { float:right; margin:0 0 .4rem .6rem; } }
 """
 
@@ -299,7 +306,10 @@ def _barra_ajustes(estilo: str, libras: bool = True) -> str:
             f'<button type="button" id="letra-menor" aria-label="Diminuir a letra">A−</button>'
             f'<button type="button" id="letra-maior" aria-label="Aumentar a letra">A+</button></span>'
             + (f'<button type="button" id="libras" aria-pressed="false" aria-label="Libras: o VLibras traduz o texto">Libras</button>'
-               f'<span class="aviso-libras" role="status"></span>' if libras else "") + '</div>')
+               f'<span class="aviso-libras" role="status"></span>' if libras else "")
+            # Salvar em PDF (06/12, decisão do Gabriel): o navegador gera o PDF com o estilo de impressão abaixo
+            + '<button type="button" id="salvar-pdf" aria-label="Salvar esta versão em PDF ou imprimir">Salvar em PDF</button>'
+            + '</div>')
 
 
 SCRIPT_AJUSTES = r"""<script>
@@ -318,6 +328,8 @@ SCRIPT_AJUSTES = r"""<script>
   document.getElementById("tema").addEventListener("change", function (e) { pref.tema = e.target.value; salvar(); });
   document.getElementById("letra-maior").addEventListener("click", function () { pref.escala = Math.min((pref.escala || 0) + 1, ESCALAS.length - 1); salvar(); });
   document.getElementById("letra-menor").addEventListener("click", function () { pref.escala = Math.max((pref.escala || 0) - 1, 0); salvar(); });
+  var pdf = document.getElementById("salvar-pdf");
+  if (pdf) pdf.addEventListener("click", function () { window.print(); });
   // Libras (04/11): o mesmo VLibras do site, só quando o aluno liga; a escolha vale para os próximos materiais
   var LIB = "prisma-libras", botaoLibras = document.getElementById("libras");
   function libras(ligar) {
@@ -509,7 +521,8 @@ def _corpo(doc: Documento, audio: bool, pasta_imagens: Path | None, pasta_saida:
             if questao:
                 fechar_questao()
                 # cada questão é uma parte do "um pedaço por vez" (antes, uma prova de 10 questões era "Parte 1 de 1")
-                if abertura and (estado["n"] or estado["palavras"]):
+                # instrução curta antes da 1ª questão ("As questões numéricas devem…") vai junto dela (06/12)
+                if abertura and (estado["n"] or estado["palavras"] > 60):
                     partes.append("</section>")
                     partes.append('<section class="pagina">')
                     estado["palavras"] = 0

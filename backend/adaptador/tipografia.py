@@ -99,6 +99,9 @@ def _trechos_de_conta(toks: list[tuple[str, str]]) -> list[tuple[int, int]]:
         def conectivo(k: int) -> bool:
             if papeis[k] != "var" or toks[k][1].lower() not in CONECTIVOS:
                 return False
+            # "a" com índice colado (a₁ = b₁ = 4, ITA 2024) é letra de conta, não o artigo (06/12)
+            if k + 1 < len(toks) and toks[k + 1][0] == "marca" and toks[k + 1][1].startswith(("_", "^")):
+                return False
             viz = [papeis[x] for x in (k - 2, k - 1, k + 1, k + 2) if 0 <= x < len(toks) and papeis[x] != "esp"]
             antes = next((papeis[x] for x in range(k - 1, -1, -1) if papeis[x] != "esp"), "")
             depois = next((papeis[x] for x in range(k + 1, len(toks)) if papeis[x] != "esp"), "")

@@ -1,4 +1,4 @@
-# Auditoria da plataforma (06/12/2026, atualizada na 2ª rodada)
+# Auditoria da plataforma (06/12/2026, atualizada na 3ª rodada)
 
 Feita pela Coordenação no `main` de 05/12 (commit 8cb71f7) com o PyMuPDF de verdade. Os testes com a IA
 real não rodaram aqui (o Google é bloqueado neste ambiente); os números da IA vêm do teste do Ricardo de 05/12.
@@ -27,6 +27,7 @@ Nota: **alta** (resolve uma barreira real e é usada), **média** (útil, mas po
 | U15 | Painel da escola e pagamento "em breve" | baixa | Ninguém paga ainda | congelar |
 | U16 | Família tira material do painel do aluno | baixa | Ninguém pediu | congelar |
 | U21 | Guia para a família | média (nova) | **Feito 06/12:** a IA propõe 3 a 5 frases, o professor confere e pode reescrever; só a família vê | medir no piloto |
+| U23 | Salvar em PDF | média (nova) | **Feito 06/12:** botão em toda versão; o PDF sai com todas as partes, sem a barra, uma questão por página e figura sem cortar | manter; o HTML continua sendo o principal |
 | U22 | Esqueci a senha | alta (nova) | **Feito 06/12:** código de uso único, 24 h, pela escola ou pela Administração; derruba as sessões antigas | manter |
 | U17 | Cena animada (dia e noite) | média | Marca e encanto; tem "Pausar animações" | manter |
 | U18 | Mini curso e certificado | média | Bom para formar o professor; texto precisa seguir o manual v1.2 | revisar junto com a decisão 3 |
@@ -83,3 +84,25 @@ Nota: **alta** (resolve uma barreira real e é usada), **média** (útil, mas po
 Resultado nos sites de fachada (justa → nota): Girassol alta → 100; Trilha alta → 100; Blog alta → 97; Editora
 média → 79; Colégio antigo baixa → 32; EAD baixa → 23; Lista em foto baixa → 48; Maquiada baixa → 40 (era 100);
 App em JavaScript baixa → 40 (era 75); Injusta alta → 92 (era 74). Todas na faixa justa.
+
+## 5. Provas do ITA e desenho técnico (3ª rodada, 06/12)
+
+Materiais em `materiais-teste/do-time/` (fora do Git). Antes → depois, com o PyMuPDF de verdade:
+
+| Material | Erro achado | Agora |
+|---|---|---|
+| Desenho técnico | o quadro com 6 desenhos virava 6 figuras **e** o quadro inteiro (20 figuras, ordem trocada, repetição) | o quadro é uma figura só (9 figuras no total) |
+| Desenho técnico | "2)", "3)", "4)" lidos como lista: sem cartão de questão e sem parte própria | 4 questões em cartão, uma por parte |
+| Desenho técnico | alternativas da questão 1 dentro de uma imagem | **aberto** (frente IA: transcrever, decisão 06/12) |
+| ITA Matemática 2024 | "Convenções" lidas como tabela, e a barra de AB (segmento) se perdia | lista com 10 itens, com a barra |
+| ITA Matemática 2024 | lista das pontes em 3 colunas lida linha por linha | lista na ordem das colunas (como o autor escreveu) |
+| ITA Matemática 2024 | "seta sobre AB" (reta) | o próprio PDF não tem a seta (conferido na imagem); não é erro |
+| ITA Física 2021 | "frequˆencia", "iminˆencia" (texto justificado: o acento não cobre a letra) | "frequência", "iminência" |
+| ITA Física 2021 | v_A virava "v" e î virava "i" (o índice e o chapéu sumiam junto da figura ao lado) | ⟦\vec{v}⟧⟦_{A}⟧ e î |
+| ITA Química 2019 | seta de equilíbrio (fonte MT Extra) sumia: "2A(g)  B(g)" | "2A(g) ⇌ B(g)"; também letras da fonte Symbol |
+| ITA Química 2019 | fórmula estrutural do triacilglicerídeo virava letras soltas no enunciado | figura |
+| ITA Química 2019 | parte 1 só com "AS QUESTÕES NUMÉRICAS…" em maiúsculas | frase comum, junto da questão 1 |
+
+Testes novos: `test_leitura_0612.py` (classes `TestProvasDoITA` e `TestDesenhoTecnico`; pulam se os arquivos não
+estiverem em `do-time/`). **229 testes passam.** Prints das provas do ITA na aba "Auditoria e testes" do painel
+(provas públicas). A lista de desenho técnico não ganha print (não é nossa).

@@ -15,6 +15,9 @@ from test_materiais_teste import IAdeMentira           # noqa: E402
 
 COM_PRINT = ["materiais-teste/2-imagem-cores.pdf", "materiais-teste/listas/geografia/geografia_1em_lista.pdf",
              "materiais-teste/listas/quimica/quimica_1em_lista.pdf", "materiais-teste/listas/historia/historia_8ano_lista.pdf"]
+# Provas públicas do ITA (materiais-teste/do-time/, fora do Git): ganham print porque são públicas e foram as que
+# mais acharam erros. Outros arquivos de do-time/ (listas de professores) entram nas contas, sem print.
+PROVAS_PUBLICAS = "ita-"
 # Erros que o time já reclamou (conversas de 31/10 a 06/11): se aparecerem, é regressão.
 VAZAMENTOS = {
     "marcador [M1] na versão": r"\[M\d+\]", "espaço reservado [INSERIR IMAGEM]": r"INSERIR IMAGEM",
@@ -29,7 +32,8 @@ def texto(html):
 
 def main(extras):
     arquivos = [RAIZ / a for a in COM_PRINT] + sorted((RAIZ / "materiais-teste").rglob("*_lista.pdf"))
-    arquivos = list(dict.fromkeys(arquivos)) + [Path(e) for e in extras]
+    do_time = sorted((RAIZ / "materiais-teste" / "do-time").glob("*.pdf"))
+    arquivos = list(dict.fromkeys(arquivos)) + do_time + [Path(e) for e in extras]
     perfil = {"necessidades": sorted(contas.NECESSIDADES), "preferencias": sorted(contas.PREFERENCIAS)}
     res, prints = [], []
     with tempfile.TemporaryDirectory() as d, mock.patch.object(cache, "PASTA", Path(d) / "cache"):
@@ -49,6 +53,16 @@ def main(extras):
                 for nome, rx in VAZAMENTOS.items():
                     m = re.search(rx, tx)
                     if m: achados.setdefault(nome, []).append(f"{p.stem}: …{tx[max(0,m.start()-40):m.end()+20].strip()}…")
+            # 06/12: partes do "um pedaço por vez", questões em cartão e figuras repetidas
+            u = pasta / "universal.html"
+            if u.exists():
+                h = u.read_text(encoding="utf-8")
+                imgs = re.findall(r'<img[^>]+src="([^"]+)"', h)
+                item["questoes"] = h.count('class="questao"')
+                item["partes"] = h.count('<section class="pagina"')
+                item["figuras"] = len(imgs)
+                if len(imgs) != len(set(imgs)):
+                    achados.setdefault("figura repetida na versão", []).append(f"{len(imgs) - len(set(imgs))} repetida(s)")
             item["achados"] = achados
             u = pasta / "universal.html"
             item["escaneado_pela_ia"] = u.exists() and "Texto lido da página escaneada" in u.read_text(encoding="utf-8")
@@ -58,7 +72,10 @@ def main(extras):
                 r = json.loads(rev.read_text(encoding="utf-8"))
                 item["avisos"] = len(r.get("avisos", [])) if isinstance(r, dict) else None
             res.append(item)
-            if str(arq.relative_to(RAIZ)) in COM_PRINT if item["do_time"] else False:
+            publico = arq.name.startswith(PROVAS_PUBLICAS) and "do-time" in str(arq)
+            if publico:
+                item["arquivo"] = arq.name
+            if publico or (str(arq.relative_to(RAIZ)) in COM_PRINT if item["do_time"] and "do-time" not in str(arq) else False):
                 prints.append((arq.stem, pasta))
         _prints(prints)
     (RAIZ / "coordenacao/testes/resultado.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")

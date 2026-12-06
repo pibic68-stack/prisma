@@ -60,8 +60,15 @@ def secao(arquivo):
 
 def _figura(p):
     """Imagem embutida no próprio painel (abre em qualquer lugar). Clique para ver em tela cheia."""
-    tipo = "jpeg" if p.suffix == ".jpg" else "png"
-    b64 = base64.b64encode(p.read_bytes()).decode()
+    import io
+    from PIL import Image
+    im = Image.open(p).convert("RGB")
+    if im.width > 720:                                  # painel leve: até 720 px de largura e 3200 de altura
+        im = im.resize((720, round(im.height * 720 / im.width)))
+    im = im.crop((0, 0, im.width, min(im.height, 3200)))
+    buf = io.BytesIO(); im.save(buf, "JPEG", quality=55, optimize=True)
+    tipo = "jpeg"
+    b64 = base64.b64encode(buf.getvalue()).decode()
     return (f'<figure tabindex="0" role="button" aria-label="Ampliar: {p.stem}"><div class="moldura">'
             f'<img loading="lazy" src="data:image/{tipo};base64,{b64}" alt="Print: {p.stem}"></div>'
             f'<figcaption>{p.stem}</figcaption></figure>')
@@ -84,6 +91,25 @@ def prints():
             + "<h3>Versões geradas dos materiais de teste</h3><div class=\"prints\">" + "".join(versoes) + "</div>")
 
 
+def manual():
+    """O Manual dentro do painel (decisão 06/12: fácil de achar sem abrir a plataforma). Fonte: padroes.json."""
+    d = json.loads((RAIZ / "docs/manual/padroes.json").read_text(encoding="utf-8"))
+    from collections import Counter
+    cont = Counter(c.get("situacao", "na plataforma") for p in d["padroes"] for c in p["criterios"])
+    linhas = [f"Manual PRISMA v{d['versao']} ({d['atualizado']}). PDF completo: `docs/manual/manual-prisma-v1.pdf` "
+              "(na pasta e no zip). Fonte única: `docs/manual/padroes.json`.", "",
+              f"Hoje: **{cont['na plataforma']} na plataforma, {cont['em parte']} em parte, {cont['planejado']} planejados.**", ""]
+    for p in d["padroes"]:
+        linhas += [f"## {p['id']}. {p['nome']}", "", "| Código | Critério | Limite | Hoje |", "|---|---|---|---|"]
+        for c in p["criterios"]:
+            sit = c.get("situacao", "na plataforma") + (f" ({c['situacao_nota']})" if c.get("situacao_nota") else "")
+            crit = str(c["criterio"]).replace("|", "/")
+            lim = str(c["limite"]).replace("|", "/")
+            linhas.append(f"| {c['id']} | {crit} | {lim} | {sit} |")
+        linhas.append("")
+    return md("\n".join(linhas))
+
+
 def main():
     frentes = "".join(f"<details><summary>{inline(p.read_text(encoding='utf-8').splitlines()[0][2:])}</summary>{md(p.read_text(encoding='utf-8'))}</details>"
                       for p in sorted((C / "frentes").glob("*.md")))
@@ -91,8 +117,12 @@ def main():
     abas = [
         ("comece", "Como abrir", "<pre class=\"tutorial\">" + html.escape((RAIZ / "COMECE-AQUI.txt").read_text(encoding="utf-8")) + "</pre>"),
         ("estado", "Precisa de você e fila", secao("estado.md")),
+        ("pedidos", "Pedimos a você", secao("pedidos-de-material.md")),
         ("auditoria", "Auditoria e testes", secao("auditoria.md") + "<h2>Prints das versões</h2>" + prints()),
         ("frentes", "Frentes (conversas)", md((C / "LEIA-ME.md").read_text(encoding="utf-8")) + "<h2>Fichas</h2>" + frentes),
+        ("manual", "Manual", manual()),
+        ("acesso", "Acesso (conversa nova)", secao("ACESSO.md")),
+        ("como-pedir", "Como o Gabriel pede", secao("como-o-gabriel-trabalha.md")),
         ("estudos", "Estudos", secao("estudos.md")),
         ("base", "Base de pesquisa", secao("base/catalogo.md")),
         ("decisoes", "Decisões", secao("decisoes.md")),

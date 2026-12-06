@@ -17,7 +17,7 @@ Para IA: leia este arquivo inteiro no início de cada sessão, depois `estado.md
    **Ninguém repropõe algo recusado sem um fato novo** (citar a linha de `decisoes.md` e o que mudou).
 4. **Ramos e junção.** Cada Claude trabalha num ramo `claude/<frente>-<tema>` e abre um pull request
    (PR). A descrição do PR segue o formato da regra 3, com o que foi aceito. Código do produto (`backend/` e
-   `web/`) só entra na `main` depois de revisado por outra sessão (a Coordenação ou a frente Revisor). Quem
+   `web/`) só entra na `main` depois de revisado por outra sessão (a Coordenação ou o Revisor do humano dono do código). Quem
    escreveu não revisa o próprio código. Documentos e relatórios da própria frente podem ir direto.
 5. **Bastão no fim da sessão.** Cada frente atualiza a seção "Bastão" da sua ficha em `frentes/`
    (resultado, decisão que precisa com opções A/B/C, pedidos para outras frentes, próximo prompt sugerido).
@@ -33,6 +33,7 @@ Para IA: leia este arquivo inteiro no início de cada sessão, depois `estado.md
 
 ## 2. Começo de toda sessão (rotina do Claude)
 
+0. Se for uma conversa nova: seguir `ACESSO.md` (Git, pastas e bibliotecas; o Claude faz e só pede aprovação).
 1. `git fetch --all` na PRISMA; ver commits novos dos colegas (`git log --oneline HEAD..origin/main`) e ramos
    `claude/*` ainda não juntados. Anotar divergência no bastão.
 2. Ler a **sua caixa** em `caixa/` (mensagens deixadas pelo outro Claude): faça ou responda cada item e
@@ -47,15 +48,21 @@ Para IA: leia este arquivo inteiro no início de cada sessão, depois `estado.md
 
 | Frente | Humano | Dono de | Ficha |
 |---|---|---|---|
-| Coordenação | Gabriel | `coordenacao/`, `CLAUDE.md`, `README.md`, junção na `main` | `frentes/coordenacao.md` |
-| Versões (leitor e visual) | Gabriel | `backend/adaptador/leitor_pdf.py`, `leitores.py`, `tipografia.py`, `renderizador.py`, `braille.py` | `frentes/versoes.md` |
-| IA | Ricardo | `ia.py`, `transformacoes.py`, `teste_real.py`, `comparar_ias.py`, `docs/ia/` | `frentes/ia.md` |
+| Coordenação (Gabriel) | Gabriel | confere as frentes do Gabriel, junta na `main`, acha divergência com o Ricardo | `frentes/coordenacao-gabriel.md` |
+| Revisor (Gabriel) | Gabriel | testes e relatórios das frentes do Gabriel; revisão às cegas | `frentes/revisor-gabriel.md` |
 | Professor e escola | Gabriel | `web/js/professor.js`, `painel/`, `contas.py`, `api.py`, `relatorio.py`, `docs/pilotos/`, guia | `frentes/professor.md` |
+| Versões (leitor e visual) | Gabriel | `leitor_pdf.py`, `leitores.py`, `tipografia.py`, `renderizador.py`, `braille.py` | `frentes/versoes.md` |
 | Manual e pesquisa | Gabriel | `docs/manual/`, `docs/pesquisa/`, `coordenacao/base/`, curso (`web/prisma-instrucoes/`) | `frentes/manual-pesquisa.md` |
+| Coordenação (Ricardo) | Ricardo | confere as frentes do Ricardo, junta na `main`, acha divergência com o Gabriel | `frentes/coordenacao-ricardo.md` |
+| Revisor (Ricardo) | Ricardo | testes e relatórios das frentes do Ricardo; revisão às cegas | `frentes/revisor-ricardo.md` |
+| IA | Ricardo | `ia.py`, `transformacoes.py`, `teste_real.py`, `comparar_ias.py`, `banco_de_provas`, `docs/ia/` | `frentes/ia.md` |
 | Interface e marca | Ricardo | `web/index.html`, `web/css/`, cena, `docs/design/`, divulgação | `frentes/interface.md` |
 | Para fora | Ricardo | `raiox.py`, `api_fora.py`, `web/raio-x.html`, `parceiros.html`, `teste-plataforma/` | `frentes/para-fora.md` |
 | Negócio | Ricardo | `docs/negocio/`, custos | `frentes/negocio.md` |
-| Revisor (sob demanda) | Gabriel | não escreve código; revisa às cegas antes de juntar | `frentes/revisor.md` |
+
+**Coordenação** (uma de cada um): confere o que as outras conversas do seu humano fazem e as divergências entre o que
+cada um está fazendo, para que o que um muda apareça para o outro. **Revisor** (um de cada um): centraliza os testes
+e os relatórios e revisa às cegas antes de juntar na `main`.
 
 Um arquivo de dono de outra frente pode ser mudado por você só se for indispensável para a sua tarefa; diga
 isso no PR e avise no bastão.

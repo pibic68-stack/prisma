@@ -14,8 +14,10 @@ congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon
 - Responder em português. Todos do time usam o Claude, cada um na sua frente. Se não der para saber quem está
   falando e isso mudar a resposta, perguntar.
 - Time: Gabriel Szpigel (backend) e Ricardo Coelho, "RC" (design e divulgação). Marianna Nunes e Raphael
-  Bechtinger (negócios) estão fora do trabalho com o Claude por enquanto (06/12). Frentes: Gabriel = Coordenação,
-  Professor e escola, Versões, Manual e pesquisa, Revisor; Ricardo = IA, Interface e marca, Para fora, Negócio. Nomes antigos que apareciam aqui ("Adler", "João Paulo") estavam errados: "adler" é só o nome da
+  Bechtinger (negócios) estão fora do trabalho com o Claude por enquanto (06/12). Frentes: Gabriel = Professor e
+  escola, Versões, Manual e pesquisa; Ricardo = IA, Interface e marca, Para fora, Negócio. Cada um tem a sua
+  Coordenação (confere as conversas e as divergências entre os dois) e o seu Revisor (testes e relatórios).
+  Conversa nova: seguir `coordenacao/ACESSO.md`. Como o Gabriel pede e analisa: `coordenacao/como-o-gabriel-trabalha.md`. Nomes antigos que apareciam aqui ("Adler", "João Paulo") estavam errados: "adler" é só o nome da
   pasta de usuário do computador.
 - Decisão nova vai para `coordenacao/decisoes.md` (uma linha, com motivo). Este arquivo guarda só regras e mapa.
 - Toda conversa é exportada para `prompts/conversas/` pelos hooks em `.claude/settings.json`. Não remover.

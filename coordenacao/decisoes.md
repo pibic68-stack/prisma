@@ -22,3 +22,10 @@ de 30/10 a 05/12: `docs/historico-decisoes.md`.
 | 06/12 | Gabriel | Alerta de queda | espera o site público voltar | site público congelado |
 | 06/12 | Gabriel | Chave do Gemini | continua; troca depois, pela Administração | ainda funciona |
 | 06/12 | Gabriel | Site público na Vercel | continua sendo o do repositório do hackathon | congelado |
+| 06/12 | Gabriel | Administração | cada um tem Coordenação e Revisor próprios; Gabriel: Professor e escola, Versões, Manual e pesquisa; Ricardo: IA, Interface e marca, Para fora, Negócio | Coordenação confere as conversas e as divergências entre os dois; Revisor centraliza testes e relatórios |
+| 06/12 | Gabriel | Conversas divididas | ainda não (a conta é dividida com uma colega que está estudando) | tudo pronto em `frentes/` e `ACESSO.md` para quando abrir |
+| 06/12 | Gabriel | PDF | botão "Salvar em PDF" nas versões (estilo de impressão); o HTML continua sendo a versão principal | barato; PDF não tem Ouvir, Libras, cores nem partes |
+| 06/12 | Gabriel | Texto dentro de imagem | a IA transcreve imagem que é quase só texto; o professor confere | alternativas em foto não chegam a quem usa leitor de tela |
+| 06/12 | Gabriel | Painel online | cópia privada do painel, atualizada a cada rodada | abrir no celular e em qualquer conversa |
+| 06/12 | Gabriel | Partes do "um pedaço por vez" | instrução curta (até 60 palavras) vai junto da questão 1 | parte só com instrução não ajuda |
+| 06/12 | Coordenação | "Seta sobre AB" (reta) do ITA 2024 | não é erro da PRISMA: o próprio PDF não tem a seta (conferido na imagem da página) | fecha o item da fila |
