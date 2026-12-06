@@ -10,3 +10,7 @@ de 30/10 a 05/12: `docs/historico-decisoes.md`.
 | 05/11 | Ricardo | Nomes TEA e Protanopia na demonstração da home | mantidos | ajudam quem já conhece a própria condição |
 | 06/12 | Gabriel | Site público | congelado por um tempo | foco na versão do computador do time |
 | 06/12 | Gabriel | Organização em frentes, com Coordenação | aceita | economizar contexto e dividir o trabalho |
+| 06/12 | Gabriel | Modos de daltonismo do site | trocar os 4 modos por "Cores com sinais" + simulador "ver como um daltônico vê" | os modos trocavam 7 de 21 cores e o site não depende de cor; o simulador mostra o efeito |
+| 06/12 | Gabriel | Manual × plataforma | cada critério ganha "situação" (na plataforma, em parte, planejado), visível no PDF | o manual pode prometer o futuro, mas dizendo que é futuro |
+| 06/12 | Gabriel | Junção na main | código do produto só com revisão de outra sessão; docs e relatórios direto | quem escreveu não revisa o próprio código |
+| 06/12 | Gabriel | Próxima sessão | G1 a G4 da IA; alerta de nota baixa + caixa "Hoje vamos"; daltonismo | ordem da fila A |

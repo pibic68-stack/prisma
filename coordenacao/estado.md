@@ -9,9 +9,6 @@ seguida), C (quando der). Esforço: P (horas), M (1 a 2 sessões), G (várias). 
 | # | Quem | Decisão | Opções (recomendada primeiro) |
 |---|---|---|---|
 | 1 | Ricardo | Correções G1 a G4 da IA (05/12) rodaram numa cópia fora do Git | **A)** mandar a cópia (pasta ou zip) para a frente IA aplicar · B) a frente IA refaz pelo relatório |
-| 2 | Ricardo e Gabriel | Modos de daltonismo do site trocam poucas cores (auditoria, item U1) | **A)** trocar os 4 modos por "Cores com sinais" + "Ver como um daltônico vê" (simulador) · B) manter e recolorir tudo (caro) · C) tirar |
-| 3 | Gabriel | Manual promete coisas que a plataforma não faz (auditoria, seção 2) | **A)** campo "situação" em cada critério (na plataforma, em parte, planejado), visível no PDF · B) implementar tudo antes · C) tirar do manual |
-| 4 | Gabriel e Ricardo | Quem junta na `main` | **A)** código do produto só com revisão de outra sessão; docs direto (LEIA-ME, regra 4) · B) tudo pela Coordenação |
 | 5 | Gabriel | Site da Vercel ligado ao repositório novo? | A) sim · B) não (o público ainda é o do hackathon) |
 | 6 | Time | E-mail de contato para parceiros e pilotos | escrever o endereço |
 | 7 | Gabriel | Trocar a chave do Gemini colada no chat em 05/11 | A) já troquei · B) trocar agora em aistudio.google.com |
@@ -24,9 +21,9 @@ seguida), C (quando der). Esforço: P (horas), M (1 a 2 sessões), G (várias). 
 | A | IA | Banco de provas da Leitura Fácil: os 96 trechos do teste de 05/12 viram arquivo de avaliação (entrada, o que não pode acontecer) | M | `comparar_ias` usa o banco |
 | A | Versões | Caixa "Hoje vamos" engole as questões seguintes (Geografia 1ª série: "01.", "02." viram itens com bolinha, não cartões) | P | teste novo; questões em cartões |
 | A | Professor | Alerta de avaliação baixa (P9.4: média abaixo de 3 estrelas avisa o professor) | P | aparece no painel; teste na API |
-| A | Interface | Decisão 2 (daltonismo) e implementação | M | modos com efeito visível ou retirados |
+| A | Interface | Daltonismo (decidido 06/12): "Cores com sinais" (links sublinhados, estados com ícone) + simulador "ver como um daltônico vê" usando os filtros SVG que já existem em `dados.js` | M | os 4 modos saem; simulador visível na página inicial e no painel do professor |
 | A | Coordenação | Regerar o PDF do guia do professor e fotos das telas | P | PDF com as telas de dezembro |
-| B | Manual e pesquisa | Decisão 3 e marcar a situação de cada critério | M | PDF do manual honesto |
+| A | Manual e pesquisa | Campo "situacao" em cada critério de `padroes.json` (decidido 06/12; tabela na auditoria, seção 2) e PDF regerado | M | PDF mostra o que é planejado |
 | B | Para fora | Nota do raio-x: "maquiada" (alt genérico, letra em rem) não pode ter 100; lista em foto não pode ter 58 | M | `test_fachadas` com as notas novas |
 | B | Professor | "Esqueci a senha" (professor e escola) | M | fluxo sem e-mail real: código pela escola |
 | B | Versões | Convenções das provas como lista; seta sobre AB (reta) | P | testes novos |
