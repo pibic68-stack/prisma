@@ -147,3 +147,57 @@ que não sobe é a "montada por JavaScript", que exige mudar a tecnologia do sit
 - **Ainda não testado com a IA de verdade** (o Google é bloqueado aqui): a qualidade do texto, das questões e do
   roteiro depende do Gemini. Pedido na caixa do Ricardo (frente IA).
 - Testes: `test_criacao.py` (pedido, material com nota ≥ 90, vídeo, avaliador com histórico, limite de 2 páginas).
+
+## 8. Atividade, gabarito e reanálise do site (5ª rodada, 06/12)
+
+### 8.1 Funções novas (utilidade)
+
+| # | Função | Utilidade | Por quê | Ação |
+|---|---|---|---|---|
+| U24 | Responder na tela + conferir (M1) | alta | Toda lista vira atividade sem papel; a resposta fica só no aparelho (nada guardado no servidor) | medir no piloto se o "tente de novo" ajuda ou irrita |
+| U25 | Gabarito do professor (V5) | alta | Professor sempre tem; aluno só com liberação, **conferido no servidor** | manter; nunca relaxar o teste de vazamento |
+| U26 | Kit de estudo (cartões, mapa, resumo, 3 jeitos) | média | Uma chamada à IA; só quando o professor liga | medir a qualidade com a IA real (Ricardo) |
+| U27 | Selo opcional (V7) | baixa | Bonito, mas falsificável até ter link de conferência | manter opcional; link na versão pública |
+| U28 | Acessibilidade dos materiais na escola (V8) | média | Mostra barreiras por mês e turma, nunca alunos | manter; congelado até a escola usar |
+| U29 | Avaliador: mapa da página, ordem de leitura, daltonismo, tempo, Bloom, BNCC, comparação (V1 a V6) | alta | O professor vê ONDE está o problema e o que melhorou | conferir com professores de verdade |
+| U30 | Criar: gráficos (barras, pizza, reta, mapa), faça com as mãos, gabarito da criação, criar a partir deste (D2, M1 a M3) | média | Só funciona com IA; sem teste real ainda | Ricardo testa com os pedidos de `materiais-teste/por-funcao/LEIA-ME.md` |
+| U31 | Libras no vídeo (D3) | média | Avatar sinaliza a legenda; a IA escreve a narração sem símbolos e um verificador refaz uma vez | testar com uma pessoa surda antes de prometer |
+
+### 8.2 Ponderação: o que ficou mais simples (pedido "coeso e prático")
+- **Uma caixa só** no cartão do material: "Respostas, gabarito e estudo" (gabarito, conferir, PDF dos alunos, kit,
+  selo). Antes eram 5 ideias soltas.
+- **Uma chamada à IA** para o kit inteiro (gabarito proposto, cartões, mapa, resumo, 3 jeitos).
+- **"Faça com as mãos" (M2)**: não é sempre. A IA sugere ligado no fundamental e desligado no médio; o professor
+  confirma no pedido. No avaliador é só uma sugestão, sem botão. Motivo: atividade concreta em toda ficha de
+  ensino médio vira ruído.
+- O conferir **não dá nota**: diz "Certo", "Ainda não" e, na 2ª vez, a resposta. Questão aberta mostra a resposta
+  esperada. Assim não vira prova escondida.
+
+### 8.3 Defeitos achados e corrigidos nesta rodada (testando como IA e como pessoa)
+1. "Resposta:" (singular) abria uma região de gabarito e **engolia as questões seguintes**. Agora só título, linha
+   só com "Gabarito/Respostas" ou linha que já começa com "1)" abre região; o resto é a resposta da questão de cima.
+2. "Resolução:" de um **exemplo resolvido** antes das questões continua no material (teste próprio).
+3. Lista de questões numeradas ("1) … 2) …") virava lista comum, sem cartão; "Resposta:" grudava no enunciado.
+   Agora cada questão vira cartão (`leitor-v18`).
+4. Título "Lista de frações (6º ano)" em letra grande virava rótulo, e "Exemplo resolvido" virava o título. Agora a
+   maior letra do topo é o título.
+5. Na tela, as alternativas apareciam duas vezes; o resumo ficava depois do rodapé e saía na impressão; o "( )" da
+   impressão entrava dentro da caixinha da letra. Corrigidos e olhados nos prints.
+6. A biblioteca listava a versão Gabarito para o aluno. Agora some da lista e o endereço direto dá 404.
+7. "Para praticar" saía duas vezes no material criado com "Faça com as mãos".
+8. No mapa da página, marcas de linhas vizinhas se sobrepunham (não dava para tocar). Agora viram uma região só.
+
+### 8.4 Manual × plataforma
+- P10.9 novo (gabarito do professor); P10.8 descreve o avaliador completo; versões "Estudar" e "Gabarito" no Manual.
+  Manual **v1.5, 61 critérios**; PDF e aba Instruções regerados.
+- Divergência que continua: P8 (conexões entre disciplinas) e P9.2/P9.3 seguem "planejados". O kit de estudo ajuda
+  P7 (do concreto ao abstrato, com "3 jeitos"), mas não muda a situação de P7 sozinho.
+
+### 8.5 Acessibilidade por perfil (o que conferir com pessoas)
+| Perfil | Bom hoje | Risco | Conferir |
+|---|---|---|---|
+| Aluno | Cartões grandes, alternativa com texto para o leitor de tela, retorno anunciado (`aria-live`), resposta guardada no aparelho | Página longa com caixa em cada questão; "Do meu jeito" com "um pedaço por vez" ainda não testado com as caixas | NVDA e celular a 390 px |
+| Professor | Uma caixa com prévia do que sai; tudo pede confirmação; gabarito editável | Muitas caixas no cartão do material (já são 6 tipos) | professor do piloto acha tudo sem ajuda? |
+| Família | Só vê gabarito se o professor liberar | Não sabe que a criança pode conferir na tela | frase no guia da família (B) |
+| Escola | Tabela com legenda, nada de aluno, explicação do que a nota mede | Nota 100 em tudo pode parecer "não mede nada" | mostrar o que mais aparece para corrigir |
+| Administração | Só no computador ou com senha | Na nuvem, ver `docs/versao-publica.md` | — |

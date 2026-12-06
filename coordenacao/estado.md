@@ -1,6 +1,6 @@
 # Estado da PRISMA
 
-Atualizado em 06/12/2026, 4ª rodada, pela Coordenação do Gabriel. Fonte para o painel (`PAINEL.html`). Prioridade: A (agora), B (em
+Atualizado em 06/12/2026, 5ª rodada, pela Coordenação do Gabriel. Fonte para o painel (`PAINEL.html`). Prioridade: A (agora), B (em
 seguida), C (quando der). Esforço: P (horas), M (1 a 2 sessões), G (várias). Situação do site público: congelado
 (decisão de 06/12); o foco é a versão no computador do time.
 
@@ -14,7 +14,9 @@ seguida), C (quando der). Esforço: P (horas), M (1 a 2 sessões), G (várias). 
 | 1 | Gabriel | Dividir as conversas (frentes) | quando a colega liberar a conta; as mensagens de abertura estão em `frentes/` e o acesso em `ACESSO.md` |
 | 2 | Ricardo | Pasta do computador dele para o `ACESSO.md` (passo 2) | escrever o caminho na 1ª conversa dele |
 | 3 | Time | E-mail de contato para parceiros e pilotos | fica para depois (06/12) |
-| 4 | Gabriel | Mais ideias para o avaliador e para criar (V1 a V8, D1 a D3, M1 a M3) | escolher em `docs/ideias/avaliador-e-criacao-proximos.md` |
+| 4 | Gabriel | Ideias novas (rodada 6): N1 a N8 | escolher em `docs/ideias/avaliador-e-criacao-proximos.md`, seção "Rodada 6" |
+| 5 | Gabriel e Ricardo | Versão pública: licença, domínio, e-mail do projeto, IA paga, 2 administradores | ver `docs/versao-publica.md` (aba "Versão pública" do painel); nada começa sem os dois |
+| 6 | Gabriel | **Abastecer a base**: listas reais com gabarito no fim, com "Resposta:" depois da questão e com "Resolução" de exemplo; uma prova em 2 colunas de editor de apostila | pôr em `Downloads\PRISMA_project\base` e avisar; pedidos em `pedidos-de-material.md` |
 
 ## Fila (por frente)
 
@@ -23,6 +25,9 @@ seguida), C (quando der). Esforço: P (horas), M (1 a 2 sessões), G (várias). 
 | A | IA (Ricardo) | Imagem que é quase só texto (alternativas em foto) vira texto de verdade, conferido pelo professor (aprovado 06/12) | M | a questão 1 do desenho técnico sai com alternativas em cartão |
 | A | IA (Ricardo) | Rodar de novo o banco de provas e o teste real depois do PR #7 juntado | P | resultado na caixa do Gabriel |
 | A | IA (Ricardo) | Testar com a IA de verdade: completar pedido, criar material (nota e qualidade), roteiro do vídeo, conferência pedagógica | M | 5 pedidos de professor de verdade, com prints, na caixa do Gabriel |
+| A | IA (Ricardo) | Testar com a IA de verdade o que entrou na 5ª rodada: kit de estudo, gabarito proposto, Bloom e BNCC no avaliador, legenda do vídeo para Libras | M | os 5 pedidos de `materiais-teste/por-funcao/LEIA-ME.md` com prints; BNCC conferida no documento oficial |
+| A | Professor (Gabriel) | Testar como professor e como aluno os 5 PDFs de `materiais-teste/por-funcao/` (tabela do LEIA-ME) | P | anotado na caixa do Claude do Gabriel |
+| A | Interface (Ricardo) | Olhar o cartão do material (6 caixas): dá para enxugar? E a página do aluno com as caixas de resposta no celular | P | proposta com prints |
 | A | Professor | Avaliador e criar: conferir no computador com a IA de verdade e ajustar as telas | P | prints no painel |
 | A | Versões | Figura pequena de desenho técnico fica pequena na tela; ampliar até a largura da coluna quando a resolução deixa | P | print do desenho técnico |
 | A | Revisor (Gabriel) | Passar as provas novas que chegarem por `vitrine.py` e anotar os erros (ver `pedidos-de-material.md`) | contínuo | auditoria atualizada |
@@ -39,6 +44,14 @@ seguida), C (quando der). Esforço: P (horas), M (1 a 2 sessões), G (várias). 
 Lista completa do que pedimos: `coordenacao/pedidos-de-material.md` (aba "Pedimos a você" do painel).
 
 ## Feito recentemente
+- 06/12 (5ª rodada): responder na tela e conferir (por questão, uma nova tentativa, resumo no fim); gabarito do
+  professor (achado no arquivo, separado só ele, liberado aos alunos só se o professor quiser, testado contra
+  vazamento); selo opcional (nota 90+); kit de estudo (cartões, mapa, resumo, 3 jeitos, uma chamada à IA); avaliador
+  com mapa da página, ordem de leitura, simulador de daltonismo, tempo, Bloom, BNCC sugerida e comparação com a
+  avaliação anterior; criar com gráficos (barras, pizza, reta, mapa), "Faça com as mãos", gabarito da criação e
+  "Criar a partir deste"; vídeo com botão Libras e narração sem símbolos; acessibilidade dos materiais no painel da
+  escola; materiais de teste por função; `docs/versao-publica.md`; manual 1.5 (61 critérios); 8 defeitos corrigidos
+  (auditoria 8.3).
 - 06/12 (4ª rodada): raio-x com dicas que uma pessoa consegue seguir (simulação: todas as páginas ruins chegam a 100
   seguindo as dicas uma vez); avaliador do professor (raio-x, nível de leitura, conferência pedagógica, histórico,
   consertar com um clique); criar material e criar vídeo com a PRISMA (pedido completo, aprovação, raio-x ≥ 90,

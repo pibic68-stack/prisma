@@ -85,6 +85,28 @@
       }
 
       // materiais
+      var ac = d.acessibilidade;
+      if (ac && ac.com_nota) {
+        area.appendChild(el("h2", { texto: "Acessibilidade dos materiais" }));
+        area.appendChild(el("p", { texto: "Média no raio-x da PRISMA: " + ac.media + " de 100, em " + plural(ac.com_nota, "material", "materiais") +
+          ". Com 90 ou mais: " + ac.acima_de_90 + "." }));
+        area.appendChild(el("p", { classe: "dica", texto: ac.explicacao }));
+        var tab = function (titulo, cab, linhas) {
+          return el("div", { classe: "rolagem-tabela" }, [el("table", { classe: "tabela-escola" }, [
+            el("caption", { texto: titulo }),
+            el("thead", {}, [el("tr", {}, cab.map(function (c) { return el("th", { scope: "col", texto: c }); }))]),
+            el("tbody", {}, linhas.map(function (l) { return el("tr", {}, [el("th", { scope: "row", texto: l[0] })].concat(l.slice(1).map(function (c) { return el("td", { texto: String(c) }); }))); }))])]);
+        };
+        area.appendChild(tab("Por mês", ["Mês", "Média", "Materiais"], ac.por_mes.map(function (x) { return [x.mes.split("-").reverse().join("/"), x.media, x.materiais]; })));
+        area.appendChild(tab("Por turma", ["Turma", "Média", "Materiais"], ac.por_turma.map(function (x) { return [x.turma, x.media, x.materiais]; })));
+        if (ac.problemas.length) {
+          area.appendChild(el("h3", { texto: "O que mais aparece para corrigir" }));
+          area.appendChild(el("ol", {}, ac.problemas.map(function (p) { return el("li", { texto: p.titulo + " (" + plural(p.materiais, "material", "materiais") + ")" }); })));
+        }
+        var rel = el("button", { type: "button", classe: "botao botao--secundario", texto: "Imprimir ou salvar o relatório em PDF" });
+        rel.addEventListener("click", function () { window.print(); });
+        area.appendChild(rel);
+      }
       area.appendChild(el("h2", { texto: "Materiais" }));
       if (!d.materiais.length) {
         area.appendChild(el("p", { classe: "dica", texto: "Nenhum material enviado ainda." }));

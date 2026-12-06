@@ -58,7 +58,7 @@ Prisma.api = (function () {
       var f = new FormData(); f.append("arquivo", arquivo); f.append("pedagogica", pedagogica ? "true" : "false");
       return chamar("/api/professor/avaliar", { method: "POST", body: f });
     },
-    criarPedido: function (tipo, texto) { return chamar("/api/criar/pedido", json("POST", { tipo: tipo, texto: texto })); },
+    criarPedido: function (tipo, texto, baseId) { return chamar("/api/criar/pedido", json("POST", { tipo: tipo, texto: texto, base_id: baseId || null })); },
     criarGerar: function (tipo, pedido, turmaId) { return chamar("/api/criar/gerar", json("POST", { tipo: tipo, pedido: pedido, turma_id: turmaId })); },
     recuperar: function (dados) { return chamar("/api/recuperar", json("POST", dados)); },
     recuperacaoEscola: function (email) { return chamar("/api/escola/recuperacao", json("POST", { email: email })); },

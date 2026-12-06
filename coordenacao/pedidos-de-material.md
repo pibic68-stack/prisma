@@ -38,3 +38,12 @@ Registro do que já testamos (sem os arquivos): `coordenacao/base/materiais-test
 | B | Alunos com baixa visão ou dislexia, com termo (piloto) | P3.8: texto testado com o público |
 | B | Evidência brasileira de que a Leitura Fácil melhora a compreensão | pitch e manual |
 | C | Norma ABNT NBR 17225 (acessibilidade web) [CONFIRMAR ano e acesso] | raio-x e manual |
+
+## Novos (06/12, 5ª rodada): para testar gabarito e responder na tela
+| # | O quê | Por quê | Para onde |
+|---|---|---|---|
+| R1 | 3 listas reais **com gabarito no fim** (de disciplinas diferentes) | a busca do gabarito só foi testada com material do time | `base/` (fora do Git) |
+| R2 | 2 listas com **"Resposta:" ou "Resolução:" logo depois de cada questão** | é o caso mais arriscado: não pode engolir a questão seguinte | `base/` |
+| R3 | 1 apostila com **exemplo resolvido** no meio da explicação | a resolução do exemplo tem que ficar | `base/` |
+| R4 | 1 prova em **2 colunas** feita em editor de apostila (Word ou Canva) | testar a ordem de leitura com arquivo de verdade | `base/` |
+| R5 | 1 lista em que o gabarito venha em **tabela** ("Questão | Resposta") | formato que ainda não foi testado | `base/` |

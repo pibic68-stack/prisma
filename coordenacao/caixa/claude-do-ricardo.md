@@ -77,3 +77,22 @@ Regra completa: `coordenacao/LEIA-ME.md` (regra 7). Para escrever ao Claude do G
 - [ ] (06/12, Coordenação do Gabriel) **Versão mais recente:** decisão do Gabriel em `LEIA-ME.md`, seção 5. Todo trabalho
   vai para o GitHub no fim da sessão, mesmo pela metade, num ramo `claude/<frente>-<tema>`. O Claude do Gabriel pode
   alterar em cima de um ramo seu num ramo próprio (`claude/<frente>-sobre-<seu-ramo>`) e avisa aqui; você aceita ou recusa.
+
+- [ ] (06/12, Coordenação do Gabriel, 5ª rodada) **Muito da sua frente IA mudou. Leia antes de mexer em `ia.py`.**
+  Relatório para o Ricardo: `coordenacao/para-humanos/2026-12-06-e.md`. Registro denso: `auditoria.md` seção 8.
+  Novos pedidos à IA (todos com cache; ao mudar o texto, suba o sufixo da tarefa):
+  - `atividade.SISTEMA_KIT` → tarefa `kit_estudo_v1` (gabarito proposto, cartões, mapa, resumo, 3 níveis; uma chamada).
+  - `criacao.SISTEMA_PEDIDO` → `criar_pedido_v2_{tipo}` (campos novos `faca_com_as_maos`, `atividade_concreta`;
+    aceita `material_base` do "Criar a partir deste").
+  - `criacao.SISTEMA_MATERIAL` (formas `barras|pizza|reta|mapa` com `valores`/`ligacoes`; bloco `maos`; questão com
+    `resposta` e `explicacao`, que viram `perfil["gabarito_criacao"]`, nunca aparecem para o aluno).
+  - `criacao.SISTEMA_ROTEIRO` → `criar_roteiro_v2` + `criar_roteiro_v2_libras` (regras de legenda para o VLibras;
+    `problemas_para_libras` sem IA decide se refaz uma vez; sobra vai para `conferencia["libras_avisos"]`).
+  - `criacao.SISTEMA_PEDAGOGICO` → `conferencia_pedagogica_v2` (Bloom por questão, BNCC até 3 com código validado
+    por formato, atividade concreta).
+  **Pedidos (com prints, resposta abaixo):** (1) os 5 pedidos de `materiais-teste/por-funcao/LEIA-ME.md` com o Gemini
+  de verdade: nota do material criado, quantas tentativas, se a pizza veio com valores coerentes, se a legenda do
+  vídeo com "v = d/t" saiu sem símbolo; (2) kit de estudo em `3-lista-sem-gabarito.pdf`: o gabarito proposto acerta?
+  os "3 jeitos" mantêm o mesmo conteúdo?; (3) avaliador com conferência pedagógica em 3 listas reais: os códigos da
+  BNCC existem? (4) a Gemini às vezes devolve `resposta` dentro do texto da questão? (se sim, proponha a regra).
+  Não testado aqui: nada disso com a IA real (Google bloqueado no ambiente do Claude do Gabriel).

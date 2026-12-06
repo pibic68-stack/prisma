@@ -35,3 +35,11 @@ de 30/10 a 05/12: `docs/historico-decisoes.md`.
 | 06/12 | Gabriel | Avaliador | raio-x, nível de leitura, conferência pedagógica (IA), histórico, consertar com um clique; mais ideias em `docs/ideias/avaliador-e-criacao-proximos.md` para decidir | pedido do Gabriel |
 | 06/12 | Gabriel | Versão mais recente | Git é a fonte; trabalho pela metade vai para ramo; zip baixado da main, só as 3 últimas | cada um altera o que o outro acabou de fazer sem baixar nada |
 | 06/12 | Gabriel | Trabalho pela metade do outro | pode alterar num ramo próprio a partir do ramo dele, e avisar na caixa | o dono aceita ou recusa |
+| 06/12 | Gabriel | Gabarito | a PRISMA avisa e oferece separar; o professor pode deixar junto; ao separar, sai só o gabarito (testado); o professor sempre tem; alunos conferem e/ou abrem o PDF só se ele liberar; a IA só propõe | pedido do Gabriel: "não pode sair informação além do gabarito" |
+| 06/12 | Gabriel | Responder na tela | no PDF linhas e "( )"; na tela caixa de texto que fica só no aparelho; conferir por questão (uma nova tentativa, depois a resposta) + resumo; aberta mostra a resposta esperada, sem nota | não guardar dado de aluno; não virar prova escondida |
+| 06/12 | Gabriel | Avaliador | mapa da página, ordem de leitura e daltonismo sem IA; Bloom e BNCC pela IA (até 3, o professor confere o código); comparar pelo histórico; selo opcional só com 90+ | V1 a V7 aprovados |
+| 06/12 | Gabriel | Escola | painel + relatório de acessibilidade dos materiais, sem nome de aluno | V8 |
+| 06/12 | Gabriel | Vídeo e Libras | botão Libras no player (VLibras sinaliza a legenda de cada cena); a IA escreve a narração sem símbolos e fórmulas; verificador sem IA refaz uma vez e avisa o professor | D3 |
+| 06/12 | Claude (ponderado) | Faça com as mãos | sugerido ligado no fundamental e desligado no médio; o professor confirma; no avaliador só sugestão | o Gabriel pediu para ponderar; sempre presente viraria ruído |
+| 06/12 | Gabriel | MP4 para WhatsApp | guardado para a versão pública (precisa de servidor) | D1 |
+| 06/12 | Gabriel | Contato com o time | no piloto, o contato vai no convite (pessoa a pessoa); na versão pública, formulário e e-mail do projeto, nunca celular pessoal no site | guia do professor corrigido |

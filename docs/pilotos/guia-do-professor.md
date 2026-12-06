@@ -5,7 +5,7 @@ O guia mora em **dois formatos, com o mesmo conteúdo**:
 | Formato | Onde | Quando usar |
 |---|---|---|
 | **Página no site** (com imagens) | `https://<link-do-site>/guia-professor.html` | O jeito principal. Mande o link junto com o código de piloto. |
-| **PDF** (11 páginas) | [`guia-do-professor.pdf`](guia-do-professor.pdf) | Para mandar pelo WhatsApp ou imprimir. |
+| **PDF** (12 páginas) | [`guia-do-professor.pdf`](guia-do-professor.pdf) | Para mandar pelo WhatsApp ou imprimir. |
 
 **A fonte única é a página** `web/guia-professor.html`. O PDF é gerado a partir dela:
 

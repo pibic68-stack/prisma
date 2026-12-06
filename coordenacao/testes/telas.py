@@ -103,8 +103,53 @@ def tirar():
             print("avaliador:", pp.locator(".resultado-avaliacao").inner_text()[:300])
         pp.locator(".area-criar").scroll_into_view_if_needed()
         foto(pp, "professor-avaliador")
-        # versão gerada, servida pelo servidor (com as fontes de verdade)
-        pp.goto(URL + f"/api/materiais/{mid}/arquivo/universal.html") if False else None
+        # avaliador com o mapa da página (V1) e o simulador de daltonismo (V2)
+        pp.emulate_media(reduced_motion="reduce")        # sem rolagem suave: o Playwright clica onde o elemento está
+        pp.set_input_files("#avaliar-arquivo", str(RAIZ / "materiais-teste/por-funcao/4-material-com-barreiras.pdf"))
+        pp.click(".area-criar .ferramenta[open] button.botao")
+        pp.wait_for_selector(".nota-avaliacao >> text=40 de 100", timeout=120000)   # o resultado novo, não o anterior
+        # o topo fixo cobre o alto da tela e a rolagem é suave: centraliza, espera parar e clica
+        centro = lambda loc: (loc.evaluate("e => e.scrollIntoView({block: 'center', behavior: 'instant'})"), pp.wait_for_timeout(300), loc.click())
+        centro(pp.locator(".mapa-paginas summary"))
+        centro(pp.locator(".marca-mapa").nth(1))
+        pp.locator(".mapa-paginas").scroll_into_view_if_needed()
+        foto(pp, "professor-avaliador-mapa")
+        pp.select_option("#sim-daltonismo", "deuteranopia"); pp.locator(".folha-mapa").first.scroll_into_view_if_needed()
+        foto(pp, "professor-avaliador-daltonismo")
+        # lista com gabarito (06/12): a caixa "Respostas, gabarito e estudo" no cartão do material
+        lista = (RAIZ / "materiais-teste/por-funcao/1-lista-com-gabarito.pdf").read_bytes()
+        import base64
+        mid2 = pp.evaluate("""([b64, tid]) => { const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); const f = new FormData();
+                          f.append('arquivo', new Blob([bin], {type:'application/pdf'}), 'lista-fracoes.pdf'); f.append('turma_id', String(tid));
+                          return fetch('/api/adaptar', {method:'POST', body:f, headers:{'X-Prisma':'1'}}).then(r => r.json()).then(j => j.id); }""",
+                           [base64.b64encode(lista).decode(), tid])
+        for _ in range(60):
+            if pp.evaluate(f"() => fetch('/api/materiais/{mid2}', {{headers:{{'X-Prisma':'1'}}}}).then(r => r.json())").get("estado") != "processando":
+                break
+            time.sleep(1)
+        pp.goto(URL + "/painel/professor.html"); pp.wait_for_timeout(1500)
+        cx = pp.locator(f'[data-id="{mid2}"] .caixa-atividade')
+        if cx.count():
+            cx.scroll_into_view_if_needed(); foto(pp, "professor-gabarito")
+        pp.evaluate(f"() => fetch('/api/materiais/{mid2}/ajustes', {{method:'POST', headers:{{'Content-Type':'application/json','X-Prisma':'1'}}, body: JSON.stringify({{separar_gabarito:true, gabarito_alunos:{{conferir:true, pdf:false}}, selo:true}})}})")
+        time.sleep(2)
+        pp.evaluate(f"() => fetch('/api/materiais/{mid2}/aprovar', {{method:'POST', headers:{{'X-Prisma':'1'}}}})")
+        alu = nav.new_context(viewport={"width": 900, "height": 1000}); pa = alu.new_page(); pa.goto(URL + "/entrar.html")
+        pa.evaluate("() => fetch('/api/demo/entrar', {method:'POST', headers:{'Content-Type':'application/json','X-Prisma':'1'}, body: JSON.stringify({perfil:'aluno', aluno:0})})")
+        pa.goto(URL + f"/api/biblioteca/{mid2}/universal.html"); pa.wait_for_timeout(800)
+        q = pa.locator("article.questao").first
+        q.locator("input[value=a]").evaluate("e => e.scrollIntoView({block: 'center', behavior: 'instant'})")
+        q.locator("input[value=a]").check(); q.locator(".responder button").click()
+        q.scroll_into_view_if_needed(); foto(pa, "aluno-conferir")
+        alu.close()
+        # painel da escola: acessibilidade dos materiais (V8)
+        esc = nav.new_context(viewport={"width": 1100, "height": 1000}); pe = esc.new_page(); pe.goto(URL + "/entrar.html")
+        pe.evaluate("() => fetch('/api/demo/entrar', {method:'POST', headers:{'Content-Type':'application/json','X-Prisma':'1'}, body: JSON.stringify({perfil:'escola'})})")
+        pe.goto(URL + "/painel/escola.html"); pe.wait_for_timeout(1500)
+        h = pe.locator("h2", has_text="Acessibilidade")
+        if h.count():
+            h.scroll_into_view_if_needed()
+        foto(pe, "escola-acessibilidade"); esc.close()
         prof.close()
         nav.close()
 

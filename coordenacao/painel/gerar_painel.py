@@ -121,6 +121,8 @@ def main():
         ("auditoria", "Auditoria e testes", secao("auditoria.md") + "<h2>Prints das versões</h2>" + prints()),
         ("frentes", "Frentes (conversas)", md((C / "LEIA-ME.md").read_text(encoding="utf-8")) + "<h2>Fichas</h2>" + frentes),
         ("manual", "Manual", manual()),
+        ("publica", "Versão pública", md((RAIZ / "docs/versao-publica.md").read_text(encoding="utf-8"))),
+        ("testar", "Materiais para testar", md((RAIZ / "materiais-teste/por-funcao/LEIA-ME.md").read_text(encoding="utf-8"))),
         ("acesso", "Acesso (conversa nova)", secao("ACESSO.md")),
         ("como-pedir", "Como o Gabriel pede", secao("como-o-gabriel-trabalha.md")),
         ("estudos", "Estudos", secao("estudos.md")),

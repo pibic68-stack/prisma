@@ -166,3 +166,18 @@ input[type="url"] { min-height: 44px; padding: .4rem .6rem; font: inherit; font-
 .area-criar .nota-avaliacao { font-size: 1.15em; }
 .area-criar .aviso { border-left: 6px solid var(--laranja-escuro); padding-left: .6rem; }
 .area-criar h4 { font-family: var(--fonte-texto, "Atkinson Hyperlegible Next", sans-serif); font-size: 1.1em; margin: 1rem 0 .3rem; }
+
+/* Respostas, gabarito e estudo (06/12) */
+.campo--marca { display: grid; grid-template-columns: auto 1fr; gap: .2rem .6rem; align-items: start; margin: .6rem 0; }
+.campo--marca input[type="checkbox"] { width: 1.4rem; height: 1.4rem; margin-top: .15rem; }
+.campo--marca .dica { grid-column: 2; margin: 0; }
+.caixa-atividade q { font-style: italic; }
+
+/* Avaliador: mapa da página (V1) e criar a partir deste (M3) (06/12) */
+.folha-mapa { margin: 1rem 0; } .folha-palco { position: relative; display: inline-block; max-width: 100%; border: 2px solid var(--tinta, #1E2235); }
+.folha-palco img { display: block; max-width: 100%; height: auto; }
+.marca-mapa { position: absolute; padding: 0; min-width: 24px; min-height: 24px; background: rgba(163, 64, 31, .18); border: 3px solid #A3401F; cursor: pointer; }
+.marca--contraste { border-color: #B00020; background: rgba(176, 0, 32, .15); border-style: dashed; }
+.marca--imagem, .marca--escaneada { border-color: #1F6FB2; background: rgba(31, 111, 178, .12); border-style: dotted; }
+.marca-mapa:focus-visible { outline: 4px solid #1E2235; outline-offset: 2px; }
+.dica-mapa { font-weight: 700; } .criar-a-partir { display: inline-flex; gap: .4rem; align-items: center; flex-wrap: wrap; }

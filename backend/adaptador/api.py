@@ -216,6 +216,14 @@ def _detalhe(id_: str, pasta: Path) -> dict:
         "sinais": (_ler(pasta, "estado.json").get("perfil") or {}).get("sinais") or {},
         "trechos": revisao.get("trechos") or {},
         "pedido_ia": revisao.get("pedido_ia", ""),
+        # atividade (06/12): gabarito, selo, kit de estudo; o que o professor escolheu fica no perfil
+        "gabarito_encontrado": revisao.get("gabarito_encontrado"),
+        "gabarito_separado": revisao.get("gabarito_separado", False),
+        "gabarito": revisao.get("gabarito") or {},
+        "nota_raiox": revisao.get("nota_raiox"),
+        "selo": revisao.get("selo", False),
+        "escolhas": {k: (_ler(pasta, "estado.json").get("perfil") or {}).get(k)
+                     for k in ("separar_gabarito", "gabarito_alunos", "selo", "kit_estudo")},
     }
 
 
@@ -700,6 +708,11 @@ class Ajustes(BaseModel):
     pedido_ia: str | None = None                       # "use exemplos de cozinha", "não troque a palavra soluto"
     trechos: dict[str, dict[str, str]] | None = None   # {"lf2": {"texto original": "texto do professor"}}
     guia_familia: str | None = None                    # texto do professor para a família ("" = volta a ser da IA)
+    separar_gabarito: bool | None = None               # tira o gabarito do arquivo das versões dos alunos (06/12)
+    gabarito: dict[str, str] | None = None             # {"1": "b"} respostas conferidas pelo professor
+    gabarito_alunos: dict[str, bool] | None = None     # {"conferir": True, "pdf": False}
+    selo: bool | None = None                           # selo "Revisado com a PRISMA" (só com nota 90+)
+    kit_estudo: bool | None = None                     # versão Estudar: cartões, mapa, resumo, 3 jeitos
 
 
 @app.post("/api/materiais/{id_}/ajustes")
@@ -729,6 +742,15 @@ def mudar_ajustes(id_: str, corpo: Ajustes, request: Request) -> dict:
         perfil["trechos_professor"] = guardados
     if corpo.guia_familia is not None:
         perfil["guia_familia_professor"] = re.sub(r"\s+", " ", corpo.guia_familia).strip()[:900]
+    for campo in ("separar_gabarito", "selo", "kit_estudo"):
+        if getattr(corpo, campo) is not None:
+            perfil[campo] = bool(getattr(corpo, campo))
+    if corpo.gabarito is not None:
+        perfil["gabarito"] = {str(int(k)): re.sub(r"\s+", " ", str(v)).strip()[:300]
+                              for k, v in list(corpo.gabarito.items())[:80] if str(k).isdigit() and str(v).strip()}
+    if corpo.gabarito_alunos is not None:
+        perfil["gabarito_alunos"] = {"conferir": bool(corpo.gabarito_alunos.get("conferir")),
+                                     "pdf": bool(corpo.gabarito_alunos.get("pdf"))}
     estado["perfil"] = perfil
     _gravar(pasta, "estado.json", estado)
     descricoes = _ler(pasta, "descricoes.json") if (pasta / "descricoes.json").exists() else None
@@ -901,6 +923,25 @@ def feedbacks(request: Request) -> list[dict]:
 
 # ---------- painel da escola (só leitura) ----------
 
+def _resumo_acessibilidade(materiais: list[dict]) -> dict:
+    """V8 (06/12): como andam os materiais da escola no raio-x da PRISMA. Só materiais e turmas, nunca alunos."""
+    from collections import Counter, defaultdict
+    com_nota = [m for m in materiais if isinstance(m.get("nota"), (int, float))]
+    por_mes, por_turma = defaultdict(list), defaultdict(list)
+    for m in com_nota:
+        por_mes[(m.get("criado") or "")[:7]].append(m["nota"])
+        por_turma[m.get("turma") or "sem turma"].append(m["nota"])
+    media = lambda xs: round(sum(xs) / len(xs)) if xs else None  # noqa: E731
+    problemas = Counter(p for m in com_nota for p in m["problemas"])
+    return {"materiais": len(materiais), "com_nota": len(com_nota), "media": media([m["nota"] for m in com_nota]),
+            "acima_de_90": sum(1 for m in com_nota if m["nota"] >= 90),
+            "por_mes": [{"mes": k, "media": media(v), "materiais": len(v)} for k, v in sorted(por_mes.items()) if k],
+            "por_turma": [{"turma": k, "media": media(v), "materiais": len(v)} for k, v in sorted(por_turma.items())],
+            "problemas": [{"titulo": k, "materiais": n} for k, n in problemas.most_common(5)],
+            "explicacao": "A nota é a do raio-x da PRISMA na versão Padrão de cada material (0 a 100). Não mede o "
+                          "conteúdo nem o professor: mede barreiras de acesso, como letra, contraste e imagem sem descrição."}
+
+
 @app.get("/api/escola")
 def painel_escola(request: Request) -> dict:
     escola = exigir(request, "escola")
@@ -911,10 +952,13 @@ def painel_escola(request: Request) -> dict:
         estado = _ler(pasta, "estado.json")
         if estado.get("professor_id") not in nomes:
             continue
+        rev = _ler(pasta, "revisao.json") if (pasta / "revisao.json").exists() else {}
         materiais.append({"titulo": _resumo(id_, pasta)["titulo"], "professor": nomes[estado["professor_id"]],
                           "turma": estado.get("turma_nome"), "estado": estado["estado"],
-                          "criado": estado.get("criado"), "publicado": estado.get("publicado")})
+                          "criado": estado.get("criado"), "publicado": estado.get("publicado"),
+                          "nota": rev.get("nota_raiox"), "problemas": rev.get("problemas_raiox") or []})
     dados["materiais"] = sorted(materiais, key=lambda m: m.get("criado") or "", reverse=True)
+    dados["acessibilidade"] = _resumo_acessibilidade(dados["materiais"])
     dados["escola"] = escola["nome"]
     return dados
 
@@ -930,6 +974,14 @@ def _hash_ajustes(u: dict) -> str:
 def _recomendadas(u: dict) -> set[str]:
     return set(pipeline.versoes_do_perfil({"necessidades": u.get("necessidades", []),
                                            "preferencias": u.get("preferencias", [])})) - {"universal"}
+
+
+def _gabarito_liberado(pasta) -> bool:
+    """O gabarito (página e PDF) só chega a alunos e famílias se o professor liberou (06/12)."""
+    try:
+        return bool(((_ler(pasta, "revisao.json").get("gabarito") or {}).get("alunos_veem_pdf")))
+    except Exception:
+        return False
 
 
 def _guia_familia(pasta) -> str:
@@ -963,7 +1015,8 @@ def biblioteca(request: Request) -> list[dict]:
             **({"guia_familia": _guia_familia(pasta)} if u["perfil"] == "familia" else {}),
             "versoes": {n: {"url": f"/api/biblioteca/{id_}/{v['arquivo']}" + (_hash_ajustes(u) if n == "combinada" else ""),
                             "rotulo": v["rotulo"], "recomendada": n in recomendadas or (n == "combinada" and bool(_hash_ajustes(u)))}
-                        for n, v in item["versoes"].items() if v["status"] == "gerada" and n != "braille"},
+                        for n, v in item["versoes"].items() if v["status"] == "gerada" and n != "braille"
+                        and (n != "gabarito" or _gabarito_liberado(pasta))},
         })
     return sorted(saida, key=lambda i: i.get("publicado") or "", reverse=True)
 
@@ -1012,6 +1065,8 @@ def arquivo_publicado(id_: str, caminho: str, request: Request) -> FileResponse:
     da_turma = u["perfil"] in ("aluno", "familia") and estado.get("turma_id") == u.get("turma_id")
     if estado["estado"] != "publicado" or not (dono or da_turma):
         raise HTTPException(404, "Material não encontrado.")   # rascunho e outra turma não vazam
+    if da_turma and caminho.split("?")[0].startswith("gabarito.") and not _gabarito_liberado(pasta):
+        raise HTTPException(404, "Material não encontrado.")   # gabarito só com a liberação do professor
     if u["perfil"] == "aluno" and caminho.endswith(".html") and "/" not in caminho:
         try:
             contas.registrar_abertura(u["aluno_id"], id_, caminho[:-5])
@@ -1279,6 +1334,18 @@ def recuperar(corpo: Recuperar, request: Request) -> dict:
 class PedidoCriacao(BaseModel):
     tipo: str                 # "material" ou "video"
     texto: str
+    base_id: str | None = None   # "Criar a partir deste" (06/12): um material do próprio professor
+
+
+def _texto_do_material(id_: str, prof: dict) -> str:
+    """Texto visível da versão Padrão de um material do professor (para criar a partir dele)."""
+    pasta = _do_professor(id_, prof)
+    u = pasta / "universal.html"
+    if not u.exists():
+        raise HTTPException(409, "Este material ainda não tem a versão Padrão pronta.")
+    h = u.read_text(encoding="utf-8")
+    h = re.sub(r"<(script|style|nav|footer|aside)[^>]*>.*?</\1>", " ", h, flags=re.S | re.I)
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", h)).strip()
 
 
 class CriarComPedido(BaseModel):
@@ -1297,11 +1364,12 @@ def _ia_ou_aviso():
 @app.post("/api/criar/pedido")
 def criar_pedido(corpo: PedidoCriacao, request: Request) -> dict:
     """Passo 1: o pedido do professor volta completo, com o que a PRISMA supôs e o que ela não faz."""
-    exigir(request, "professor")
+    prof = exigir(request, "professor")
     if corpo.tipo not in criacao.LIMITES or len(corpo.texto.strip()) < 10:
         raise HTTPException(422, "Escreva o pedido com pelo menos uma frase.")
+    base = _texto_do_material(corpo.base_id, prof) if corpo.base_id else ""
     try:
-        return criacao.melhorar_pedido(_ia_ou_aviso(), corpo.tipo, corpo.texto)
+        return criacao.melhorar_pedido(_ia_ou_aviso(), corpo.tipo, corpo.texto, base)
     except ia.ErroIA as erro:
         raise HTTPException(503, diario_erros.para_pessoa("criar_pedido", erro))
 
@@ -1321,12 +1389,13 @@ def criar_gerar(corpo: CriarComPedido, request: Request) -> dict:
             spec = criacao.roteiro_como_material(roteiro)
             pdf, descricoes = criacao.material_pdf(spec)
             conferencia = criacao.conferir_pdf(pdf, descricoes)
+            conferencia["libras_avisos"] = roteiro.get("libras_avisos") or []
             extra = {"video": roteiro}
         else:
             feito = criacao.criar_material(provedor, corpo.pedido)
             pdf, descricoes, conferencia, spec = feito["pdf"], feito["descricoes"], feito["conferencia"], feito["spec"]
             conferencia["tentativas"] = feito["historico"]
-            extra = {}
+            extra = {"gabarito_criacao": criacao.gabarito_da_spec(spec)}   # a IA propõe; o professor confere no painel
     except (ia.ErroIA, ValueError) as erro:
         raise HTTPException(503, diario_erros.para_pessoa("criar_gerar", erro))
     perfil_final = {"necessidades": perfil_turma["necessidades"], "preferencias": perfil_turma["preferencias"],
@@ -1359,8 +1428,10 @@ def professor_avaliar(request: Request, arquivo: UploadFile, pedagogica: bool = 
                 r["pedagogica_erro"] = "nenhuma IA escolhida na Administração"
         except Exception as erro:
             raise HTTPException(422, diario_erros.para_pessoa("avaliar", erro))
+    falhas = [i["titulo"] for i in r["raiox"]["itens"] if not i["ok"] and not i.get("nao_se_aplica")]
     r["historico"] = criacao.registrar_historico(Path(contas.BANCO).parent, prof["id"], nome, conteudo, r["raiox"]["nota"],
-                                                 (r.get("depois") or {}).get("nota"))
+                                                 (r.get("depois") or {}).get("nota"), falhas)
+    r["comparacao"] = criacao.comparar_com_anterior(r["historico"])
     return r
 
 

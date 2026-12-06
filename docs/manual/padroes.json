@@ -2,7 +2,7 @@
  "plataforma": "PRISMA",
  "sigla": "Plataforma de Recursos Inclusivos e Sala de Materiais Acessíveis",
  "lema": "Uma aula entra e várias versões saem. A Sala de Materiais é a biblioteca que os alunos acessam.",
- "versao": "1.4",
+ "versao": "1.5",
  "atualizado": "2026-12-06",
  "niveis_de_evidencia": {
   "dados": "Estudo com dados coletados: questionário, experimento, estatística oficial.",
@@ -184,6 +184,25 @@
     "P5"
    ],
    "para": "Material criado pela PRISMA a partir de um pedido do professor: cartões com desenho, narração pela voz do aparelho e legenda. O roteiro também sai como texto (as outras versões)."
+  },
+  {
+   "id": "estudo",
+   "nome": "Kit de estudo",
+   "rotulo_aluno": "Estudar",
+   "aplica": [
+    "P5",
+    "P7"
+   ],
+   "para": "Todos. Cartões de revisão, mapa de conceitos, resumo para ouvir e a mesma questão de 3 jeitos (com passos, do jeito da prova, para ir além). A IA propõe, o professor confere antes de publicar. Nada diz que um jeito é para quem tem dificuldade."
+  },
+  {
+   "id": "gabarito",
+   "nome": "Gabarito",
+   "rotulo_aluno": "Gabarito",
+   "aplica": [
+    "P10"
+   ],
+   "para": "O professor sempre. Alunos e famílias só quando o professor libera. Vem do arquivo, do professor ou da IA (que só propõe)."
   }
  ],
  "saidas_para_o_professor": [
@@ -1135,8 +1154,16 @@
     {
      "como_medir": "Relatório do avaliador no painel do professor.",
      "id": "P10.8",
-     "criterio": "O professor pode avaliar um material antes de entregar: barreiras, nível de leitura, conferência pedagógica e histórico.",
+     "criterio": "O professor pode avaliar um material antes de entregar: barreiras, mapa da página, ordem de leitura, simulador de daltonismo, nível de leitura, tempo para fazer, conferência pedagógica (Bloom, BNCC sugerida) e histórico com o que melhorou.",
      "limite": "sem limite por dia para o professor",
+     "automacao": "automatico",
+     "situacao": "na plataforma"
+    },
+    {
+     "como_medir": "Teste automático: o aluno não abre o gabarito sem liberação, nem pelo endereço direto; separar tira só os trechos do gabarito.",
+     "id": "P10.9",
+     "criterio": "O gabarito é do professor: ele sempre o vê; os alunos só conferem na tela ou abrem o gabarito se ele liberar. Separar o gabarito tira dele só os trechos do gabarito, e a IA só propõe respostas.",
+     "limite": "nada além do gabarito sai das versões dos alunos",
      "automacao": "automatico",
      "situacao": "na plataforma"
     }

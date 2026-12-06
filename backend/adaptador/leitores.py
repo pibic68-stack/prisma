@@ -220,6 +220,18 @@ QUESTAO_NUMERADA = re.compile(r"^\s*(?:quest[aã]o\s*)?\d{1,3}\s*[.)\-–]\s*\S"
 def _questao_nao_e_titulo(blocos: list[Bloco]) -> list[Bloco]:
     """Enunciado numerado em letra maior ("01. Às 10h em São Paulo…?") não é título: vira parágrafo, para
     ganhar o cartão de questão e não entrar no quadro "Hoje vamos" (06/12, lista de Geografia)."""
+    # lista em que todo item é enunciado de questão ("1) O que acontece…? 2) Onde…?") são questões, uma por
+    # parágrafo; "Resposta: …" grudada no enunciado vira parágrafo próprio, para o gabarito ser achado (06/12)
+    novos: list[Bloco] = []
+    for b in blocos:
+        if (b.tipo == "lista" and len(b.itens) >= 2 and all(QUESTAO_NUMERADA.match(x) for x in b.itens)
+                and sum(len(x.split()) >= 6 for x in b.itens) >= len(b.itens) - 1):
+            for x in b.itens:
+                partes = re.split(r"\s+(?=(?:Resposta|Resp\.)\s*:)", x, maxsplit=1)
+                novos += [Bloco("paragrafo", texto=p.strip()) for p in partes if p.strip()]
+        else:
+            novos.append(b)
+    blocos[:] = novos
     for b in blocos:
         # "2) Para os desenhos a seguir, fazer…" lido como lista de um item só: é enunciado de questão (06/12,
         # desenho técnico). Sem isso, a questão não virava cartão nem parte própria no "um pedaço por vez".
@@ -549,7 +561,9 @@ def _ler_pdf(caminho: Path, pasta_trabalho: Path) -> Documento:
     serie = set()
     for i, b in enumerate(blocos[:3]):
         limpo = re.sub(r"\s*\([^\w\s()]\)", "", b.texto).strip()
-        outro_titulo = any(x.tipo == "titulo" for k, x in enumerate(blocos[:5]) if k != i)
+        # "Lista de frações (6º ano)" na MAIOR letra do topo é o título da aula, não faixa (06/12)
+        outro_titulo = any(x.tipo == "titulo" and tam_titulo.get(k, 0) >= tam_titulo.get(i, 0)
+                           for k, x in enumerate(blocos[:5]) if k != i)
         if (b.tipo == "paragrafo" or (b.tipo == "titulo" and outro_titulo)) and len(limpo) <= 60 \
                 and SERIE.search(_sem_espacamento(limpo)):
             serie.add(i)

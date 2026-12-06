@@ -52,7 +52,7 @@ congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon
   números nunca na fonte pixel), Atkinson Hyperlegible Next (texto e números), Departure Mono (rótulos); céu #1F6FB2,
   laranja-escuro #A3401F, papel #FBF7EE, tinta #1E2235. Mascotes: coruja = professor, preguiça = aluno, urso = família,
   carcará = mascote do time.
-- `docs/manual/padroes.json`: Manual PRISMA (10 padrões, 60 critérios), fonte única das regras. `build_manual.py` gera o PDF.
+- `docs/manual/padroes.json`: Manual PRISMA (10 padrões, 61 critérios), fonte única das regras. `build_manual.py` gera o PDF.
 - `docs/pesquisa/`: fontes, lacunas, matriz de barreiras. `docs/pesquisa/acessibilidade-ampliada.md`: braille, Libras e outras.
 - `docs/negocio/`: plano de negócio (modelo em `modelo.py`, PDF por `gerar_pdf.py`) e explicação dos passos.
 - `docs/pilotos/`: tudo o que vai para pessoas de fora testarem (hoje: professores). Instruções, checklist, questionário.

@@ -406,6 +406,92 @@
     return el("details", { classe: "caixa-guia-familia" }, filhos);
   }
 
+  // Respostas, gabarito e estudo (06/12): o professor sempre tem o gabarito; os alunos só conferem ou veem o PDF se ele
+  // liberar. Separar o gabarito tira dele só os blocos do gabarito (a prévia mostra exatamente o que sai).
+  // "Criar a partir deste" (M3): leva o material para "Avaliar e criar", com um pedido pronto que o professor muda
+  var A_PARTIR = [
+    ["revisao", "material", "Ficha de revisão", "Uma ficha de revisão deste material, com um resumo curto e 3 questões."],
+    ["parecidas", "material", "5 questões parecidas", "5 questões parecidas com as deste material, do mesmo assunto e nível, com gabarito."],
+    ["video", "video", "Vídeo desta aula", "Um vídeo curto explicando a ideia principal deste material."],
+    ["livre", "material", "Outro (escrevo eu)", ""]];
+  function criarAPartir(m) {
+    var id = "a-partir-" + m.id;
+    var sel = el("select", { id: id });
+    A_PARTIR.forEach(function (o) { sel.appendChild(el("option", { value: o[0], texto: o[2] })); });
+    var b = el("button", { type: "button", classe: "botao botao--secundario botao--pequeno", texto: "Criar a partir deste" });
+    b.addEventListener("click", function () {
+      var o = A_PARTIR.filter(function (x) { return x[0] === sel.value; })[0];
+      document.dispatchEvent(new CustomEvent("prisma:criar-a-partir", { detail: { id: m.id, titulo: m.titulo || m.material, tipo: o[1], pedido: o[3] } }));
+    });
+    return el("span", { classe: "criar-a-partir" }, [el("label", { "for": id, classe: "so-leitor", texto: "O que criar a partir de " + (m.titulo || m.material) }), sel, " ", b]);
+  }
+
+  function caixaAtividade(m) {
+    var g = m.gabarito || {}, achado = m.gabarito_encontrado, esc = m.escolhas || {};
+    var publicado = m.estado === "publicado";
+    if (!g.questoes && !achado) return null;
+    var alunos = esc.gabarito_alunos || {};
+    var id = function (s) { return s + "-" + m.id; };
+    function marca(nome, texto, ligado, dica) {
+      var c = el("input", { type: "checkbox", id: id(nome) });
+      c.checked = !!ligado; if (publicado) c.disabled = true;
+      return el("div", { classe: "campo campo--marca" }, [c, el("label", { "for": id(nome), texto: texto }),
+        dica ? el("p", { classe: "dica", texto: dica }) : null].filter(Boolean));
+    }
+    var filhos = [el("summary", { texto: "Respostas, gabarito e estudo" }),
+      el("p", { classe: "dica", texto: "Cada questão já tem onde o aluno responder na tela (a resposta fica só no aparelho dele). No PDF, saem linhas e ( )." })];
+    if (achado) {
+      filhos.push(el("p", {}, [el("strong", { texto: "O arquivo tem gabarito. " }),
+        m.gabarito_separado ? "Ele foi tirado das versões dos alunos." : "Hoje ele aparece para os alunos, junto do material."]));
+      filhos.push(el("p", { classe: "dica" }, ["O que sai, se você separar: ", el("q", { texto: achado.previa })]));
+      filhos.push(marca("sep", "Tirar o gabarito das versões dos alunos", esc.separar_gabarito,
+        "Só esses trechos saem. Todo o resto do material continua igual."));
+    }
+    var respostas = g.respostas || [];
+    var campos = respostas.map(function (r) {
+      var c = el("input", { type: "text", id: id("gab-" + r.numero), value: r.resposta, maxlength: "300" });
+      if (publicado) c.setAttribute("readonly", "");
+      return el("div", { classe: "campo" }, [el("label", { "for": id("gab-" + r.numero), texto: "Questão " + r.numero }), c]);
+    });
+    var origem = { professor: "escrito por você", arquivo: "veio do arquivo", "criação": "proposto pela IA ao criar, confira", IA: "proposto pela IA, confira" }[g.origem] || "";
+    if (campos.length) {
+      filhos.push(el("h4", { texto: "Gabarito (" + origem + ")" }));
+      filhos = filhos.concat(campos);
+      filhos.push(el("p", { classe: "dica", texto: "Você sempre vê o gabarito, na versão Gabarito e no PDF. Para questão de marcar, escreva só a letra." }));
+    } else {
+      filhos.push(el("p", { classe: "dica", texto: g.questoes + " questão(ões) sem gabarito. Ligue o kit de estudo para a IA propor um, ou escreva aqui depois." }));
+    }
+    filhos.push(marca("conf", "Os alunos podem conferir as respostas na tela", alunos.conferir,
+      "Errou, tenta de novo uma vez; depois a resposta aparece. Questão aberta mostra a resposta esperada, sem nota."));
+    filhos.push(marca("pdf", "Os alunos e as famílias podem abrir o gabarito", alunos.pdf, ""));
+    filhos.push(marca("kit", "Gerar o kit de estudo (cartões, mapa de conceitos, resumo para ouvir, a mesma questão de 3 jeitos)", esc.kit_estudo,
+      "Usa a IA uma vez. Você confere antes de aprovar."));
+    var nota = m.nota_raiox;
+    filhos.push(marca("selo", "Mostrar o selo \"Revisado com a PRISMA\" no fim das versões", esc.selo,
+      nota == null ? "" : (nota >= 90 ? "Nota de hoje: " + nota + " de 100." : "Nota de hoje: " + nota + ". O selo só aparece com 90 ou mais.")));
+    if (!publicado) {
+      var salvar = el("button", { type: "button", classe: "botao botao--secundario botao--pequeno", texto: "Salvar e gerar de novo" });
+      salvar.addEventListener("click", function () {
+        var v = function (n) { var c = document.getElementById(id(n)); return !!(c && c.checked); };
+        var gab = {};
+        respostas.forEach(function (r) { var c = document.getElementById(id("gab-" + r.numero)); if (c && c.value.trim()) gab[r.numero] = c.value.trim(); });
+        var dados = { gabarito_alunos: { conferir: v("conf"), pdf: v("pdf") }, kit_estudo: v("kit"), selo: v("selo") };
+        if (achado) dados.separar_gabarito = v("sep");
+        var mudou = respostas.some(function (r) { return gab[r.numero] !== r.resposta; });
+        if (mudou) dados.gabarito = gab;
+        salvar.disabled = true;
+        acompanhar("Salvando respostas e gabarito: " + (m.titulo || m.material), function (codigo) {
+          return Prisma.api.ajustes(m.id, dados, codigo);
+        }).then(function () { avisar("Pronto. As versões foram geradas de novo com as suas escolhas."); return recarregar(m.id); })
+          .catch(function (e) { avisar(e.message, "erro"); salvar.disabled = false; });
+      });
+      filhos.push(salvar);
+    }
+    var attrs = { classe: "caixa-atividade" };
+    if (achado && !esc.separar_gabarito && !publicado) attrs.open = "";   // gabarito à vista dos alunos: abre para o professor decidir
+    return el("details", attrs, filhos);
+  }
+
   function caixaAjustes(m) {
     var trechos = m.trechos || {};
     var versao = trechos.lf2 && trechos.lf2.length ? "lf2" : (trechos.lf1 && trechos.lf1.length ? "lf1" : "");
@@ -537,6 +623,8 @@
       partes.push(el("details", {}, [el("summary", { texto: "Desafios para ir além, propostos pela IA (" + m.desafios.length + ")" }),
         el("ul", {}, m.desafios.map(function (d) { return el("li", {}, [el("strong", { texto: d.titulo + ": " }), d.proposta]); }))]));
     }
+    var cat = m.estado !== "processando" ? caixaAtividade(m) : null;
+    if (cat) partes.push(cat);
     var gf = m.guia_familia || {};
     if (gf.texto || (m.estado !== "publicado" && m.estado !== "processando")) partes.push(caixaGuiaFamilia(m, gf));
     var pend = (m.pendencias_para_o_professor || []);
@@ -562,6 +650,7 @@
       });
       acoes.appendChild(refazer);
     }
+    if (m.versoes && m.versoes.universal && m.versoes.universal.status === "gerada") acoes.appendChild(criarAPartir(m));
     var apagar = el("button", { type: "button", classe: "botao botao--fantasma botao--pequeno", texto: "Apagar material" });
     apagar.addEventListener("click", function () {
       if (!confirm("Apagar " + (m.titulo || m.material) + "? A turma deixa de ver este material.")) return;
