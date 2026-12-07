@@ -290,9 +290,64 @@ SCRIPT_AUDIO = r"""<script>
 </script>"""
 
 
+RUIDO_FALADO = "Pedaço de fórmula ou de desenho: veja na tela."
+NUMEROS_DE_EQUACAO = re.compile(r"^\s*(?:\(\d{1,3}[a-z]?\)\s*)+$")
+PALAVRAS_DA_FALA = {"índice", "barra", "sobre", "elevado", "raiz", "integral", "vetor", "chapéu", "seta"}
+
+
+def ruido_falado(texto: str) -> bool:
+    """Trecho que, lido em voz alta, só atrapalha (07/12, pedido do Gabriel: "perde-se muito tempo lendo gráfico"):
+    números do eixo de um gráfico ("0 2 4 6 8 10"), números de equação em fila ("(6) (7) (8)"), pedaços de fração
+    ou de desenho sem nenhuma palavra ("1 2 2 1", "V i", "x", "12 V"). Fórmula com "=" e frase com palavra ficam."""
+    # comandos da marcação de fórmula ("\bar", "\frac") não são palavras
+    t = re.sub(r"\s+", " ", leitor_pdf.para_texto_simples(re.sub(r"\\[a-zA-Z]+", " ", texto or ""))).strip()
+    if not t:
+        return False
+    if NUMEROS_DE_EQUACAO.match(t):
+        return True
+    sem_eq = re.sub(r"\(\d{1,3}[a-z]?\)", " ", t).strip()          # "1 1 2 2 (16) (17) (18)"
+    if not sem_eq or (re.fullmatch(r"[\d\s.,−\-–+%°]+", sem_eq) and len(t.split()) >= 2):
+        return True
+    reais = [w for w in re.findall(r"[^\W\d_]{3,}", t) if w.lower() not in PALAVRAS_DA_FALA]
+    return not reais and len(t) <= 16 and "=" not in t and not re.search(r"[<>≤≥≈≠]", t)
+
+
+def _parece_rotulo(b) -> bool:
+    if b.tipo != "paragrafo" or not b.texto or tipografia.numero_de_questao(b.texto) or tipografia.alternativa(b.texto):
+        return False
+    t = leitor_pdf.para_texto_simples(b.texto).strip()
+    return 0 < len(t.split()) <= 6 and len(t) <= 40 and not re.search(r"[.!?:;]$", t) and not tipografia.caixa(b.texto)
+
+
+def rotulos_de_figura(blocos) -> dict[int, dict]:
+    """Parágrafos curtos colados numa figura (até 8 antes ou depois, sem frase no meio) são rótulos dela:
+    números e nomes dos eixos, valores de um circuito. {índice: grupo} (07/12)."""
+    saida: dict[int, dict] = {}
+    for k, b in enumerate(blocos):
+        if b.tipo != "imagem":
+            continue
+        for passo in (1, -1):
+            idx, j = [], k + passo
+            while 0 <= j < len(blocos) and len(idx) < 8 and _parece_rotulo(blocos[j]) and j not in saida:
+                idx.append(j)
+                j += passo
+            if not idx or (len(idx) == 1 and not ruido_falado(blocos[idx[0]].texto)):
+                continue               # um parágrafo curto só, com palavra, pode ser legenda ou frase: fica
+            idx.sort()
+            grupo = {"primeiro": idx[0], "com_descricao": bool(b.alt),
+                     "textos": [leitor_pdf.para_texto_simples(blocos[x].texto).strip() for x in idx]}
+            for x in idx:
+                saida[x] = grupo
+    return saida
+
+
 def _fala(texto: str) -> str:
     """Texto como deve ser falado: fórmulas viram palavras ("x ao quadrado"), símbolos viram o nome da forma."""
+    texto = re.sub(r"_{3,}", " (lacuna) ", texto)          # "______" de completar: falado, não soletrado (07/12)
     texto = leitor_pdf.para_fala(texto)
+    # número de equação no fim de uma fórmula ("δW = p dV. (2)") não se lê (07/12)
+    if "=" in texto or "igual a" in texto:
+        texto = re.sub(r"[\s.]*(?:\(\d{1,3}[a-z]?\)\s*)+$", ".", texto)
     for simbolo, nome in FALA_SIMBOLOS.items():
         texto = texto.replace(f"({simbolo})", f"({nome})").replace(f"{simbolo} =", f"{nome}:")
     return texto
@@ -453,6 +508,23 @@ def _corpo(doc: Documento, audio: bool, pasta_imagens: Path | None, pasta_saida:
         falas.append(_fala(fala))
         return f' data-fala="{prefixo}{len(falas) - 1}"'
 
+    def marca_rotulos(i: int, grupo: dict) -> str:
+        """Rótulos ao lado de uma figura: com descrição, não se leem (a descrição já diz); sem descrição, uma fala só."""
+        if not audio or grupo["com_descricao"]:
+            return ""
+        if grupo["primeiro"] == i:
+            falas.append(_fala("Rótulos do desenho: " + "; ".join(grupo["textos"]) + "."))
+            grupo["fala"] = len(falas) - 1
+        return f' data-fala="{prefixo}{grupo["fala"]}"' if "fala" in grupo else ""
+
+    def marca_trecho(texto: str) -> str:
+        """Parágrafo solto: se for ruído (eixo de gráfico, pedaço de fórmula), vários seguidos viram UM aviso."""
+        if not audio or not ruido_falado(texto):
+            return marca(texto)
+        if not (falas and falas[-1] == RUIDO_FALADO):
+            falas.append(RUIDO_FALADO)
+        return f' data-fala="{prefixo}{len(falas) - 1}"'
+
     partes: list[str] = []
     abertura = False
     # Níveis de título sem pular degrau (h1 → h2 → h3): leitor de tela navega pelos títulos.
@@ -462,7 +534,7 @@ def _corpo(doc: Documento, audio: bool, pasta_imagens: Path | None, pasta_saida:
     nivel_q = min(max(degrau.values(), default=1) + 1, 6)       # o título de cada questão
     # cartões de questão só quando o material é mesmo uma lista (duas questões numeradas ou mais)
     modo_lista = sum(1 for b in doc.blocos if b.tipo == "paragrafo" and tipografia.numero_de_questao(b.texto)) >= 2
-    estado = {"questao": False, "n": 0, "palavras": 0}
+    estado = {"questao": False, "n": 0, "palavras": 0, "enunciado": ""}
     alts: list[tuple[str, str]] = []
     vfs: list[str] = []
 
@@ -487,7 +559,12 @@ def _corpo(doc: Documento, audio: bool, pasta_imagens: Path | None, pasta_saida:
             partes.append("</article>")
             estado["questao"] = False
 
-    for i, b in enumerate(_juntar_sequencias(doc.blocos)):
+    sequencia = _juntar_sequencias(doc.blocos)
+    rotulos = rotulos_de_figura(sequencia)
+    for i, b in enumerate(sequencia):
+        if i in rotulos:                   # rótulo de desenho (eixo, "Tempo (s)"): mostra, mas não lê um por um
+            partes.append(f'<p class="rotulo-figura"{marca_rotulos(i, rotulos[i])}>{tipografia.realcar(b.texto)}</p>')
+            continue
         if b.tipo == "titulo":
             fechar_questao()
         elif b.tipo not in ("paragrafo", "lista"):
@@ -528,6 +605,7 @@ def _corpo(doc: Documento, audio: bool, pasta_imagens: Path | None, pasta_saida:
                     estado["palavras"] = 0
                 estado["n"] += 1
                 num, enunciado = questao
+                estado["enunciado"] = enunciado
                 rotulo = f"q-{prefixo}{estado['n']}"
                 partes.append(f'<article class="questao" aria-labelledby="{rotulo}">'
                               f'<h{nivel_q} class="q-cab" id="{rotulo}"><span class="q-nome">Questão</span> '
@@ -549,9 +627,9 @@ def _corpo(doc: Documento, audio: bool, pasta_imagens: Path | None, pasta_saida:
                 elif tipografia.so_formula(b.texto):
                     formula = tipografia.realcar(b.texto.strip().rstrip(".;,")).replace(
                         '<math class="conta"', '<math class="conta" display="block"', 1)
-                    partes.append(f'<div class="equacao"{marca(b.texto)}>{formula}</div>')
+                    partes.append(f'<div class="equacao"{marca_trecho(b.texto)}>{formula}</div>')
                 else:
-                    partes.append(f"<p{marca(b.texto)}>{tipografia.realcar(b.texto)}</p>")
+                    partes.append(f"<p{marca_trecho(b.texto)}>{tipografia.realcar(b.texto)}</p>")
         elif b.tipo == "resposta":
             fechar_alternativas()
             linhas = min(max(b.nivel, 1), 12)
@@ -562,7 +640,8 @@ def _corpo(doc: Documento, audio: bool, pasta_imagens: Path | None, pasta_saida:
             letras = all(ITEM_LETRA.match(x) for x in b.itens)
             # itens que já trazem o número ("1. O tempo total…"): sem a bolinha na frente, para não ter dois marcadores
             numerados = all(re.match(r"^\(?\d{1,2}[.)]\s", x) for x in b.itens)
-            if letras and (estado["questao"] or modo_lista) and all(tipografia.alternativa(x) for x in b.itens):
+            if letras and (estado["questao"] or modo_lista) and all(tipografia.alternativa(x) for x in b.itens) \
+                    and not (estado["questao"] and tipografia.pede_itens(estado["enunciado"], b.itens)):
                 alts.extend(tipografia.alternativa(x) for x in b.itens)
                 fechar_alternativas()
             else:

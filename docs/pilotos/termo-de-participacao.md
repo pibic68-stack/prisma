@@ -4,8 +4,7 @@ Modelo simples. Ajuste com a escola antes de usar. Não é um documento jurídic
 
 ## O que é
 
-A PRISMA é um projeto de estudantes do IME (time Carcará 3301), finalista do hackathon de educação da Liga de
-Empreendedorismo da Praia Vermelha (LEPV). Ele cria versões acessíveis do material da aula. O piloto testa se isso
+A PRISMA é um projeto de estudantes do IME (time Carcará 3301). Ela cria versões acessíveis do material da aula. O piloto testa se isso
 economiza tempo do professor e se ajuda os alunos.
 
 ## O que o professor faz

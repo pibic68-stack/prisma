@@ -100,6 +100,10 @@ Prisma.api = (function () {
       if (acompanhar) o.headers["X-Prisma-Acompanhar"] = acompanhar;
       return chamar("/api/materiais/" + id + "/ajustes", o);
     },
+    gabaritoArquivo: function (id, arquivo, acompanhar) {
+      var f = new FormData(); f.append("arquivo", arquivo);
+      return chamar("/api/materiais/" + id + "/gabarito-arquivo", { method: "POST", body: f, headers: acompanhar ? { "X-Prisma-Acompanhar": acompanhar } : {} });
+    },
     sinais: function (id, sinais) { return chamar("/api/materiais/" + id + "/sinais", json("POST", { sinais: sinais })); },
     aprovar: function (id) { return chamar("/api/materiais/" + id + "/aprovar", { method: "POST" }); },
     biblioteca: function () { return chamar("/api/biblioteca"); },

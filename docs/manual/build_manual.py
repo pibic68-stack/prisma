@@ -252,7 +252,7 @@ def documento(css_fontes):
     <li><b>Famílias</b><span>Parte 9, em linguagem simples.</span></li>
     <li><b>Estudantes</b><span>Parte 10, em Leitura Fácil.</span></li>
   </ul>
-  <p class="nota-capa">Este manual segue as próprias regras. O texto usa a Atkinson Hyperlegible Next, criada para leitores com baixa visão. Os títulos usam a Pixelify Sans, a fonte pixel do site, só em frases curtas. Os números ficam sempre na fonte do texto. O texto é alinhado à esquerda, e nenhuma informação passa só por cor. Time Carcará 3301, Hackathon LEPV 2026.</p>
+  <p class="nota-capa">Este manual segue as próprias regras. O texto usa a Atkinson Hyperlegible Next, criada para leitores com baixa visão. Os títulos usam a Pixelify Sans, a fonte pixel do site, só em frases curtas. Os números ficam sempre na fonte do texto. O texto é alinhado à esquerda, e nenhuma informação passa só por cor. Time Carcará 3301, 2026.</p>
 </section>
 
 <section class="parte">

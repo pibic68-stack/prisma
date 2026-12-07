@@ -110,7 +110,7 @@ def test_gabarito_so_vai_para_a_pagina_do_aluno_se_o_professor_liberar(tmp_path,
     sem_liberar = _gerar(tmp_path, pdfs / "1-lista-com-gabarito.pdf", separar_gabarito=True)
     h = Path(sem_liberar["pasta"], "universal.html").read_text(encoding="utf-8")
     dados = json.loads(re.search(r'id="prisma-gabarito">(.*?)</script>', h, re.S).group(1))
-    assert dados == {"conferir": False, "respostas": []}         # tem onde responder, mas sem as respostas
+    assert dados["conferir"] is False and dados["respostas"] == []   # tem onde responder, mas sem as respostas
     liberado = _gerar(tmp_path, pdfs / "1-lista-com-gabarito.pdf", separar_gabarito=True,
                       gabarito_alunos={"conferir": True, "pdf": False})
     h = Path(liberado["pasta"], "universal.html").read_text(encoding="utf-8")

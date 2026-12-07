@@ -25,7 +25,7 @@ seus arquivos aqui, no mesmo formato.
    comparamos as notas e os problemas por IA.
 4. **Interface**: o professor consegue usar sozinho, sem ajuda do time?
 5. **Valor**: o professor pagaria? Quanto? Ou acha que é a escola (ou a rede) que deve pagar?
-6. **Uma história real** (pedido da banca da LEPV): um aluno (sem nome) que usou uma versão e o que mudou para ele.
+6. **Uma história real** (pedido da banca): um aluno (sem nome) que usou uma versão e o que mudou para ele.
 
 ## Regras que não mudam
 

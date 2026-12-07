@@ -181,3 +181,45 @@ input[type="url"] { min-height: 44px; padding: .4rem .6rem; font: inherit; font-
 .marca--imagem, .marca--escaneada { border-color: #1F6FB2; background: rgba(31, 111, 178, .12); border-style: dotted; }
 .marca-mapa:focus-visible { outline: 4px solid #1E2235; outline-offset: 2px; }
 .dica-mapa { font-weight: 700; } .criar-a-partir { display: inline-flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+
+/* Início + abas do professor (07/12) */
+.inicio-professor { display: grid; gap: 1rem; margin: 1rem 0 1.5rem; }
+.precisa-de-voce h2 { margin-top: 0; }
+.lista-precisa { list-style: none; padding: 0; display: grid; gap: .6rem; }
+.lista-precisa > li { display: flex; gap: .8rem; align-items: center; justify-content: space-between;
+  border-left: 6px solid var(--laranja-escuro, #A3401F); background: var(--papel-2, #F3EDDF); padding: .5rem .8rem; }
+.lista-precisa > li > ul { margin: 0; padding-left: 1.1rem; }
+.atalhos { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .8rem; }
+.atalho { width: 100%; min-height: 5.5rem; display: flex; gap: .8rem; align-items: center; text-align: left; font: inherit;
+  padding: .8rem 1rem; background: #fff; color: var(--tinta, #1E2235); border: 3px solid var(--tinta, #1E2235);
+  box-shadow: 4px 4px 0 var(--tinta, #1E2235); cursor: pointer; }
+.atalho:hover { background: var(--ceu-claro, #CDEBFE); }
+.atalho:focus-visible { outline: 4px solid var(--laranja-escuro, #A3401F); outline-offset: 3px; }
+.atalho-icone { font-size: 2rem; line-height: 1; }
+.atalho-texto { display: grid; gap: .15rem; }
+.atalho-texto span { color: var(--tinta-2, #3A3F5C); }
+.abas { display: flex; flex-wrap: wrap; gap: .3rem; border-bottom: 3px solid var(--tinta, #1E2235); margin-top: 1rem;
+  position: sticky; top: 0; background: var(--papel, #FBF7EE); z-index: 5; padding-top: .4rem; }
+.aba { font: inherit; padding: .6rem 1.1rem; border: 3px solid var(--tinta, #1E2235); border-bottom: 0; background: var(--papel-2, #F3EDDF);
+  color: var(--tinta, #1E2235); cursor: pointer; margin-bottom: -3px; }
+.aba[aria-selected="true"] { background: #fff; font-weight: 700; border-bottom: 3px solid #fff; }
+.aba:focus-visible { outline: 4px solid var(--laranja-escuro, #A3401F); outline-offset: 2px; }
+.painel-aba { padding-top: 1rem; }
+.painel-aba:focus { outline: none; }
+/* cartão do material: passos para aprovar */
+.passos-titulo { margin: 1rem 0 .4rem; }
+.passos-aprovar { list-style: none; padding: 0; display: grid; gap: .4rem; }
+.passo > details > summary { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; cursor: pointer; padding: .45rem .6rem;
+  border: 2px solid var(--tinta, #1E2235); background: #fff; }
+.passo-num { display: inline-grid; place-items: center; min-width: 1.9rem; height: 1.9rem; border-radius: 50%;
+  background: var(--laranja-escuro, #A3401F); color: #fff; font-weight: 700; }
+.passo--ok .passo-num { background: var(--ceu-escuro, #1F6FB2); }
+.passo-nome { font-weight: 700; }
+.passo-situacao { color: var(--tinta-2, #3A3F5C); }
+.passo > details[open] { border: 2px solid var(--tinta, #1E2235); border-top: 0; padding: 0 .8rem .8rem; background: #fff; }
+.passo > details[open] > summary { margin: 0 -.8rem .6rem; }
+.mais-opcoes { margin-top: .6rem; }
+.mais-opcoes > summary { cursor: pointer; font-weight: 700; }
+.mais-opcoes[open] { display: grid; gap: .5rem; justify-items: start; }
+.versao-destaque .botao { font-size: 1.15rem; }
+@media (max-width: 40rem) { .abas { overflow-x: auto; flex-wrap: nowrap; } .aba { white-space: nowrap; } }

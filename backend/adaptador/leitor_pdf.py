@@ -143,14 +143,16 @@ _DUPLO = {"C": "ℂ", "N": "ℕ", "P": "ℙ", "Q": "ℚ", "R": "ℝ", "Z": "ℤ"
 
 def familia_tex(fonte: str) -> str:
     """'oml' (letras de matemática), 'oms' (símbolos), 'omx' (delimitadores grandes), 'msbm' (ℝ, ℕ) ou ''."""
-    f = fonte.lower()
+    # Cada distribuição do TeX dá outro nome à mesma família (07/12: a Latin Modern "LMMathExtension10" fazia o ∫
+    # sair como "Z" e o áudio ler "Z índice Vf"). Reconhece pelo PAPEL: extensão, símbolos, itálico matemático.
+    f = re.sub(r"[^a-z]", "", fonte.lower())
     if "msbm" in f:
         return "msbm"
-    if "cmmi" in f or "-mathi" in f:
+    if re.search(r"cmmi|mathi(talic)?|txmi|pxmi|cmbmi|eurm", f) or "-mathi" in fonte.lower():
         return "oml"
-    if "cmsy" in f or "-maths" in f or "cmbsy" in f:
+    if re.search(r"cmsy|cmbsy|maths(ymbols?)?|txsy|pxsy|eusm", f) or "-maths" in fonte.lower():
         return "oms"
-    if "cmex" in f or "-mathe" in f:
+    if re.search(r"cmex|mathe(xtension)?|txex|pxex|esint|cmexb", f) or "-mathe" in fonte.lower():
         return "omx"
     return ""
 
@@ -296,19 +298,20 @@ def _limpar_glifo(c: str, fonte: str) -> str:
     m = re.fullmatch(r"\(cid:(\d+)\)", c)
     if m:
         n = int(m.group(1))
-        if "cmex" in f:
+        fam = familia_tex(f)
+        if fam == "omx":
             return CID_CMEX.get(n, "")
-        if "cmsy" in f:
+        if fam == "oms":
             return CID_CMSY.get(n, "")
-        if "cmmi" in f:
+        if fam == "oml":
             return CID_CMMI.get(n, "")
         return ""
-    if "cmex" in f and len(c) == 1 and ord(c) in CID_CMEX:
+    if familia_tex(f) == "omx" and len(c) == 1 and ord(c) in CID_CMEX:
         return CID_CMEX[ord(c)]
-    if "cmsy" in f and c in LETRA_CMSY:
+    if familia_tex(f) == "oms" and c in LETRA_CMSY:
         return LETRA_CMSY[c]
     if len(c) == 1 and ord(c) < 32:
-        return CID_CMSY.get(ord(c), "") if "cmsy" in f else ""
+        return CID_CMSY.get(ord(c), "") if familia_tex(f) == "oms" else ""
     return "" if c == "�" else c
 
 
@@ -620,6 +623,11 @@ def _ler_pymupdf(caminho: Path) -> list[Pagina]:
                 for (x0, y0, x1, y1) in regioes_de_desenho(tracos, pg.cars, pg.largura, pg.altura):
                     # rótulos curtos logo fora da caixa do desenho ("D2" em cima, "incidente S1 C1 E" embaixo) vão
                     # junto na figura (06/11: ficavam soltos no texto como "D2 incidente C1 S1 E")
+                    # foto colada ao desenho (a clave de sol, em imagem, ao lado da pauta desenhada) faz parte dele (07/12)
+                    for f in fotos_soltas:
+                        sobe = min(y1, f.y1) - max(y0, f.y0)
+                        if sobe >= 0.5 * (f.y1 - f.y0) and (0 <= x0 - f.x1 <= 15 or 0 <= f.x0 - x1 <= 15 or (f.x0 < x1 and f.x1 > x0)):
+                            x0, y0, x1, y1 = min(x0, f.x0), min(y0, f.y0), max(x1, f.x1), max(y1, f.y1)
                     rot = _rotulos_da_figura(pg.cars, x0, y0, x1, y1)
                     if rot:
                         x0, y0 = min([x0] + [c.x0 for c in rot]), min([y0] + [c.topo for c in rot])
@@ -912,6 +920,8 @@ def regioes_de_desenho(tracos: list[tuple], cars: list, largura: float, altura: 
       numa "figura" do tamanho da página e o TEXTO das questões virava imagem;
     - enfeites: desenho sem nenhuma letra que sai para fora de uma moldura (estrela e bolinhas do cabeçalho) ou que
       fica dentro do cabeçalho; figura com texto corrido dentro; figura pequena demais."""
+    tamanhos = sorted(c.tam for c in cars if c.c.strip())
+    corpo_pagina = tamanhos[len(tamanhos) // 2] if tamanhos else 0
     molduras, uteis, compridas = [], [], []
     for t in tracos:
         x0, y0, x1, y1 = t[:4]
@@ -964,11 +974,27 @@ def regioes_de_desenho(tracos: list[tuple], cars: list, largura: float, altura: 
         # fórmula estrutural da química: muitos tracinhos (ligações) numa área estreita; antes ficava de fora
         # (largura < 50) e as letras da estrutura ("H2C O C R") entravam no meio do enunciado (06/12, ITA 2019)
         estreita_ok = caminhos >= 10 and w >= 25 and h >= max(40, 1.5 * w)   # 10 ligações separadas, não 1 selo
-        if n < 3 or (w < 50 and not estreita_ok) or h < 40 or w * h > 0.5 * largura * altura:
+        # desenho BAIXO e largo, cheio de traços (pauta de música com as notas, reta numérica, régua, linha do tempo
+        # fina) também é figura (07/12: a pauta tem ~33 pt de altura e sumia; o aluno via a clave sem as notas)
+        baixa_ok = h >= 12 and w >= 150 and n >= 8
+        if n < 3 or (w < 50 and not estreita_ok) or (h < 40 and not baixa_ok) or w * h > 0.5 * largura * altura:
             continue
-        letras = sum(1 for c in cars if x0 <= c.cx <= x1 and y0 <= c.meio <= y1 and c.c.strip())
+        dentro_l = [c for c in cars if x0 <= c.cx <= x1 and y0 <= c.meio <= y1 and c.c.strip()]
+        letras = len(dentro_l)
         if letras > 0.004 * w * h + 40 or _tem_texto_corrido(cars, x0, y0, x1, y1):
             continue                                   # é texto com moldura, não figura
+        # TÍTULO dentro de uma caixa enfeitada ("Gabarito - Exercício 1" com uma barrinha e um selo) é caixa de
+        # texto: letra maior que a do corpo, ou texto com quase nenhum traço. Sem isso o título sumia dentro de uma
+        # imagem sem descrição (07/12, página 7 da partitura; o título curto não contava como "texto corrido")
+        # figura BAIXA só com números ou rótulos curtos (pauta, reta numérica, régua); com palavras é quadro de texto
+        # ("faraó · Nilo · hieróglifos · mumificação" virava imagem na questão de completar, 07/12)
+        if h < 40:
+            texto_dentro = "".join(c.c for c in sorted(dentro_l, key=lambda c: (round(c.base), c.x0)))
+            if len(re.findall(r"[^\W\d_]{3,}", texto_dentro)) > 2:
+                continue
+        if letras >= 6 and (n <= 6 or (corpo_pagina and max(c.tam for c in dentro_l) >= 1.25 * corpo_pagina
+                                        and sum(1 for c in dentro_l if c.tam >= 1.25 * corpo_pagina) >= 0.5 * letras)):
+            continue
         # tabela desenhada (grade com palavras em 3 linhas ou mais): continua texto, lido linha por linha
         verticais = sum(1 for t in tracos if t[2] - t[0] < 2.5 and t[3] - t[1] > 6
                         and x0 - 1 <= t[0] and t[2] <= x1 + 1 and y0 - 1 <= t[1] and t[3] <= y1 + 1)
@@ -990,8 +1016,15 @@ def regioes_de_desenho(tracos: list[tuple], cars: list, largura: float, altura: 
                                    re.search(r"[^\W\d_]{3,}", "".join(c.c for c in sorted(g, key=lambda c: c.x0))))
             if linhas_de_tabela >= 3:
                 continue
+        if y0 < 0.15 * altura and w > 0.6 * largura and h < 0.12 * altura:
+            # FAIXA DO CABEÇALHO (larga, baixa, no alto da página), com ou sem letras: o texto dela continua texto
+            # (07/12: antes só escapava por ter 39,75 pt, abaixo do limite de 40; a regra da pauta baixa a pegou)
+            continue
         if letras == 0:
-            perto = [m for m in molduras if toca((x0, y0, x1, y1), m)]
+            # cartão do tamanho da página (molde do Canva ou do Word com tudo dentro) é a FOLHA, não um cabeçalho:
+            # sem esta regra, todo desenho dentro do molde virava "enfeite" e sumia (07/12, pauta de música)
+            perto = [m for m in molduras if toca((x0, y0, x1, y1), m)
+                     and (m[2] - m[0]) * (m[3] - m[1]) < 0.5 * largura * altura]
             if any(not dentro((x0, y0, x1, y1), m) or m[1] < 0.2 * altura for m in perto):
                 continue                               # enfeite do cabeçalho ou saindo da caixa
         figuras.append(_com_rotulos_da_borda(cars, x0, y0, x1, y1))
@@ -1313,6 +1346,31 @@ def _token(texto: str, x0: float, x1: float, base: float, tam: float, modelo: Ca
     return Car(texto, x0, x1, base, tam, modelo.fonte, (0, 0, 0), False)
 
 
+def _lacunas(cars: list[Car], barras: list[Barra], usadas: set[int], corpo: float) -> list[Car]:
+    """LACUNA de completar desenhada como traço ("O governante do Egito era o ______, considerado um deus vivo"):
+    o traço não é letra e sumia, e a frase parecia completa. Traço na altura da linha de texto, sem letra em cima,
+    com texto antes ou depois na mesma linha, vira "______" (07/12). Pauta de resposta (linha sozinha) fica de fora."""
+    novos = []
+    visiveis = [c for c in cars if c.c.strip()]
+    for k, b in enumerate(barras):
+        if k in usadas or not (1.2 * corpo <= b.x1 - b.x0 <= 300):
+            continue
+        # letras desta linha: base logo acima do traço (o traço fica na linha de base ou um pouco abaixo)
+        linha = [c for c in visiveis if -0.15 * corpo <= b.y - c.base <= 0.45 * corpo]
+        if not linha:
+            continue
+        em_cima = [c for c in linha if c.x1 > b.x0 + 1 and c.x0 < b.x1 - 1 and c.c not in "._,;:"]
+        if em_cima:
+            continue                                   # tem letra em cima: é sublinhado, não lacuna
+        perto = [c for c in linha if b.x0 - 3 * corpo <= c.x1 <= b.x0 + 1 or b.x1 - 1 <= c.x0 <= b.x1 + 3 * corpo]
+        if not perto:
+            continue                                   # traço sozinho na linha: pauta de resposta, não lacuna
+        usadas.add(k)
+        base = statistics.median(c.base for c in linha)
+        novos.append(_token("______", b.x0, b.x1, base, corpo, linha[0]))
+    return novos
+
+
 def _raizes(cars: list[Car], barras: list[Barra], usadas: set[int], corpo: float) -> list[Car]:
     novos = []
     for r in cars:
@@ -1439,6 +1497,10 @@ def _fracoes(cars: list[Car], barras: list[Barra], usadas: set[int], corpo: floa
         if palavras(cima) >= 2 or palavras(baixo) >= 2:
             continue
         num, den = _texto_de(cima, corpo), _texto_de(baixo, corpo)
+        # LACUNA de completar ("por meio da ______.") não é fração: o "." em cima e o ponto final embaixo viravam
+        # ⟦\frac{.}{.}⟧. Fração tem número ou letra nas DUAS partes (07/12)
+        if not re.search(r"\w", re.sub(r"\\[a-z]+", "", num)) or not re.search(r"\w", re.sub(r"\\[a-z]+", "", den)):
+            continue
         for c in cima + baixo:
             c.usado = True
         usadas.add(k)
@@ -1587,15 +1649,22 @@ def _cores_da_linha(g: list[Car], corpo: float) -> tuple[str, list[str]]:
     if (principais and len(principais) <= 110 and all(c.negrito for c in principais)
             and len({nome_da_cor(c.cor) for c in principais}) == 1):
         return _texto_linha(g), []
-    # número da questão colorido no começo da linha ("01" amarelo no selo preto) é estilo, não informação
-    inicio = [c for c in g if c.c.strip()][:4]
-    selo = []
-    for c in inicio:
-        if (c.c.isdigit() or (selo and c.c in ").-–:")) and nome_da_cor(c.cor):
-            selo.append(c)                        # "01)" e "3." coloridos também são selo (04/11)
-        else:
-            break
-    if selo and len([c for c in selo if c.c.isdigit()]) <= 3:
+    # faixa de cabeçalho toda de uma cor, em MAIÚSCULAS ou com letras espaçadas ("F Í S I C A · 1ª SÉRIE"): estilo (07/12)
+    if principais and len({nome_da_cor(c.cor) for c in principais}) == 1 and len(principais) <= 80:
+        letras = [c.c for c in principais if c.c.isalpha()]
+        texto_l = _texto_linha(g)
+        if letras and (all(x.isupper() for x in letras) or re.search(r"(?:\b[^\W\d] ){3,}[^\W\d]\b", texto_l)):
+            return texto_l, []
+    # MARCADOR colorido no começo da linha é estilo, não informação: número da questão ("01" amarelo no selo
+    # preto, "3."), letra de alternativa ("A)" azul, "(b)", "c."), bolinha de lista ("•", "–") (04/11; 07/12:
+    # as letras azuis da lista de Física do 9º ano ganhavam "(■)" e legenda de cor)
+    visiveis = [c for c in g if c.c.strip()][:5]
+    cabeca = "".join(c.c for c in visiveis)
+    m = re.match(r"\(?(?:\d{1,3}|[A-Za-z])[).:\-–]\)?|\(?[A-Za-z]\)|\d{1,3}(?![\d.,])|[•●▪■◦\-–]", cabeca)
+    selo = visiveis[:len(m.group(0))] if m else []
+    if selo and not all(nome_da_cor(c.cor) for c in selo if c.c.strip("().:-–")):
+        selo = []
+    if selo and len(selo) < len([c for c in g if c.c.strip()]):
         resto = [c for c in g if c.c.strip() and c not in selo]
         if not resto or nome_da_cor(resto[0].cor) != nome_da_cor(selo[0].cor):
             g = [Car(c.c, c.x0, c.x1, c.base, c.tam, c.fonte, (0, 0, 0), c.negrito, c.usado, c.papel, c.ancora)
@@ -1797,6 +1866,8 @@ def linhas_da_pagina(pg: Pagina, n: int) -> list[Linha]:
     raizes = _raizes(cars, pg.barras, usadas, corpo)
     # a fração enxerga as raízes já montadas: √2 em cima de 2 (excentricidade √2/2) perdia o numerador (06/11)
     fracoes = _fracoes(cars + raizes, pg.barras, usadas, corpo, pg.largura, pg.verticais)
+    lacunas = _lacunas([c for c in cars + raizes + fracoes if not c.usado], pg.barras, usadas, corpo)
+    fracoes = fracoes + lacunas
     matrizes = _matrizes([c for c in cars + raizes + fracoes if not c.usado], corpo)
     vivos = [c for c in cars + raizes + fracoes + matrizes if not c.usado]
     # as colunas saem só das letras de tamanho normal; índice e expoente (letra pequena) vão para a zona da letra
@@ -1970,11 +2041,17 @@ def _mathml_conteudo(s: str) -> str:
             continue
         if ch.isdigit() or (ch in ",." and out and out[-1].startswith("<mn>")):
             m = re.match(r"\d+(?:[.,]\d+)?", s[i:])
-            out.append(f"<mn>{m.group(0)}</mn>")
-            i += len(m.group(0))
+            # "²", "³", "½" contam como algarismo para isdigit() mas não para \d; vírgula solta depois de número
+            # também não casa: vira símbolo, nunca derruba a produção (07/12)
+            out.append(f"<mn>{m.group(0)}</mn>" if m else f"<mo>{_esc(ch)}</mo>")
+            i += len(m.group(0)) if m else 1
             continue
         if ch.isalpha():
             m = re.match(r"[^\W\d_]+", s[i:])
+            if not m:                       # letra que \w não reconhece (alguns símbolos): vira identificador
+                out.append(f"<mi>{_esc(ch)}</mi>")
+                i += 1
+                continue
             palavra = m.group(0)
             if len(palavra) > 1 and palavra.lower() in ("sen", "sin", "cos", "tg", "tan", "log", "ln", "lim", "mmc", "mdc"):
                 out.append(f"<mi>{_esc(palavra)}</mi>")
@@ -2068,7 +2145,11 @@ def para_html(texto: str) -> str:
             saida.append(f"<{tag}>{_esc(simples.group(2))}</{tag}>")
         else:
             fala = _esc(_fala_conteudo(parte).strip())
-            saida.append(f'<math aria-label="{fala}"><mrow>{_mathml_conteudo(parte)}</mrow></math>')
+            try:
+                conteudo = _mathml_conteudo(parte)
+            except Exception:              # fórmula que não converte sai como texto, nunca derruba o material (07/12)
+                conteudo = f"<mtext>{_esc(parte)}</mtext>"
+            saida.append(f'<math aria-label="{fala}"><mrow>{conteudo}</mrow></math>')
     return "".join(saida)
 
 

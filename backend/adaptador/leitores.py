@@ -20,6 +20,7 @@ EXT_TEXTO = {".txt", ".md"}
 EXT_PDF = {".pdf"}
 EXT_PPT = {".pptx"}
 EXT_MIDIA = {".mp4", ".mkv", ".mov", ".webm", ".mp3", ".wav", ".m4a", ".ogg"}
+EXT_FOTO = {".jpg", ".jpeg", ".png", ".webp"}           # foto de caderno, lousa ou página (07/12)
 
 MARCA_LISTA = re.compile(r"^\s*(?:[-•–*▪●○◦‣⁃■□➢✓])\s+(.*)$")
 MARCA_NUMERO = re.compile(r"^\s*(?:\d{1,2}|[a-z])[.)]\s+(.*)$", re.I)
@@ -40,11 +41,15 @@ def ler(caminho: Path, pasta_trabalho: Path, modelo_audio: str = "small", ia=Non
         doc = _ler_pptx(caminho, pasta_trabalho)
     elif ext in EXT_MIDIA:
         doc = _ler_midia(caminho, modelo_audio, ia)
+    elif ext in EXT_FOTO:
+        doc = _ler_foto(caminho, pasta_trabalho, ia)
     else:
         raise ValueError(
-            f"Formato não suportado: {ext}. Use .pdf, .pptx, .txt, .mp4 ou .mp3."
+            f"Formato não suportado: {ext}. Use .pdf, .pptx, .txt, foto (.jpg, .png), .mp4 ou .mp3."
         )
     doc.origem = caminho.name
+    doc.blocos = normalizar_enumeracao(doc.blocos)
+    _titulo_de_serie(doc)
     # subtítulo em maiúsculas ("MATEMÁTICA") fica como frase comum: o Manual pede sem maiúsculas (06/11)
     for b in doc.blocos:
         if b.tipo == "titulo" and b.texto and ABRE_MARCA not in b.texto:
@@ -53,6 +58,200 @@ def ler(caminho: Path, pasta_trabalho: Path, modelo_audio: str = "small", ia=Non
 
 
 ABRE_MARCA = "⟦"
+
+
+# ---------- numeração de questões e alternativas, para qualquer formato (07/12) ----------
+# Cada editor numera de um jeito: "1)", "1.", "01 –", "Questão 1", "01 Texto" (sem pontuação), "01" sozinho numa
+# linha e o enunciado na de baixo; alternativas "a)", "(A)", "a.", "A –". A PRISMA só cria os cartões de questão
+# (e as partes do "um pedaço por vez") para o que ela reconhece como questão. Aqui o formato do arquivo vira o
+# formato que o resto da PRISMA conhece ("01) …", "a) …"). A decisão é pela SEQUÊNCIA do documento inteiro
+# (1, 2, 3…; a, b, c…), nunca por uma linha solta: "1 kg de farinha" ou "A Terra gira" não viram questão.
+NUMERO_NU = re.compile(r"^\s*(\d{1,2})\s+(?=[A-ZÀ-ÖØ-Ýa-zà-öø-ý(“\"¿])")
+NUMERO_SO = re.compile(r"^\s*(?:quest[ãa]o\s*)?(\d{1,2})\s*[).:\-–]?\s*$", re.I)
+LETRA_OUTRA = re.compile(r"^\s*\(?([a-eA-E])\s*[.\-–]\s+(?=\S)")
+
+
+def _em_sequencia(nums: list[int]) -> bool:
+    if len(nums) < 2 or nums[0] > 2:
+        return False
+    passos = sum(1 for a, b in zip(nums, nums[1:]) if b == a + 1)
+    return passos >= max(1, round(0.7 * (len(nums) - 1)))
+
+
+def _letras_em_sequencia(letras: list[str]) -> bool:
+    return len(letras) >= 2 and letras[0].lower() == "a" and all(
+        ord(b.lower()) == ord(a.lower()) + 1 for a, b in zip(letras, letras[1:]))
+
+
+LETRA_SOLTA = r"[^\W\d_ªº]"
+ESPACADAS = re.compile(rf"(?<!{LETRA_SOLTA})(?:{LETRA_SOLTA} ){{3,}}{LETRA_SOLTA}(?!{LETRA_SOLTA})")
+
+
+def juntar_letras_espacadas(texto: str) -> str:
+    """"F Í S I C A · 1 ª S É R I E – E M" → "FÍSICA · 1ª SÉRIE – EM" (letras espaçadas de enfeite, que o leitor de
+    tela soletra). Só mexe na linha que tem um trecho com 4 letras soltas seguidas: "a e o" numa frase fica."""
+    if not texto:
+        return texto
+    # só MAIÚSCULAS: "Marque a e b ou c e d." não pode virar "aeb ou ced"
+    corridas = [c for c in re.findall(rf"(?<!{LETRA_SOLTA})(?:{LETRA_SOLTA} )+{LETRA_SOLTA}(?!{LETRA_SOLTA})", texto)
+                if c.replace(" ", "").isupper()]
+    # "9 º A N O – E F": nenhuma corrida de 4, mas duas corridas somando 5 letras soltas também é enfeite
+    if not (any(len(c.split()) >= 4 for c in corridas) or (len(corridas) >= 2 and sum(len(c.split()) for c in corridas) >= 5)):
+        return texto
+    texto = re.sub(r"(\d) ([ªº°])", r"\1\2", texto)
+    return re.sub(rf"(?<!{LETRA_SOLTA})(?:{LETRA_SOLTA} )+{LETRA_SOLTA}(?!{LETRA_SOLTA})",
+                  lambda m: m.group(0).replace(" ", "") if m.group(0).replace(" ", "").isupper() else m.group(0), texto)
+
+
+# número SOZINHO na linha ("08") é ambíguo: pode ser a questão 8 (gabarito, lista com o número num selo). Só conta
+# como página com a palavra "página", "3/12", "3 de 12" ou entre traços ("– 4 –") (07/12: o "08" do gabarito sumia)
+PAGINA = re.compile(r"(?i)\bp[áa]g(?:ina|\.)?\s*\d+(?:\s*(?:de|/)\s*\d+)?\b|^\s*\d+\s*(?:de|/)\s*\d+\s*$|^\s*[-–]\s*\d{1,3}\s*[-–]\s*$")
+FICHA = re.compile(r"(?i)\b(nome|data|turma|n[ºo°]\.?|aluno\(?a?\)?|professor\(?a?\)?)\s*:")
+
+
+def _tirar_rodapes(blocos: list[Bloco]) -> list[Bloco]:
+    """Rodapé e cabeçalho que se repetem a cada página (07/12, partitura de 12 páginas):
+    - número de página ("Página 1 de 12", "3/12", "– 4 –") sai, junto com o resto da mesma linha de rodapé;
+    - a faixa "Nome: ___ Data: ___" repetida fica só na primeira vez;
+    - linha curta IGUAL (tirando os números) que aparece 3 vezes ou mais E tinha número de página sai também.
+    Instrução repetida de propósito ("Justifique.", "Escreva o nome de cada nota") fica: não tem número de página."""
+    def chave(t):
+        return re.sub(r"\d+", "#", re.sub(r"\s+", " ", t.strip().lower()))
+    curtos = [b for b in blocos if b.tipo == "paragrafo" and b.texto and len(b.texto.split()) <= 16]
+    contagem: dict[str, int] = {}
+    for b in curtos:
+        contagem[chave(b.texto)] = contagem.get(chave(b.texto), 0) + 1
+    rodape = {k for k, n in contagem.items() if n >= 3 and PAGINA.search(k.replace("#", "1"))}
+    vistos, saida = set(), []
+    for b in blocos:
+        if b.tipo == "paragrafo" and b.texto and len(b.texto.split()) <= 16:
+            k = chave(b.texto)
+            if k in rodape or PAGINA.fullmatch(b.texto.strip()):
+                continue
+            if FICHA.search(b.texto) and "_" in b.texto and contagem.get(k, 0) >= 2:
+                if k in vistos:
+                    continue
+                vistos.add(k)
+        saida.append(b)
+    return saida
+
+
+SERIE_NUMERADA = re.compile(r"[\s\-–:·|]*\b(exerc[ií]cio|atividade|parte|aula|cap[ií]tulo|lista|ficha|semana|unidade|m[óo]dulo)\s*\d+\b.*$", re.I)
+
+
+def _titulo_de_serie(doc: Documento) -> None:
+    """"Leitura de notas - Exercício 1" como título do material, e depois "Exercício 2", "Exercício 3"… como seções:
+    o título do material vira a parte comum ("Leitura de notas") e o Exercício 1 volta a ser seção, como os outros
+    (07/12: a partitura de 12 exercícios perdia o título do primeiro)."""
+    m = SERIE_NUMERADA.search(doc.titulo or "")
+    if not m:
+        return
+    palavra = m.group(1).lower()[:5]
+    irmaos = [b for b in doc.blocos if b.tipo == "titulo" and re.search(rf"\b{palavra}\w*\s*\d+", b.texto or "", re.I)]
+    comum = doc.titulo[:m.start()].strip(" -–:·|")
+    if len(irmaos) >= 1 and len(comum) >= 4:
+        doc.blocos.insert(0, Bloco("titulo", texto=doc.titulo.strip(), nivel=min(b.nivel for b in irmaos) if irmaos else 2))
+        doc.titulo = comum
+
+
+def _alternativas_nuas(texto: str):
+    """(texto antes, ["a) …", "b) …", …]) ou None. Ver o comentário em normalizar_enumeracao (2b)."""
+    sozinha = lambda l: [m for m in re.finditer(rf"(?<![\w\-/.,]){l}(?=\s+[\w“\"(À-ÿ])", texto)]  # noqa: E731
+    bs = sozinha("b")
+    for mb in bs:
+        seq = [mb]
+        for letra in "cde":
+            prox = [m for m in sozinha(letra) if m.start() > seq[-1].start()]
+            if not prox:
+                break
+            seq.append(prox[0])
+        if len(seq) < 2:                         # b, c pelo menos (com o a, três alternativas)
+            continue
+        antes_a = [m for m in sozinha("a") if m.start() < mb.start()]
+        if not antes_a:
+            continue
+        ma = antes_a[-1]
+        trecho_a = texto[ma.end():mb.start()]
+        if len(trecho_a.split()) > 40:            # "a" de frase, longe demais do "b"
+            continue
+        seq = [ma] + seq
+        itens = []
+        for k, m in enumerate(seq):
+            fim = seq[k + 1].start() if k + 1 < len(seq) else len(texto)
+            corpo = texto[m.end():fim].strip()
+            if not corpo or not re.search(r"[^\W\d_]{3,}|\d", corpo):
+                break                             # "a vitamina a e b e c": "e" não é alternativa
+            itens.append(f"{m.group(0)}) {corpo}")
+        if len(itens) >= 3:
+            return texto[:ma.start()].rstrip(), itens
+    return None
+
+
+def normalizar_enumeracao(blocos: list[Bloco]) -> list[Bloco]:
+    from . import tipografia
+    blocos = list(blocos)
+    for b in blocos:
+        if b.texto and b.tipo in ("paragrafo", "titulo"):
+            b.texto = juntar_letras_espacadas(b.texto)
+    blocos = _tirar_rodapes(blocos)
+    # coluna de números de equação do LaTeX ("(6) (7) (8)") solta da fórmula: não diz nada a ninguém (07/12)
+    so_numeros = [b for b in blocos if b.tipo == "paragrafo" and b.texto and re.fullmatch(r"\s*(?:\(\d{1,3}[a-z]?\)\s*)+", b.texto)]
+    if len(so_numeros) >= 2:
+        blocos = [b for b in blocos if b not in so_numeros]
+    # 1) número sozinho numa linha ("01") e o enunciado no bloco seguinte
+    sos = [(k, int(NUMERO_SO.match(b.texto).group(1))) for k, b in enumerate(blocos[:-1])
+           if b.tipo in ("paragrafo", "titulo") and b.texto and NUMERO_SO.match(b.texto)
+           and blocos[k + 1].tipo == "paragrafo" and len((blocos[k + 1].texto or "").split()) >= 3]
+    if (len(sos) >= 3 or (len(sos) == 2 and all(len(blocos[k].texto.strip()) >= 2 for k, _ in sos))) \
+            and _em_sequencia([n for _, n in sos]):
+        fora = set()
+        for k, n in sos:
+            novo = f"{blocos[k].texto.strip().rstrip(').:-–').split()[-1]}) {blocos[k + 1].texto.strip()}"
+            if tipografia.numero_de_questao(novo):
+                blocos[k + 1] = Bloco("paragrafo", texto=novo, nivel=blocos[k + 1].nivel)
+                fora.add(k)
+        blocos = [b for k, b in enumerate(blocos) if k not in fora]
+    # 2) "01 Um ônibus percorre…" (número e espaço, sem pontuação)
+    nus = [(k, int(NUMERO_NU.match(b.texto).group(1))) for k, b in enumerate(blocos)
+           if b.tipo == "paragrafo" and b.texto and NUMERO_NU.match(b.texto) and not tipografia.numero_de_questao(b.texto)]
+    zeros = all(NUMERO_NU.match(blocos[k].texto).group(1).startswith("0") for k, _ in nus)
+    if (len(nus) >= 3 or (len(nus) == 2 and zeros)) and _em_sequencia([n for _, n in nus]):
+        for k, _ in nus:
+            novo = NUMERO_NU.sub(lambda m: f"{m.group(1)}) ", blocos[k].texto, count=1)
+            if tipografia.numero_de_questao(novo):
+                blocos[k].texto = novo
+    # 2b) alternativas com a letra num selo, sem pontuação, no meio do texto: "…histórica? a Uma panela… b O
+    #     depoimento… c Uma carta…" ou "…usada para: a pintar… b registrar… c escrever…". Evidência: as letras
+    #     b, c (e d, e) SOZINHAS e em ordem; em português "b", "c" e "d" não são palavras. O "a" é o último "a"
+    #     sozinho antes do "b". Vale no parágrafo da questão e nos 3 blocos seguintes (depois de figura ou tabela).
+    saida2, desde_questao = [], 99
+    for b in blocos:
+        q = tipografia.numero_de_questao(b.texto) if b.tipo == "paragrafo" and b.texto else None
+        desde_questao = 0 if q else desde_questao + 1
+        partido = _alternativas_nuas(b.texto) if b.tipo == "paragrafo" and b.texto and desde_questao <= 3 else None
+        if partido:
+            antes, itens = partido
+            if antes:
+                saida2.append(Bloco("paragrafo", texto=antes, nivel=b.nivel))
+            saida2.append(Bloco("lista", itens=itens, nivel=b.nivel))
+            continue
+        saida2.append(b)
+    blocos = saida2
+    # 3) alternativas "a. 2 m/s²" ou "A – 60 km/h": numa lista, ou em parágrafos seguidos
+    for b in blocos:
+        if b.tipo == "lista" and b.itens and all(LETRA_OUTRA.match(x) for x in b.itens) \
+                and _letras_em_sequencia([LETRA_OUTRA.match(x).group(1) for x in b.itens]):
+            b.itens = [LETRA_OUTRA.sub(lambda m: f"{m.group(1)}) ", x, count=1) for x in b.itens]
+    k = 0
+    while k < len(blocos):
+        fim = k
+        while fim < len(blocos) and blocos[fim].tipo == "paragrafo" and blocos[fim].texto and LETRA_OUTRA.match(blocos[fim].texto):
+            fim += 1
+        if fim - k >= 2 and _letras_em_sequencia([LETRA_OUTRA.match(blocos[j].texto).group(1) for j in range(k, fim)]):
+            for j in range(k, fim):
+                blocos[j].texto = LETRA_OUTRA.sub(lambda m: f"{m.group(1)}) ", blocos[j].texto, count=1)
+        k = max(fim, k + 1)
+    return blocos
 
 
 # ---------- utilidades ----------
@@ -92,12 +291,17 @@ DISCIPLINA = re.compile(r"^(matem[áa]tica|f[íi]sica|qu[íi]mica|biologia|portu
 PROVA = re.compile(r"(vestibular|simulado|prova|avalia[çc][ãa]o|\b\d+\s*[ªºa]\s*fase\b|\b(19|20)\d{2}\b)", re.I)
 
 
+def _palavras_de_verdade(texto: str) -> int:
+    """Palavras só de letras, com 3 ou mais: "ATENÇÃO LEIA TUDO" tem 3; "R₁ = 2 Ω R₂ = 4 Ω" tem 0 (07/12)."""
+    return sum(1 for w in texto.split() if len(w.strip(".,;:!?()\"'")) >= 3 and w.strip(".,;:!?()\"'").isalpha())
+
+
 def sem_caixa_alta(texto: str) -> str:
     """"MATEMÁTICA" → "Matemática", "APRESTAMENTO CAMPO BÁSICO - 2026" → "Aprestamento campo básico - 2026".
     O Manual pede sem maiúsculas (frase em caixa alta é mais difícil de ler). Siglas curtas ficam (ITA, IME, NA)."""
     letras = [c for c in texto if c.isalpha() and c not in "ªº"]
-    if len(letras) < 4 or any(c.islower() for c in letras):
-        return texto
+    if len(letras) < 4 or any(c.islower() for c in letras) or _palavras_de_verdade(texto) == 0 or "=" in texto:
+        return texto                       # "R₁ = 2 Ω", "U = R·I": variáveis e unidades, não frase em maiúsculas
     if INSTITUICAO.match(texto):            # nome próprio: "Instituto Tecnológico de Aeronáutica"
         return " ".join(w.lower() if w.lower() in ("de", "da", "do", "das", "dos", "e") else w.capitalize()
                         for w in texto.split(" "))
@@ -171,7 +375,8 @@ def _frases_em_maiusculas(blocos: list[Bloco]) -> list[Bloco]:
     for b in blocos:
         t = b.texto or ""
         letras = [c for c in t if c.isalpha()]
-        if b.tipo == "paragrafo" and len(t.split()) >= 5 and letras and all(c.isupper() for c in letras) and "⟦" not in t:
+        if (b.tipo == "paragrafo" and len(t.split()) >= 5 and letras and all(c.isupper() for c in letras) and "⟦" not in t
+                and _palavras_de_verdade(t) >= max(2, len(t.split()) // 3)):
             palavras = [p if re.sub(r"\W", "", p) in SIGLAS or any(ch.isdigit() for ch in p) else p.lower() for p in t.split()]
             frase = " ".join(palavras)
             b.texto = frase[:1].upper() + frase[1:]
@@ -651,6 +856,36 @@ def _recortar(pasta_trabalho: Path, pagina: Bloco, caixa, k: int) -> Bloco | Non
         return Bloco("imagem", arquivo=f"imagens/{nome}")
     except Exception:
         return None
+
+
+def _ler_foto(caminho: Path, pasta_trabalho: Path, ia) -> Documento:
+    """Foto como material (07/12): caderno, lousa, página de livro. Com IA, vira texto organizado (o professor confere);
+    sem IA, entra como imagem, com aviso para descrever ou ligar a IA."""
+    import shutil
+    pasta_img = Path(pasta_trabalho) / "imagens"
+    pasta_img.mkdir(parents=True, exist_ok=True)
+    destino = pasta_img / f"foto{caminho.suffix.lower()}"
+    shutil.copyfile(caminho, destino)
+    titulo = _titulo_do_arquivo(caminho)
+    foto = Bloco("imagem", arquivo=f"imagens/{destino.name}")
+    if ia is None:
+        doc = Documento(titulo, [foto])
+        doc.pendencias.append("Foto: sem a IA, a PRISMA não transcreve. Descreva a foto ou ligue a IA e gere de novo.")
+        return doc
+    from . import ia as ia_mod
+    try:
+        blocos = ia_mod.ler_pagina_escaneada(ia, destino, foto=True)
+    except Exception as erro:
+        doc = Documento(titulo, [foto])
+        doc.pendencias.append(f"Foto: a IA não conseguiu transcrever agora ({erro}). Descreva a foto ou gere de novo.")
+        return doc
+    titulos = [b for b in blocos if b.tipo == "titulo"]
+    doc = Documento(titulos[0].texto if titulos else titulo, [b for b in blocos if b is not (titulos[0] if titulos else None)])
+    doc.pendencias.append("Foto transcrita pela IA (anotação à mão pode ter erro): confira o texto com a foto antes de aprovar. "
+                          "Palavras marcadas [ilegível] a IA não conseguiu ler.")
+    doc.blocos.append(Bloco("quadro", "Foto original", ["A foto enviada está abaixo, para conferir."]))
+    doc.blocos.append(foto)
+    return doc
 
 
 def _ler_escaneado(doc: Documento, pasta_trabalho: Path, ia) -> Documento:

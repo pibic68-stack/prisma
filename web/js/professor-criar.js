@@ -13,11 +13,24 @@
   function virgula(n) { return String(n).replace(".", ","); }
   var turmas = [];
 
-  function seletorTurma(id) {
-    var s = el("select", { id: id });
+  // Seletor de turma que se atualiza sozinho (07/12): antes a lista era lida uma vez ao abrir o painel e a turma
+  // criada depois só aparecia recarregando a página. Agora cada seletor escuta "prisma:turmas".
+  function preencher(s) {
+    var antes = s.value;
+    while (s.firstChild) s.removeChild(s.firstChild);
+    if (!turmas.length) s.appendChild(el("option", { value: "", texto: "Crie uma turma primeiro" }));
     turmas.forEach(function (t) { s.appendChild(el("option", { value: String(t.id), texto: t.nome })); });
+    if (antes && turmas.some(function (t) { return String(t.id) === antes; })) s.value = antes;
+  }
+  function seletorTurma(id) {
+    var s = el("select", { id: id, classe: "seletor-turma-criar" });
+    preencher(s);
     return el("p", {}, [el("label", { "for": id, texto: "Turma " }), s]);
   }
+  document.addEventListener("prisma:turmas", function (ev) {
+    turmas = ev.detail || [];
+    [].forEach.call(document.querySelectorAll(".seletor-turma-criar"), preencher);
+  });
 
   // ---------- avaliador
   function avaliador() {
@@ -32,7 +45,7 @@
       Prisma.api.avaliarMaterial(arq.files[0], ped.checked).then(function (r) { mostrarAvaliacao(saida, r, arq.files[0]); })
         .catch(function (e) { saida.textContent = e.message; }).then(function () { botao.disabled = false; });
     });
-    return el("details", { classe: "cartao ferramenta", open: "" }, [
+    return el("details", { classe: "cartao ferramenta", id: "avaliar-material", open: "" }, [
       el("summary", { texto: "Avaliar um material (antes de entregar)" }),
       el("p", { classe: "dica", texto: "O raio-x de material da PRISMA, sem limite, com nível de leitura, conferência pedagógica e histórico." }),
       el("label", { "for": "avaliar-arquivo", texto: "Material (PDF, PowerPoint ou texto)" }), arq,
@@ -244,9 +257,11 @@
       });
       if (tipo === "material") { pedido.faca_com_as_maos = maos.checked; pedido.atividade_concreta = maos.checked ? ativ.value.trim() : ""; }
       if (r.pedido.material_base) pedido.material_base = r.pedido.material_base;
+      var turmaId = parseInt(document.getElementById(pref + "turma").value, 10);
+      if (!turmaId) { saida.textContent = "Escolha uma turma (ou crie uma em Turmas e alunos)."; return; }
       saida.textContent = tipo === "video" ? "Escrevendo o roteiro e montando o vídeo…" : "Escrevendo, desenhando e conferindo com o raio-x… (até 2 minutos)";
       gerar.disabled = true;
-      Prisma.api.criarGerar(tipo, pedido, parseInt(document.getElementById(pref + "turma").value, 10)).then(function (res) {
+      Prisma.api.criarGerar(tipo, pedido, turmaId).then(function (res) {
         var c = res.conferencia;
         saida.innerHTML = "";
         saida.appendChild(el("p", { role: "status" }, [el("strong", { texto: "Pronto: o rascunho está em “Seus materiais”. " }),
@@ -254,6 +269,9 @@
         if ((c.libras_avisos || []).length) saida.appendChild(el("div", { classe: "aviso" }, [
           el("p", { texto: "A legenda pode ficar difícil para o avatar de Libras. Confira estas cenas antes de aprovar:" }),
           el("ul", {}, c.libras_avisos.map(function (a) { return el("li", { texto: a }); }))]));
+        if ((c.cena_avisos || []).length) saida.appendChild(el("div", { classe: "aviso" }, [
+          el("p", { texto: "A PRISMA consertou estas cenas sozinha. Assista e confira:" }),
+          el("ul", {}, c.cena_avisos.map(function (a) { return el("li", { texto: a }); }))]));
         var ver = el("button", { type: "button", classe: "botao botao--secundario", texto: "Atualizar a lista de materiais" });
         ver.addEventListener("click", function () { location.reload(); });
         saida.appendChild(ver);
@@ -275,7 +293,11 @@
       alvo.usarBase(d.id, d.titulo, d.pedido || "");
       alvo.scrollIntoView({ block: "start" });
     });
-    Prisma.api.turmas().then(function (t) { turmas = t || []; }).catch(function () {});
-    setTimeout(function () { painel.appendChild(area); }, 0);
+    Prisma.api.turmas().then(function (t) {
+      turmas = t || [];
+      [].forEach.call(document.querySelectorAll(".seletor-turma-criar"), preencher);
+    }).catch(function () {});
+    // dentro da aba "Criar e avaliar" (07/12); sem ela (outra página), no fim do painel como antes
+    setTimeout(function () { (document.getElementById("area-criar") || painel).appendChild(area); }, 0);
   });
 })();

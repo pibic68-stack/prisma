@@ -38,8 +38,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import criacao, diario_erros, progresso
-from . import contas, ia, pipeline, regras
-from .leitores import EXT_MIDIA, EXT_PDF, EXT_PPT, EXT_TEXTO
+from . import contas, ia, leitores, pipeline, regras
+from .leitores import EXT_FOTO, EXT_MIDIA, EXT_PDF, EXT_PPT, EXT_TEXTO
 
 RAIZ = Path(__file__).resolve().parents[1]
 _DADOS = Path(os.environ["PRISMA_DADOS"]) if os.environ.get("PRISMA_DADOS") else None   # volume na nuvem
@@ -52,7 +52,7 @@ NA_VERCEL = bool(os.environ.get("VERCEL"))          # funções sem servidor: se
 SITE = RAIZ.parent / "web"
 
 LIMITE_BYTES = 300 * 1024 * 1024   # 300 MB (vídeos grandes devem ser comprimidos antes)
-EXTENSOES = EXT_TEXTO | EXT_PDF | EXT_PPT | EXT_MIDIA
+EXTENSOES = EXT_TEXTO | EXT_PDF | EXT_PPT | EXT_MIDIA | EXT_FOTO
 ID_VALIDO = re.compile(r"^[0-9a-f]{12}$")
 COOKIE = "prisma_sessao"
 ENVIOS_POR_HORA = 20               # por professor: protege a cota gratuita da IA
@@ -216,6 +216,7 @@ def _detalhe(id_: str, pasta: Path) -> dict:
         "sinais": (_ler(pasta, "estado.json").get("perfil") or {}).get("sinais") or {},
         "trechos": revisao.get("trechos") or {},
         "pedido_ia": revisao.get("pedido_ia", ""),
+        "destaque": revisao.get("destaque", ""),
         # atividade (06/12): gabarito, selo, kit de estudo; o que o professor escolheu fica no perfil
         "gabarito_encontrado": revisao.get("gabarito_encontrado"),
         "gabarito_separado": revisao.get("gabarito_separado", False),
@@ -223,7 +224,8 @@ def _detalhe(id_: str, pasta: Path) -> dict:
         "nota_raiox": revisao.get("nota_raiox"),
         "selo": revisao.get("selo", False),
         "escolhas": {k: (_ler(pasta, "estado.json").get("perfil") or {}).get(k)
-                     for k in ("separar_gabarito", "gabarito_alunos", "selo", "kit_estudo")},
+                     for k in ("separar_gabarito", "gabarito_alunos", "selo", "kit_estudo", "glossario", "responder_falando")},
+        "glossario": revisao.get("glossario") or {},
     }
 
 
@@ -713,6 +715,9 @@ class Ajustes(BaseModel):
     gabarito_alunos: dict[str, bool] | None = None     # {"conferir": True, "pdf": False}
     selo: bool | None = None                           # selo "Revisado com a PRISMA" (só com nota 90+)
     kit_estudo: bool | None = None                     # versão Estudar: cartões, mapa, resumo, 3 jeitos
+    glossario: bool | None = None                      # "Palavras da aula" no fim das versões (07/12)
+    glossario_professor: str | None = None             # "palavra: explicação" por linha ("" = volta a ser da IA)
+    responder_falando: bool | None = None              # microfone na caixa de resposta (voz pelo navegador)
 
 
 @app.post("/api/materiais/{id_}/ajustes")
@@ -742,7 +747,9 @@ def mudar_ajustes(id_: str, corpo: Ajustes, request: Request) -> dict:
         perfil["trechos_professor"] = guardados
     if corpo.guia_familia is not None:
         perfil["guia_familia_professor"] = re.sub(r"\s+", " ", corpo.guia_familia).strip()[:900]
-    for campo in ("separar_gabarito", "selo", "kit_estudo"):
+    if corpo.glossario_professor is not None:
+        perfil["glossario_professor"] = corpo.glossario_professor.strip()[:3000]
+    for campo in ("separar_gabarito", "selo", "kit_estudo", "glossario", "responder_falando"):
         if getattr(corpo, campo) is not None:
             perfil[campo] = bool(getattr(corpo, campo))
     if corpo.gabarito is not None:
@@ -976,6 +983,39 @@ def _recomendadas(u: dict) -> set[str]:
                                            "preferencias": u.get("preferencias", [])})) - {"universal"}
 
 
+@app.post("/api/materiais/{id_}/gabarito-arquivo")
+async def gabarito_em_arquivo(id_: str, request: Request, arquivo: UploadFile):
+    """Gabarito em ARQUIVO À PARTE (07/12): o professor envia o PDF (ou foto, texto) do gabarito e a PRISMA preenche
+    as respostas, que ele confere na caixa "Respostas, gabarito e estudo" antes de aprovar."""
+    from . import atividade
+    pasta = _do_professor(id_, exigir(request, "professor"))
+    estado = _ler(pasta, "estado.json")
+    if estado.get("estado") == "publicado":
+        raise HTTPException(409, "Material já publicado. Envie de novo para alterar.")
+    conteudo = await arquivo.read()
+    if len(conteudo) > 15 * 1024 * 1024:
+        raise HTTPException(413, "O arquivo do gabarito passou de 15 MB.")
+    sufixo = Path(arquivo.filename or "gabarito.pdf").suffix.lower() or ".pdf"
+    with tempfile.TemporaryDirectory() as tmp:
+        caminho = Path(tmp) / f"gabarito{sufixo}"
+        caminho.write_bytes(conteudo)
+        try:
+            doc = leitores.ler(caminho, Path(tmp) / "trabalho", ia=ia.obter_provedor())
+        except ValueError as erro:
+            raise HTTPException(422, str(erro))
+    respostas = atividade.ler_gabarito_arquivo(doc)
+    if not respostas:
+        raise HTTPException(422, "Não achei respostas numeradas (01, 02, 03…) nesse arquivo. Escreva o gabarito na caixa.")
+    perfil = dict(estado.get("perfil") or {})
+    perfil["gabarito_arquivo"] = {str(k): v for k, v in respostas.items()}
+    estado["perfil"] = perfil
+    _gravar(pasta, "estado.json", estado)
+    descricoes = _ler(pasta, "descricoes.json") if (pasta / "descricoes.json").exists() else None
+    if _rodar(id_, ENVIOS / estado["envio"], perfil, descricoes, request, prof_id(request)) is None:
+        return {"id": id_, "processando": True, **_resumo(id_, pasta)}
+    return _detalhe(id_, pasta)
+
+
 def _gabarito_liberado(pasta) -> bool:
     """O gabarito (página e PDF) só chega a alunos e famílias se o professor liberou (06/12)."""
     try:
@@ -1011,6 +1051,7 @@ def biblioteca(request: Request) -> list[dict]:
         saida.append({
             "id": id_, "material": item["material"], "titulo": item["titulo"], "publicado": estado.get("publicado"),
             "oculto": id_ in ocultos,
+            "destaque": _ler(pasta, "revisao.json").get("destaque", "") if (pasta / "revisao.json").exists() else "",
             **({"avaliacao": avaliacoes.get(id_)} if u["perfil"] == "aluno" else {}),
             **({"guia_familia": _guia_familia(pasta)} if u["perfil"] == "familia" else {}),
             "versoes": {n: {"url": f"/api/biblioteca/{id_}/{v['arquivo']}" + (_hash_ajustes(u) if n == "combinada" else ""),
@@ -1390,6 +1431,7 @@ def criar_gerar(corpo: CriarComPedido, request: Request) -> dict:
             pdf, descricoes = criacao.material_pdf(spec)
             conferencia = criacao.conferir_pdf(pdf, descricoes)
             conferencia["libras_avisos"] = roteiro.get("libras_avisos") or []
+            conferencia["cena_avisos"] = roteiro.get("cena_avisos") or []
             extra = {"video": roteiro}
         else:
             feito = criacao.criar_material(provedor, corpo.pedido)

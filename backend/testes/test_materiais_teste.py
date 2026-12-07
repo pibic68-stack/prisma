@@ -86,12 +86,17 @@ class TestLeitorDePdfDeVerdade(unittest.TestCase):
         from adaptador import leitor_pdf
         perdas = []
         for arq in sorted(MATERIAIS.rglob("*.pdf")):
+            paginas = list(leitor_pdf._ler_pymupdf(arq))          # uma leitura só (o PDF grande leva segundos)
             # letras de tabela (04/11) saem das letras soltas e vão para a tabela: contam também
             a = sum(sum(1 for c in p.cars if c.c.strip())
                     + sum(len(re.sub(r"\s|⟦[_^]\{|\}⟧", "", c)) for f in p.imagens if f.ext == "tabela"
                           for lin in __import__("json").loads(f.dados.decode()) for c in lin)
-                    for p in leitor_pdf._ler_pymupdf(arq))
-            b = sum(1 for p in leitor_pdf._ler_pdfminer(arq) for c in p.cars if c.c.strip())
+                    for p in paginas)
+            # letras que ficam DENTRO de uma figura (nomes das notas embaixo da pauta, rótulos de gráfico) estão na
+            # imagem, não perdidas: não contam (07/12)
+            figs = [[(f.x0, f.y0, f.x1, f.y1) for f in p.imagens] for p in paginas]
+            b = sum(1 for k, p in enumerate(leitor_pdf._ler_pdfminer(arq)) for c in p.cars if c.c.strip()
+                    and not any(x0 <= c.cx <= x1 and y0 <= c.meio <= y1 for x0, y0, x1, y1 in (figs[k] if k < len(figs) else [])))
             if b and a < 0.88 * b:              # rótulos de gráfico podem ir para a imagem; enunciado, nunca
                 perdas.append(f"{arq.name}: {a} letras no PyMuPDF, {b} no pdfminer")
         self.assertEqual(perdas, [], "\n".join(perdas))
@@ -102,9 +107,14 @@ class TestLeitorDePdfDeVerdade(unittest.TestCase):
         for arq in sorted(MATERIAIS.rglob("*.pdf")):
             for n, p in enumerate(leitor_pdf._ler_pymupdf(arq), 1):
                 tem_texto = sum(1 for c in p.cars if c.c.strip()) > 100
+                letras = [c for c in p.cars if c.c.strip()]
                 for f in p.imagens:
                     if tem_texto and f.ext != "pauta" and (f.x1 - f.x0) * (f.y1 - f.y0) > 0.45 * p.largura * p.altura:
-                        grandes.append(f"{arq.name} pág. {n}")
+                        # o defeito é o recorte ENGOLIR o texto da página; ilustração grande ao lado do texto
+                        # (capa de slide com o desenho em meia página) não é defeito (07/12)
+                        dentro = sum(1 for c in letras if f.x0 <= c.x0 <= f.x1 and f.y0 <= c.base <= f.y1)
+                        if dentro > 0.3 * len(letras):
+                            grandes.append(f"{arq.name} pág. {n}")
         self.assertEqual(grandes, [], "\n".join(grandes))
 
 
@@ -159,7 +169,7 @@ class TestOrdemDeLeitura(unittest.TestCase):
 
     def test_numero_em_selo_inclinado_aparece(self):
         t = self._texto("historia_6ano_lista.pdf")
-        self.assertIn("01 Para estudar o passado", t)
+        self.assertRegex(t, r"01\)? Para estudar o passado")       # 07/12: a PRISMA escreve "01)"
 
     def test_caixas_de_questao_em_duas_colunas_nao_viram_tabela(self):
         t = self._texto("geografia_2em_lista.pdf")

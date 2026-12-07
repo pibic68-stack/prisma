@@ -313,6 +313,24 @@ def numero_de_questao(texto: str) -> tuple[str, str] | None:
     return numero, resto
 
 
+PEDE_ITENS = re.compile(r"\b(calcule|determine|responda|explique|descreva|justifique|classifique|compare|cite|"
+                        r"escreva|construa|esboce|desenhe|represente|identifique|indique|encontre|obtenha|resolva|"
+                        r"mostre|demonstre|analise|complete|relacione|associe|converta|expresse)\b", re.I)
+PEDE_ESCOLHA = re.compile(r"\b(assinale|marque a|alternativa|op[çc][ãa]o (correta|certa)|est[áa] corret|"
+                          r"[ée] (igual a|de)?\s*:?$|vale:?$|ser[áa]:?$|corresponde)", re.I)
+
+
+def pede_itens(enunciado: str, itens: list[str]) -> bool:
+    """"Calcule: a) o deslocamento; b) a velocidade" são ITENS de uma questão aberta, não alternativas de marcar.
+    Sinais: o enunciado pede uma ação (calcule, explique…) e não pede para escolher; ou os itens são frases que
+    terminam em ";" ou "?" (07/12: a lista de Física do 1º ano virava questão de marcar com "a) o deslocamento")."""
+    texto = enunciado or ""
+    if PEDE_ESCOLHA.search(texto.strip()):
+        return False
+    terminam = sum(1 for x in itens if x.rstrip().endswith((";", "?"))) >= max(1, len(itens) - 1)
+    return bool(PEDE_ITENS.search(texto)) or terminam
+
+
 def alternativas_na_linha(texto: str) -> list[tuple[str, str]]:
     """"A) 6/10 B) 5/3 C) 3/10" → [("A", "6/10"), ("B", "5/3"), ("C", "3/10")]. Só com letras em sequência."""
     marcas = list(re.finditer(r"(?:^|\s)\(?([A-Ea-e])\)\s", texto))

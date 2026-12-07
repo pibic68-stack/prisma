@@ -1,4 +1,4 @@
-"""Conceitos-chave que não podem sumir na Leitura Fácil (pedido da banca do hackathon, 02/11).
+"""Conceitos-chave que não podem sumir na Leitura Fácil (pedido da banca de avaliação, 02/11).
 
 Na final, um teste mostrou a Leitura Fácil perdendo "condensação" e "lençóis freáticos". Agora:
 1. a lista de conceitos do material sai de três fontes: o professor (campo opcional no envio), a IA (lista os

@@ -11,7 +11,7 @@
     professor: {
       avatar: "professor.png", ola: function (n) { return "Boa aula, " + n + "!"; },
       areas: ["area-turmas", "area-professor", "area-feedbacks"],
-      breve: [["calendar", "Agenda da turma", "Datas das aulas e entregas."]]
+      breve: []          // 07/12: o "Em breve" saiu do painel do professor (só ocupava espaço)
     },
     familia: {
       avatar: "familia.png", ola: function (n) { return "Olá, " + n + "!"; },
@@ -62,11 +62,13 @@
       alvo.appendChild(el("p", { classe: "aviso" }, [icone("info-box"),
         el("span", {}, [el("strong", { texto: "Demonstração: " }), "use só nomes e dados fictícios."])]));
       p.areas.forEach(function (id) { alvo.appendChild(el("section", { id: id, classe: "area-painel" })); });
-      alvo.appendChild(el("h2", { classe: "mais-em-breve", texto: "Em breve" }));
-      alvo.appendChild(el("ul", { classe: "painel-grade" }, p.breve.map(function (c) {
-        return el("li", { classe: "cartao" }, [el("h3", {}, [icone(c[0]), c[1]]), el("p", { texto: c[2] }),
-          el("span", { classe: "etiqueta etiqueta--sol em-breve", texto: "em breve" })]);
-      })));
+      if (p.breve.length) {
+        alvo.appendChild(el("h2", { classe: "mais-em-breve", texto: "Em breve" }));
+        alvo.appendChild(el("ul", { classe: "painel-grade" }, p.breve.map(function (c) {
+          return el("li", { classe: "cartao" }, [el("h3", {}, [icone(c[0]), c[1]]), el("p", { texto: c[2] }),
+            el("span", { classe: "etiqueta etiqueta--sol em-breve", texto: "em breve" })]);
+        })));
+      }
       document.dispatchEvent(new CustomEvent("prisma:painel", { detail: u }));
     });
   });

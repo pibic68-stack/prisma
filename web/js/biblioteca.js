@@ -132,6 +132,8 @@
     // ajustes do aluno. Sem ela, vale a primeira versão sugerida pelo perfil.
     var sugerida = m.versoes.combinada && m.versoes.combinada.recomendada ? "combinada" :
       Object.keys(m.versoes).filter(function (k) { return m.versoes[k].recomendada; })[0];
+    // material criado como vídeo (07/12): o vídeo é o principal e vem primeiro, em destaque
+    if (m.destaque && m.versoes[m.destaque]) sugerida = m.destaque;
     var chaves = Object.keys(m.versoes).sort(function (a, b) {
       return (b === sugerida ? 1 : 0) - (a === sugerida ? 1 : 0);
     });
@@ -139,7 +141,8 @@
       var v = m.versoes[k], eSugerida = k === sugerida;
       return el("li", {}, [el("a", {
         classe: "botao botao--pequeno " + (eSugerida ? "" : "botao--secundario"), href: Prisma.api.url(v.url),
-        target: "_blank", rel: "noopener", texto: eSugerida ? "★ " + v.rotulo + " (sugerida para você)" : v.rotulo
+        target: "_blank", rel: "noopener",
+        texto: k === m.destaque ? "▶ Assistir ao vídeo" : (eSugerida ? "★ " + v.rotulo + " (sugerida para você)" : v.rotulo)
       })]);
     });
     var linha = el("div", { classe: "linha-material" }, [el("ul", { classe: "botoes-versoes" }, botoes)]);
@@ -177,6 +180,25 @@
     var estado = el("div", { role: "status", "aria-live": "polite" });
     var lista = el("ul", { classe: "lista-materiais" });
     var tirados = el("div", { classe: "tirados" });
+    if (u.perfil === "aluno") {          // revisão espaçada (07/12): o kit de estudo anota no aparelho; aqui vem o lembrete
+      var hoje = Math.floor(Date.now() / 864e5), devidas = [];
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k.indexOf("prisma-revisao:") !== 0) continue;
+          var r = JSON.parse(localStorage.getItem(k) || "{}");
+          var prox = [1, 3, 7].filter(function (d) { return (r.feitas || []).indexOf(d) < 0; })[0];
+          if (prox !== undefined && r.primeiro + prox <= hoje) devidas.push(r);
+        }
+      } catch (e) { /* sem armazenamento: sem lembrete */ }
+      if (devidas.length) {
+        area.appendChild(el("section", { classe: "cartao lembrete-revisao", "aria-labelledby": "titulo-lembrete" }, [
+          el("h2", { id: "titulo-lembrete", texto: "Hora de revisar" }),
+          el("p", { texto: "Revisar no dia certo ajuda a lembrar por muito mais tempo." }),
+          el("ul", {}, devidas.map(function (r) { return el("li", {}, [el("a", { href: Prisma.api.url(r.url), target: "_blank", rel: "noopener", texto: r.titulo })]); }))
+        ]));
+      }
+    }
     area.appendChild(el("h2", { texto: "Materiais da turma" }));
     area.appendChild(estado);
     area.appendChild(lista);

@@ -71,7 +71,7 @@ def preparar(caminho: Path, manual: dict, ia=None, modelo_audio: str = "small",
     quem = ""
     if ia is not None:
         quem = ia_mod._quem(ia, "audio" if caminho.suffix.lower() in leitores.EXT_MIDIA else "imagem")
-    chave = cache.arquivo(caminho, extras=modelo_audio + "|leitor-v18|" + quem)   # v17 (06/12, 2ª): parágrafo em maiúsculas vira frase; v16: ITA e desenho técnico (convenções, colunas, ê justificado, índice junto da figura, quadro de fotos); v15 (06/12): enunciado numerado em letra maior não é título; v14 (06/12): ligadura "ﬁ" de um caractere vira "fi"; v13 (06/11): fontes do LaTeX
+    chave = cache.arquivo(caminho, extras=modelo_audio + "|leitor-v32|" + quem)   # v17 (06/12, 2ª): parágrafo em maiúsculas vira frase; v16: ITA e desenho técnico (convenções, colunas, ê justificado, índice junto da figura, quadro de fotos); v15 (06/12): enunciado numerado em letra maior não é título; v14 (06/12): ligadura "ﬁ" de um caractere vira "fi"; v13 (06/11): fontes do LaTeX
     pasta = cache.pasta_de(chave)
     guardado = cache.ler(chave, "documento")
     if guardado:
@@ -357,6 +357,9 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
     pendencias = list(dict.fromkeys(mensagem_legivel(m) for m in doc.pendencias + extra_pendencias))
     # P4.1: imagem sem descrição bloqueia a publicação
     bloqueios = [p for p in pendencias if p.startswith("P4.1")]
+    # material criado COMO vídeo: o vídeo é o principal, vem primeiro e em destaque (07/12)
+    if (versoes.get("video") or {}).get("status") == "gerada":
+        versoes = {"video": versoes.pop("video"), **versoes}
     revisao = {
         "material": doc.origem,
         "titulo": doc.titulo,
@@ -377,6 +380,7 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
                       "conferencia": [{"termo": k, "versoes": vs} for k, vs in conferencia.items()]},
         "transformacoes_aplicadas": aplicados,
         "pendencias_para_o_professor": pendencias,
+        "destaque": "video" if (versoes.get("video") or {}).get("status") == "gerada" else "",
         **extra_atividade,
     }
     tmp = pasta / ".revisao.json.tmp"                 # troca de uma vez: o site pode estar lendo agora

@@ -1,0 +1,91 @@
+[
+ {
+  "area": "ciencias",
+  "pedido": {
+   "assunto": "ciclo da água",
+   "serie": "5º ano",
+   "objetivo": "entender evaporação, condensação e chuva",
+   "conceitos": [
+    "evaporação",
+    "condensação",
+    "chuva"
+   ]
+  },
+  "conceitos": [
+   "evapora",
+   "nuvem",
+   "chuva"
+  ]
+ },
+ {
+  "area": "matematica",
+  "pedido": {
+   "assunto": "frações com pizza",
+   "serie": "4º ano",
+   "objetivo": "entender metade e um quarto",
+   "conceitos": [
+    "fração",
+    "metade",
+    "um quarto"
+   ]
+  },
+  "conceitos": [
+   "fração",
+   "metade",
+   "quarto"
+  ]
+ },
+ {
+  "area": "fisica",
+  "pedido": {
+   "assunto": "velocidade média, com a fórmula v = d/t",
+   "serie": "9º ano",
+   "objetivo": "calcular velocidade média",
+   "conceitos": [
+    "velocidade média",
+    "distância",
+    "tempo"
+   ]
+  },
+  "conceitos": [
+   "velocidade",
+   "distância",
+   "tempo"
+  ]
+ },
+ {
+  "area": "historia",
+  "pedido": {
+   "assunto": "Revolução Industrial",
+   "serie": "8º ano",
+   "objetivo": "entender a mudança do trabalho artesanal para a fábrica",
+   "conceitos": [
+    "fábrica",
+    "máquina a vapor",
+    "operário"
+   ]
+  },
+  "conceitos": [
+   "fábrica",
+   "máquina",
+   "operário"
+  ]
+ },
+ {
+  "area": "portugues",
+  "pedido": {
+   "assunto": "verbo",
+   "serie": "4º ano",
+   "objetivo": "reconhecer o verbo como ação",
+   "conceitos": [
+    "verbo",
+    "ação",
+    "tempo"
+   ]
+  },
+  "conceitos": [
+   "verbo",
+   "ação"
+  ]
+ }
+]

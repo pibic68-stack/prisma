@@ -22,7 +22,7 @@ Pergunta do time: "o que falta para podermos deixar o site na mão de professore
 
 | | Item | Situação |
 |---|---|---|
-| ✓ | Entrar com código da turma e figurinhas; estrelas e sugestão | desde o hackathon |
+| ✓ | Entrar com código da turma e figurinhas; estrelas e sugestão | desde out/2026 |
 | ✓ | Versões com o visual novo, Libras, alto contraste, Ouvir | 04/11 |
 | ◐ | Testar com uma criança de verdade (sem dado real: só observar o uso) | piloto |
 | ✗ | Aluno real só com IA paga e termo assinado (LGPD) | fase 3 |
@@ -31,7 +31,7 @@ Pergunta do time: "o que falta para podermos deixar o site na mão de professore
 
 | | Item | Situação |
 |---|---|---|
-| ✓ | Conta da escola que só vê; planos com preço | desde o hackathon |
+| ✓ | Conta da escola que só vê; planos com preço | desde out/2026 |
 | ✗ | Pagamento de verdade (Pix ou cartão) | depois do piloto |
 | ✗ | Termo de uso e política de privacidade escritos | Marianna e Raphael (com ajuda jurídica) |
 
