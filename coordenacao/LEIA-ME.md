@@ -46,13 +46,19 @@ Para IA: leia este arquivo inteiro no início de cada sessão, depois `estado.md
 
 ## 3. Frentes (uma conversa por frente; economiza contexto)
 
-| Frente | Humano | Dono de | Ficha |
+**O Gabriel usa 4 chats (decisão de 07/12):**
+
+| Chat do Gabriel | Dono de | Ficha |
+|---|---|---|
+| 1. Coordenação | confere tudo, junta na `main`, acha divergência com o Ricardo, organiza Git e painel, conserta defeito grave de qualquer frente (e avisa) | `frentes/coordenacao-gabriel.md` |
+| 2. Construção (Professor e escola + Versões) | `web/js/professor*.js`, `biblioteca.js`, `escola.js`, `painel/`, `contas.py`, `api.py`, `atividade.py`, `relatorio.py`, `docs/pilotos/`, guia; `leitor_pdf.py`, `leitores.py`, `tipografia.py`, `renderizador.py`, `braille.py` | `frentes/construcao-gabriel.md` |
+| 3. Manual e pesquisa | `docs/manual/`, `docs/pesquisa/`, `coordenacao/base/`, curso (`web/prisma-instrucoes/`) | `frentes/manual-pesquisa.md` |
+| 4. Revisor | testes, vitrine, prints, relatórios, revisão às cegas, `materiais-teste/por-funcao/` | `frentes/revisor-gabriel.md` |
+
+As fichas antigas `frentes/professor.md` e `frentes/versoes.md` ficam como referência de dono; o chat é um só.
+
+| Frente do Ricardo | Humano | Dono de | Ficha |
 |---|---|---|---|
-| Coordenação (Gabriel) | Gabriel | confere as frentes do Gabriel, junta na `main`, acha divergência com o Ricardo | `frentes/coordenacao-gabriel.md` |
-| Revisor (Gabriel) | Gabriel | testes e relatórios das frentes do Gabriel; revisão às cegas | `frentes/revisor-gabriel.md` |
-| Professor e escola | Gabriel | `web/js/professor.js`, `painel/`, `contas.py`, `api.py`, `relatorio.py`, `docs/pilotos/`, guia | `frentes/professor.md` |
-| Versões (leitor e visual) | Gabriel | `leitor_pdf.py`, `leitores.py`, `tipografia.py`, `renderizador.py`, `braille.py` | `frentes/versoes.md` |
-| Manual e pesquisa | Gabriel | `docs/manual/`, `docs/pesquisa/`, `coordenacao/base/`, curso (`web/prisma-instrucoes/`) | `frentes/manual-pesquisa.md` |
 | Coordenação (Ricardo) | Ricardo | confere as frentes do Ricardo, junta na `main`, acha divergência com o Gabriel | `frentes/coordenacao-ricardo.md` |
 | Revisor (Ricardo) | Ricardo | testes e relatórios das frentes do Ricardo; revisão às cegas | `frentes/revisor-ricardo.md` |
 | IA | Ricardo | `ia.py`, `transformacoes.py`, `teste_real.py`, `comparar_ias.py`, `banco_de_provas`, `docs/ia/` | `frentes/ia.md` |
@@ -87,3 +93,32 @@ com a frase "entra na base". O Claude escreve uma entrada em `estudos.md` com: f
 copiar texto longo), o que é fato e o que é opinião, onde isso toca a PRISMA, status (ideia, aceita, feita,
 recusada). PDF de pesquisa vai para a pasta `PRISMA_project\base` do computador e ganha linha em
 `base/catalogo.py` (o PDF não entra no Git).
+
+## 6. Rodada de perguntas (decisão do Gabriel, 07/12; vale para todo chat que constrói ou melhora)
+
+Antes de construir, o Claude faz uma **rodada de perguntas** com a ferramenta de perguntas (AskUserQuestion):
+1 a 4 perguntas por vez, cada opção com uma linha dizendo **o que aquilo faria na plataforma**, a recomendada
+primeiro e marcada "(Recomendado)". Respondeu? Faz o escolhido e registra em `decisoes.md`. Pode haver várias
+rodadas seguidas no mesmo pedido (ideias novas sempre vêm em rodada, nunca soltas no texto).
+
+| Chat | Quando faz a rodada |
+|---|---|
+| Coordenação | uma por sessão, com as decisões que travam os outros chats e as ideias novas |
+| Construção, Manual e pesquisa | no começo de cada pedido grande (antes de mexer em código ou no Manual) |
+| Revisor | no fim, com o que achou: "corrijo agora, mando para a frente, ou deixo anotado?" |
+| Frentes do Ricardo | o Ricardo decide se adota (pedido na caixa do Claude dele) |
+
+## 7. Postura sobre erros (decisão do Gabriel, 07/12)
+
+Corrigir o caso que apareceu não basta: o mesmo erro volta em material novo com outra cara. Todo defeito corrigido:
+1. **Causa, não sintoma.** Achar a regra que falhou (ex.: "título com série vira rótulo"), não só o arquivo.
+2. **Variações.** Escrever pelo menos 3 formas parecidas que podem aparecer (outro editor, outra numeração, outra
+   fonte) e pelo menos 1 **caso vizinho** que a correção NÃO pode estragar ("Marque a e b ou c e d." não vira
+   alternativa). Tudo em `backend/testes/test_variacoes.py`, com a data.
+3. **Rodar tudo** (testes + vitrine) e olhar os prints: correção que quebra outra coisa é desfeita ou refeita.
+4. **Registrar** em `auditoria.md` (o defeito, a causa geral e as variações cobertas) e, se o erro veio de um
+   material novo, o material vai para `materiais-teste/` (do time) ou para a base (de terceiros, fora do Git).
+
+**Defeito grave em frente que não é a sua:** a Coordenação do Gabriel conserta direto (decisão de 07/12), com teste
+de variação, e avisa a frente dona pela caixa e pelo bastão no mesmo commit. As outras frentes continuam pedindo pela
+caixa.

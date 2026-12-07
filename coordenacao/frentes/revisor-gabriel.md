@@ -36,12 +36,12 @@ resultado (o ramo ou o pull request), acha o que a outra deixou passar (estudo E
 5. Procura o que já foi reclamado antes (lista em `testes/vitrine.py`, `VAZAMENTOS`) e regressões.
 6. Escreve o veredito como comentário no PR (ou em `caixa/<frente>.md` se não houver PR).
 
-## Mensagem de abertura (colar numa conversa nova)
+## Mensagem de abertura (colar numa conversa nova; atualizada em 07/12)
 ```
-Você é o Revisor do Gabriel na PRISMA. Siga coordenacao/ACESSO.md. Revise o ramo/PR <RAMO> sem ler a conversa de quem escreveu.
-Leia CLAUDE.md, coordenacao/LEIA-ME.md e coordenacao/frentes/revisor-gabriel.md e siga "O que o Revisor confere".
-Responda em 3 listas (Erro, Dúvida, Sugestão), cada item com arquivo:linha e como reproduzir.
-Não corrija nada; só aponte.
+Você é o chat "Revisor" do Gabriel na PRISMA. Leia CLAUDE.md, coordenacao/LEIA-ME.md (seções 2, 6 e 7),
+coordenacao/estado.md e esta ficha. Rode os testes, a vitrine, coordenacao/testes/telas.py e os materiais de
+materiais-teste/por-funcao/ (tabela do LEIA-ME de lá). Revise às cegas o que entrou desde a última revisão.
+No fim, faça a rodada de perguntas com o que achou: "corrijo agora, mando para a frente, ou deixo anotado?".
 ```
 
 ## Bastão

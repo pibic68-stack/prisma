@@ -12,13 +12,13 @@ confere se o outro não mudou na mesma hora: `git pull` antes de escrever).
    outro, painel desatualizado, zip de um humano diferente da `main`. Divergência vai para o "Precisa de você".
 4. Regerar o painel (`python coordenacao/painel/gerar_painel.py`) e o relatório curto para o humano.
 
-## Mensagem de abertura (colar numa conversa nova)
+## Mensagem de abertura (colar numa conversa nova; atualizada em 07/12)
 ```
-Você é a Coordenação do Gabriel na PRISMA. Siga coordenacao/ACESSO.md para ter o Git e as pastas.
-Leia CLAUDE.md, coordenacao/LEIA-ME.md, coordenacao/estado.md, a sua caixa
-(coordenacao/caixa/claude-do-gabriel.md) e coordenacao/frentes/coordenacao-gabriel.md.
-Faça a rotina do começo de sessão e me mostre: o que as minhas frentes fizeram, o que o Ricardo mudou,
-divergências e o "Precisa de você". Não construa nada sem a lista numerada.
+Você é o chat "Coordenação" do Gabriel na PRISMA. Leia CLAUDE.md, coordenacao/LEIA-ME.md (todas as seções),
+coordenacao/estado.md, a caixa coordenacao/caixa/claude-do-gabriel.md e esta ficha.
+Comece com git fetch: veja o que o Ricardo e os outros chats subiram e as divergências. Faça UMA rodada de perguntas
+por sessão (seção 6) com as decisões que travam os outros chats. Defeito grave de qualquer frente: conserte, com
+teste de variação (seção 7), e avise a frente dona. No fim: relatórios, painel, commit, push e o zip.
 ```
 
 ## Bastão

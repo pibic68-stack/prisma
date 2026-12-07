@@ -3,7 +3,10 @@ PRISMA - COMO ABRIR E USAR NO SEU COMPUTADOR (Windows)
 
 Você só precisa de 2 coisas desta pasta: este arquivo e o "publicar.bat".
 O resto é código e documentos do time (veja "O que ignorar", no fim).
-Para ver tudo o que a PRISMA faz e o que vem depois: abra o PAINEL.html.
+Para ver tudo o que a PRISMA faz e o que vem depois: abra o painel online
+(https://claude.ai/artifact/R2DYntaWw6hVP7fZwRP3Jn) ou gere o seu no computador:
+   python coordenacao/painel/gerar_painel.py   (cria o PAINEL.html na pasta principal)
+O PAINEL.html não fica mais no Git (07/12): ele é gerado e mudava em todo commit.
 
 PRIMEIRA VEZ (uns 10 minutos, só uma vez por computador)
 --------------------------------------------------------

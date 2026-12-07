@@ -285,3 +285,6 @@ docs/design/voo-do-carcara/quadros/
 # cópia local dos relatórios gerados (o oficial fica em docs/pos-evento/)
 Relatórios/
 coordenacao/painel/prints/
+
+# painel gerado (07/12): roda coordenacao/painel/gerar_painel.py; o online fica no link do COMECE-AQUI
+PAINEL.html

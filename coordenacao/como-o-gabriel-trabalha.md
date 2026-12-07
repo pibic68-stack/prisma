@@ -21,14 +21,23 @@ Tirado das conversas de 30/10 a 06/12. Atualizar quando ele corrigir o jeito de 
 - Pergunta sempre: **é útil para quem tem deficiência e para quem não tem?** O manual bate com o que a plataforma faz?
 - Quer **confiança**: nada de mensagem que assuste o professor; erro com frase calma e código curto.
 
-## Onde pedir cada coisa (quando as conversas estiverem divididas)
+## Postura sobre erros (pedido de 07/12)
+Ele quer que um erro corrigido **não volte** em material novo. Por isso: achar a causa geral, cobrir as variações
+(outro editor, outra numeração, outra fonte) e um caso vizinho que não pode quebrar, em `test_variacoes.py`.
+Exemplo de 07/12: "01 Texto" sem pontuação não virava questão; a correção cobre também "01" sozinho na linha,
+"a. 2 m/s²", "a Uma panela…", e garante que "1 kg de farinha" e "Marque a e b" continuam frases.
+
+## Os 4 chats dele (desde 07/12)
+Coordenação, Construção (Professor e escola + Versões), Manual e pesquisa, Revisor. Fichas em `coordenacao/frentes/`.
+
+## Onde pedir cada coisa
 
 | Quero… | Conversa |
 |---|---|
-| ver tudo, decidir, juntar o trabalho com o Ricardo, organizar | Coordenação (Gabriel) |
+| ver tudo, decidir, juntar o trabalho com o Ricardo, organizar, consertar algo grave já | Coordenação (Gabriel) |
 | testar um PDF novo, ver prints, relatório de erros | Revisor (Gabriel) |
-| corrigir leitura de PDF, diagramação, fórmulas, partes, figuras | Versões |
-| painel do professor, escola, família, aluno, senha, relatório, piloto, guia | Professor e escola |
+| corrigir leitura de PDF, diagramação, fórmulas, partes, figuras, áudio | Construção (Gabriel) |
+| painel do professor, escola, família, aluno, senha, gabarito, relatório, piloto, guia | Construção (Gabriel) |
 | manual, critérios, pesquisa, base de dados, curso | Manual e pesquisa |
 | Leitura Fácil, descrição de imagem, IA paga | IA (Ricardo): pedir pela caixa dele |
 | site, cores, animações, Libras do site | Interface e marca (Ricardo): pela caixa |

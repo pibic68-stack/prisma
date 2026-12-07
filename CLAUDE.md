@@ -32,8 +32,13 @@ congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon
 - Antes de dizer que algo está pronto: rodar os testes (com o PyMuPDF de verdade) e OLHAR a versão gerada.
 - **Início de toda sessão:** seguir `coordenacao/LEIA-ME.md` (seção 2): `git fetch`, ver o que os colegas subiram,
   ler `coordenacao/estado.md` e a ficha da sua frente em `coordenacao/frentes/`. Trabalhar só na sua frente.
-- **Propor antes de construir** (lista numerada; o humano aceita, recusa ou aceita em parte). Recusas ficam em
-  `coordenacao/decisoes.md` e não são repropostas sem fato novo.
+- **Propor antes de construir**, como **rodada de perguntas** (AskUserQuestion: opções explicadas, a recomendada
+  primeiro; ritmo de cada chat em `coordenacao/LEIA-ME.md`, seção 6). Recusas ficam em `coordenacao/decisoes.md` e
+  não são repropostas sem fato novo.
+- **Postura sobre erros** (07/12): corrigir a causa geral, não o caso; escrever 3 variações + 1 caso vizinho em
+  `backend/testes/test_variacoes.py`; rodar testes + vitrine e olhar os prints (`coordenacao/LEIA-ME.md`, seção 7).
+- O Gabriel usa 4 chats: Coordenação, Construção (Professor e escola + Versões), Manual e pesquisa, Revisor. A
+  Coordenação conserta defeito grave de qualquer frente e avisa a dona (decisão de 07/12).
 - Relatório para humanos: curto, no chat (cópia em `coordenacao/para-humanos/`). No Git: denso, para IA.
 - Evo (`pibic68-stack/Evo`, privado, do Gabriel): na sessão do Gabriel, se não estiver anexado, anexar só para
   leitura e olhar `aprendizado/ideias.md`. Ideias úteis vão para `coordenacao/estudos.md`. Nada do PIBIC entra aqui.
@@ -62,8 +67,10 @@ congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon
   resposta, modo sem internet), cada uma com perguntas para o time.
 - `web/guia-professor.html`: guia do professor com telas reais (fonte única; o PDF em `docs/pilotos/` é gerado).
 - Mapa de pastas: `README.md`, `docs/LEIA-ME.md`, `backend/adaptador/LEIA-ME.md`, `backend/testes/LEIA-ME.md`.
-- `materiais-teste/`: materiais do time (ciclo da água) e `listas/` (34 listas e fichas de 5 disciplinas, 6º ano ao EM,
-  algumas escaneadas). Todos criados pelo time ou de domínio público.
+- `materiais-teste/`: materiais do time (ciclo da água), `listas/` (34 listas e fichas de 5 disciplinas, 6º ano ao EM,
+  algumas escaneadas) e `por-funcao/` (um PDF por função, com o que conferir). Todos criados pelo time ou de domínio
+  público. Material de terceiros fica em `materiais-teste/do-time/` (fora do Git).
+- A plataforma não cita o hackathon nem a LEPV (decisão de 07/12); o histórico fica neste arquivo e no repositório do evento.
 
 ## Coordenação (desde 06/12)
 - `PAINEL.html` (gerado por `coordenacao/painel/gerar_painel.py`): Precisa de você, fila, auditoria com prints,

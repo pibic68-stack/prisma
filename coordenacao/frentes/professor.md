@@ -1,5 +1,8 @@
 # Frente: Professor e escola
 
+> **Desde 07/12 o Gabriel usa um chat só para Professor e escola + Versões: veja `construcao-gabriel.md`.** Esta ficha
+> fica como referência de dono dos arquivos.
+
 Humano: Gabriel. Dono de: ver `coordenacao/LEIA-ME.md`, seção 3.
 
 ## Papel

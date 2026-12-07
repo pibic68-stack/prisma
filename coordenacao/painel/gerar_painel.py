@@ -110,6 +110,24 @@ def manual():
     return md("\n".join(linhas))
 
 
+def mudancas(dias=4):
+    """07/12: "O que mudou desde ontem". Commits dos últimos dias; o navegador marca os novos desde a última visita."""
+    import subprocess
+    try:
+        saida = subprocess.run(["git", "log", f"--since={dias} days ago", "--date=format:%d/%m %H:%M",
+                                "--pretty=%ct\t%ad\t%an\t%s"], cwd=RAIZ, capture_output=True, text=True, timeout=20).stdout
+    except Exception:
+        saida = ""
+    linhas = [l.split("\t", 3) for l in saida.splitlines() if l.count("\t") >= 3]
+    if not linhas:
+        return "<p>Nada novo no Git nos últimos dias (ou o Git não estava disponível ao gerar).</p>"
+    itens = "".join(f'<li data-t="{t}"><span class="novo" hidden>novo · </span><b>{html.escape(d)}</b> ({html.escape(a)}): {html.escape(m)}</li>'
+                    for t, d, a, m in linhas)
+    return ("<p>Commits dos últimos " + str(dias) + " dias, do mais novo ao mais antigo. "
+            "O que entrou depois da sua última visita a este painel ganha a marca <b>novo</b>.</p>"
+            f'<ul id="mudancas">{itens}</ul>')
+
+
 def main():
     frentes = "".join(f"<details><summary>{inline(p.read_text(encoding='utf-8').splitlines()[0][2:])}</summary>{md(p.read_text(encoding='utf-8'))}</details>"
                       for p in sorted((C / "frentes").glob("*.md")))
@@ -117,6 +135,7 @@ def main():
     abas = [
         ("comece", "Como abrir", "<pre class=\"tutorial\">" + html.escape((RAIZ / "COMECE-AQUI.txt").read_text(encoding="utf-8")) + "</pre>"),
         ("estado", "Precisa de você e fila", secao("estado.md")),
+        ("mudou", "O que mudou", mudancas()),
         ("pedidos", "Pedimos a você", secao("pedidos-de-material.md") + "<h2>Materiais já testados</h2>" + secao("base/materiais-testados.md")),
         ("auditoria", "Auditoria e testes", secao("auditoria.md") + "<h2>Prints das versões</h2>" + prints()),
         ("frentes", "Frentes (conversas)", md((C / "LEIA-ME.md").read_text(encoding="utf-8")) + "<h2>Fichas</h2>" + frentes),
@@ -164,6 +183,8 @@ menu.addEventListener('keydown',function(e){{var bs=[].slice.call(menu.querySele
   if(e.key==='ArrowDown'){{e.preventDefault();bs[(k+1)%bs.length].focus();}} if(e.key==='ArrowUp'){{e.preventDefault();bs[(k-1+bs.length)%bs.length].focus();}}
   if(e.key==='Escape'){{fecha();botao.focus();}}}});
 document.addEventListener('click',function(e){{if(!e.target.closest('nav.topo'))fecha();}});
+try{{var visto=+localStorage.getItem('prisma-painel-visto')||0;document.querySelectorAll('#mudancas li').forEach(function(l){{if(+l.dataset.t>visto&&visto)l.querySelector('.novo').hidden=false;}});
+  localStorage.setItem('prisma-painel-visto',Math.floor(Date.now()/1000));}}catch(e){{}}
 var ini=(location.hash||'').slice(1); abre(document.getElementById(ini)?ini:'{abas[0][0]}',false);
 document.querySelectorAll('figure').forEach(function(f){{function t(){{f.classList.toggle('aberta');}}f.addEventListener('click',t);f.addEventListener('keydown',function(e){{if(e.key==='Enter'||e.key===' '){{e.preventDefault();t();}}if(e.key==='Escape')f.classList.remove('aberta');}});}});
 document.addEventListener('keydown',function(e){{if(e.key==='Escape')document.querySelectorAll('figure.aberta').forEach(function(f){{f.classList.remove('aberta');}});}});
