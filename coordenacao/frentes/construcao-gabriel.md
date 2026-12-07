@@ -30,7 +30,18 @@ Comece pela fila "Construção" de estado.md e me faça a rodada de perguntas.
 4. Lista do 2º EM é foto: testar com a IA ligada (transcrição) e ver se as questões viram cartões.
 
 ## Bastão
-Atualizado em 07/12 (Coordenação, na criação da ficha).
-- Resultado principal: ficha criada; o que a Coordenação fez em 07/12 está em `auditoria.md`, seção 9.
-- Decisão que preciso: nenhuma.
-- Próximo prompt sugerido: o da mensagem de abertura.
+Atualizado em 07/12 (Construção, 1ª sessão). Ramo `claude/construcao-escuro-avaliador-figura` (precisa de revisão da
+Coordenação ou do Revisor antes da `main`: mexe em `backend/` e `web/`).
+- Feito: 9.16 avaliador sem caminho de arquivo; 9.17 modo escuro do painel; 9.18 figura recortada nítida na coluna;
+  9.19 "um pedaço por vez" no celular (print a 390 px conferido). Variações em `test_variacoes.py`, seções 10 a 13.
+  Testes: 317 passaram, 61 pulados (sem FastAPI aqui); vitrine: 30 materiais, 0 com problema.
+- **Travado, esperando o Gabriel:**
+  1. Partitura que derrubou o site (~15 min): o PDF está em `materiais-teste/do-time/novos-0712/` no computador dele,
+     fora das pastas que o Claude alcança. Partituras simuladas (7 páginas, notas como desenho e como letra) saem em
+     7 a 23 s: a causa está em algo do arquivo real. Pedido: copiar o PDF para `Downloads\hack`.
+  2. Prints do site (modo escuro do painel) e fotos novas do guia: precisam do FastAPI. O pedido de acesso ao
+     `site-packages` foi barrado; pedido: copiar `fastapi` e `annotated_doc` para `Downloads\hack\fastapi-copia\`.
+- Pedidos para outras frentes: Ricardo avisado na caixa (`raiox.py` e uma linha de `componentes.css`).
+- Decisão que preciso: nenhuma nova.
+- Próximo prompt sugerido: "Construção: coloquei a partitura e o FastAPI em Downloads\hack. Ache a causa do
+  travamento, tire os prints do modo escuro e refaça as fotos do guia."

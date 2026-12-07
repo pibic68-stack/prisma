@@ -30,14 +30,13 @@ Mensagem de abertura de cada um: fichas em `frentes/`. Tabela completa: `LEIA-ME
 | A | Revisor (Gabriel) | Testar responder falando, glossário editável e "Revisar depois" (celular e computador) | P | prints e notas |
 | A | Revisor (Gabriel) | Rodar `vitrine.py` e `telas.py` a cada material novo; erro vira 3 variações + 1 vizinho em `test_variacoes.py` | contínuo | vitrine sem erro novo |
 | A | Construção (Gabriel) | Ajustes que o Gabriel pedir na tela nova do professor (Início + abas, passos) | P | prints aprovados |
-| A | Construção (Gabriel) | Avaliador mostra "imagens/img-002.png" ao professor: trocar por "a imagem 2 (página 1)" (auditoria 9.16) | P | print do avaliador sem caminho de arquivo |
-| A | Construção (Gabriel) | Figura pequena de desenho técnico: ampliar até a largura da coluna quando a resolução deixa | P | print do desenho técnico |
+| A | Construção (Gabriel) | Partitura derruba o site (~15 min travado): achar a causa com o PDF real | P | o PDF sai em menos de 1 min e o site responde durante |
+| A | Coordenação ou Revisor (Gabriel) | Revisar o ramo `claude/construcao-escuro-avaliador-figura` (9.16 a 9.19) | P | junto na `main` |
 | A | Manual e pesquisa (Gabriel) | Avaliar critérios novos: lacunas na tela, glossário, foto de caderno (P5, P3, P4) | P | proposta em rodada de perguntas |
 | A | IA (Ricardo) | Testar com a IA de verdade os pedidos novos: `foto_material_v1`, `descrever_imagem_v5` (tirinha), `glossario_v1`, `criar_roteiro_v4`, `kit_estudo_v1` | M | prints e notas na caixa do Gabriel |
 | A | IA (Ricardo) | Imagem que é quase só texto vira texto de verdade (aprovado 06/12) | M | a questão 1 do desenho técnico sai com alternativas em cartão |
 | A | Interface (Ricardo) | Testar "Cores com sinais" e o simulador com pessoas daltônicas | P | anotado em `decisoes.md` |
 | B | Construção (Gabriel) | Fotos novas do guia do professor (tela com abas, passos, lacunas) | M | `web/assets/guia/` novo e PDF regerado |
-| B | Construção (Gabriel) | Prova inteira com "um pedaço por vez" no celular | P | print a 390 px |
 | B | Manual e pesquisa (Gabriel) | Planejados do manual (P7, P8.2 a P8.4, P10.5, P5.2) viram fichas com perguntas | M | uma ficha por item |
 | B | Para fora (Ricardo) | Como divulgar o raio-x (só depois do piloto) | P | proposta |
 | C | IA (Ricardo) | Juiz para "trecho trocado" e "sentido mudou" | M | quando houver IA paga ou professora |
@@ -47,6 +46,9 @@ Mensagem de abertura de cada um: fichas em `frentes/`. Tabela completa: `LEIA-ME
 Lista completa do que pedimos: `coordenacao/pedidos-de-material.md` (aba "Pedimos a você" do painel).
 
 ## Feito recentemente
+- 07/12 (Construção, ramo a revisar): avaliador diz "a imagem 2 (página 1)"; modo escuro do painel sem caixas brancas;
+  figura desenhada recortada nítida na largura da coluna; "um pedaço por vez" no celular leva ao começo da parte, com
+  a barra presa embaixo.
 - 07/12: leitor blindado pela sequência no documento inteiro (questões "01", alternativas com a letra num selo,
   rodapés, títulos de série, letras espaçadas, lacunas, pautas de partitura, faixa de cabeçalho); áudio sem comandos
   do TeX, números de equação e rótulos de gráfico; gabarito em arquivo à parte (no envio ou depois); completar lacunas

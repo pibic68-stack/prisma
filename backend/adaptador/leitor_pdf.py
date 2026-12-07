@@ -433,6 +433,36 @@ def _desfazer_ligaduras(caixas: list[list[float]], letras: list[str] | None = No
     return caixas
 
 
+LARGURA_ALVO_PX = 900      # figura recortada chega à largura da coluna (cerca de 700 px) com folga para a tela grande
+ALTURA_MAX_PX = 1400
+DPI_MIN, DPI_MAX = 150, 400
+
+
+def dpi_do_recorte(clip, imagens: list | None = None) -> int:
+    """Resolução para fotografar um pedaço da página (figura desenhada, quadro de fotos, foto com rótulos).
+
+    Antes era sempre 150 dpi: um desenho técnico de 120 pt saía com 250 pixels e aparecia pequeno e borrado na versão
+    (07/12). Agora o recorte busca ~900 pixels de largura (a coluna inteira), sem passar de 1400 de altura nem de 400
+    dpi. Desenho vetorial não perde nitidez; FOTO dentro do recorte não é esticada além da resolução que ela tem
+    (`imagens` = [(caixa em pt, largura em pixels)] das fotos que caem no recorte)."""
+    w, h = max(1.0, clip.x1 - clip.x0), max(1.0, clip.y1 - clip.y0)
+    dpi = min(LARGURA_ALVO_PX * 72 / w, ALTURA_MAX_PX * 72 / h, DPI_MAX)
+    resolucoes = [px * 72 / max(1.0, c[2] - c[0]) for c, px in (imagens or [])
+                  if min(c[2], clip.x1) - max(c[0], clip.x0) > 0.5 * (c[2] - c[0])
+                  and min(c[3], clip.y1) - max(c[1], clip.y0) > 0.5 * (c[3] - c[1])]
+    if resolucoes:
+        dpi = min(dpi, max(resolucoes))                 # a foto mais nítida do recorte manda
+    return int(max(DPI_MIN, dpi))
+
+
+def _imagens_da_pagina(page) -> list:
+    """[(caixa, largura em pixels)] das fotos da página, para `dpi_do_recorte`."""
+    try:
+        return [(tuple(i["bbox"]), i["width"]) for i in page.get_image_info() if i.get("width")]
+    except Exception:
+        return []
+
+
 def _ler_pymupdf(caminho: Path) -> list[Pagina]:
     import pymupdf as fitz
     paginas = []
@@ -566,7 +596,7 @@ def _ler_pymupdf(caminho: Path) -> list[Pagina]:
                         ry1 = max([y1] + [c.fundo for c in rotulos]) + 2
                         try:
                             clip = fitz.Rect(rx0, ry0, rx1, ry1) & page.rect
-                            dados, ext = page.get_pixmap(clip=clip, dpi=150).tobytes("png"), "png"
+                            dados, ext = page.get_pixmap(clip=clip, dpi=dpi_do_recorte(clip, _imagens_da_pagina(page))).tobytes("png"), "png"
                             ids = {id(c) for c in rotulos}
                             pg.cars = [c for c in pg.cars if id(c) not in ids]
                             x0, y0, x1, y1 = clip.x0, clip.y0, clip.x1, clip.y1
@@ -578,7 +608,7 @@ def _ler_pymupdf(caminho: Path) -> list[Pagina]:
                         # Fotografa o pedaço da página como o aluno o vê; se continuar liso, é só espaço vazio.
                         try:
                             clip = fitz.Rect(x0, y0, x1, y1) & page.rect
-                            foto = page.get_pixmap(clip=clip, dpi=150).tobytes("png")
+                            foto = page.get_pixmap(clip=clip, dpi=dpi_do_recorte(clip, _imagens_da_pagina(page))).tobytes("png")
                         except Exception:
                             continue
                         if _quase_lisa(foto, so_branca=True):
@@ -634,9 +664,10 @@ def _ler_pymupdf(caminho: Path) -> list[Pagina]:
                         x1, y1 = max([x1] + [c.x1 for c in rot]), max([y1] + [c.fundo for c in rot])
                     clip = fitz.Rect(x0 - 4, y0 - 4, x1 + 4, y1 + 4) & page.rect
                     cortadas = _linhas_que_atravessam(pg.cars, x0 - 2, y0 - 2, x1 + 2, y1 + 2)
-                    png = page.get_pixmap(clip=clip, dpi=150).tobytes("png")
+                    dpi = dpi_do_recorte(clip, _imagens_da_pagina(page))
+                    png = page.get_pixmap(clip=clip, dpi=dpi).tobytes("png")
                     if cortadas:
-                        png = _aparar_sobras(_apagar_letras(png, clip, cortadas, 150 / 72))
+                        png = _aparar_sobras(_apagar_letras(png, clip, cortadas, dpi / 72), folga=round(22 * dpi / 150))
                     # o quadro com várias fotos dentro (a grade de desenhos técnicos) já É a figura: as fotos de dentro
                     # saem, senão a versão mostrava foto por foto E o quadro, fora de ordem e repetido (06/12)
                     dentro = [f for f in fotos_soltas if _fracao_dentro((f.x0, f.y0, f.x1, f.y1), (clip.x0, clip.y0, clip.x1, clip.y1)) >= 0.85]

@@ -218,3 +218,4 @@
 .topo.menu-compacto .menu a:not(.botao) { padding: .8rem .5rem; }
 .topo.menu-compacto .menu .botao { margin: .75rem var(--b) calc(var(--b) + var(--sombra)); }
 .etiqueta--erro { background: #FBD9CC; }
+:root[data-contraste="alto"] .etiqueta--erro { background: #000; box-shadow: 0 0 0 2px #FFE600; }

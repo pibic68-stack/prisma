@@ -723,7 +723,7 @@ def _ler_pdf(caminho: Path, pasta_trabalho: Path) -> Documento:
                 pasta_img.mkdir(parents=True, exist_ok=True)
                 nome = f"img-{n_img:03d}.{x.ext}"
                 (pasta_img / nome).write_bytes(x.dados)
-                blocos.append(Bloco("imagem", arquivo=f"imagens/{nome}"))
+                blocos.append(Bloco("imagem", arquivo=f"imagens/{nome}", pagina=n + 1))
                 fotos_da_pagina.setdefault(n, []).append(
                     (blocos[-1], (x.x1 - x.x0) * (x.y1 - x.y0) / max(1.0, pg.largura * pg.altura)))
                 if lp.imagem_colorida(x.dados):
@@ -831,7 +831,7 @@ def _paginas_como_o_aluno_ve(doc: Documento, caminho: Path, pasta_img: Path, fot
             nome = f"pagina-{n + 1:03d}.png"
             pasta_img.mkdir(parents=True, exist_ok=True)
             pdf[n].get_pixmap(dpi=150).save(str(pasta_img / nome))
-            novos.append(Bloco("imagem", arquivo=f"imagens/{nome}"))
+            novos.append(Bloco("imagem", arquivo=f"imagens/{nome}", pagina=n + 1))
             novos.extend(b for b, fracao in fotos.get(n, []) if fracao < 0.6)
     doc.blocos = novos
     doc.figuras_coloridas = [f for f in doc.figuras_coloridas if any(b.arquivo == f for b in novos)]
@@ -853,7 +853,7 @@ def _recortar(pasta_trabalho: Path, pagina: Bloco, caixa, k: int) -> Bloco | Non
         nome = Path(pagina.arquivo).stem + f"-fig{k}.png"
         im.crop((int(x0 * w / 1000), int(y0 * h / 1000), int(x1 * w / 1000), int(y1 * h / 1000))).save(
             pasta_trabalho / "imagens" / nome)
-        return Bloco("imagem", arquivo=f"imagens/{nome}")
+        return Bloco("imagem", arquivo=f"imagens/{nome}", pagina=pagina.pagina)
     except Exception:
         return None
 
@@ -972,7 +972,7 @@ def _ler_pptx(caminho: Path, pasta_trabalho: Path) -> Documento:
     blocos: list[Bloco] = []
     cores: list[str] = []
     figuras_coloridas: list[str] = []
-    for slide in apresentacao.slides:
+    for n_slide, slide in enumerate(apresentacao.slides, 1):
         titulo_slide = slide.shapes.title
         if titulo_slide is not None and titulo_slide.text_frame.text.strip():
             blocos.append(Bloco("titulo", titulo_slide.text_frame.text.strip(), nivel=2))
@@ -991,7 +991,7 @@ def _ler_pptx(caminho: Path, pasta_trabalho: Path) -> Documento:
                 alt = forma._element.xpath(".//p:cNvPr")[0].get("descr") or None
                 if alt and NOME_DE_ARQUIVO.match(alt.strip()):
                     alt = None  # o PowerPoint às vezes grava o nome do arquivo como "descrição"
-                blocos.append(Bloco("imagem", arquivo=f"imagens/{nome}", alt=alt))
+                blocos.append(Bloco("imagem", arquivo=f"imagens/{nome}", alt=alt, pagina=n_slide))
             elif getattr(forma, "has_table", False) and forma.has_table:
                 # tabela de verdade (04/11): o leitor de tela anda por linha e coluna
                 linhas = [[re.sub(r"\s+", " ", c.text).strip() for c in l.cells] for l in forma.table.rows]
