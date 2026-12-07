@@ -789,6 +789,18 @@ body.passos .navegar { display:flex; }
 .navegar button { font:inherit; font-weight:700; min-height:44px; padding:.3rem .9rem; color:var(--texto); background:var(--fundo); border:3px solid var(--borda); cursor:pointer; }
 .navegar button:disabled { opacity:.45; cursor:default; }
 .navegar progress { flex:1; min-width:8rem; height:1.1rem; accent-color:var(--destaque); }
+/* celular (07/12): a barra das partes fica presa embaixo da tela, à mão, mesmo numa questão comprida */
+body.passos .navegar { position:sticky; bottom:0; z-index:4; margin-bottom:0; box-shadow:0 -4px 0 var(--fundo); }
+body.passos section.pagina.atual { scroll-margin-top:1rem; }
+body.passos section.pagina.atual:focus { outline:none; }
+@media (max-width: 30rem) {
+  body.passos .navegar { gap:.3rem; padding:.4rem .3rem; flex-wrap:nowrap; }
+  body.passos .navegar button { padding:.3rem .4rem; white-space:nowrap; flex:none; }
+  body.passos .navegar progress { display:none; }
+  body.passos .navegar #onde { flex:1 1 auto; min-width:0; text-align:center; white-space:nowrap; }
+  body.passos .navegar .longo { display:none; }
+}
+@media (min-width: 30.01rem) { .navegar .curto { display:none; } }
 body:not(.ouvir) .barra-audio { display:none; }
 """
 
@@ -858,8 +870,18 @@ SCRIPT_MEU_JEITO = r"""<script>
   document.getElementById("tema").addEventListener("change", function (e) { pref.tema = e.target.value; pref.contraste = e.target.value === "amarelo"; salvar(); });
   document.getElementById("letra-maior").addEventListener("click", function () { var a = pref.escala != null ? pref.escala : 0; pref.escala = Math.min(a + 1, ESCALAS.length - 1); salvar(); });
   document.getElementById("letra-menor").addEventListener("click", function () { var a = pref.escala != null ? pref.escala : 0; pref.escala = Math.max(a - 1, 0); salvar(); });
-  document.getElementById("ant").addEventListener("click", function () { mostrarSecao(atualSecao - 1); window.scrollTo(0, 0); });
-  document.getElementById("prox").addEventListener("click", function () { mostrarSecao(atualSecao + 1); window.scrollTo(0, 0); });
+  // trocar de parte leva ao COMEÇO DA PARTE, não ao topo da página: no celular o topo é o quadro "Do meu jeito" e a
+  // questão ficava uma tela inteira abaixo (07/12). O foco vai para a parte, para o leitor de tela começar dela.
+  function irParaParte(i) {
+    mostrarSecao(i);
+    var s = secoes()[atualSecao];
+    if (!s) return;
+    if (atualSecao === 0) { window.scrollTo(0, 0); } else { s.scrollIntoView({ block: "start" }); }
+    s.setAttribute("tabindex", "-1");
+    try { s.focus({ preventScroll: true }); } catch (e) { s.focus(); }
+  }
+  document.getElementById("ant").addEventListener("click", function () { irParaParte(atualSecao - 1); });
+  document.getElementById("prox").addEventListener("click", function () { irParaParte(atualSecao + 1); });
 
   // ---- ouvir: lê só a versão que está na tela (e só a parte aberta, no modo um pedaço por vez) ----
   var aviso = document.getElementById("aviso-audio");
@@ -941,10 +963,10 @@ def para_html_combinado(doc: Documento, doc_direto: Documento | None, manual: di
 </div>
 {f'<div id="v-direto" hidden>{chr(10)}{direto}{chr(10)}</div>' if doc_direto is not None else ""}
 <nav class="navegar" aria-label="Partes do material">
-<button type="button" id="ant">Parte anterior</button>
+<button type="button" id="ant" aria-label="Parte anterior"><span class="longo">Parte anterior</span><span class="curto" aria-hidden="true">← Anterior</span></button>
 <progress id="caminho" max="1" value="1" aria-label="Quanto já foi"></progress>
 <span id="onde" role="status"></span>
-<button type="button" id="prox">Próxima parte</button>
+<button type="button" id="prox" aria-label="Próxima parte"><span class="longo">Próxima parte</span><span class="curto" aria-hidden="true">Próxima →</span></button>
 </nav>
 {extras}
 {COLOFAO}

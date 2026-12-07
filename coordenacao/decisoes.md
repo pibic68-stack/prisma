@@ -53,3 +53,6 @@ de 30/10 a 05/12: `docs/historico-decisoes.md`.
 | 07/12 | Gabriel | Defeito grave em frente alheia | a Coordenação conserta e avisa a dona | não esperar quando quebra |
 | 07/12 | Gabriel | Postura sobre erros | corrigir a causa geral; 3 variações + 1 vizinho em `test_variacoes.py`; vitrine e prints | o erro voltava a cada material novo |
 | 07/12 | Gabriel | Hackathon e LEPV | a plataforma não cita mais; o histórico fica no CLAUDE.md e no repositório do evento | pedido do Gabriel |
+| 07/12 | Gabriel | Avaliador (9.16) | corrigir na causa, em `raiox.py` (frente Para fora), e avisar o Ricardo | outra tela que use o raio-x não repete o erro |
+| 07/12 | Gabriel | Figura pequena | recortar de novo do PDF em resolução maior (até 400 dpi), não esticar na tela nem botão "ampliar" | desenho vetorial fica nítido; foto não borra |
+| 07/12 | Gabriel | Construção, depois da fila A | prova inteira "um pedaço por vez" no celular e fotos novas do guia do professor | escolha na rodada de perguntas |

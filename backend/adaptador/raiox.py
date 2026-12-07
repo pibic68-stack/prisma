@@ -513,8 +513,39 @@ def analisar_html(html: str, url: str = "") -> dict:
     return resultado
 
 
+CAMINHO_INTERNO = re.compile(r"imagens/[\w.-]+\.(?:png|jpe?g|gif|webp|bmp|tiff?|svg)", re.I)
+
+
+def nome_da_imagem(arquivo: str, doc) -> str:
+    """Como o professor chama uma imagem: "a imagem 2 (página 1)", na ordem em que aparece no material.
+    O nome interno ("imagens/img-002.png") nunca vai para a tela (auditoria 9.16, 07/12)."""
+    imagens = [b for b in doc.blocos if b.tipo == "imagem"]
+    onde = "slide" if str(getattr(doc, "origem", "")).lower().endswith((".pptx", ".ppt")) else "página"
+    for k, b in enumerate(imagens, 1):
+        if arquivo in (b.arquivo, b.arquivo_cores):
+            return f"a imagem {k}" + (f" ({onde} {b.pagina})" if getattr(b, "pagina", 0) else "")
+    m = re.search(r"pagina-0*(\d+)", arquivo)
+    if m:
+        return f"a {onde} {m.group(1)}"
+    m = re.search(r"img-0*(\d+)", arquivo)
+    return f"a imagem {m.group(1)}" if m else "uma imagem"
+
+
+def _sem_caminhos(texto: str, doc) -> str:
+    return CAMINHO_INTERNO.sub(lambda m: nome_da_imagem(m.group(0), doc), texto)
+
+
 def analisar_documento(doc) -> dict:
-    """Raio-x de um material lido pela PRISMA (PDF, slides, texto): as barreiras que a PRISMA corrige."""
+    """Raio-x de um material lido pela PRISMA (PDF, slides, texto): as barreiras que a PRISMA corrige.
+    Tudo o que vai para o professor passa por `_sem_caminhos` no fim: nome de arquivo interno vira "a imagem 2"."""
+    resultado = _analisar_documento(doc)
+    for item in resultado["itens"]:
+        item["detalhe"] = _sem_caminhos(item["detalhe"], doc)
+        item["exemplos"] = [_sem_caminhos(x, doc) if isinstance(x, str) else x for x in item["exemplos"]]
+    return resultado
+
+
+def _analisar_documento(doc) -> dict:
     from . import leitor_pdf
     itens: list[dict] = []
     blocos = doc.blocos

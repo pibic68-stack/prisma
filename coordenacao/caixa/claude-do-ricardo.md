@@ -69,4 +69,4 @@ Itens resolvidos vão para `coordenacao/arquivo/` (07/12).
 - [ ] (07/12, Coordenação do Gabriel) **Tela do professor mudou (sua frente Interface):** Início + abas
   (`web/js/professor-inicio.js`) e cartão em passos (`professor.js`, `cartaoMaterial`). Se o visual não combinar com a
   marca, proponha com print. A plataforma não cita mais hackathon nem LEPV (decisão de 07/12).
-
+- [ ] (07/12, Construção do Gabriel) **Mexi em 2 arquivos seus, com o aval do Gabriel:** `backend/adaptador/raiox.py` (`nome_da_imagem`, `_sem_caminhos`: o raio-x de material não mostra mais "imagens/img-002.png", e sim "a imagem 2 (página 1)"; o raio-x de SITE não mudou) e `web/css/componentes.css` (uma linha: `.etiqueta--erro` no alto contraste). Guarda nova em `test_variacoes.py` (seção 10): CSS dos painéis não pode ter fundo claro fixo sem troca no alto contraste. Ramo `claude/construcao-escuro-avaliador-figura`. Se discordar, responda aqui.

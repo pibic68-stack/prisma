@@ -270,3 +270,212 @@ def test_plural_sem_parenteses_no_codigo():
 def test_n_de(qtd, esperado):
     from adaptador.modelo import n_de
     assert n_de(qtd, "questão", "questões") == esperado
+
+
+# ---------------------------------------------------------------- 10. modo escuro (alto contraste) com fundo fixo (07/12)
+# Defeito: no painel do professor, com "Alto contraste", atalhos, aba escolhida e passos do cartão ficavam BRANCOS
+# (letra branca em fundo branco). Causa geral: fundo escrito com cor fixa (#fff) em vez do papel do tema
+# (var(--cor-superficie)), que o modo escuro troca; e campos do navegador sem `color-scheme: dark`.
+# Guarda: nenhum CSS carregado pelos painéis (professor, aluno, família, escola) pode ter fundo CLARO fixo, a não
+# ser que a mesma regra tenha uma troca em :root[data-contraste="alto"]. Fallback dentro de var() vale.
+from pathlib import Path as _Path
+
+_WEB = _Path(__file__).resolve().parents[2] / "web"
+
+
+def _luz(hexa: str) -> float:
+    h = hexa.lstrip("#")
+    h = "".join(c * 2 for c in h) if len(h) == 3 else h[:6]
+    r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def fundos_claros_fixos(css: str) -> list[str]:
+    """Regras com fundo claro em cor fixa que o modo escuro não troca."""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    css = re.sub(r"@media\s+print\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}", "", css)     # impressão é sempre em papel
+    regras = re.findall(r"([^{}]+)\{([^{}]*)\}", css)
+    trocadas = {re.sub(r'\s+', ' ', s.split(']', 1)[1]).strip() for s, _ in regras for s in s.split(",")
+                if 'data-contraste="alto"' in s}
+    ruins = []
+    for sel, corpo in regras:
+        sel = sel.split("{")[-1].strip()
+        if 'data-contraste' in sel or sel.startswith("@"):
+            continue
+        for valor in re.findall(r"background(?:-color)?\s*:\s*([^;]+)", corpo):
+            valor = re.sub(r"var\([^()]*\)", "", valor)                       # fallback do var() não conta
+            cores = re.findall(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b", valor) + (["#fff"] if re.search(r"\bwhite\b", valor) else [])
+            if any(_luz(c) > 0.75 for c in cores):          # papel, branco, tons pastel (o céu da arte fica)
+                seletores = [re.sub(r"\s+", " ", x).strip() for x in sel.split(",")]
+                if not all(x in trocadas for x in seletores):
+                    ruins.append(sel)
+    return ruins
+
+
+@pytest.mark.parametrize("css", [
+    ".atalho { padding: 1rem; background: #fff; color: var(--tinta); }",          # o caso do painel
+    ".aba[aria-selected=\"true\"] { background: #FFFFFF; }",                     # outra grafia
+    ".passo summary { background-color: white; }",                               # nome da cor
+    ".etiqueta--erro { background: #FBD9CC; }",                                  # claro, mas não branco
+    "@media (max-width: 40rem) { .cartao { background: #F3EDDF; } }",            # dentro de @media de tela
+])
+def test_fundo_claro_fixo_e_pego(css):
+    assert fundos_claros_fixos(css)
+
+
+@pytest.mark.parametrize("css", [
+    ".atalho { background: var(--cor-superficie, #fff); }",                      # tema com fallback
+    ".x { background: #FBD9CC; }\n:root[data-contraste=\"alto\"] .x { background: #000; }",   # tem a troca
+    ".passo-num { background: var(--laranja-escuro); color: #fff; }",           # letra branca em fundo escuro
+    "@media print { body { background: #fff; } }",                               # impressão
+    ".rodape { background: #2F4F3E; }",                                          # fundo escuro fixo
+])
+def test_vizinhos_do_fundo_claro_nao_sao_pegos(css):
+    assert not fundos_claros_fixos(css)
+
+
+def test_paineis_sem_fundo_claro_fixo_e_com_color_scheme():
+    css_dos_paineis = set()
+    for html in (_WEB / "painel").glob("*.html"):
+        css_dos_paineis |= set(re.findall(r'href="\.\./css/([\w-]+\.css)"', html.read_text(encoding="utf-8")))
+    assert "painel-api.css" in css_dos_paineis
+    problemas = {f: fundos_claros_fixos((_WEB / "css" / f).read_text(encoding="utf-8")) for f in sorted(css_dos_paineis)}
+    assert not {f: p for f, p in problemas.items() if p}, problemas
+    tokens = (_WEB / "css" / "tokens.css").read_text(encoding="utf-8")
+    assert re.search(r':root\[data-contraste="alto"\]\s*\{[^}]*color-scheme:\s*dark', tokens)
+
+
+# ---------------------------------------------------------------- 11. nome de arquivo interno na tela do professor (07/12)
+# Defeito (auditoria 9.16): o avaliador mostrava "Informação em cor: imagens/img-002.png". Causa geral: o raio-x de
+# material repassava o nome interno das imagens. Agora todo texto do raio-x de material passa por `_sem_caminhos`,
+# que diz "a imagem 2 (página 1)", na ordem em que a imagem aparece no material.
+import json as _json
+
+from adaptador import raiox
+from adaptador.modelo import Documento
+
+
+def _doc_imgs(origem="lista.pdf"):
+    return Documento("Lista", [P("Questão 1"), Bloco("imagem", arquivo="imagens/img-001.png", alt="mapa", pagina=1),
+                               Bloco("imagem", arquivo="imagens/img-002.png", pagina=1, arquivo_cores="imagens/img-002-cores.png"),
+                               Bloco("imagem", arquivo="imagens/img-003.jpeg", pagina=3)], origem=origem)
+
+
+@pytest.mark.parametrize("caminho, esperado", [
+    ("imagens/img-002.png", "a imagem 2 (página 1)"),             # o caso do avaliador
+    ("imagens/img-003.jpeg", "a imagem 3 (página 3)"),            # outro formato, outra página
+    ("imagens/img-002-cores.png", "a imagem 2 (página 1)"),       # a cópia com sinais de cor
+    ("imagens/pagina-004.png", "a página 4"),                     # página escaneada que não está no documento
+    ("imagens/img-009.png", "a imagem 9"),                        # imagem que não está mais nos blocos
+])
+def test_nome_da_imagem(caminho, esperado):
+    assert raiox.nome_da_imagem(caminho, _doc_imgs()) == esperado
+
+
+def test_slide_diz_slide():
+    assert raiox.nome_da_imagem("imagens/img-001.png", _doc_imgs("aula.pptx")) == "a imagem 1 (slide 1)"
+
+
+def test_raiox_de_material_nao_mostra_caminho():
+    doc = _doc_imgs()
+    doc.figuras_coloridas = ["imagens/img-002.png", "desenho na página 3 (azul, vermelho)"]
+    r = raiox.analisar_documento(doc)
+    texto = _json.dumps(r, ensure_ascii=False)
+    assert "imagens/" not in texto and "img-0" not in texto
+    cor = next(i for i in r["itens"] if i["criterio"] == "P1.1")
+    assert "a imagem 2 (página 1)" in cor["detalhe"]
+    assert "desenho na página 3 (azul, vermelho)" in cor["detalhe"]     # vizinho: o que já era frase fica igual
+
+
+def test_raiox_de_pdf_real_nao_mostra_caminho(tmp_path):
+    from adaptador import leitores
+    raiz = _Path(__file__).resolve().parents[2]
+    doc = leitores.ler(raiz / "materiais-teste" / "2-imagem-cores.pdf", tmp_path)
+    doc.origem = "2-imagem-cores.pdf"
+    texto = _json.dumps(raiox.analisar_documento(doc), ensure_ascii=False)
+    assert not raiox.CAMINHO_INTERNO.search(texto), texto
+    assert any(b.pagina >= 1 for b in doc.blocos if b.tipo == "imagem")
+
+
+# ---------------------------------------------------------------- 12. figura desenhada pequena e borrada (07/12)
+# Defeito: desenho técnico pequeno saía com ~250 pixels (recorte sempre a 150 dpi) e aparecia pequeno na versão.
+# Causa geral: a resolução do recorte não dependia do tamanho da figura. Agora `dpi_do_recorte` busca ~900 pixels de
+# largura (a coluna), até 400 dpi, sem esticar foto além da resolução dela.
+def _pdf_com_desenho(tmp_path, largura, altura=None, foto_px=None):
+    import pymupdf
+    altura = altura or largura * 0.7
+    doc = pymupdf.open()
+    pg = doc.new_page(width=595, height=842)
+    pg.insert_text((60, 80), "Questão 1. Observe a peça e responda qual é a vista de frente.", fontsize=11)
+    x0, y0 = 120, 120
+    if foto_px:                                             # foto de baixa resolução dentro do quadro desenhado
+        import io
+        from PIL import Image
+        b = io.BytesIO(); Image.new("RGB", (foto_px, foto_px), (90, 90, 90)).save(b, "PNG")
+        pg.insert_image(pymupdf.Rect(x0 + 6, y0 + 6, x0 + largura - 6, y0 + altura - 6), stream=b.getvalue())
+    pg.draw_rect(pymupdf.Rect(x0, y0, x0 + largura, y0 + altura), width=1)
+    pg.draw_rect(pymupdf.Rect(x0 + largura * .2, y0 + altura * .2, x0 + largura * .6, y0 + altura * .7), width=1)
+    pg.draw_line((x0, y0 + altura * .5), (x0 + largura, y0 + altura * .5), width=.6)
+    pg.draw_line((x0 + largura * .8, y0), (x0 + largura * .8, y0 + altura), width=.6)
+    pg.insert_text((60, y0 + altura + 40), "a) somente a vista lateral b) a vista de cima", fontsize=11)
+    caminho = tmp_path / f"desenho-{largura}-{foto_px}.pdf"
+    doc.save(caminho)
+    return caminho
+
+
+def _figuras(caminho):
+    import io
+    from PIL import Image
+    return [Image.open(io.BytesIO(f.dados)).size for pg in leitor_pdf.ler_paginas(caminho) for f in pg.imagens]
+
+
+@pytest.mark.parametrize("largura", [70, 120, 200])              # pequeno, o do desenho técnico, médio
+def test_desenho_pequeno_sai_na_largura_da_coluna(tmp_path, largura):
+    tamanhos = _figuras(_pdf_com_desenho(tmp_path, largura))
+    assert tamanhos, "o desenho tem de virar figura"
+    antes = (largura + 8) * 150 / 72                             # o que saía a 150 dpi
+    assert tamanhos[0][0] >= min(2 * antes, 700), (tamanhos, antes)
+
+
+def test_desenho_alto_e_estreito_nao_passa_da_altura(tmp_path):
+    w, h = _figuras(_pdf_com_desenho(tmp_path, 60, altura=400))[0]
+    assert h <= leitor_pdf.ALTURA_MAX_PX + 10
+
+
+def test_desenho_grande_continua_como_era(tmp_path):              # vizinho: o que já era grande não muda
+    w, _ = _figuras(_pdf_com_desenho(tmp_path, 420))[0]
+    assert abs(w - (420 + 8) * 150 / 72) < 12
+
+
+def test_foto_de_baixa_resolucao_nao_e_esticada():                 # vizinho: foto não ganha pixels inventados
+    class C:                                                       # recorte de 120 pt com uma foto de 100 pixels
+        x0, y0, x1, y1 = 100, 100, 220, 200
+    assert leitor_pdf.dpi_do_recorte(C, [((106, 106, 214, 194), 100)]) == leitor_pdf.DPI_MIN
+    assert leitor_pdf.dpi_do_recorte(C, [((106, 106, 214, 194), 2000)]) == leitor_pdf.DPI_MAX
+    assert leitor_pdf.dpi_do_recorte(C) == leitor_pdf.DPI_MAX
+
+
+# ---------------------------------------------------------------- 13. "um pedaço por vez" no celular (07/12)
+# Defeito: no celular, "Próxima parte" levava ao TOPO da página (o quadro "Do meu jeito"); a questão ficava uma tela
+# abaixo e a barra das partes, outra tela abaixo. Causa geral: a troca de parte rolava para a página, não para a parte.
+# Conferido com print a 390 px (Playwright): a parte começa a 16 px do topo e a barra fica presa embaixo.
+def _combinada():
+    from adaptador.modelo import Documento
+    blocos = [P(f"{k}. Quanto é {k} + {k}?") for k in range(1, 6)]
+    return renderizador.para_html_combinado(Documento("Prova", blocos), None)
+
+
+def test_trocar_de_parte_vai_ao_comeco_da_parte():
+    html = _combinada()
+    assert "window.scrollTo(0, 0); });" not in html                   # o jeito antigo, nos dois botões
+    assert "s.scrollIntoView({ block: \"start\" })" in html and "s.focus(" in html
+
+
+def test_barra_das_partes_presa_embaixo_e_com_nome():
+    html = _combinada()
+    assert re.search(r"body\.passos \.navegar \{ position:sticky; bottom:0", html)
+    assert 'id="ant" aria-label="Parte anterior"' in html and 'id="prox" aria-label="Próxima parte"' in html
+
+
+def test_prova_de_5_questoes_tem_5_partes():                             # vizinho: as partes continuam uma por questão
+    assert _combinada().count('<section class="pagina">') == 5

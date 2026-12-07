@@ -26,6 +26,8 @@ class Bloco:
     colorida: bool = False               # imagem: tem cor que pode carregar informação (P1.2)
     arquivo_cores: str = ""              # imagem: cópia com símbolos sobre cada cor (P1.1); "" = não há
     cores_imagem: list[str] = field(default_factory=list)  # imagem: cores marcadas na cópia, na ordem da legenda
+    pagina: int = 0                      # imagem: página (ou slide) do original; 0 = não se sabe. Para falar com o
+                                         # professor ("a imagem 2, página 1") sem mostrar o nome do arquivo (07/12)
 
 
 @dataclass

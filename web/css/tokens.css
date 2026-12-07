@@ -71,6 +71,8 @@
 
 /* ---------- modo alto contraste ---------- */
 :root[data-contraste="alto"] {
+  /* campos, listas e caixas de marcar do navegador também escurecem (07/12: ficavam brancos no painel) */
+  color-scheme: dark;
   --papel: #000000;
   --papel-2: #000000;
   --branco: #000000;
