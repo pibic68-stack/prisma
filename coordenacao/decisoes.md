@@ -43,3 +43,13 @@ de 30/10 a 05/12: `docs/historico-decisoes.md`.
 | 06/12 | Claude (ponderado) | Faça com as mãos | sugerido ligado no fundamental e desligado no médio; o professor confirma; no avaliador só sugestão | o Gabriel pediu para ponderar; sempre presente viraria ruído |
 | 06/12 | Gabriel | MP4 para WhatsApp | guardado para a versão pública (precisa de servidor) | D1 |
 | 06/12 | Gabriel | Contato com o time | no piloto, o contato vai no convite (pessoa a pessoa); na versão pública, formulário e e-mail do projeto, nunca celular pessoal no site | guia do professor corrigido |
+| 07/12 | Gabriel | Tela do professor | Início ("Precisa de você" + 4 atalhos) e abas; cartão do material em passos para aprovar; só o professor agora (escola e aluno depois) | a tela tinha informação demais |
+| 07/12 | Gabriel | Ideias A e B | todas: completar lacunas na tela, foto de caderno vira material, tirinha quadro a quadro, gabarito à parte no envio, fila "Falta conferir", glossário automático, responder falando, revisão espaçada | rodada 2 |
+| 07/12 | Gabriel | Vídeo | biblioteca de desenhos, exemplo-modelo por disciplina, desenho que se monta, banco de testes para o Ricardo; o vídeo vem primeiro quando é o recurso usado | imagens vazias e desconexas com IA simples |
+| 07/12 | Gabriel | IA paga | esgotar o grátis primeiro | custo zero enquanto o grátis der conta |
+| 07/12 | Gabriel | Organização | PAINEL.html fora do Git; relatórios antigos e itens resolvidos da caixa em `coordenacao/arquivo/`; ramos juntados apagados (pelo Gabriel: o GitHub recusa daqui); aba "O que mudou" | Git mais limpo |
+| 07/12 | Gabriel | Chats | 4 chats: Coordenação, Construção (Professor e escola + Versões), Manual e pesquisa, Revisor | menos troca de contexto |
+| 07/12 | Gabriel | Rodada de perguntas | em todos os chats, com ritmo diferente (`LEIA-ME.md`, seção 6) | melhora constante |
+| 07/12 | Gabriel | Defeito grave em frente alheia | a Coordenação conserta e avisa a dona | não esperar quando quebra |
+| 07/12 | Gabriel | Postura sobre erros | corrigir a causa geral; 3 variações + 1 vizinho em `test_variacoes.py`; vitrine e prints | o erro voltava a cada material novo |
+| 07/12 | Gabriel | Hackathon e LEPV | a plataforma não cita mais; o histórico fica no CLAUDE.md e no repositório do evento | pedido do Gabriel |

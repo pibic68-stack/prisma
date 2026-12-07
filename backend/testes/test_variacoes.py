@@ -7,6 +7,7 @@ podem ser mexidas (o caso vizinho que a correção não pode estragar). Regra: c
 from __future__ import annotations
 
 import random
+import re
 
 import pytest
 
@@ -198,3 +199,74 @@ def test_numero_sozinho_nao_e_rodape():
     from adaptador.leitores import _tirar_rodapes
     blocos = [P("07) B Os escribas."), P("08"), Bloco("lista", itens=["a) Nilo;", "b) faraó."]), P("09) Os rios.")]
     assert [b.texto or b.itens for b in _tirar_rodapes(blocos)][1] == "08"
+
+
+# ---------------------------------------------------------------- 8. lacuna com o traço grudado na letra (07/12, bateria)
+# Achado no material próprio `materiais-teste/por-funcao/6-completar-lacunas.pdf`: "na______" (traço encostando na
+# última letra, comum no Word) perdia a lacuna, porque a borda da letra sobre o traço contava como sublinhado.
+
+def _pdf_lacuna(tmp_path, antes, depois, folga, sublinhar=False):
+    import pymupdf
+    doc = pymupdf.open()
+    pag = doc.new_page()
+    pag.insert_text((60, 120), antes, fontsize=12)
+    palavras = pag.get_text("words")                 # posição REAL das letras (a medida da fonte não bate)
+    x = max(w[2] for w in palavras) + folga
+    if sublinhar:                                    # vizinho: palavra sublinhada (o traço passa debaixo dela)
+        pag.draw_line((palavras[-1][0], 122), (x, 122), width=0.8)
+    else:
+        pag.draw_line((x, 122), (x + 90, 122), width=0.8)
+        pag.insert_text((x + 94, 120), depois, fontsize=12)
+    caminho = tmp_path / "l.pdf"
+    doc.save(caminho)
+    return caminho
+
+
+def _texto_lacuna(caminho):
+    from adaptador import leitores
+    d = leitores.ler(caminho, caminho.parent)
+    return " ".join(getattr(b, "texto", "") or "" for b in d.blocos) + " " + (d.titulo or "")
+
+
+@pytest.mark.parametrize("antes,depois,folga", [
+    ("O gelo é a água no estado", ".", -6),              # traço entra na última letra
+    ("O gelo é a água no estado", ".", -2),              # só a borda encosta
+    ("O gelo é a água no estado", ".", 4),               # com espaço (já funcionava)
+    ("A capital do Brasil é", ", no centro do país.", -4),  # vírgula depois do traço
+])
+def test_lacuna_com_traco_grudado(tmp_path, antes, depois, folga):
+    texto = _texto_lacuna(_pdf_lacuna(tmp_path, antes, depois, folga))
+    assert "______" in texto
+    assert not re.search(r"\w______|______\w", texto)        # a lacuna nunca gruda na palavra
+
+
+def test_palavra_sublinhada_nao_vira_lacuna(tmp_path):
+    texto = _texto_lacuna(_pdf_lacuna(tmp_path, "Leia com atenção a palavra estado", "", 0, sublinhar=True))
+    assert "______" not in texto and "estado" in texto
+
+
+# ---------------------------------------------------------------- 9. plural com parênteses (07/12, bateria)
+# O avaliador mostrava "5 questão(ões)". Causa geral: cada texto improvisava o plural. Agora há UM jeito
+# (`modelo.n_de` no Python, `Prisma.n` no site) e este teste barra "(s)", "(es)", "(ns)", "(ões)" em qualquer texto.
+
+def test_plural_sem_parenteses_no_codigo():
+    from pathlib import Path
+    raiz = Path(__file__).resolve().parents[2]
+    arquivos = list((raiz / "backend/adaptador").glob("*.py")) + list((raiz / "web/js").glob("*.js"))
+    aspas = re.compile(r'"[^"\n]*"|\'[^\'\n]*\'|`[^`\n]*`')
+    ruim = re.compile(r"[^\W\d_]{2,}\((?:s|es|ns|ões)\)")
+    achados = []
+    for arq in arquivos:
+        for n, linha in enumerate(arq.read_text(encoding="utf-8").splitlines(), 1):
+            limpa = linha.strip()
+            if limpa.startswith(("#", "//", "*", "/*", '"""', "r\"", "r'")) or '"""' in limpa or "re.compile" in limpa:
+                continue                                   # comentário, documentação e expressão regular
+            if any(ruim.search(s) for s in aspas.findall(linha)):
+                achados.append(f"{arq.name}:{n}: {limpa[:90]}")
+    assert not achados, "Use n_de() / Prisma.n() em vez de plural com parênteses:\n" + "\n".join(achados)
+
+
+@pytest.mark.parametrize("qtd,esperado", [(0, "0 questões"), (1, "1 questão"), (2, "2 questões"), (11, "11 questões")])
+def test_n_de(qtd, esperado):
+    from adaptador.modelo import n_de
+    assert n_de(qtd, "questão", "questões") == esperado

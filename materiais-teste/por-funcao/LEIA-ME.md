@@ -1,4 +1,4 @@
-# Materiais de teste por função (06/12)
+# Materiais de teste por função (06/12; 6 e 7 em 07/12)
 
 Cada arquivo testa uma função da PRISMA. Todos foram escritos pelo time, sem dados reais: podem ir para a IA gratuita.
 Para refazer os PDFs: `python materiais-teste/por-funcao/gerar.py`.
@@ -15,6 +15,10 @@ Os humanos usam a tabela abaixo: abra o painel do professor, faça o passo e con
 | `3-lista-sem-gabarito.pdf` | Kit de estudo e gabarito proposto pela IA (precisa da IA) | Envie, ligue "Gerar o kit de estudo", salve. | Aparece a versão **Estudar** (cartões, mapa, resumo, 3 jeitos). O gabarito diz "proposto pela IA, confira" e o painel pede para conferir antes de aprovar. Nada no kit fala de dificuldade ou deficiência. |
 | `4-material-com-barreiras.pdf` | Avaliador: nota, mapa da página, simulador de daltonismo, tempo | Em **Avaliar e criar**, avalie o arquivo. Abra "Mapa da página". Troque para "Deuteranopia". | Nota baixa (cerca de 40). Marcas em: título e aviso em maiúsculas, observação em letra miúda, parágrafo claro, gráfico. Tocar numa marca mostra a dica. Na deuteranopia, vermelho e verde do gráfico ficam parecidos (é por isso que só cor não basta). |
 | `5-ordem-trocada.pdf` | Avaliador: ordem de leitura | Avalie e abra "Ordem de leitura". Use os dois botões de ouvir. | Avisa 1 trecho fora do lugar. "Como o leitor de tela lê" começa pela Parte 2; "na ordem da PRISMA" começa pela Parte 1. |
+| `6-completar-lacunas.pdf` | Lacunas de completar (traço desenhado, inclusive grudado na palavra) | Envie e aprove. Entre como aluno e abra a versão Padrão. Depois, a Ouvir. | As 4 frases têm o espaço "______" (nenhuma some, nenhuma gruda na palavra: "na ______"). Na tela, cada lacuna é um campo; "Conferir as lacunas" mostra "Acertou X de 4". O Ouvir diz "lacuna" no lugar do traço. |
+| `7-lista-gabarito-separado.pdf` + `7-lista-gabarito-separado-gabarito.pdf` | Gabarito em arquivo à parte (no envio ou depois) | Envie os dois juntos no mesmo envio (o nome liga um ao outro). Outra vez: envie só a lista e, no passo "Respostas e gabarito", envie o gabarito. | O cartão mostra 4 respostas: 01 b, 02 c (com a conta como explicação), 03 F, 04 a frase inteira. O gabarito nunca aparece para o aluno. A questão 02 não ganha "60" nem "10" como resposta. |
+| foto de caderno (`.jpg` ou `.png`, do time) | Foto vira material (precisa da IA) | Tire uma foto de uma página de caderno escrita pelo time e envie. | Sai um material em blocos com o texto da foto; o cartão pede para conferir ("Textos da IA"). Sem IA, entra a imagem com um aviso. |
+| tirinha (imagem, do time ou de domínio público) | Descrição quadro a quadro (precisa da IA) | Envie a tirinha num PDF ou como imagem. | A descrição diz "Quadro 1… Quadro 2…" com quem fala e o que diz, na ordem. |
 
 ## Pedidos para testar "Criar com a PRISMA" (precisam da IA)
 

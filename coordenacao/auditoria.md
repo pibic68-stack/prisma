@@ -201,3 +201,37 @@ que não sobe é a "montada por JavaScript", que exige mudar a tecnologia do sit
 | Família | Só vê gabarito se o professor liberar | Não sabe que a criança pode conferir na tela | frase no guia da família (B) |
 | Escola | Tabela com legenda, nada de aluno, explicação do que a nota mede | Nota 100 em tudo pode parecer "não mede nada" | mostrar o que mais aparece para corrigir |
 | Administração | Só no computador ou com senha | Na nuvem, ver `docs/versao-publica.md` | — |
+
+## 9. Blindagem de 07/12 (postura nova: causa geral + variações)
+
+Regra (07/12): todo defeito é corrigido pela causa geral; ganha 3 variações + 1 caso vizinho em
+`backend/testes/test_variacoes.py` (66 casos) e os casos dos materiais novos em `test_0712.py` (23). Cache do leitor `leitor-v32`.
+
+| # | Defeito (material) | Causa geral | Correção | Variações cobertas |
+|---|---|---|---|---|
+| 9.1 | Lista de Física em 1 parte só; "01 Texto" não virava questão | numeração decidida linha a linha | `leitores.normalizar_enumeracao`: decide pela sequência no documento inteiro (`_em_sequencia`) | "01", "1-)", "1.", "Questão 1", número sozinho na linha |
+| 9.2 | Fórmula derrubava a produção | "²" passa por `isdigit` e a busca voltava vazia | `<mo>` + try/except em `para_html` | ², ³, ¹ isolados; `m` vazio |
+| 9.3 | ∫ saía "Z"; "R₁ = 2 Ω" em minúscula | fonte TeX pelo nome exato; fórmula tratada como frase | `familia_tex` por papel (oml, oms, omx, msbm); `_palavras_de_verdade` | Latin Modern, CM, AMS; fórmula em linha de maiúsculas |
+| 9.4 | Letras das alternativas em azul ganhavam "(■)"; cabeçalho espaçado ganhava legenda | cor como dado, não como estilo | `_cores_da_linha`: marcador colorido no começo = selo; faixa em maiúsculas/espaçada = estilo | a), (a), A –, faixa colorida |
+| 9.5 | Partitura: pauta sumia; títulos viravam imagem; rodapé repetido | desenho baixo (< 40 pt) descartado; moldura da folha como figura | `regioes_de_desenho`: h ≥ 12 com n ≥ 8; moldura da folha fora; título em caixa não é figura; `_tirar_rodapes` | pauta, régua, linha de tempo, quadro de palavras (≤ 2 palavras em figura baixa) |
+| 9.6 | Faixa do cabeçalho da apostila virou figura (regressão do 9.5) | escapava só pela altura | regra pela posição (y0 < 15% da altura, largura > 60%) | cabeçalho alto, baixo, colorido |
+| 9.7 | Lacunas sumiam ("era o , considerado") | traço desenhado não é texto | `leitor_pdf._lacunas` → "______"; na tela, completar com "Acertou X de N"; no áudio, "(lacuna)" | traço, sublinhado, pontilhado; `\frac{.}{.}` não é fração |
+| 9.8 | Alternativas com a letra num selo ("a Uma panela") | a letra vem separada do texto | `_alternativas_nuas`: âncora em b, c, d sozinhas, até 3 blocos depois da questão | maiúscula, minúscula, depois de figura; falso positivo "vitamina a e b e c" |
+| 9.9 | Áudio lia gráfico e números soltos | rótulos de eixo e comandos do TeX iam para a fala | `ruido_falado`, `rotulos_de_figura`, `marca_trecho`, aviso RUIDO_FALADO | eixo, legenda, número de equação, `\cmd` |
+| 9.10 | Gabarito em arquivo: números das contas viravam marcadores; "V" e "A" barrados; "b,"; artigo "A" em questão aberta; "(◇)" | leitura do gabarito confiava em toda linha com número | `ler_gabarito_arquivo` com `INICIO_RESPOSTA`, `MARCA_RESPOSTA`, `LETRA_RESPOSTA`, `VF_RESPOSTA`; corta antes de "gabarito"; tira símbolos de cor | 5 listas de Física com gabarito separado |
+| 9.11 | Turma nova só aparecia depois de recarregar | cada seletor carregava uma vez | eventos `prisma:turmas`/`prisma:materiais`; seletores `seletor-turma-criar` se refazem e guardam a escolha | criar turma, apagar turma, trocar de aba |
+| 9.13 | Lacuna sumia quando o traço encostava na última letra ("na____"); depois, "na______" grudado | a borda da letra sobre o traço contava como sublinhado | letra "em cima" = mais da metade sobre o traço; 1 letra na ponta com traço longo ainda é lacuna; espaço entre palavra e lacuna | traço dentro da letra, borda encostando, com espaço, vírgula depois; vizinho: palavra sublinhada continua palavra. Achado no material próprio `por-funcao/6-completar-lacunas.pdf` (bateria de 07/12) |
+| 9.14 | Avaliador mostrava "5 questão(ões)"; 26 textos com plural entre parênteses (painel, progresso, relatório, braille) | cada texto improvisava o plural | um jeito só: `modelo.n_de` (Python) e `Prisma.n` (site, em `acessibilidade.js`); teste de guarda `test_plural_sem_parenteses_no_codigo` lê os textos entre aspas de todo o código | 0, 1, 2, 11; o guarda achou 1 que a busca manual não viu |
+| 9.15 | Link para `professor.html#criar` (ou o botão voltar) não trocava a aba | a aba só era lida ao abrir a página | `hashchange` em `professor-inicio.js` | link, voltar, aba inválida no endereço (fica a atual) |
+| 9.16 | **Aberto (Construção):** o avaliador mostra caminhos de arquivo ao professor ("imagens/img-002.png") | mensagem do raio-x usa o nome interno | trocar por "a imagem 2 (página 1)" | print `site-professor-avaliador.jpg` |
+| 9.12 | Vídeo: cenas vazias e desconexas | IA simples sem molde | `TIPOS_CENA`, `consertar_cenas`, `EXEMPLOS_ROTEIRO` por área, `desenhos.py` (67), destaque na biblioteca | 5 áreas em `ferramentas-do-time/banco-video/casos.json` |
+
+**Bateria por perfil (`test_perfis_0712.py`, 12 casos):** refazer e aprovar 2 vezes não duplica; refazer depois de
+publicado não deixa meio-termo; ajuste não apaga outro ajuste; depois de publicado, mudar é recusado com motivo (409);
+outro professor não vê nem apaga; aluno de outra turma não vê; aluno não lê revisão nem guia; família só tira do
+próprio aluno; avaliar 2 vezes substitui; apagar material limpa biblioteca, avaliações e pasta; remover aluno fecha o
+código da família; escola só lê; administração conta certo e não mostra senha. Nenhum defeito de produto achado
+(1 erro era do próprio teste). Os materiais próprios 6 e 7 de `por-funcao/` acharam o 9.13.
+
+**Não testado aqui:** nada com a IA de verdade (o Google é bloqueado no ambiente do Claude do Gabriel). Fica com o
+Ricardo: `foto_material_v1`, `descrever_imagem_v5`, `glossario_v1`, `criar_roteiro_v4`, `kit_estudo_v1`.

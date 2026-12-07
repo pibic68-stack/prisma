@@ -107,6 +107,37 @@ gosta de sopa.</p>
     pag.insert_textbox(fitz.Rect(310, 100, 550, 400), direita, fontsize=12)   # gravada primeiro
     pag.insert_textbox(fitz.Rect(60, 100, 290, 400), esquerda, fontsize=12)
     doc.save(AQUI / "5-ordem-trocada.pdf")
+    # 6. completar lacunas (07/12): o espaço é um TRAÇO DESENHADO, não texto. Antes da blindagem a lacuna sumia
+    #    ("era o , considerado"); agora vira "______", campo na tela e "(lacuna)" no Ouvir.
+    doc = fitz.open()
+    pag = doc.new_page()
+    pag.insert_text((60, 70), "Complete as frases: estados físicos da água (5º ano)", fontsize=16)
+    frases = [("1) A água passa do estado líquido para o gasoso na ", " ."),
+              ("2) O gelo é a água no estado ", " ."),
+              ("3) Quando o vapor esfria e vira gotas, acontece a ", " ."),
+              ("4) A água que cai das nuvens se chama ", " .")]
+    y = 120
+    for antes, depois in frases:
+        pag.insert_text((60, y), antes, fontsize=12)
+        x = 60 + fitz.get_text_length(antes, fontsize=12) + 4
+        pag.draw_line((x, y + 2), (x + 90, y + 2), width=0.8)
+        pag.insert_text((x + 94, y), depois.strip(), fontsize=12)
+        y += 34
+    pag.insert_text((60, y + 10), "Palavras: evaporação, sólido, condensação, chuva.", fontsize=12)
+    doc.save(AQUI / "6-completar-lacunas.pdf")
+    # 7. gabarito em ARQUIVO À PARTE (07/12): envie os dois juntos (o nome liga um ao outro) ou o gabarito depois.
+    pdf("7-lista-gabarito-separado.pdf", """<h1>Lista de energia (9º ano)</h1>
+<p>01) Uma lâmpada transforma energia elétrica principalmente em:</p>
+<p class="alt">a) energia sonora</p><p class="alt">b) luz e calor</p><p class="alt">c) energia química</p>
+<p>02) Um corpo de 2 kg sobe 3 m. Considere g = 10 m/s². Qual é o aumento da energia potencial?</p>
+<p class="alt">a) 6 J</p><p class="alt">b) 30 J</p><p class="alt">c) 60 J</p>
+<p>03) Verdadeiro ou falso: a energia pode ser criada do nada.</p>
+<p>04) Explique, com suas palavras, o que é energia cinética.</p>""")
+    pdf("7-lista-gabarito-separado-gabarito.pdf", """<h1>Gabarito: lista de energia (9º ano)</h1>
+<p>01) b</p>
+<p>02) c. Conta: Ep = m · g · h = 2 · 10 · 3 = 60 J.</p>
+<p>03) F</p>
+<p>04) Energia que o corpo tem por estar em movimento; depende da massa e da velocidade.</p>""")
     print("Materiais gerados em", AQUI)
 
 

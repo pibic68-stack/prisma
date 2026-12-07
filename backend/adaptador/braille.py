@@ -25,6 +25,7 @@ import re
 import unicodedata
 
 from .modelo import Documento
+from .modelo import n_de
 
 # ---------- tabela (Grafia Braille para a Língua Portuguesa, MEC/SECADI 2018, cap. II) ----------
 
@@ -184,7 +185,7 @@ def para_braille_facil(doc: Documento) -> str:
             else:
                 linhas.extend(["<*** Imagem sem descrição: peça ao professor antes de transcrever. ***>", ""])
     if formulas:
-        linhas.insert(1, f"<*** {formulas} trecho(s) com fórmula: conferir pelo CMU. ***>")
+        linhas.insert(1, f"<*** {n_de(formulas, 'trecho', 'trechos')} com fórmula: conferir pelo CMU. ***>")
     return "\r\n".join(linhas).rstrip() + "\r\n"
 
 

@@ -82,7 +82,8 @@ def tirar():
         pa.evaluate("() => fetch('/api/demo/entrar', {method:'POST', headers:{'Content-Type':'application/json','X-Prisma':'1'}, body: JSON.stringify({perfil:'aluno', aluno:0})})")
         pa.evaluate(f"() => fetch('/api/biblioteca/{mid}/avaliacao', {{method:'POST', headers:{{'Content-Type':'application/json','X-Prisma':'1'}}, body: JSON.stringify({{estrelas:2, sugestao:'Achei difícil a parte da condensação.'}})}})")
         alu.close()
-        pp.goto(URL + "/painel/professor.html")
+        # 07/12: o painel do professor tem abas; o endereço com #feedbacks abre a aba certa
+        pp.goto(URL + "/painel/professor.html#feedbacks")
         pp.wait_for_timeout(1500)
         pp.locator("#area-feedbacks").scroll_into_view_if_needed()
         foto(pp, "professor-alerta-estrelas")
@@ -94,9 +95,9 @@ def tirar():
             g.first.scroll_into_view_if_needed()
         foto(pf, "familia-guia"); fam.close()
         # avaliador do professor (sem IA: raio-x, nível de leitura e "com a PRISMA")
-        pp.goto(URL + "/painel/professor.html"); pp.wait_for_timeout(1500)
+        pp.goto(URL + "/painel/professor.html#criar"); pp.wait_for_timeout(1500)
         pp.set_input_files("#avaliar-arquivo", str(RAIZ / "materiais-teste/listas/geografia/geografia_1em_lista.pdf"))
-        pp.click(".area-criar .ferramenta[open] button.botao")
+        pp.locator("#avaliar-material button.botao").first.click()
         try:
             pp.wait_for_selector(".nota-avaliacao", timeout=120000)
         except Exception:
@@ -106,7 +107,7 @@ def tirar():
         # avaliador com o mapa da página (V1) e o simulador de daltonismo (V2)
         pp.emulate_media(reduced_motion="reduce")        # sem rolagem suave: o Playwright clica onde o elemento está
         pp.set_input_files("#avaliar-arquivo", str(RAIZ / "materiais-teste/por-funcao/4-material-com-barreiras.pdf"))
-        pp.click(".area-criar .ferramenta[open] button.botao")
+        pp.locator("#avaliar-material button.botao").first.click()
         pp.wait_for_selector(".nota-avaliacao >> text=40 de 100", timeout=120000)   # o resultado novo, não o anterior
         # o topo fixo cobre o alto da tela e a rolagem é suave: centraliza, espera parar e clica
         centro = lambda loc: (loc.evaluate("e => e.scrollIntoView({block: 'center', behavior: 'instant'})"), pp.wait_for_timeout(300), loc.click())
@@ -127,7 +128,7 @@ def tirar():
             if pp.evaluate(f"() => fetch('/api/materiais/{mid2}', {{headers:{{'X-Prisma':'1'}}}}).then(r => r.json())").get("estado") != "processando":
                 break
             time.sleep(1)
-        pp.goto(URL + "/painel/professor.html"); pp.wait_for_timeout(1500)
+        pp.goto(URL + "/painel/professor.html#materiais"); pp.wait_for_timeout(1500)
         cx = pp.locator(f'[data-id="{mid2}"] .caixa-atividade')
         if cx.count():
             cx.scroll_into_view_if_needed(); foto(pp, "professor-gabarito")

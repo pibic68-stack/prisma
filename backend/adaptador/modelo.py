@@ -50,3 +50,9 @@ class Documento:
                    d.get("aplicados", []), d.get("pendencias", []),
                    d.get("cores", []), d.get("figuras_coloridas", []), d.get("conceitos", []),
                    d.get("rotulo", ""))
+
+
+def n_de(qtd: int, singular: str, plural: str) -> str:
+    """Número com a palavra no plural certo ("1 imagem", "3 imagens"). O Manual (P3) não aceita "imagem(ns)":
+    todo texto para pessoas usa esta função (07/12; o teste `test_plural_sem_parenteses` barra o jeito antigo)."""
+    return f"{qtd} {singular if qtd == 1 else plural}"

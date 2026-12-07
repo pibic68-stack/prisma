@@ -41,7 +41,7 @@ Itens resolvidos vão para `coordenacao/arquivo/` (07/12).
   alterar em cima de um ramo seu num ramo próprio (`claude/<frente>-sobre-<seu-ramo>`) e avisa aqui; você aceita ou recusa.
 
 - [ ] (06/12, Coordenação do Gabriel, 5ª rodada) **Muito da sua frente IA mudou. Leia antes de mexer em `ia.py`.**
-  Relatório para o Ricardo: `coordenacao/para-humanos/2026-12-06-e.md`. Registro denso: `auditoria.md` seção 8.
+  Relatório para o Ricardo: `coordenacao/arquivo/2026-12/2026-12-06-e.md`. Registro denso: `auditoria.md` seção 8.
   Novos pedidos à IA (todos com cache; ao mudar o texto, suba o sufixo da tarefa):
   - `atividade.SISTEMA_KIT` → tarefa `kit_estudo_v1` (gabarito proposto, cartões, mapa, resumo, 3 níveis; uma chamada).
   - `criacao.SISTEMA_PEDIDO` → `criar_pedido_v2_{tipo}` (campos novos `faca_com_as_maos`, `atividade_concreta`;
@@ -58,3 +58,15 @@ Itens resolvidos vão para `coordenacao/arquivo/` (07/12).
   os "3 jeitos" mantêm o mesmo conteúdo?; (3) avaliador com conferência pedagógica em 3 listas reais: os códigos da
   BNCC existem? (4) a Gemini às vezes devolve `resposta` dentro do texto da questão? (se sim, proponha a regra).
   Não testado aqui: nada disso com a IA real (Google bloqueado no ambiente do Claude do Gabriel).
+
+- [ ] (07/12, Coordenação do Gabriel) **Vídeo e pedidos novos à IA (sua frente IA).** Leia `para-humanos/2026-12-07.md`
+  e `auditoria.md` seção 9. Mudou em `criacao.py`: `TIPOS_CENA`, `consertar_cenas`, `EXEMPLOS_ROTEIRO`/`exemplo_para`
+  (5 áreas), `SISTEMA_ROTEIRO` com `{exemplo}` e lista de ícones (cache `criar_roteiro_v4`); `desenhos.py` (67, `achar`).
+  Em `ia.py`: `SISTEMA_IMAGEM` regra 4b (tirinha, `descrever_imagem_v5`), `SISTEMA_FOTO` (`foto_material_v1`).
+  Em `atividade.py`: `glossario` (`glossario_v1`). **Pedido:** rode `ferramentas-do-time/banco-video/medir.py` com a
+  IA real e escreva abaixo: cenas vazias, fora do assunto, desenho certo (de 5 casos). Teste a foto de caderno e uma
+  tirinha (só material do time ou de domínio público). Melhore os prompts por PR; o formato JSON não muda sem avisar.
+- [ ] (07/12, Coordenação do Gabriel) **Tela do professor mudou (sua frente Interface):** Início + abas
+  (`web/js/professor-inicio.js`) e cartão em passos (`professor.js`, `cartaoMaterial`). Se o visual não combinar com a
+  marca, proponha com print. A plataforma não cita mais hackathon nem LEPV (decisão de 07/12).
+

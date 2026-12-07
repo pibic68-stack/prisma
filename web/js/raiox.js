@@ -66,7 +66,7 @@
     $("nota").className = "nota faixa-" + r.faixa;
     var faixa = { boa: "boa", media: "média", baixa: "baixa" }[r.faixa];
     $("resumo").innerHTML = "<strong>Nota " + r.nota + " de 100 (" + faixa + ").</strong> " +
-      (falhas.length ? falhas.length + " ponto(s) para corrigir." : "Nenhuma barreira encontrada nos itens conferidos.");
+      (falhas.length ? Prisma.n(falhas.length, "ponto", "pontos") + " para corrigir." : "Nenhuma barreira encontrada nos itens conferidos.");
     $("sobre").textContent = (r.tipo === "pagina" ? "Página: " + (r.titulo || r.url) : "Material: " + (r.titulo || r.origem)) +
       " · " + r.data.split("-").reverse().join("/");
     $("falhas").innerHTML = falhas.length ? falhas.map(item).join("") : "<li class='ok'>Nada a corrigir nos itens conferidos. 🎉</li>";

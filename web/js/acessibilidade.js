@@ -1,3 +1,8 @@
+/* Plural certo, sem parênteses ("1 imagem", "3 imagens"): o Manual (P3) não aceita "imagem(ns)" (07/12).
+   Fica aqui porque toda página carrega este arquivo primeiro. */
+window.Prisma = window.Prisma || {};
+window.Prisma.n = function (n, um, varios) { return n + " " + (n === 1 ? um : varios); };
+
 /* Barra de acessibilidade do site.
    Carregar no <head> (sem defer): aplica as preferências salvas antes de desenhar a página.
    Coloque <div id="barra-acessibilidade"></div> logo no começo do <body>. */

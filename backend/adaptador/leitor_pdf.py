@@ -1359,7 +1359,14 @@ def _lacunas(cars: list[Car], barras: list[Barra], usadas: set[int], corpo: floa
         linha = [c for c in visiveis if -0.15 * corpo <= b.y - c.base <= 0.45 * corpo]
         if not linha:
             continue
-        em_cima = [c for c in linha if c.x1 > b.x0 + 1 and c.x0 < b.x1 - 1 and c.c not in "._,;:"]
+        # letra EM CIMA = mais da metade dela sobre o traço. Só a borda encostando ("na____", comum no Word) não é
+        # sublinhado: antes a lacuna sumia quando o traço começava grudado na última letra (07/12)
+        em_cima = [c for c in linha if c.c not in "._,;:" and
+                   min(c.x1, b.x1) - max(c.x0, b.x0) > 0.5 * max(c.x1 - c.x0, 0.1)]
+        # uma letra só na ponta e muito traço vazio depois: o traço começou dentro da letra, ainda é lacuna.
+        # Sublinhado cobre a palavra inteira (2 letras ou mais) e quase não sobra traço vazio
+        if len(em_cima) == 1 and (b.x1 - b.x0) - (em_cima[0].x1 - em_cima[0].x0) >= 4 * corpo:
+            em_cima = []
         if em_cima:
             continue                                   # tem letra em cima: é sublinhado, não lacuna
         perto = [c for c in linha if b.x0 - 3 * corpo <= c.x1 <= b.x0 + 1 or b.x1 - 1 <= c.x0 <= b.x1 + 3 * corpo]
@@ -1894,6 +1901,8 @@ def linhas_da_pagina(pg: Pagina, n: int) -> list[Linha]:
             texto_cor, cores = _cores_da_linha(g, corpo)
             if not texto_cor.strip():
                 continue
+            # lacuna grudada na palavra ("na______", "______,") ganha espaço; a vírgula e o ponto ficam colados
+            texto_cor = re.sub(r"(?<=\w)(?=______)|(?<=______)(?=\w)", " ", texto_cor)
             saida.append(Linha(
                 texto_cor, statistics.median(c.tam for c in principais),
                 sum(c.negrito for c in principais) > len(principais) / 2,

@@ -52,16 +52,16 @@
     if (m.estado === "processando") return itens;
     if (m.estado === "falhou") itens.push(nome + ": não saiu. Gere de novo ou apague.");
     var semAlt = (m.imagens || []).filter(function (i) { return !i.alt; }).length;
-    if (m.estado === "rascunho" && semAlt) itens.push(nome + ": " + semAlt + " imagem(ns) sem descrição.");
+    if (m.estado === "rascunho" && semAlt) itens.push(nome + ": " + Prisma.n(semAlt, "imagem", "imagens") + " sem descrição.");
     var daIA = (m.imagens || []).filter(function (i) { return i.alt && i.origem === "ia"; }).length;
-    if (m.estado === "rascunho" && daIA) itens.push(nome + ": " + daIA + " descrição(ões) da IA para conferir.");
+    if (m.estado === "rascunho" && daIA) itens.push(nome + ": " + Prisma.n(daIA, "descrição", "descrições") + " da IA para conferir.");
     var g = m.gabarito || {};
     if (m.estado === "rascunho" && (g.origem === "IA" || g.origem === "criação")) itens.push(nome + ": gabarito proposto pela IA para conferir.");
     if (m.estado === "rascunho" && m.gabarito_encontrado && !(m.escolhas || {}).separar_gabarito) itens.push(nome + ": o arquivo tem gabarito. Separar ou deixar?");
     if (m.estado === "rascunho" && (m.guia_familia || {}).origem === "ia") itens.push(nome + ": guia da família escrito pela IA.");
     if (m.estado === "rascunho" && (m.versoes || {}).estudo) itens.push(nome + ": kit de estudo para conferir.");
     var falhas = Object.keys(m.versoes || {}).filter(function (k) { var s = m.versoes[k].status; return s === "falhou" || s === "pendente_ia"; });
-    if (falhas.length && m.estado !== "falhou") itens.push(nome + ": " + falhas.length + " versão(ões) não saíram.");
+    if (falhas.length && m.estado !== "falhou") itens.push(nome + ": " + (falhas.length === 1 ? "1 versão não saiu." : falhas.length + " versões não saíram."));
     if (m.estado === "rascunho" && !itens.length) itens.push(nome + ": pronto para aprovar.");
     return itens;
   }
@@ -144,5 +144,10 @@
     try { guardada = sessionStorage.getItem("prisma-aba-professor") || ""; } catch (e) { /* tudo bem */ }
     var valida = function (x) { return ABAS.some(function (a) { return a[0] === x; }); };
     mostrar(valida(pedida) ? pedida : valida(guardada) ? guardada : "materiais");
+    // 07/12: link para "#criar" ou o botão voltar do navegador trocam só o endereço, sem recarregar a página
+    window.addEventListener("hashchange", function () {
+      var x = (location.hash || "").slice(1);
+      if (valida(x)) mostrar(x);
+    });
   });
 })();

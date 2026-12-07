@@ -10,6 +10,7 @@ import copy
 import re
 
 from .modelo import Bloco, Documento
+from .modelo import n_de
 
 # ---------- P1: cor nunca sozinha ----------
 
@@ -53,13 +54,13 @@ def cor_com_simbolo(doc: Documento) -> Documento:
                         [f"{SIMBOLOS.get(c, '■')} = trecho que no original estava em {c}" for c in novo.cores])
         novo.blocos.insert(0, legenda)
         novo.aplicados.append(
-            f"P1.1 Cor nunca sozinha: {len(novo.cores)} cor(es) de texto ganharam símbolo e uma legenda no topo."
+            f"P1.1 Cor nunca sozinha: {n_de(len(novo.cores), 'cor', 'cores')} de texto ganharam símbolo e uma legenda no topo."
         )
     imagens = [f for f in novo.figuras_coloridas if f.startswith("imagens/")]
     desenhos = [f for f in novo.figuras_coloridas if not f.startswith("imagens/")]
     if imagens:
         novo.pendencias.append(
-            f"P1.2: {len(imagens)} imagem(ns) colorida(s). Na descrição, diga o que cada cor representa "
+            f"P1.2: {n_de(len(imagens), 'imagem colorida', 'imagens coloridas')}. Na descrição, diga o que cada cor representa "
             "(por exemplo: \"barras vermelhas: meninas\"). É assim que o aluno daltônico e a versão Ouvir entendem o desenho."
         )
         for b in novo.blocos:
@@ -120,7 +121,7 @@ def instrucoes_em_etapas(doc: Documento) -> Documento:
     novo.blocos = saida
     if convertidos:
         novo.aplicados.append(
-            f"P6.2 Estrutura previsível: {convertidos} instrução(ões) viraram passos numerados, um por ação."
+            f"P6.2 Estrutura previsível: {n_de(convertidos, 'instrução virou', 'instruções viraram')} passos numerados, um por ação."
         )
     return novo
 
@@ -190,7 +191,7 @@ def imagens_com_descricao(doc: Documento, descrever=None) -> Documento:
         fica.append(b)
     novo.blocos = fica
     if reservados:
-        novo.aplicados.append(f"P4: {reservados} espaço(s) reservado(s) de slide sem figura (\"[INSERIR IMAGEM]\") "
+        novo.aplicados.append(f"P4: {n_de(reservados, 'espaço reservado', 'espaços reservados')} de slide sem figura (\"[INSERIR IMAGEM]\") "
                               "ficaram de fora da versão.")
     if por_ia:
         um = por_ia == 1
@@ -393,7 +394,7 @@ def leitura_facil(doc: Documento, nivel: str, reescrever, max_palavras: int,
         avisos = list(resultado[2]) if len(resultado) > 2 else []
     termos = [[c for c in conceitos if contem(a[2], c)] for a in alvos]
     if meus:
-        novo.aplicados.append(f"P10: {len(meus)} trecho(s) do texto mais direto escritos pelo professor.")
+        novo.aplicados.append(f"P10: {n_de(len(meus), 'trecho', 'trechos')} do texto mais direto escritos pelo professor.")
 
     # P3.1: trecho com frase longa volta para a IA uma vez, com a instrução reforçada
     refazer = [k for k, t in enumerate(textos) if k not in meus and any(_palavras(f) > max_palavras for f in _frases(t))]
@@ -408,7 +409,7 @@ def leitura_facil(doc: Documento, nivel: str, reescrever, max_palavras: int,
                 textos[k] = t
         nomes = {g["termo"] for g in glossario}
         glossario = glossario + [g for g in glos2 if g["termo"] not in nomes]
-        novo.aplicados.append(f"P3.1: {len(refazer)} trecho(s) com frase longa voltaram para a IA reescrever.")
+        novo.aplicados.append(f"P3.1: {n_de(len(refazer), 'trecho com frase longa voltou', 'trechos com frase longa voltaram')} para a IA reescrever.")
 
     # os pares (original → texto mais direto) ficam guardados para o professor revisar trecho por trecho
     novo.trechos = [{"original": a[2], "adaptado": t, "professor": k in meus} for k, (a, t) in enumerate(zip(alvos, textos))]
@@ -440,7 +441,7 @@ def leitura_facil(doc: Documento, nivel: str, reescrever, max_palavras: int,
     sujas = [f for f in todas if ABREVIACAO.search(re.sub(r"⟦(?:[^⟦⟧]|⟦[^⟧]*⟧)*⟧", " ", f))]
     rotulo = {"lf2": "Leitura Fácil II", "lf1": "Leitura Fácil I"}.get(nivel, nivel)
     novo.pendencias.extend(avisos)
-    novo.aplicados.append(f"P3 ({rotulo}): {len(textos)} texto(s) reescrito(s) por IA, uma frase por linha.")
+    novo.aplicados.append(f"P3 ({rotulo}): {n_de(len(textos), 'texto reescrito', 'textos reescritos')} por IA, uma frase por linha.")
     if conceitos:
         texto_novo = " ".join(todas) + " " + " ".join(b.texto for b in novo.blocos if b.tipo == "titulo")
         texto_antigo = " ".join(a[2] for a in alvos) + " " + " ".join(b.texto for b in doc.blocos if b.tipo == "titulo")

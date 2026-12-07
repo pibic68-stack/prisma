@@ -9,6 +9,7 @@ no painel, quando quiser). Dentro do .zip:
 Nada de dado de saúde: o perfil é por necessidades ("letra grande"), nunca diagnóstico (P10.2).
 """
 from __future__ import annotations
+from .modelo import n_de
 
 import csv
 import html
@@ -77,15 +78,15 @@ def pagina(d: dict) -> str:
         ("ajustes seus no texto da IA", n["ajustes"])])
     blocos = []
     for m in d["materiais"]:
-        abre = "".join(f"<li>{e(NOME_VERSAO.get(k, k))}: {v.get('vezes', 0)} vez(es), {v.get('alunos', 0)} aluno(s)</li>"
+        abre = "".join(f"<li>{e(NOME_VERSAO.get(k, k))}: {n_de(v.get('vezes', 0), 'vez', 'vezes')}, {n_de(v.get('alunos', 0), 'aluno', 'alunos')}</li>"
                        for k, v in m["aberturas"].items()) or "<li>Nenhum aluno abriu ainda.</li>"
-        sugest = "".join(f"<li><strong>{e(a.get('aluno', 'aluno'))}</strong>: {e(a.get('estrelas') or '–')} estrela(s)"
+        sugest = "".join(f"<li><strong>{e(a.get('aluno', 'aluno'))}</strong>: {e(n_de(a['estrelas'], 'estrela', 'estrelas') if a.get('estrelas') else 'sem estrelas')}"
                          + (f". “{e(a['sugestao'])}”" if a.get("sugestao") else "") + "</li>"
                          for a in m["avaliacoes"] if not a.get("pulou")) or "<li>Nenhuma avaliação ainda.</li>"
         versoes = ", ".join(e(NOME_VERSAO.get(v, v)) for v in m["versoes"]) or "nenhuma"
         ajuste = []
         if m["trechos_do_professor"]:
-            ajuste.append(f"{m['trechos_do_professor']} trecho(s) reescrito(s) por você")
+            ajuste.append(f"{n_de(m['trechos_do_professor'], 'trecho reescrito', 'trechos reescritos')} por você")
         if m["pedido_ia"]:
             ajuste.append(f"pedido para a IA: “{e(m['pedido_ia'])}”")
         blocos.append(f"""<section class="material"><h2>{e(m['titulo'])}</h2>

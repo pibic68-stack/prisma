@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import Protocol
 
 from . import cache
+from .modelo import n_de
 
 RAIZ = Path(__file__).resolve().parents[1]
 ARQUIVO_ENV = RAIZ / ".env"
@@ -1081,7 +1082,7 @@ def leitura_facil(provedor: Provedor, textos: list[str], nivel: str, max_palavra
     erro_ia: ErroIA | None = None
     falhas_seguidas = 0
     if not refazer:
-        progresso.etapa(f"Leitura Fácil {rotulo}: {len(lotes)} pedido(s) à IA", len(lotes))
+        progresso.etapa(f"Leitura Fácil {rotulo}: {n_de(len(lotes), 'pedido', 'pedidos')} à IA", len(lotes))
     for n, lote in enumerate(lotes, 1):
         if falhas_seguidas >= 2:            # IA fora do ar: não fica esperando lote por lote
             sem_ia.extend(lote)
@@ -1129,7 +1130,7 @@ def leitura_facil(provedor: Provedor, textos: list[str], nivel: str, max_palavra
 
     # 2) o que voltou com problema: de novo, um por vez, com a instrução reforçada
     if revisar:
-        progresso.etapa(f"Leitura Fácil {rotulo}: conferindo {len(revisar)} trecho(s) de novo", len(revisar))
+        progresso.etapa(f"Leitura Fácil {rotulo}: conferindo {n_de(len(revisar), 'trecho', 'trechos')} de novo", len(revisar))
     for k, motivo in revisar.items():
         progresso.passo()
         pedido = {"textos": [protegidos[k][0]]}

@@ -160,12 +160,12 @@
         return b;
       });
       return el("figure", { classe: "folha-mapa" }, [el("div", { classe: "folha-palco" }, [img].concat(marcas)),
-        el("figcaption", { texto: "Página " + p.pagina + ": " + (p.marcas.length ? p.marcas.length + " marca(s)" : "nada marcado") })]);
+        el("figcaption", { texto: "Página " + p.pagina + ": " + (p.marcas.length ? Prisma.n(p.marcas.length, "marca", "marcas") : "nada marcado") })]);
     });
     sel.addEventListener("change", function () {
       folhas.forEach(function (f) { f.querySelector("img").style.filter = sel.value === "normal" ? "" : "url(#sim-" + sel.value + ")"; });
     });
-    return el("details", { classe: "mapa-paginas" }, [el("summary", { texto: "Mapa da página (" + total + " marca(s))" }), filtrosSvg(),
+    return el("details", { classe: "mapa-paginas" }, [el("summary", { texto: "Mapa da página (" + Prisma.n(total, "marca", "marcas") + ")" }), filtrosSvg(),
       el("p", { classe: "dica", texto: "Laranja: letra pequena ou maiúsculas. Vermelho: pouco contraste. Azul: imagem para descrever. Feito sem IA." }),
       el("p", {}, [el("label", { "for": "sim-daltonismo", texto: "Ver como uma pessoa daltônica vê " }), sel]),
       dica].concat(folhas));
@@ -181,7 +181,7 @@
     b1.addEventListener("click", function () { ouvir(o.crua); });
     b2.addEventListener("click", function () { ouvir(o.prisma.map(function (x) { return x.texto; }).join(". ")); });
     var fora = o.prisma.filter(function (x) { return x.fora_de_ordem; });
-    return el("details", {}, [el("summary", { texto: "Ordem de leitura" + (o.fora_de_ordem ? " (" + o.fora_de_ordem + " trecho(s) fora do lugar)" : " (sem problema)") }),
+    return el("details", {}, [el("summary", { texto: "Ordem de leitura" + (o.fora_de_ordem ? " (" + Prisma.n(o.fora_de_ordem, "trecho", "trechos") + " fora do lugar)" : " (sem problema)") }),
       el("p", { classe: "dica", texto: "Quem usa leitor de tela ouve o arquivo na ordem em que ele foi gravado, que nem sempre é a ordem da página (colunas, caixas). Clique de novo para parar." }),
       el("p", {}, [b1, " ", b2]),
       fora.length ? el("ul", {}, fora.map(function (x) { return el("li", { texto: "Fora do lugar no arquivo: “" + x.texto + "”" }); }))

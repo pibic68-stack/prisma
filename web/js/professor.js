@@ -207,10 +207,10 @@
     else if (p.passos) { barra.max = p.passos; barra.value = Math.min(p.passo, p.passos); }
     else barra.removeAttribute("value");           // sem passos: barra "andando"
     var ia = p.ia || {}, partes = ["Tempo: " + segundos(p.segundos)];
-    if (ia.pedidos) partes.push("IA: " + ia.pedidos + " pedido(s), média de " + decimal(ia.media) + " s cada");
-    if (ia.guardadas) partes.push(ia.guardadas + " resposta(s) da IA já estavam guardadas (sem esperar)");
-    if (ia.tentativas_extras) partes.push(ia.tentativas_extras + " nova(s) tentativa(s) porque o Google estava ocupado");
-    if (ia.falhas) partes.push(ia.falhas + " pedido(s) sem resposta");
+    if (ia.pedidos) partes.push("IA: " + Prisma.n(ia.pedidos, "pedido", "pedidos") + ", média de " + decimal(ia.media) + " s cada");
+    if (ia.guardadas) partes.push(Prisma.n(ia.guardadas, "resposta", "respostas") + " da IA já estavam guardadas (sem esperar)");
+    if (ia.tentativas_extras) partes.push(Prisma.n(ia.tentativas_extras, "nova tentativa", "novas tentativas") + " porque o Google estava ocupado");
+    if (ia.falhas) partes.push(Prisma.n(ia.falhas, "pedido", "pedidos") + " sem resposta");
     if (ia.modelo) partes.push("modelo " + ia.modelo);
     c.querySelector(".producao-numeros").textContent = partes.join(". ") + ".";
     var lista = c.querySelector(".producao-diario");
@@ -483,7 +483,7 @@
       filhos = filhos.concat(campos);
       filhos.push(el("p", { classe: "dica", texto: "Você sempre vê o gabarito, na versão Gabarito e no PDF. Para questão de marcar, escreva só a letra." }));
     } else {
-      filhos.push(el("p", { classe: "dica", texto: g.questoes + " questão(ões) sem gabarito. Ligue o kit de estudo para a IA propor um, ou escreva aqui depois." }));
+      filhos.push(el("p", { classe: "dica", texto: Prisma.n(g.questoes, "questão", "questões") + " sem gabarito. Ligue o kit de estudo para a IA propor um, ou escreva aqui depois." }));
     }
     if (!publicado && temQuestoes) {           // gabarito em arquivo à parte (07/12)
       var arqGab = el("input", { type: "file", id: id("gabarq"), accept: ".pdf,.txt,.docx,.png,.jpg,.jpeg" });
@@ -576,7 +576,7 @@
       if (!n) { avisar("Nenhum trecho mudou."); return; }
       salvar.disabled = true;
       var dados = { trechos: {} }; dados.trechos[versao] = mapa;
-      acompanhar("Salvando " + n + " trecho(s): " + (m.titulo || m.material), function (codigo) {
+      acompanhar("Salvando " + Prisma.n(n, "trecho", "trechos") + ": " + (m.titulo || m.material), function (codigo) {
         return Prisma.api.ajustes(m.id, dados, codigo);
       }).then(function () { avisar("Pronto. Os seus trechos ficam guardados, mesmo se gerar as versões de novo."); return recarregar(m.id); })
         .catch(function (e) { avisar(e.message, "erro"); salvar.disabled = false; });
@@ -677,7 +677,7 @@
     var daIA = (m.imagens || []).filter(function (i) { return i.alt && i.origem === "ia"; }).length;
     var imagens = (m.imagens || []).filter(function (i) { return !i.alt || i.origem === "ia"; });
     if (imagens.length && rascunho) {
-      passo("Imagens", semDescricao ? semDescricao + " sem descrição (obrigatório)" : daIA + " descrita(s) pela IA: confira", false,
+      passo("Imagens", semDescricao ? semDescricao + " sem descrição (obrigatório)" : Prisma.n(daIA, "descrita", "descritas") + " pela IA: confira", false,
         [formularioImagens(m, imagens)]);
     }
     var textosIA = [];
@@ -696,7 +696,7 @@
       var decidir = m.gabarito_encontrado && !(m.escolhas || {}).separar_gabarito;
       if (!g.questoes && !m.gabarito_encontrado) passo("Estudo e glossário", "opcional: kit de estudo e palavras da aula", true, conteudoDe(cat));
       else passo("Respostas e gabarito", gabIA ? "gabarito proposto pela IA: confira" : decidir ? "o arquivo tem gabarito: decida se separa" :
-        (g.respostas || []).length ? (g.respostas.length + " resposta(s)") : "sem gabarito", !(gabIA || decidir), conteudoDe(cat));
+        (g.respostas || []).length ? Prisma.n(g.respostas.length, "resposta", "respostas") : "sem gabarito", !(gabIA || decidir), conteudoDe(cat));
     }
     var gf = m.guia_familia || {};
     if (gf.texto || rascunho) passo("Guia para a família", gf.origem === "ia" ? "proposto pela IA: confira" : gf.texto ? "pronto" : "vazio (opcional: escreva se quiser)",
@@ -708,7 +708,7 @@
       avisos.push(el("h4", { texto: "O que a PRISMA mudou (" + m.transformacoes_aplicadas.length + ")" }));
       avisos = avisos.concat(avisosPorAssunto(m.transformacoes_aplicadas));
     }
-    passo("Avisos e mudanças", pend.length ? pend.length + " aviso(s) para ler" : "só informação", !pend.length, avisos);
+    passo("Avisos e mudanças", pend.length ? Prisma.n(pend.length, "aviso", "avisos") + " para ler" : "só informação", !pend.length, avisos);
     if (passos.length) {
       var faltam = passos.filter(function (p) { return !p.ok; }).length;
       partes.push(el("h4", { classe: "passos-titulo", texto: rascunho ? "Antes de aprovar" + (faltam ? " (" + faltam + " para conferir)" : " (tudo certo)") : "Detalhes" }));

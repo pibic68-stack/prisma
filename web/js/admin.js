@@ -246,7 +246,7 @@
   }
   $("criar-piloto").addEventListener("click", function () {
     pedir("/api/admin/pilotos", { quantidade: Number($("qtd-piloto").value) || 1, descricao: $("desc-piloto").value.trim() })
-      .then(function (r) { desenharPilotos(r.pilotos); status(r.codigos.length + " código(s) criado(s): " + r.codigos.join(", ")); })
+      .then(function (r) { desenharPilotos(r.pilotos); status(Prisma.n(r.codigos.length, "código criado", "códigos criados") + ": " + r.codigos.join(", ")); })
       .catch(function (e) { status(e.message, true); });
   });
 

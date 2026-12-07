@@ -9,6 +9,7 @@ from . import progresso
 from . import cache, leitor_pdf, leitores, regras, renderizador, transformacoes as t
 from . import ia as ia_mod
 from .modelo import Documento
+from .modelo import n_de
 
 SAIDA_PADRAO = Path(__file__).resolve().parents[1] / "saida"
 
@@ -71,7 +72,7 @@ def preparar(caminho: Path, manual: dict, ia=None, modelo_audio: str = "small",
     quem = ""
     if ia is not None:
         quem = ia_mod._quem(ia, "audio" if caminho.suffix.lower() in leitores.EXT_MIDIA else "imagem")
-    chave = cache.arquivo(caminho, extras=modelo_audio + "|leitor-v32|" + quem)   # v17 (06/12, 2ª): parágrafo em maiúsculas vira frase; v16: ITA e desenho técnico (convenções, colunas, ê justificado, índice junto da figura, quadro de fotos); v15 (06/12): enunciado numerado em letra maior não é título; v14 (06/12): ligadura "ﬁ" de um caractere vira "fi"; v13 (06/11): fontes do LaTeX
+    chave = cache.arquivo(caminho, extras=modelo_audio + "|leitor-v33|" + quem)   # v17 (06/12, 2ª): parágrafo em maiúsculas vira frase; v16: ITA e desenho técnico (convenções, colunas, ê justificado, índice junto da figura, quadro de fotos); v15 (06/12): enunciado numerado em letra maior não é título; v14 (06/12): ligadura "ﬁ" de um caractere vira "fi"; v13 (06/11): fontes do LaTeX
     pasta = cache.pasta_de(chave)
     guardado = cache.ler(chave, "documento")
     if guardado:
@@ -92,7 +93,7 @@ def preparar(caminho: Path, manual: dict, ia=None, modelo_audio: str = "small",
 
     faltam = [b for b in doc.blocos if b.tipo == "imagem" and not b.alt]
     if ia and faltam:
-        progresso.etapa(f"Descrevendo {len(faltam)} imagem(ns) com a IA", len(faltam))
+        progresso.etapa(f"Descrevendo {n_de(len(faltam), 'imagem', 'imagens')} com a IA", len(faltam))
 
     def descrever(arquivo: str, contexto: str = "") -> str | None:
         if not ia or erros_ia:             # a IA já falhou neste envio: não fica esperando imagem por imagem
@@ -143,7 +144,7 @@ def _simbolos_nas_imagens(doc, pasta: Path) -> None:
             marcadas += 1
     if marcadas:
         doc.aplicados.append(
-            f"P1.1 Cor nunca sozinha: {marcadas} imagem(ns) colorida(s) ganharam símbolos sobre cada cor e uma legenda.")
+            f"P1.1 Cor nunca sozinha: {n_de(marcadas, 'imagem colorida ganhou', 'imagens coloridas ganharam')} símbolos sobre cada cor e uma legenda.")
 
 
 def _origem_imagem(b) -> str:

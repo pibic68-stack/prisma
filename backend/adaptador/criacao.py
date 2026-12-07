@@ -24,6 +24,7 @@ from pathlib import Path
 
 from . import desenhos
 from . import ia as ia_mod
+from .modelo import n_de
 
 # ---------------------------------------------------------------- limites (o que a PRISMA faz e o que não faz)
 
@@ -663,7 +664,7 @@ def consertar_cenas(cenas: list[dict]) -> tuple[list[dict], list[str]]:
             cena_txt = _palavras(" ".join(str(c.get(x, "")) for x in ("titulo", "tela", "narracao")))
             ligados = sum(1 for it in itens if _palavras(it) & cena_txt)
             if len(itens) < MINIMO_ITENS.get(forma, 3):
-                motivo = f"o desenho tinha {len(itens)} item(ns)"
+                motivo = f"o desenho tinha {n_de(len(itens), 'item', 'itens')}"
             elif forma in ("barras", "pizza", "reta") and not _valores_reais(d.get("valores"), len(itens)):
                 motivo = "o gráfico veio sem os números"
             elif forma == "mapa" and not d.get("ligacoes"):
@@ -888,8 +889,8 @@ def tempo_estimado(doc) -> dict:
     abertas = len(qs) - marcar
     total = round(leitura + 1.5 * marcar + 4 * abertas)
     return {"minutos": max(1, total), "palavras": palavras, "questoes": len(qs), "de_marcar": marcar, "abertas": abertas,
-            "explicacao": f"Leitura de {palavras} palavras (cerca de {max(1, round(leitura))} min), {marcar} questão(ões) de "
-                          f"marcar (1,5 min cada) e {abertas} aberta(s) (4 min cada). É uma estimativa: a turma pode levar mais."}
+            "explicacao": f"Leitura de {palavras} palavras (cerca de {max(1, round(leitura))} min), {n_de(marcar, 'questão', 'questões')} de "
+                          f"marcar (1,5 min cada) e {n_de(abertas, 'aberta', 'abertas')} (4 min cada). É uma estimativa: a turma pode levar mais."}
 
 
 # ---------------------------------------------------------------- mapa das páginas e ordem de leitura (V1, V2)
