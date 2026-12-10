@@ -21,6 +21,8 @@ congelado como registro: lá estão o vídeo, o pitch, as conversas do hackathon
   pasta de usuário do computador.
 - Decisão nova vai para `coordenacao/decisoes.md` (uma linha, com motivo). Este arquivo guarda só regras e mapa.
 - Toda conversa é exportada para `prompts/conversas/` pelos hooks em `.claude/settings.json`. Não remover.
+  Exceção (10/12): conversa que descreve falha de segurança ainda aberta leva a marca `#privado` (o Claude escreve
+  numa resposta assim que o assunto aparecer) e não é exportada (`prompts/README.md`).
 - **O repositório é público.** Tudo o que entra no Git (código, docs e as conversas em `prompts/conversas/`) qualquer
   pessoa pode ler. Nunca commitar segredos (chaves de IA, códigos de escola, códigos de piloto, senhas, endereço do
   banco) nem dados reais de alunos, professores ou escolas.

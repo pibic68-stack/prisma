@@ -12,6 +12,12 @@ O que entra no Markdown:
 
 O que NÃO entra: raciocínio interno, saídas brutas de ferramentas, avisos do sistema, e-mails e chaves de API.
 
+Sessão privada (10/12): a conversa inteira NÃO é exportada quando
+  - alguma mensagem (do time ou do Claude) traz a marca #privado, ou
+  - o começo do id da sessão está em prompts/sessoes-privadas.txt.
+Use para conversas sobre falhas de segurança ainda abertas. Se a sessão já tinha sido exportada antes da marca,
+o arquivo dela é apagado (o hook envia a remoção ao GitHub; o histórico antigo só some com o repositório privado).
+
 O transcript .jsonl guarda o histórico inteiro mesmo depois de uma compactação,
 então reexportar a partir dele não perde nada do que foi conversado.
 """
@@ -78,6 +84,41 @@ def textos_usuario(conteudo) -> str:
         return limpar(conteudo)
     partes = [b.get("text", "") for b in conteudo if b.get("type") == "text"]
     return limpar("\n\n".join(partes))
+
+
+MARCA_PRIVADA = re.compile(r"#privado(?![a-z])", re.I)
+LISTA_PRIVADAS = Path(__file__).parent / "sessoes-privadas.txt"
+
+
+def sessoes_privadas() -> set[str]:
+    try:
+        linhas = LISTA_PRIVADAS.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return set()
+    return {l.split("#")[0].strip()[:8] for l in linhas if l.split("#")[0].strip()}
+
+
+def privada(caminho: Path) -> bool:
+    """A sessão foi marcada como privada (lista ou #privado em qualquer mensagem)?"""
+    if caminho.stem[:8] in sessoes_privadas():
+        return True
+    for bruta in caminho.read_text(encoding="utf-8").splitlines():
+        try:
+            reg = json.loads(bruta)
+        except json.JSONDecodeError:
+            continue
+        if reg.get("type") not in ("user", "assistant") or reg.get("isMeta"):
+            continue
+        conteudo = (reg.get("message") or {}).get("content")
+        if isinstance(conteudo, str):
+            textos = [conteudo]
+        elif isinstance(conteudo, list):
+            textos = [b.get("text", "") for b in conteudo if isinstance(b, dict) and b.get("type") == "text"]
+        else:
+            continue
+        if any(MARCA_PRIVADA.search(BLOCOS_INTERNOS.sub("", x)) for x in textos):
+            return True
+    return False
 
 
 def exportar(caminho: Path) -> tuple[str, int]:
@@ -154,9 +195,15 @@ def main() -> int:
     if not a.transcript.exists():
         print(f"transcript não encontrado: {a.transcript}", file=sys.stderr)
         return 1
+    nome = f"sessao-{a.transcript.stem[:8]}"
+    if privada(a.transcript):
+        # nada desta sessão vai para o repositório; o que já tinha ido é apagado
+        for velho in [a.saida / f"{nome}.md", *(a.saida / "snapshots").glob(f"{nome}-*.md")]:
+            velho.unlink(missing_ok=True)
+        print(f"{nome}: sessão privada, não exportada")
+        return 0
     md, _ = exportar(a.transcript)
     a.saida.mkdir(parents=True, exist_ok=True)
-    nome = f"sessao-{a.transcript.stem[:8]}"
     (a.saida / f"{nome}.md").write_text(md, encoding="utf-8")
     if a.etiqueta:  # foto fixa, ex.: antes de uma compactação
         carimbo = datetime.now(FUSO).strftime("%Y%m%d-%H%M")

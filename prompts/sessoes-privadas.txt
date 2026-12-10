@@ -1,0 +1,3 @@
+# Sessões do Claude que NÃO vão para prompts/conversas/ (começo do id da sessão, um por linha).
+# Outro jeito: escrever #privado em qualquer mensagem da conversa. Ver prompts/README.md.
+4b2d1a6a  # 10/12, varredura de segurança do Ricardo (relatório de falhas)
