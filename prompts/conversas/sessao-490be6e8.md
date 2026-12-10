@@ -1,8 +1,8 @@
 # Conversa com IA · sessão `490be6e8`
 
 - **Início:** 10/12 15:40
-- **Mensagens do time:** 6
-- **Exportado em:** 10/12/2026 16:58
+- **Mensagens do time:** 7
+- **Exportado em:** 10/12/2026 17:18
 - **Ferramenta:** Claude (Anthropic)
 
 > Exportação automática. Raciocínio interno e saídas brutas de ferramentas foram omitidos.
@@ -540,3 +540,113 @@ Escrevo os registros: o aviso ao Gabriel sobre a questão 04, as entradas no arq
 ## 🤖 Claude · 10/12 16:58
 
 A documentação está pronta, e os resultados das medições ficam fora do Git (em `backend/dados/`). Falta a rodada final terminar para eu fechar os números do relatório.
+
+
+---
+
+## 🧑 Time · 10/12 17:06
+
+<task-notification>
+<task-id>b0mrvnzlu</task-id>
+<tool-use-id>toolu_01Ta7NiAtKhtAJVaiRpdpnBP</tool-use-id>
+<output-file>C:\Users\RICARD~1\AppData\Local\Temp\claude\8762d2c6ea098dd5\490be6e8-a0bb-4fa8-8c7e-df26d4f338e2\tasks\b0mrvnzlu.output</output-file>
+<status>completed</status>
+<summary>Background command "Mede a versão final com os modelos escolhidos" completed (exit code 0)</summary>
+</task-notification>
+
+<details><summary>Ações executadas pelo Claude (6)</summary>
+
+- 🔧 `Bash`: Lê o resultado da rodada final
+- 🔧 `Bash`: Confere qual modelo atendeu as tarefas fortes em cada rodada
+- 🔧 `Bash`: Acompanha um pedido de kit para ver qual modelo atende
+- 🔧 `Bash`: Lê o contador da cota de hoje
+- 🔧 `Bash`: Acha os testes que usam o Gemini com rede de mentira
+- 🔧 `Bash`: Isola o contador da cota nos testes e limpa o contador de verdade
+
+</details>
+
+
+## 🤖 Claude · 10/12 17:07
+
+O contador está isolado (os testes não gravam mais nele) e já tirei as entradas falsas. Agora a bateria completa de testes, com o PyMuPDF de verdade.
+
+<details><summary>Ações executadas pelo Claude (9)</summary>
+
+- 🔧 `Bash`: Roda todos os testes do backend
+- 🔧 `Bash`: Roda os dois testes que falharam no código antigo
+- 🔧 `Bash`: Vê como abrir o servidor e a Administração
+- 🔧 `Bash`: Procura o comando que liga o servidor
+- 🔧 `Bash`: Acha a linha que sobe o servidor
+- 🔧 `Bash`: Lê como o publicar.bat liga o servidor
+- 🔧 `Bash`: Confere a porta do servidor e se ela está livre
+- 🔧 `Write`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\ai-content-optimization-review-4187eb\.claude\launch.json
+- 🔧 `Claude_Browser / preview_start`
+
+</details>
+
+
+## 🤖 Claude · 10/12 17:16
+
+Abri a PRISMA num servidor local de teste (porta 8011) para olhar a lista de pedidos de hoje na Administração.
+
+<details><summary>Ações executadas pelo Claude (18)</summary>
+
+- 🔧 `Claude_Browser / navigate`: http://localhost:8011/admin.html
+- 🔧 `Claude_Browser / find`: Pedidos à IA hoje
+- 🔧 `Claude_Browser / computer`
+- 🔧 `Claude_Browser / computer`
+- 🔧 `Bash`: Mostra o limite do dia e os papéis dos modelos na Administração
+- 🔧 `Claude_Browser / preview_stop`
+- 🔧 `Claude_Browser / preview_start`
+- 🔧 `Claude_Browser / navigate`: http://localhost:8011/admin.html?v=2
+- 🔧 `Claude_Browser / find`: Pedidos à IA hoje
+- 🔧 `Claude_Browser / computer`
+- 🔧 `Claude_Browser / computer`
+- 🔧 `Claude_Browser / preview_stop`
+- 🔧 `Bash`: Pega a comparação final e o formato dos relatórios para humanos
+- 🔧 `Write`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\ai-content-optimization-review-4187eb\docs\ia\medicoes-2026-12-10.md
+- 🔧 `Bash`: Lê o formato do relatório para humanos
+- 🔧 `Write`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\ai-content-optimization-review-4187eb\coordenacao\para-humanos\2026-12-10-ia.md
+- 🔧 `Bash`: Atualiza o bastão da frente IA e confere os arquivos mudados
+- 🔧 `Bash`: Roda os testes da IA uma última vez
+
+</details>
+
+
+## 🤖 Claude · 10/12 17:18
+
+As medições terminaram, e os 4 pacotes estão construídos e medidos com o Gemini de verdade.
+
+**Resposta à sua pergunta:** sim, a IA já estava perto do máximo do grátis. Medi as 13 tarefas da IA, e quase todas já tiravam nota máxima nas conferências sem IA (média de 0,97 antes da mudança). Sobravam 3 pontos fracos, e os 3 melhoraram sem gastar nada. A média geral quase não muda: rodando cada configuração uma vez só, a mesma configuração varia até 0,13 numa tarefa.
+
+**O que mudou de fato:**
+- **Gabarito do kit de estudo:** o kit, a criação e a conferência pedagógica vão primeiro para o `gemini-3-flash-preview`. O gabarito proposto acertou 25 de 25 respostas, contra 21 a 23 de 25 no modelo de hoje.
+  - Esse modelo grátis só aceita **20 pedidos por dia**. Depois disso, a PRISMA volta sozinha ao modelo de sempre. Foi o que aconteceu na rodada final: lá o kit voltou a 20 de 25.
+- **Juiz grátis:** o `gemma-4-31b-it` confere só os trechos da Leitura Fácil marcados como suspeitos. Ele pegou as 24 respostas ruins de "sentido mudou", "trecho trocado" e "deu a resposta", e recusou só 1 das 103 respostas boas. Os 5 erros que as regras ainda não pegavam ficaram cobertos: 1 por uma regra nova sem IA, 4 pelo juiz.
+- **Cota do dia:** quando a cota de um modelo acaba, a PRISMA passa para o próximo na hora, sem esperas à toa. A Administração agora mostra os pedidos de hoje por modelo e o papel de cada um; conferi a página aberta.
+- **Proteções:** resposta da IA em formato fixo em quase todos os pedidos, e a resposta guardada deixa de valer sozinha quando o pedido muda. Também corrigi o "raciocínio" do Gemma, que vazava para a resposta.
+
+**O que ficou igual, pelos números:**
+- O modelo principal continua o `gemini-3.1-flash-lite`: o modelo novo que o Google indica empatou com ele (0,96 a 0,96). Ele virou o 1º reserva.
+- O ajuste de raciocínio fica no padrão de cada modelo, que já era o melhor ponto.
+- O modelo no próprio computador (Ollama) ficou só como estudo, em [estudos.md](coordenacao/estudos.md). Serviria de plano B sem internet; não instalei nada.
+
+**Achados pelo caminho:**
+- **Defeito do leitor, frente do Gabriel:** a questão 04 da lista de História do 9º ano vira título. Ela fica sem campo de resposta e fora do gabarito. Deixei o aviso na caixa dele e não mexi.
+- Melhorei o pedido da conferência pedagógica, que sugeria código da BNCC de outra série. Não deu para medir o efeito: o material do teste não diz a série.
+- **Testes:** os 211 testes da IA passam, com o PyMuPDF de verdade. Na bateria completa, 2 testes falham, mas falham igual no código de antes: é arquivo preso pelo Windows, nada desta mudança.
+
+Para rodar a medição de novo a cada mudança:
+```powershell
+cd backend; python -m adaptador.banco_tarefas --rotulo hoje
+```
+
+**Arquivos principais:**
+- [ia.py](backend/adaptador/ia.py): modelos por tarefa, juiz, formatos fixos.
+- [cota.py](backend/adaptador/cota.py): contador da cota do dia.
+- [banco_tarefas.py](backend/adaptador/banco_tarefas.py): o banco de provas de todas as tarefas.
+- Os números completos estão em [medicoes-2026-12-10.md](docs/ia/medicoes-2026-12-10.md), e o resumo curto para você e o Gabriel em [2026-12-10-ia.md](coordenacao/para-humanos/2026-12-10-ia.md).
+
+Para rodar as medições, copiei o seu `backend/.env` (com a chave) para a pasta desta cópia de trabalho. Ele fica fora do Git. Nada foi commitado ainda.
+
+Faço o commit e subo num ramo `claude/ia-custo-zero` para o Gabriel revisar?
