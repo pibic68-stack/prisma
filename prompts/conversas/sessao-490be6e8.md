@@ -1,8 +1,8 @@
 # Conversa com IA · sessão `490be6e8`
 
 - **Início:** 10/12 15:40
-- **Mensagens do time:** 4
-- **Exportado em:** 10/12/2026 16:43
+- **Mensagens do time:** 5
+- **Exportado em:** 10/12/2026 16:46
 - **Ferramenta:** Claude (Anthropic)
 
 > Exportação automática. Raciocínio interno e saídas brutas de ferramentas foram omitidos.
@@ -447,3 +447,34 @@ ok, me avisa quando terminar as medições
 ## 🤖 Claude · 10/12 16:43
 
 Combinado. Quando as duas medições terminarem, junto os números, escolho os modelos e trago o relatório.
+
+
+---
+
+## 🧑 Time · 10/12 16:46
+
+quanto falta mais ou menod
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`: Confere o andamento das duas medições
+
+</details>
+
+
+## 🤖 Claude · 10/12 16:46
+
+Faltam uns 15 minutos de medição, mais uns 10 minutos para eu juntar tudo no relatório.
+
+- **Variações de modelo:** 3 de 4 terminaram. Falta o banco inteiro com o `gemini-3.5-flash-lite` como principal, que leva uns 10 a 15 minutos.
+- **Juiz:** cerca de 46 de 80 pedidos feitos (5 modelos candidatos). Faltam uns 10 a 15 minutos.
+
+Um resultado parcial nas 5 tarefas fortes (rodada única, então há ruído):
+
+| Modelo das tarefas fortes | Nota média | Kit de estudo |
+|---|---|---|
+| `gemini-3.1-flash-lite` (o de hoje) | 0,89 | 0,79 |
+| `gemini-3-flash-preview` | **0,93** | **0,97** |
+| `gemini-3.5-flash-lite` | 0,91 | 0,88 |
+
+O ganho maior é no kit de estudo, que propõe o gabarito: com o `gemini-3-flash-preview` ele acerta quase tudo.
