@@ -1,8 +1,8 @@
 # Conversa com IA · sessão `490be6e8`
 
 - **Início:** 10/12 15:40
-- **Mensagens do time:** 10
-- **Exportado em:** 10/12/2026 17:42
+- **Mensagens do time:** 11
+- **Exportado em:** 10/12/2026 17:43
 - **Ferramenta:** Claude (Anthropic)
 
 > Exportação automática. Raciocínio interno e saídas brutas de ferramentas foram omitidos.
@@ -729,3 +729,27 @@ Respondendo à sua pergunta: não, o pull request sozinho não atualiza a plataf
 2. **Atualizar a PRISMA no computador.** Depois da junção, quem usa roda `ferramentas-do-time\baixar-versao-mais-recente.bat`, que baixa a `main` do GitHub. O site público está congelado desde 06/12, então nada muda lá.
 
 O repositório não tem verificações automáticas (CI) neste pull request, e a junção automática está desligada nas configurações dele. A revisão é mesmo pela Coordenação ou pelo Revisor.
+
+
+---
+
+## 🧑 Time · 10/12 17:43
+
+Ok, e o claude do gabriel vê essa pull request assim que ele abre a plataforma?
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`: Lê o passo de início de sessão do protocolo
+
+</details>
+
+
+## 🤖 Claude · 10/12 17:43
+
+Não na hora em que ele abre, mas no começo da próxima conversa dele, se a rotina for seguida. O passo 1 do protocolo (`coordenacao/LEIA-ME.md`, seção 2) manda o Claude do Gabriel rodar `git fetch --all` e ver os ramos `claude/*` ainda não juntados. Por esse passo ele acha o ramo `claude/ia-custo-zero`.
+
+Há duas ressalvas:
+- **Ele vê o ramo, não o pull request.** O pull request só aparece se ele olhar o GitHub. Mas o conteúdo é o mesmo, então dá no mesmo para revisar.
+- **A mensagem que deixei na caixa dele está dentro do ramo, não na `main`.** O passo 2 manda ler a caixa, mas ele lê a cópia da `main`, onde o aviso ainda não chegou. O aviso sobre a questão 04 só fica visível para ele quando abrir o ramo ou depois da junção.
+
+O caminho mais seguro é você mandar o link ao Gabriel e pedir à Coordenação dele: "revise e junte o PR #12 (frente IA)". https://github.com/pibic68-stack/prisma/pull/12
