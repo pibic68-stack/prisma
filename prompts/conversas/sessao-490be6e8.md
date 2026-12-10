@@ -1,8 +1,8 @@
 # Conversa com IA · sessão `490be6e8`
 
 - **Início:** 10/12 15:40
-- **Mensagens do time:** 9
-- **Exportado em:** 10/12/2026 17:38
+- **Mensagens do time:** 10
+- **Exportado em:** 10/12/2026 17:42
 - **Ferramenta:** Claude (Anthropic)
 
 > Exportação automática. Raciocínio interno e saídas brutas de ferramentas foram omitidos.
@@ -701,3 +701,31 @@ Ainda não há pull request. Dá para abrir pelo link que o GitHub devolveu: htt
 O Gabriel vê o ramo novo no próximo `git fetch`, que o protocolo de início de sessão manda fazer. O aviso sobre a questão 04 já está na caixa dele, junto com o commit.
 
 Abro o pull request para o Gabriel revisar?
+
+
+---
+
+## 🧑 Time · 10/12 17:41
+
+pode abrir, o pull request é o quie faz a plataforma atualizar né
+
+<details><summary>Ações executadas pelo Claude (4)</summary>
+
+- 🔧 `Bash`: Abre o pull request do ramo claude/ia-custo-zero para a main
+- 🔧 `ToolSearch`: select:mcp__ccd_pr__get_status,mcp__ccd_pr__bind_pr
+- 🔧 `ccd_pr / get_status`
+- 🔧 `Bash`: Confere de onde a PRISMA do time pega a versão mais recente
+
+</details>
+
+
+## 🤖 Claude · 10/12 17:42
+
+Abri o pull request: https://github.com/pibic68-stack/prisma/pull/12
+
+Respondendo à sua pergunta: não, o pull request sozinho não atualiza a plataforma. Ele é o pedido para juntar o ramo `claude/ia-custo-zero` na `main`. A PRISMA só muda depois de duas coisas:
+
+1. **Revisão e junção na `main`.** A regra do time (`coordenacao/LEIA-ME.md`) diz que código só entra na `main` depois de revisado por outra sessão (a Coordenação ou o Revisor), não por quem escreveu. Quem junta é a Coordenação, do Gabriel ou a sua.
+2. **Atualizar a PRISMA no computador.** Depois da junção, quem usa roda `ferramentas-do-time\baixar-versao-mais-recente.bat`, que baixa a `main` do GitHub. O site público está congelado desde 06/12, então nada muda lá.
+
+O repositório não tem verificações automáticas (CI) neste pull request, e a junção automática está desligada nas configurações dele. A revisão é mesmo pela Coordenação ou pelo Revisor.
