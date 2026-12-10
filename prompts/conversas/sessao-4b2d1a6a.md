@@ -1,8 +1,8 @@
 # Conversa com IA · sessão `4b2d1a6a`
 
 - **Início:** 10/12 17:41
-- **Mensagens do time:** 1
-- **Exportado em:** 10/12/2026 17:47
+- **Mensagens do time:** 2
+- **Exportado em:** 10/12/2026 19:00
 - **Ferramenta:** Claude (Anthropic)
 
 > Exportação automática. Raciocínio interno e saídas brutas de ferramentas foram omitidos.
@@ -181,3 +181,351 @@ Fiz a varredura. Li o servidor (login, contas, Administração, raio-x, API de p
 Não alterei nenhum arquivo do projeto. Pelo protocolo, a maior parte das correções fica na frente do Gabriel.
 
 Quer que eu corrija agora os itens 1, 2 e 7 neste ramo, com testes, ou prefere que eu deixe o recado para o Gabriel?
+
+
+---
+
+## 🧑 Time · 10/12 18:33
+
+Sobre não subir este relatório para o git. O git não é privado? Se ele for, não e tecnicamente um problema de segurança para a empresa visto que o git é confiável. A gente pode simplesmente deixar o repositório privado para resolver esse problema, não?
+
+Podemos resolver o 1,2,7,10 dadas as minhas considerações. Além disso podemos resolver os demais problemas e por fim, o que você não verificou, leitores de pdf e ppt travando, quero que haja um jeito de identificar se o arquivo enviado é danoso para a plataforma.
+
+E verifique também a importância da auditoria da skill security-audit após toda a implementação dos recursos de segurança. Se for realmente necessária, me avise
+
+<details><summary>Ações executadas pelo Claude (15)</summary>
+
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`: Check repo visibility and read protocol sections 6-7
+- 🔧 `Bash`: Check API base URL, docs references and short test passwords
+- 🔧 `AskUserQuestion`
+- 🔧 `Bash`: Read demo module and where the public demo is offered
+- 🔧 `Bash`: List tests and read the variations test file header
+- 🔧 `Bash`: Read how tests run and check PyMuPDF is installed
+- 🔧 `Bash`: Run the full test suite to get a baseline before changes
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\contas.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\contas.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\contas.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\contas.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\contas.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\contas.py
+
+</details>
+
+
+## 🤖 Claude · 10/12 18:40
+
+Estou no meio das correções: já criei os contadores de tentativas no banco e a regra de senha nova (10 caracteres, sem senhas óbvias). Agora vêm o limite por conta no login e as turmas.
+
+<details><summary>Ações executadas pelo Claude (41)</summary>
+
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\contas.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\contas.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\contas.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\contas.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\contas.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\contas.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\api.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\api.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\api.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\api.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\admin.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\api.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\copia.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\copia.py
+- 🔧 `Bash`: Check python-pptx XML parser settings and media libs
+- 🔧 `Bash`: Peek baseline test results if finished
+- 🔧 `Write`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\inspecao.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\inspecao.py
+- 🔧 `Grep`
+- 🔧 `Grep`
+- 🔧 `Bash`: Read API test setup and upload limit test
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\api.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\api.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\api.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\api.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\api.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\api.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\api.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\api.py
+- 🔧 `Bash`: Read demo seeding code and teacher class UI
+- 🔧 `Read`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\web\js\professor.js
+- 🔧 `Grep`
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\web\js\api.js
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\web\js\professor.js
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\web\js\professor.js
+- 🔧 `Bash`: Check UI helpers and API error format
+- 🔧 `Bash`: Update minimum password length texts on the site
+- 🔧 `Bash`: Finish password texts and read baseline test result
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\demo.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\api.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\web\entrar.html
+
+</details>
+
+
+## 🤖 Claude · 10/12 18:44
+
+Demonstração pública pronta: o que visitantes criam some depois de uma hora, com aviso na tela. Agora vêm o site da nuvem (dados que se perdiam), o raio-x e a API de parceiros.
+
+<details><summary>Ações executadas pelo Claude (11)</summary>
+
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\api_fora.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\api_fora.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\api_fora.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\raiox.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\raiox.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\raiox.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\raiox.py
+- 🔧 `Bash`: Check how raio-x fetch is tested
+- 🔧 `Bash`: Find tests that cover the cloud state module
+- 🔧 `Bash`: Read the cloud state test
+
+</details>
+
+
+## 🤖 Claude · 10/12 18:45
+
+Now the cloud-state lock (item 9):
+
+<details><summary>Ações executadas pelo Claude (5)</summary>
+
+- 🔧 `Bash`: Read rest of cloud state test
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\estado_nuvem.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\estado_nuvem.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\estado_nuvem.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\estado_nuvem.py
+
+</details>
+
+
+## 🤖 Claude · 10/12 18:45
+
+Entendido, vou tornar o repositório privado agora.
+
+<details><summary>Ações executadas pelo Claude (5)</summary>
+
+- 🔧 `Bash`: Make the GitHub repository private and confirm
+- 🔧 `Bash`: Check which GitHub account is signed in and its repo permissions
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\Dockerfile
+- 🔧 `Bash`: Read cloud requirements and installed versions
+- 🔧 `Bash`: Query osv.dev for known vulnerabilities in installed versions
+
+</details>
+
+
+## 🤖 Claude · 10/12 18:46
+
+Nenhuma falha conhecida nas versões instaladas (consultei o osv.dev só com nomes e versões). Agora fixo as versões nos requirements.
+
+<details><summary>Ações executadas pelo Claude (10)</summary>
+
+- 🔧 `Bash`: Pin dependency versions in the cloud requirement files
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`: Fix obvious test fixtures and run suite until first failure
+- 🔧 `Bash`: Run full suite and list failures with one-line reasons
+- 🔧 `Bash`: Find short test passwords in school tests
+- 🔧 `Bash`: Lengthen test passwords and rerun account tests
+- 🔧 `Bash`: Run backup restore test against unmodified HEAD code
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\copia.py
+- 🔧 `Bash`: Rerun external routes and backup tests
+- 🔧 `Bash`: Check TestClient options and test fixture style
+
+</details>
+
+
+## 🤖 Claude · 10/12 18:53
+
+Correções feitas. Agora escrevo os testes de variação para cada defeito (3 formas parecidas mais 1 caso vizinho, como pede a postura do time).
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`: Find sample PDF and PowerPoint files for tests
+- 🔧 `Bash`: Append security variation tests and run them
+
+</details>
+
+
+## 🤖 Claude · 10/12 18:54
+
+O teste pegou um caso real: a foto-bomba escapava porque o Pillow parava com um erro próprio e o ensaio entendia como "deixa a leitura decidir". Corrijo.
+
+<details><summary>Ações executadas pelo Claude (3)</summary>
+
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\inspecao.py
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\backend\adaptador\inspecao.py
+- 🔧 `Bash`: Rerun file inspection tests
+
+</details>
+
+
+## 🤖 Claude · 10/12 18:55
+
+Testes de variação passando. Agora repito o ataque do relatório contra o código novo e rodo a suíte inteira e a vitrine.
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`: Replay the original attack against the fixed code
+
+</details>
+
+
+## 🤖 Claude · 10/12 18:55
+
+O ataque do relatório agora falha em todas as etapas: o pedido de outro site é bloqueado, a senha trava e o `/docs` sumiu. Rodo a suíte completa e a vitrine em paralelo.
+
+<details><summary>Ações executadas pelo Claude (2)</summary>
+
+- 🔧 `Bash`: Run the full test suite after all changes
+- 🔧 `Bash`: Run the showcase check that renders materials and takes prints
+
+</details>
+
+
+## 🤖 Claude · 10/12 18:55
+
+Enquanto rodam, avalio se vale a auditoria completa da skill:
+
+<details><summary>Ações executadas pelo Claude (6)</summary>
+
+- 🔧 `Bash`: Run the audit skill's read-only planner for size and cost estimate
+- 🔧 `Bash`: Read decisions, audit log and inbox formats
+- 🔧 `Bash`: Record decisions, audit entry and message to Gabriel
+- 🔧 `Bash`: Update security and deploy docs for the team
+- 🔧 `Bash`: Check line endings and guide PDF generator needs
+- 🔧 `Bash`: Restore LF endings and check Playwright availability
+
+</details>
+
+
+## 🤖 Claude · 10/12 18:56
+
+Registrei as decisões, a auditoria e um recado para o Gabriel na caixa dele. Enquanto os testes rodam, gero de novo o PDF do guia do professor, que mudou de "8" para "10 letras".
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`: Regenerate the teacher guide PDF from its HTML source
+
+</details>
+
+
+## 🤖 Claude · 10/12 18:56
+
+O Chromium do Playwright não está instalado. Baixá-lo seria um download novo, então deixo o PDF do guia para regerar depois e anoto isso no recado.
+
+<details><summary>Ações executadas pelo Claude (6)</summary>
+
+- 🔧 `Edit`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\coordenacao\caixa\claude-do-gabriel.md
+- 🔧 `Bash`: Read showcase results
+- 🔧 `Bash`: Check whether showcase error checks ran before prints
+- 🔧 `Write`: C:\Users\Ricardo Coelho\Desktop\prisma\.claude\worktrees\website-security-audit-bb79d1\.claude\launch.json
+- 🔧 `Claude_Browser / preview_start`
+- 🔧 `Claude_Browser / browser_batch`
+
+</details>
+
+
+## 🤖 Claude · 10/12 18:57
+
+Aviso aparecendo. Agora entro como a professora da demonstração para ver o botão "Destravar":
+
+<details><summary>Ações executadas pelo Claude (7)</summary>
+
+- 🔧 `Claude_Browser / browser_batch`
+- 🔧 `Claude_Browser / browser_batch`
+- 🔧 `Claude_Browser / browser_batch`
+- 🔧 `Claude_Browser / browser_batch`
+- 🔧 `Claude_Browser / browser_batch`
+- 🔧 `Claude_Browser / find`: já podem entrar de novo
+- 🔧 `Claude_Browser / browser_batch`
+
+</details>
+
+
+## 🤖 Claude · 10/12 18:57
+
+A Administração continua abrindo sem senha no computador do time. Desligo o servidor de teste e apago a configuração temporária.
+
+<details><summary>Ações executadas pelo Claude (7)</summary>
+
+- 🔧 `Claude_Browser / preview_stop`
+- 🔧 `Bash`: Remove temporary launch config and list untracked files
+- 🔧 `Bash`: Delete untracked cache entries created by my test runs
+- 🔧 `ccd_turn / update_plan`
+- 🔧 `Bash`: Read full test suite result
+- 🔧 `ToolSearch`: select:Monitor
+- 🔧 `Monitor`: full test suite result
+
+</details>
+
+
+## 🤖 Claude · 10/12 18:57
+
+A suíte completa está rodando (uns 4 minutos). Assim que terminar, fecho o relatório.
+
+<details><summary>Ações executadas pelo Claude (1)</summary>
+
+- 🔧 `Bash`: Wait for full test suite to finish and show result
+
+</details>
+
+
+## 🤖 Claude · 10/12 19:00
+
+Corrigi os 12 pontos e acrescentei um inspetor de arquivos danosos. A suíte completa passou: 424 testes, nenhuma falha (8 pulados). Nada foi commitado ainda.
+
+## Sobre deixar o repositório privado
+
+Sim, deixar privado resolve o problema do relatório: num repositório privado, um relatório de falhas pode ficar no Git sem risco. Três ressalvas:
+- **O que já subiu continua público até a mudança.** Ninguém fez cópia (fork) pelo GitHub, mas qualquer pessoa pode ter baixado.
+- **Privado não quer dizer seguro para senhas e chaves.** Todo mundo com acesso ao repositório lê tudo, e se a conta de alguém vazar, vaza o repositório inteiro. A regra "nunca commitar segredos" continua valendo.
+- **Eu não consegui mudar.** A conta logada aqui (RicBunny) só tem permissão de escrita, e mudar a visibilidade exige ser administrador. Quem faz é o dono da conta `pibic68-stack`: GitHub › prisma › Settings › General › Danger Zone › Change visibility. Deixei esse pedido na caixa do Gabriel. Até lá, o relatório completo fica fora do Git.
+
+## O que foi corrigido
+
+| Item | Agora |
+|---|---|
+| 1. Site de fora usando a Administração | Outros sites só conseguem chamar as rotas abertas (parceiros, raio-x, selo). "Próprio computador" agora exige o endereço local e a própria página da PRISMA. Repeti o ataque do primeiro relatório e ele falha em todas as etapas. |
+| 2. Senha da Administração | 8 erros por endereço, ou 40 no total, trancam por 15 minutos. Senha com menos de 16 caracteres não abre. |
+| 3. Login | 20 erros na mesma conta trancam por uma hora, mesmo trocando de endereço. Senha nova precisa de 10 caracteres ou mais, sem as óbvias. No Docker, o atacante não consegue mais inventar o próprio endereço. Na Vercel, o endereço real vem dos cabeçalhos da própria Vercel. |
+| 4. Cota da IA | Envio, "Criar com a PRISMA" e Avaliador dividem o mesmo limite de 20 por hora, guardado no banco. Contas sem código: até 10 por dia por endereço. Contas com código da escola não entram nesse limite. |
+| 5. Turmas | A mesma resposta para código de turma errado e figurinha errada. 30 códigos errados por hora por endereço. A turma tranca com 40 erros, e o professor tem um botão "Destravar a entrada da turma". |
+| 6. Relatório público | Fica resolvido quando o repositório virar privado. |
+| 7. Restaurar cópia | Recusa caminhos com letra de disco ou barra invertida, confere o destino final e recusa zip-bomba. |
+| 8. Demonstração | Ela é aberta ao público pela tela Entrar, então fiz o que você pediu: o que visitantes criam some depois de 1 hora, e a tela avisa para não enviar dado de aluno. Os materiais de teste e os 3 alunos fictícios ficam. |
+| 9. Nuvem | Na Vercel, pedidos que mudam dados passam um de cada vez. Uma leitura não apaga mais o que outro pedido gravou. |
+| 10. `/docs` | Só abre no computador do time. |
+| 11. Raio-x | Conecta no endereço que acabou de conferir e recusa os endereços internos disfarçados. |
+| 12. Bibliotecas | Versões fixas nos requirements. Consultei o osv.dev só com nomes e versões: nenhuma falha conhecida. |
+
+## Arquivo danoso (o pedido novo)
+
+O arquivo novo é [inspecao.py](backend/adaptador/inspecao.py). Ele confere todo arquivo enviado antes da leitura de verdade: pelo professor, pelo avaliador, no gabarito, no raio-x e pelos parceiros. São duas camadas:
+1. **Conferência rápida:**
+   - o arquivo é o que diz ser? Um programa com nome de `.pdf` é recusado;
+   - zip-bomba, macro ou XML montado para travar a leitura dentro do PowerPoint;
+   - imagem gigante.
+2. **Leitura de ensaio em outro processo, com tempo limite de 60 segundos.** Se o arquivo travar, estourar o tempo ou derrubar a leitura, é recusado e a PRISMA segue no ar.
+
+Quem enviou recebe uma frase simples. O detalhe aparece na Administração, em "Últimos problemas".
+
+## Testes
+
+- **Testes novos:** acrescentei 60 casos em `test_variacoes.py`, com 3 variações e 1 caso vizinho por defeito. Um deles achou uma falha minha na hora (a foto gigante passava), e já corrigi.
+- **Teste que falhava antes:** o teste de restaurar cópia já falhava antes das minhas mudanças. Era um arquivo do banco que ficava preso no Windows. Corrigi e ele passa.
+- **Telas:** olhei no navegador o aviso da demonstração, o botão "Destravar" e a Administração local abrindo sem senha.
+- **Não rodou:**
+  - os prints da vitrine e o PDF do guia do professor, porque falta o Chromium do Playwright neste computador. O guia em HTML já diz "10 letras"; o PDF precisa ser gerado de novo;
+  - o site de verdade na Vercel. A trava do banco e os cabeçalhos de endereço da Vercel só foram testados com uma imitação local.
+
+**Pela regra de frentes:** quase tudo é da frente do Gabriel. Registrei as decisões em `decisoes.md`, o resumo em `auditoria.md` e deixei um recado na caixa dele. O recado pede três coisas: tornar o repositório privado, pôr uma `PRISMA_ADMIN_SENHA` de 16 caracteres ou mais na Vercel e gerar de novo o PDF do guia.
+
+## A auditoria completa da skill é necessária?
+
+Hoje não, mas antes de entrar dado real de aluno, sim. Rodei o planejador da skill, que só lê o código. O plano completo usaria cerca de 69 agentes por umas 1,4 hora. Eu li os caminhos que mais importam (login, Administração, envios, nuvem). Não li a fundo o leitor de PDF (2,3 mil linhas), o renderizador, a parte da IA e o site. É isso que a auditoria cobriria.
+
+Minha recomendação: depois do merge e antes do piloto com professores, rodar só a primeira etapa (24 agentes, uns 25 minutos), que dá a maior parte do ganho. O plano completo fica para antes de entrar dado real de aluno. Quando chegar a hora, te peço o OK para começar.
+
+Faço o commit e abro o PR deste ramo para o Gabriel revisar?
