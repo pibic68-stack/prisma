@@ -55,8 +55,13 @@ def fazer(motivo: str = "manual") -> Path:
                 continue
             if origem.suffix == ".db":
                 copia_db = Path(tmp) / "prisma.db"
-                with sqlite3.connect(origem) as de, sqlite3.connect(copia_db) as para:
+                # fechar de verdade: o "with" do sqlite3 só confirma, não fecha, e no Windows o arquivo ficava preso
+                de, para = sqlite3.connect(origem), sqlite3.connect(copia_db)
+                try:
                     de.backup(para)
+                finally:
+                    para.close()
+                    de.close()
                 z.write(copia_db, nome_zip)
                 continue
             for f in origem.rglob("*"):
@@ -108,8 +113,13 @@ def restaurar(arquivo_zip: Path) -> Path:
         if "prisma.db" not in nomes and not any(n.startswith("saida/") for n in nomes):
             raise ValueError("Este arquivo não parece uma cópia da PRISMA.")
         for n in nomes:                                # nada de caminho para fora das pastas
-            if n.startswith("/") or ".." in Path(n).parts:
+            # 10/12: no Windows, "saida/C:/Users/..." escapava da pasta (a letra de disco troca o começo do caminho)
+            if n.startswith("/") or ":" in n or "\\" in n or ".." in n.split("/"):
                 raise ValueError("Cópia com caminho estranho: não restaurei nada.")
+        from . import inspecao
+        problema = inspecao.problema_no_zip(z)        # zip-bomba: pequeno no envio, gigante ao abrir
+        if problema:
+            raise ValueError(f"Não restaurei esta cópia: {problema}")
         antes = fazer("antes-de-restaurar")
         alvos = {nome_zip: origem for origem, nome_zip in _o_que_copiar()}
         for nome_zip, origem in alvos.items():
@@ -122,9 +132,12 @@ def restaurar(arquivo_zip: Path) -> Path:
             if any(n.startswith(nome_zip + "/") for n in nomes):
                 if origem.exists():
                     shutil.rmtree(origem)
+                base = origem.resolve()
                 for n in nomes:
                     if n.startswith(nome_zip + "/") and not n.endswith("/"):
                         destino = origem / n[len(nome_zip) + 1:]
+                        if base not in destino.resolve().parents:      # segunda trava: o destino fica na pasta
+                            raise ValueError("Cópia com caminho estranho: parei a restauração.")
                         destino.parent.mkdir(parents=True, exist_ok=True)
                         with z.open(n) as de, open(destino, "wb") as para:
                             shutil.copyfileobj(de, para)

@@ -117,6 +117,19 @@
     return form;
   }
 
+  // Muitas figurinhas erradas trancam a turma por 15 minutos (proteção da senha curta). O professor destrava (10/12).
+  function botaoDestravar(t) {
+    var b = el("button", { type: "button", classe: "botao botao--secundario" }, ["Destravar a entrada da turma"]);
+    b.addEventListener("click", function () {
+      b.disabled = true;
+      Prisma.api.destravarTurma(t.id)
+        .then(function () { avisar("Pronto. Os alunos de " + t.nome + " já podem entrar de novo."); },
+              function (e) { avisar(e.message || "Não deu para destravar agora. Tente de novo.", "erro"); })
+        .then(function () { b.disabled = false; });
+    });
+    return el("p", {}, [b]);
+  }
+
   function desenharTurmas() {
     listaTurmas.textContent = "";
     if (!turmas.length) listaTurmas.appendChild(el("li", { classe: "dica", texto: "Você ainda não tem turmas. Crie a primeira abaixo." }));
@@ -125,6 +138,7 @@
         el("h3", { texto: t.nome }),
         el("p", {}, [el("strong", { texto: "Código da turma: " }), el("span", { classe: "codigo", texto: t.codigo })]),
         el("p", { classe: "dica", texto: "O aluno entra com este código e com a senha de figurinhas dele." }),
+        botaoDestravar(t),
         el("ul", { classe: "lista-alunos" }, t.alunos.map(cartaoAluno)),
         el("details", {}, [el("summary", { texto: "Adicionar aluno nesta turma" }), formNovoAluno(t)])
       ]));

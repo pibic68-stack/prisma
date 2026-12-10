@@ -235,3 +235,23 @@ código da família; escola só lê; administração conta certo e não mostra s
 
 **Não testado aqui:** nada com a IA de verdade (o Google é bloqueado no ambiente do Claude do Gabriel). Fica com o
 Ricardo: `foto_material_v1`, `descrever_imagem_v5`, `glossario_v1`, `criar_roteiro_v4`, `kit_estudo_v1`.
+
+## Segurança (varredura de 10/12, Claude do Ricardo)
+
+Corrigido no ramo `claude/website-security-audit-bb79d1`. Variações em `backend/testes/test_variacoes.py`, seção
+"segurança". O relatório completo, com o passo a passo de cada ataque, ficou fora do Git: o repositório ainda é público.
+
+| # | Defeito | Causa geral | Correção | Variações cobertas |
+|---|---|---|---|---|
+| S1 | A Administração do PC confiava em "pedido sem cabeçalho de proxy" | o servidor aceitava pedidos de qualquer site (CORS aberto em tudo) e não conferia de onde vinha o pedido | CORS só nas rotas abertas (parceiros, raio-x, selo); "próprio computador" exige Host local, Origin local e Sec-Fetch-Site da própria página | Origin de fora, Sec-Fetch-Site cross-site, Host de fora (DNS rebinding), Origin null; vizinho: admin.html local e raio-x de parceiros |
+| S2 | Senha da Administração sem limite | o limite de tentativas existia só no login | 8 erros por endereço e 40 no total em 15 min; senha com menos de 16 caracteres não abre | 8, 9 e 12 chutes; troca de endereço; senha curta; vizinho: senha certa de outro endereço |
+| S3 | Login com limite só por endereço; senhas fracas aceitas | o limite não olhava a conta; no Docker o endereço vinha do cabeçalho que o visitante escreve | 20 erros por conta por hora; senha nova com 10+ e sem as óbvias; Docker confia só na rede interna | 20 endereços contra a mesma conta; 5 senhas fracas; vizinho: outra conta não tranca |
+| S4 | Conta grátis + IA sem limite gastavam a cota do Gemini | o limite de 20 por hora valia só para o envio e ficava na memória | um contador no banco para envio, criação e avaliador; 10 contas sem código por dia por endereço | envio + criação + avaliador; grátis e Professor+; vizinho: contas com código da escola |
+| S5 | Códigos de turma podiam ser varridos; a turma trancava | cada código novo ganhava tentativas novas; a resposta dizia se a turma existia | 30 códigos errados por hora por endereço; mesma resposta para código e figurinha; 40 erros por turma; botão "Destravar" | 30, 31 e 45 códigos; destravar; vizinho: outro professor não destrava |
+| S6 | Restaurar cópia escrevia fora da pasta no Windows | a conferência barrava ".." mas não a letra de disco | recusa ":" e "\"; confere o destino final; zip-bomba recusada | C:, barra invertida, "..", caminho absoluto, zip-bomba |
+| S7 | `/docs` mostrava todas as rotas a qualquer um | padrão do FastAPI | `/docs` e `/openapi.json` só no computador do time | /docs, /openapi.json, /redoc; vizinho: local abre |
+| S8 | Demonstração pública misturava os envios de todos | uma conta para todos os visitantes | o que visitantes criam some depois de 1 hora; aviso na tela Entrar | material velho, aluno de visitante; vizinho: materiais de teste e alunos fictícios ficam |
+| S9 | Na Vercel, pedidos ao mesmo tempo apagavam o que o outro gravou | cada pedido regravava a pasta inteira sem conferir a versão | pedido que muda dados: um por vez (trava do Postgres); leitura grava só se ninguém gravou no meio | leitura no meio de uma gravação; vizinho: grava quando ninguém gravou |
+| S10 | Raio-x podia ser levado à rede interna | conferia o endereço e conectava de novo pelo nome | conecta no endereço conferido; recusa faixas que não são da internet (100.64/10, ::ffff:127…) | 4 endereços disfarçados; vizinho: endereço público |
+| S11 | Arquivo feito para travar os leitores de PDF e PowerPoint | nenhuma conferência antes da leitura | `adaptador/inspecao.py`: assinatura, zip-bomba, macro, XML com entidades, bomba de pixels e leitura de ensaio em outro processo com tempo limite | 8 arquivos danosos e o que demora demais; vizinho: 2 PDFs, 1 PowerPoint e 1 texto do time passam |
+| S12 | Bibliotecas sem versão fixa | requirements com ">=" | versões fixas; osv.dev em 10/12 sem falhas conhecidas | — |

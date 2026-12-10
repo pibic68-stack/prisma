@@ -201,8 +201,8 @@ class TestDemoEAdmin(Base):
         self.assertEqual(self.cliente().get("/api/admin/estado").status_code, 403)
 
     def test_admin_com_senha(self):
-        with mock.patch.dict(os.environ, {"PRISMA_ADMIN_SENHA": "segredo-do-time"}):
-            c = TestClient(api.app, headers={"X-Prisma": "1", "X-Prisma-Admin": "segredo-do-time"})
+        with mock.patch.dict(os.environ, {"PRISMA_ADMIN_SENHA": "segredo-do-time-com-folga"}):
+            c = TestClient(api.app, headers={"X-Prisma": "1", "X-Prisma-Admin": "segredo-do-time-com-folga"})
             self.assertEqual(c.get("/api/admin/estado").status_code, 200)
             c2 = TestClient(api.app, headers={"X-Prisma": "1", "X-Prisma-Admin": "errada"})
             self.assertEqual(c2.get("/api/admin/estado").status_code, 403)

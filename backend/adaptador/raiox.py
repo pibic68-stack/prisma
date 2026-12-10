@@ -18,10 +18,12 @@ Segurança: o servidor só busca endereços públicos (http/https). Endereço in
 from __future__ import annotations
 
 import hashlib
+import http.client
 import ipaddress
 import json
 import re
 import socket
+import ssl
 import time
 import urllib.error
 import urllib.parse
@@ -42,17 +44,54 @@ class ErroRaioX(Exception):
 
 # ---------------------------------------------------------------- buscar a página com segurança
 
-def _endereco_publico(host: str) -> bool:
+def _ips_publicos(host: str, porta: int | None = None) -> list[str]:
+    """Os endereços do site, se TODOS forem públicos da internet; senão, lista vazia."""
     try:
-        infos = socket.getaddrinfo(host, None)
+        infos = socket.getaddrinfo(host, porta, type=socket.SOCK_STREAM)
     except socket.gaierror:
         raise ErroRaioX("Não achei esse endereço. Confira se o link está certo.") from None
+    ips = []
     for info in infos:
         ip = ipaddress.ip_address(info[4][0].split("%")[0])
-        if (ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast
-                or ip.is_unspecified):
-            return False
-    return True
+        if getattr(ip, "ipv4_mapped", None):           # ::ffff:127.0.0.1 é o 127.0.0.1 disfarçado
+            ip = ip.ipv4_mapped
+        # is_global recusa também faixas que is_private não pega (ex.: 100.64.0.0/10, rede interna de provedor)
+        if not ip.is_global or ip.is_multicast:
+            return []
+        ips.append(str(ip))
+    return ips
+
+
+def _endereco_publico(host: str) -> bool:
+    return bool(_ips_publicos(host))
+
+
+def _conectar_no_ip_conferido(host: str, porta: int, tempo) -> socket.socket:
+    """Conecta no endereço que acabou de ser conferido. Sem isto, um site que troca de endereço entre a conferência
+    e a conexão ("DNS rebinding") levava o raio-x para dentro da rede (item 11 da varredura de 10/12)."""
+    ips = _ips_publicos(host, porta)
+    if not ips:
+        raise ErroRaioX("Esse endereço é de uma rede interna. O raio-x só abre páginas públicas da internet.")
+    return socket.create_connection((ips[0], porta), timeout=tempo)
+
+
+class _ConexaoConferida(http.client.HTTPConnection):
+    def connect(self):
+        self.sock = _conectar_no_ip_conferido(self.host, self.port, self.timeout)
+
+
+class _ConexaoConferidaTLS(http.client.HTTPSConnection):
+    def connect(self):
+        sock = _conectar_no_ip_conferido(self.host, self.port, self.timeout)
+        self.sock = self._context.wrap_socket(sock, server_hostname=self.host)   # certificado do NOME, como antes
+
+
+class _AbrirConferido(urllib.request.HTTPHandler, urllib.request.HTTPSHandler):
+    def http_open(self, req):
+        return self.do_open(_ConexaoConferida, req)
+
+    def https_open(self, req):
+        return self.do_open(_ConexaoConferidaTLS, req, context=ssl.create_default_context())
 
 
 class _SemRedirecionar(urllib.request.HTTPRedirectHandler):
@@ -65,7 +104,8 @@ def buscar(url: str) -> tuple[str, str]:
     url = url.strip()
     if not re.match(r"^https?://", url, re.I):
         url = "https://" + url
-    abridor = urllib.request.build_opener(_SemRedirecionar)
+    # sem proxy do sistema (a conexão vai direto ao endereço conferido)
+    abridor = urllib.request.build_opener(urllib.request.ProxyHandler({}), _AbrirConferido, _SemRedirecionar)
     for _ in range(4):
         partes = urllib.parse.urlsplit(url)
         if partes.scheme.lower() not in ("http", "https") or not partes.hostname:

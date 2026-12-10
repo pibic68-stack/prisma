@@ -1,8 +1,11 @@
 # Dependências do site na nuvem (Railway). Sem faster-whisper: lá a IA (Gemini) transcreve áudio e vídeo.
-pymupdf>=1.24
-pdfminer.six>=20231228   # segundo leitor de PDF: entra quando o PyMuPDF tropeça num arquivo
-Pillow>=10              # conferir imagens do PDF (pauta, imagem vazia) e símbolos nas cores
-python-pptx>=1.0
-fastapi>=0.110
-uvicorn>=0.29
-python-multipart>=0.0.9
+# Versões fixas (10/12): toda instalação traz exatamente o que foi testado. Para atualizar, uma vez por mês:
+#   pip install -U <biblioteca>, rodar os testes, conferir falhas conhecidas (pip-audit ou osv.dev) e trocar aqui.
+pymupdf==2.0
+pdfminer.six==20260107   # segundo leitor de PDF: entra quando o PyMuPDF tropeça num arquivo
+Pillow==13.0.0              # conferir imagens do PDF (pauta, imagem vazia) e símbolos nas cores
+python-pptx==1.0.2
+fastapi==0.162.0
+starlette==1.10.0      # vem com o FastAPI; fixada junto
+uvicorn==0.54.0
+python-multipart==0.0.32

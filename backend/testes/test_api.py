@@ -30,7 +30,6 @@ class Base(unittest.TestCase):
         base = Path(self.tmp.name)
         self._antigos = (api.SAIDA, api.ENVIOS, cache.PASTA, contas.BANCO)
         api.SAIDA, api.ENVIOS, cache.PASTA, contas.BANCO = base / "saida", base / "envios", base / "cache", base / "t.db"
-        api._envios_recentes.clear()
         # os testes nunca usam a IA de verdade nem o .env de quem roda
         self._patches = [mock.patch.object(api.ia, "obter_provedor", return_value=None),
                          mock.patch.dict(os.environ, {"PRISMA_CODIGO_ESCOLA": CODIGO})]
