@@ -23,7 +23,7 @@ Professores do piloto usam **sempre o link da nuvem**, nunca o zip.
    | `GEMINI_API_KEY` | a chave do Google AI Studio | a IA (hoje só o Gemini: veja `docs/ia/trocar-de-ia.md`) |
    | `PRISMA_GEMINI_MODELO` | opcional, ex.: `gemini-3.1-flash-lite` | o modelo principal |
    | `PRISMA_IA_RESERVA` | opcional, modelos separados por vírgula, ou `nenhum` | os modelos reserva do Gemini |
-   | `PRISMA_ADMIN_SENHA` | uma senha longa, só do time | abre a página Administração pelo link (zerar, códigos de piloto, planilha) |
+   | `PRISMA_ADMIN_SENHA` | uma senha de **16 caracteres ou mais**, só do time (mais curta, a Administração não abre) | abre a página Administração pelo link (zerar, códigos de piloto, planilha) |
 
    Use **uma chave de outra conta Google** que não a do PC, para não dividir a cota gratuita.
 4. **Deploy**. O link fixo é o `…vercel.app` do fim. Cada `git push` na `main` atualiza sozinho.

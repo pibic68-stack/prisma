@@ -55,7 +55,7 @@ Prisma.auth = (function () {
     cadastrar: function (d) {
       if (!d.nome || d.nome.trim().length < 2) return Promise.resolve({ ok: false, erro: { campo: "nome", texto: "Digite o seu nome." } });
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email_novo || "")) return Promise.resolve({ ok: false, erro: { campo: "email_novo", texto: "Digite um e-mail válido, como nome@escola.br." } });
-      if (!d.senha_nova || d.senha_nova.length < 8) return Promise.resolve({ ok: false, erro: { campo: "senha_nova", texto: "A senha precisa ter pelo menos 8 caracteres." } });
+      if (!d.senha_nova || d.senha_nova.length < 10) return Promise.resolve({ ok: false, erro: { campo: "senha_nova", texto: "A senha precisa ter pelo menos 10 caracteres." } });
       if (!d.plano && (!d.codigo_escola || !d.codigo_escola.trim())) return Promise.resolve({ ok: false, erro: { campo: "codigo_escola", texto: "Digite o código da escola ou do piloto. Ou escolha o plano Grátis." } });
       return traduzir(pedir("/api/contas/professor", {
         nome: d.nome, email: d.email_novo, senha: d.senha_nova, codigo_escola: d.codigo_escola || "", lembrar: !!d.lembrar,
@@ -66,7 +66,7 @@ Prisma.auth = (function () {
     cadastrarEscola: function (d) {
       if (!d.nome || d.nome.trim().length < 3) return Promise.resolve({ ok: false, erro: { campo: "escola_nome", texto: "Digite o nome da escola." } });
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email || "")) return Promise.resolve({ ok: false, erro: { campo: "escola_email", texto: "Digite um e-mail válido, como coordenacao@escola.br." } });
-      if (!d.senha || d.senha.length < 8) return Promise.resolve({ ok: false, erro: { campo: "escola_senha", texto: "A senha precisa ter pelo menos 8 caracteres." } });
+      if (!d.senha || d.senha.length < 10) return Promise.resolve({ ok: false, erro: { campo: "escola_senha", texto: "A senha precisa ter pelo menos 10 caracteres." } });
       var cod = (d.codigo || "").replace(/[^A-Za-z0-9]/g, "");
       if (cod.length < 6) return Promise.resolve({ ok: false, erro: { campo: "escola_codigo", texto: "O código para os professores precisa ter pelo menos 6 letras ou números." } });
       if (!d.plano) return Promise.resolve({ ok: false, erro: { campo: "plano", texto: "Escolha um plano." } });

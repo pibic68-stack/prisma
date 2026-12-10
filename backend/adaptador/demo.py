@@ -217,6 +217,54 @@ def semear_rapido() -> None:
                 _guardar_registro(reg)
 
 
+VIDA_DO_QUE_O_VISITANTE_CRIA = 3600
+
+
+def limpar_visitantes(idade: float = VIDA_DO_QUE_O_VISITANTE_CRIA) -> int:
+    """Site público (10/12): todos os visitantes entram na mesma professora, então o que um envia os outros veem.
+    Materiais, turmas, alunos e avaliações criados por visitantes somem depois de uma hora (os materiais de teste
+    e os 3 alunos fictícios ficam). Devolve quantos materiais apagou."""
+    from datetime import datetime
+    from . import api
+    pid = _professor_id()
+    if not pid:
+        return 0
+    limite = time.time() - idade
+    sementes = set(_registro().values())
+    apagados = 0
+    for id_, pasta in api._todos_materiais():
+        try:
+            estado = api._ler(pasta, "estado.json")
+            quando = datetime.fromisoformat(estado.get("criado", "")).timestamp()
+        except (OSError, ValueError):
+            continue
+        if estado.get("professor_id") != pid or id_ in sementes or quando >= limite:
+            continue
+        api.shutil.rmtree(pasta, ignore_errors=True)
+        api.shutil.rmtree(api.ENVIOS / id_, ignore_errors=True)
+        contas.apagar_avaliacoes(id_)
+        apagados += 1
+    apelidos = {a for a, _, _ in ALUNOS}
+    with contas.conexao() as con:
+        turmas = [r["id"] for r in con.execute("SELECT id FROM turmas WHERE professor_id = ? ORDER BY id", (pid,))]
+        dos_visitantes = []
+        for a in con.execute("""SELECT a.id, a.apelido, a.turma_id, a.criado FROM alunos a
+                                JOIN turmas t ON t.id = a.turma_id WHERE t.professor_id = ?""", (pid,)).fetchall():
+            if a["criado"] < limite and (a["turma_id"] != turmas[0] or a["apelido"] not in apelidos):
+                dos_visitantes.append(a["id"])
+        for aid in dos_visitantes:
+            con.execute("DELETE FROM sessoes WHERE perfil IN ('aluno', 'familia') AND ref_id = ?", (aid,))
+            con.execute("DELETE FROM alunos WHERE id = ?", (aid,))
+        for tid in turmas[1:]:
+            vazia = not con.execute("SELECT 1 FROM alunos WHERE turma_id = ?", (tid,)).fetchone()
+            if vazia and con.execute("SELECT criado FROM turmas WHERE id = ?", (tid,)).fetchone()["criado"] < limite:
+                con.execute("DELETE FROM turmas WHERE id = ?", (tid,))
+        con.execute("""DELETE FROM avaliacoes WHERE quando < ? AND aluno_id IN
+                       (SELECT a.id FROM alunos a JOIN turmas t ON t.id = a.turma_id WHERE t.professor_id = ?)""",
+                    (limite, pid))
+    return apagados
+
+
 def semear_em_segundo_plano() -> None:
     threading.Thread(target=semear, name="prisma-demo", daemon=True).start()
 

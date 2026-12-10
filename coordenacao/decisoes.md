@@ -53,3 +53,9 @@ de 30/10 a 05/12: `docs/historico-decisoes.md`.
 | 07/12 | Gabriel | Defeito grave em frente alheia | a Coordenação conserta e avisa a dona | não esperar quando quebra |
 | 07/12 | Gabriel | Postura sobre erros | corrigir a causa geral; 3 variações + 1 vizinho em `test_variacoes.py`; vitrine e prints | o erro voltava a cada material novo |
 | 07/12 | Gabriel | Hackathon e LEPV | a plataforma não cita mais; o histórico fica no CLAUDE.md e no repositório do evento | pedido do Gabriel |
+| 10/12 | Ricardo | Varredura de segurança (12 itens) | todos corrigidos no ramo `claude/website-security-audit-bb79d1`, com testes em `test_variacoes.py` | pedido do Ricardo; a maioria é da frente do Gabriel (aviso na caixa dele) |
+| 10/12 | Ricardo | Administração no computador do time | continua sem senha, mas só para a própria página da PRISMA (recusa pedido de outro site e nome de fora) | o publicar.bat segue igual; um site malicioso não usa mais a Administração |
+| 10/12 | Ricardo | Demonstração pública | continua aberta na tela Entrar; o que visitantes criam some depois de 1 hora, com aviso na tela | foi feita para pitch, mas está aberta ao público; o risco era dado real de aluno visível a estranhos |
+| 10/12 | Ricardo | Repositório no GitHub | tornar privado | relatórios de segurança e conversas não podem ficar públicos; só o dono (conta pibic68-stack) consegue mudar |
+| 10/12 | Ricardo | Senha nova | mínimo 10 caracteres, sem as senhas mais óbvias; senha de administração com 16 ou mais | quem já tem conta segue entrando com a senha de antes |
+| 10/12 | Ricardo | Bibliotecas do site da nuvem | versões fixas nos requirements; conferir falhas conhecidas uma vez por mês | consulta ao osv.dev em 10/12: nenhuma falha conhecida |

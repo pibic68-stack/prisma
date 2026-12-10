@@ -67,6 +67,8 @@
         <section class="demo-publica cartao" id="demo-publica" aria-labelledby="titulo-demo" hidden>
           <h2 id="titulo-demo">Experimentar sem cadastro</h2>
           <p class="dica">Contas fictícias de demonstração, já com materiais publicados. Um clique e você entra.</p>
+          <p class="dica">Todos os visitantes usam as mesmas contas. O que você enviar, outras pessoas podem ver,
+            e tudo é apagado depois de uma hora. Não envie material com nome ou dado de aluno.</p>
           <div class="demo-botoes">
             <button type="button" class="botao" data-demo="professor">Professora</button>
             <button type="button" class="botao botao--secundario" data-demo="aluno" data-aluno="0">Aluna Bia (cores)</button>
@@ -135,8 +137,8 @@
             <input id="rec-email" type="email" autocomplete="username" required>
             <label for="rec-codigo">Código (começa com REC)</label>
             <input id="rec-codigo" autocomplete="one-time-code" required>
-            <label for="rec-senha">Senha nova (pelo menos 8 letras ou números)</label>
-            <input id="rec-senha" type="password" autocomplete="new-password" minlength="8" required>
+            <label for="rec-senha">Senha nova (pelo menos 10 letras ou números)</label>
+            <input id="rec-senha" type="password" autocomplete="new-password" minlength="10" required>
             <button type="submit" class="botao">Trocar a senha</button>
             <p id="rec-status" role="status"></p>
           </form>
@@ -156,7 +158,7 @@
           </div>
           <div class="campo">
             <label for="senha_nova">Senha</label>
-            <p class="dica" id="dica-senha_nova">Use pelo menos 8 letras ou números.</p>
+            <p class="dica" id="dica-senha_nova">Use pelo menos 10 letras ou números.</p>
             <input id="senha_nova" name="senha_nova" type="password" autocomplete="new-password" aria-describedby="dica-senha_nova erro-senha_nova">
             <p class="erro" id="erro-senha_nova" hidden></p>
           </div>
@@ -200,7 +202,7 @@
           </div>
           <div class="campo">
             <label for="escola_senha">Senha do painel da escola</label>
-            <p class="dica" id="dica-escola_senha">Só a coordenação usa. Pelo menos 8 letras ou números.</p>
+            <p class="dica" id="dica-escola_senha">Só a coordenação usa. Pelo menos 10 letras ou números.</p>
             <input id="escola_senha" name="escola_senha" type="password" autocomplete="new-password" aria-describedby="dica-escola_senha erro-escola_senha">
             <p class="erro" id="erro-escola_senha" hidden></p>
           </div>

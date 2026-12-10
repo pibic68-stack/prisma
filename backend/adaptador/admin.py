@@ -41,11 +41,19 @@ def _png_teste() -> bytes:
 PNG_TESTE = _png_teste()
 
 
+SENHA_MINIMA = 16                # a senha de administração abre tudo: precisa ser longa (10/12)
+
+
+def senha_curta() -> bool:
+    esperado = os.environ.get("PRISMA_ADMIN_SENHA", "")
+    return bool(esperado) and len(esperado) < SENHA_MINIMA
+
+
 def autorizado(do_computador: bool, senha: str | None) -> bool:
     if do_computador:
         return True
     esperado = os.environ.get("PRISMA_ADMIN_SENHA", "")
-    return bool(esperado) and hmac.compare_digest((senha or "").encode(), esperado.encode())
+    return bool(esperado) and not senha_curta() and hmac.compare_digest((senha or "").encode(), esperado.encode())
 
 
 # ---------- números e arquivo ----------

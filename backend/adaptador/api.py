@@ -37,7 +37,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import criacao, diario_erros, progresso
+from . import criacao, diario_erros, inspecao, progresso
 from . import contas, ia, leitores, pipeline, regras
 from .leitores import EXT_FOTO, EXT_MIDIA, EXT_PDF, EXT_PPT, EXT_TEXTO
 
@@ -57,9 +57,26 @@ ID_VALIDO = re.compile(r"^[0-9a-f]{12}$")
 COOKIE = "prisma_sessao"
 ENVIOS_POR_HORA = 20               # por professor: protege a cota gratuita da IA
 
-app = FastAPI(title="PRISMA – adaptador de material", version="0.2")
-# CORS sem credenciais: outra origem até chama a API, mas nunca com o cookie de quem está logado.
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+# Sem /docs aberto (10/12): ele mostrava a lista de todas as rotas, até as da Administração. No computador do time
+# ele continua em http://127.0.0.1:8000/docs (rotas no fim da seção "administração").
+app = FastAPI(title="PRISMA – adaptador de material", version="0.2", docs_url=None, redoc_url=None, openapi_url=None)
+
+# Rotas que outros sites podem chamar (parceiros, raio-x, selo e as perguntas públicas das páginas abertas por
+# duplo clique). As demais (contas, materiais, Administração) só respondem ao próprio site: o navegador bloqueia
+# o pedido de um site de fora (item 1 da varredura de 10/12: um site malicioso usava a Administração do PC).
+ROTAS_ABERTAS = ("/api/v1/", "/api/raio-x/", "/api/selo/", "/api/saude", "/api/opcoes", "/api/planos")
+
+
+class _CorsSoNasRotasAbertas(CORSMiddleware):
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and not scope["path"].startswith(ROTAS_ABERTAS):
+            await self.app(scope, receive, send)
+            return
+        await super().__call__(scope, receive, send)
+
+
+# CORS sem credenciais: nas rotas abertas, outra origem até chama a API, mas nunca com o cookie de quem está logado.
+app.add_middleware(_CorsSoNasRotasAbertas, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
 @app.middleware("http")
@@ -107,6 +124,12 @@ async def erro_conta(_: Request, erro: contas.ErroConta):
 # ---------- quem está pedindo ----------
 
 def _ip(request: Request) -> str:
+    if NA_VERCEL:
+        # na Vercel o endereço real vem nestes cabeçalhos, que a própria Vercel escreve por cima do que o visitante
+        # mandar (S2 da varredura de 05/11: sem isto, todos podiam parecer o mesmo endereço)
+        real = request.headers.get("x-real-ip") or request.headers.get("x-forwarded-for", "").split(",")[0]
+        if real.strip():
+            return real.strip()
     # atrás do túnel da Cloudflare todo pedido chega de 127.0.0.1; o IP real vem neste cabeçalho
     host = request.client.host if request.client else ""
     if host in ("127.0.0.1", "::1"):
@@ -361,16 +384,22 @@ def _todos_materiais() -> list[tuple[str, Path]]:
     return [(p.name, p) for p in SAIDA.glob("*") if ID_VALIDO.match(p.name) and (p / "estado.json").exists()]
 
 
-_envios_recentes: dict[int, deque] = defaultdict(deque)
-
-
 def _limitar_envios(professor_id: int) -> None:
-    agora, fila = time.time(), _envios_recentes[professor_id]
-    while fila and fila[0] < agora - 3600:
-        fila.popleft()
-    if len(fila) >= ENVIOS_POR_HORA:
-        raise HTTPException(429, f"Limite de {ENVIOS_POR_HORA} materiais por hora atingido. Tente mais tarde.")
-    fila.append(agora)
+    """Tudo o que gasta a IA conta aqui: envio, "Criar com a PRISMA" e o avaliador (item 4 da varredura de 10/12).
+    Fica no banco: vale igual em todas as cópias do servidor."""
+    try:
+        contas.conferir_limite(f"ia:{professor_id}", ENVIOS_POR_HORA, 3600,
+                               f"Limite de {ENVIOS_POR_HORA} pedidos à IA por hora atingido. Tente mais tarde.",
+                               contar=True)
+    except contas.ErroConta as erro:
+        raise HTTPException(429, erro.texto)
+
+
+def _conferir_arquivo(caminho: Path, limite: int | None = None, onde: str = "envio") -> None:
+    """Arquivo feito para travar a PRISMA (ou disfarçado) é recusado antes da leitura de verdade (10/12)."""
+    problema = inspecao.conferir(caminho, limite, onde)
+    if problema:
+        raise HTTPException(422, problema)
 
 
 # ---------- rotas públicas ----------
@@ -393,12 +422,29 @@ def saude(request: Request) -> dict:
 ARQUIVO_COMPARTILHAR = Path(__file__).resolve().parents[2] / "compartilhar.json"   # escrito pelo tunel.py
 
 
+NOMES_LOCAIS = ("127.0.0.1", "localhost", "::1")
+
+
 def _do_proprio_computador(request: Request) -> bool:
-    """Pedido feito no computador que roda a PRISMA (não pelo link público nem por outro aparelho do Wi-Fi).
+    """Pedido feito no computador que roda a PRISMA, pela própria página da PRISMA (não pelo link público, nem por
+    outro aparelho do Wi-Fi, nem por outro site aberto no navegador do time).
     O túnel da Cloudflare chega como 127.0.0.1, mas sempre traz os cabeçalhos do visitante."""
-    if any(h in request.headers for h in ("cf-connecting-ip", "x-forwarded-for", "cf-ray")):
+    from urllib.parse import urlsplit
+    if NA_VERCEL or any(h in request.headers for h in ("cf-connecting-ip", "x-forwarded-for", "cf-ray", "x-real-ip",
+                                                       "forwarded")):
         return False
-    return bool(request.client) and request.client.host in ("127.0.0.1", "::1", "localhost")
+    if not (request.client and request.client.host in NOMES_LOCAIS):
+        return False
+    # 10/12: um site de fora que faz o próprio nome apontar para 127.0.0.1 ("DNS rebinding") chega com o nome dele
+    if urlsplit("//" + request.headers.get("host", "")).hostname not in NOMES_LOCAIS:
+        return False
+    # 10/12: pedido que um outro site aberto no navegador dispara (o navegador sempre diz de onde veio)
+    if request.headers.get("sec-fetch-site", "same-origin") not in ("same-origin", "none"):
+        return False
+    origem = request.headers.get("origin")
+    if origem is not None and urlsplit(origem).hostname not in NOMES_LOCAIS:
+        return False
+    return True
 
 
 @app.get("/api/compartilhar")
@@ -433,6 +479,10 @@ def entrar_demo(corpo: EntradaDemo, request: Request, resposta: Response) -> dic
     if corpo.perfil not in ("professor", "escola", "aluno", "familia"):
         raise HTTPException(422, "Perfil desconhecido.")
     from . import demo
+    try:
+        demo.limpar_visitantes()       # o que outro visitante enviou há mais de 1 hora some (10/12)
+    except Exception as erro:          # limpar nunca impede a demonstração de abrir
+        diario_erros.registrar("limpeza da demonstração", erro)
     if NA_VERCEL:
         demo.semear_rapido()           # sem processo de fundo na Vercel: publica os PDFs de teste agora (segundos)
     token, duracao, info = demo.abrir_sessao(corpo.perfil, corpo.aluno)
@@ -611,6 +661,13 @@ def apagar_aluno(aluno_id: int, request: Request) -> dict:
     return {"ok": True}
 
 
+@app.post("/api/turmas/{turma_id}/destravar")
+def destravar_turma(turma_id: int, request: Request) -> dict:
+    """Muitas figurinhas erradas trancam a turma por 15 minutos; o professor destrava na hora (10/12)."""
+    contas.destravar_turma(exigir(request, "professor")["id"], turma_id)
+    return {"ok": True}
+
+
 # ---------- materiais (professor) ----------
 
 @app.post("/api/adaptar", status_code=201)
@@ -661,6 +718,11 @@ def criar_material(prof_id: int, turma_id: int, perfil_turma: dict, perfil_final
                 shutil.rmtree(pasta_envio, ignore_errors=True)
                 raise HTTPException(413, f"Arquivo maior que {LIMITE_BYTES // (1024 * 1024)} MB.")
             saida.write(bloco)
+    try:
+        _conferir_arquivo(caminho, LIMITE_BYTES, "material do professor")
+    except HTTPException:
+        shutil.rmtree(pasta_envio, ignore_errors=True)
+        raise
 
     pasta = SAIDA / id_
     pasta.mkdir(parents=True, exist_ok=True)
@@ -992,13 +1054,16 @@ async def gabarito_em_arquivo(id_: str, request: Request, arquivo: UploadFile):
     estado = _ler(pasta, "estado.json")
     if estado.get("estado") == "publicado":
         raise HTTPException(409, "Material já publicado. Envie de novo para alterar.")
-    conteudo = await arquivo.read()
+    conteudo = await arquivo.read(15 * 1024 * 1024 + 1)     # não lê o arquivo inteiro se ele passar do limite
     if len(conteudo) > 15 * 1024 * 1024:
         raise HTTPException(413, "O arquivo do gabarito passou de 15 MB.")
     sufixo = Path(arquivo.filename or "gabarito.pdf").suffix.lower() or ".pdf"
+    if sufixo not in EXTENSOES - EXT_MIDIA:
+        raise HTTPException(415, "O gabarito pode ser PDF, PowerPoint, foto ou texto.")
     with tempfile.TemporaryDirectory() as tmp:
         caminho = Path(tmp) / f"gabarito{sufixo}"
         caminho.write_bytes(conteudo)
+        _conferir_arquivo(caminho, onde="gabarito")
         try:
             doc = leitores.ler(caminho, Path(tmp) / "trabalho", ia=ia.obter_provedor())
         except ValueError as erro:
@@ -1118,10 +1183,46 @@ def arquivo_publicado(id_: str, caminho: str, request: Request) -> FileResponse:
 
 # ---------- administração (só no próprio computador, ou com PRISMA_ADMIN_SENHA) ----------
 
+ADMIN_ERROS_POR_IP = 8           # senha de administração errada, por endereço, em 15 minutos
+ADMIN_ERROS_NO_TOTAL = 40        # somando todos os endereços (quem troca de endereço a cada tentativa também para)
+
+
 def _admin(request: Request) -> None:
+    """Administração: livre no computador que roda a PRISMA; de fora, só com PRISMA_ADMIN_SENHA, com limite de
+    tentativas (S1 da varredura de 05/11, aberto até 10/12: aceitava chutes sem fim)."""
     from . import admin
-    if not admin.autorizado(_do_proprio_computador(request), request.headers.get("x-prisma-admin")):
+    if _do_proprio_computador(request):
+        return
+    senha = request.headers.get("x-prisma-admin")
+    if senha and admin.senha_curta():
+        raise HTTPException(403, f"A senha de administração deste site é curta demais. Troque PRISMA_ADMIN_SENHA por "
+                                 f"uma de pelo menos {admin.SENHA_MINIMA} caracteres.")
+    if senha:
+        espera = "Muitas tentativas erradas na senha de administração. Espere 15 minutos."
+        contas.conferir_limite(f"admin:{_ip(request)}", ADMIN_ERROS_POR_IP, 900, espera)
+        contas.conferir_limite("admin:todos", ADMIN_ERROS_NO_TOTAL, 900, espera)
+    if not admin.autorizado(False, senha):
+        if senha:
+            contas.anotar(f"admin:{_ip(request)}")
+            contas.anotar("admin:todos")
         raise HTTPException(403, "A administração só abre no computador que roda a PRISMA (ou com a senha de administração).")
+
+
+@app.get("/docs", include_in_schema=False)
+def documentacao(request: Request):
+    """A lista interativa das rotas, só no computador do time (10/12)."""
+    if not _do_proprio_computador(request):
+        raise HTTPException(404, "Não encontrado.")
+    from fastapi.openapi.docs import get_swagger_ui_html
+    return get_swagger_ui_html(openapi_url="/openapi.json", title=app.title)
+
+
+@app.get("/openapi.json", include_in_schema=False)
+def esquema_da_api(request: Request) -> dict:
+    if not _do_proprio_computador(request):
+        raise HTTPException(404, "Não encontrado.")
+    from fastapi.openapi.utils import get_openapi
+    return get_openapi(title=app.title, version=app.version, routes=app.routes)
 
 
 class EscolhaIA(BaseModel):
@@ -1409,6 +1510,7 @@ def criar_pedido(corpo: PedidoCriacao, request: Request) -> dict:
     if corpo.tipo not in criacao.LIMITES or len(corpo.texto.strip()) < 10:
         raise HTTPException(422, "Escreva o pedido com pelo menos uma frase.")
     base = _texto_do_material(corpo.base_id, prof) if corpo.base_id else ""
+    _limitar_envios(prof["id"])
     try:
         return criacao.melhorar_pedido(_ia_ou_aviso(), corpo.tipo, corpo.texto, base)
     except ia.ErroIA as erro:
@@ -1423,6 +1525,7 @@ def criar_gerar(corpo: CriarComPedido, request: Request) -> dict:
         raise HTTPException(422, "Tipo desconhecido.")
     perfil_turma = contas.perfil_da_turma(prof["id"], corpo.turma_id)
     _limitar_plano(prof["id"])
+    _limitar_envios(prof["id"])
     provedor = _ia_ou_aviso()
     try:
         if corpo.tipo == "video":
@@ -1460,9 +1563,12 @@ def professor_avaliar(request: Request, arquivo: UploadFile, pedagogica: bool = 
     conteudo = arquivo.file.read(LIMITE_BYTES + 1)
     if len(conteudo) > LIMITE_BYTES:
         raise HTTPException(413, f"Arquivo maior que {LIMITE_BYTES // (1024 * 1024)} MB.")
+    if pedagogica:
+        _limitar_envios(prof["id"])           # a conferência pedagógica usa a IA (item 4, 10/12)
     with tempfile.TemporaryDirectory() as tmp:
         caminho = Path(tmp) / re.sub(r"[^\w.-]+", "-", nome)
         caminho.write_bytes(conteudo)
+        _conferir_arquivo(caminho, LIMITE_BYTES, "avaliador do professor")
         try:
             provedor = ia.obter_provedor() if pedagogica else None
             r = criacao.avaliar(caminho, provedor)

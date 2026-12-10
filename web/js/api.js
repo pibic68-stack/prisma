@@ -68,6 +68,7 @@ Prisma.api = (function () {
     novoAluno: function (turmaId, dados) { return chamar("/api/turmas/" + turmaId + "/alunos", json("POST", dados)); },
     mudarAluno: function (alunoId, dados) { return chamar("/api/alunos/" + alunoId, json("PATCH", dados)); },
     apagarAluno: function (alunoId) { return chamar("/api/alunos/" + alunoId, { method: "DELETE" }); },
+    destravarTurma: function (turmaId) { return chamar("/api/turmas/" + turmaId + "/destravar", json("POST", {})); },
     apagarMaterial: function (id) { return chamar("/api/materiais/" + id, { method: "DELETE" }); },
     // `acompanhar`: código para ver a produção ao vivo em progresso(codigo)
     adaptar: function (arquivo, turmaId, perfil, acompanhar, conceitos) {

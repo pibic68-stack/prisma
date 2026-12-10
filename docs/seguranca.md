@@ -22,8 +22,16 @@ hábitos**. Este arquivo diz o que o PRISMA já faz, o que falta e em que ordem 
 - Senhas com **scrypt** (o banco guarda só a "impressão digital"), códigos de escola também.
 - **Cabeçalhos de proteção** em toda resposta (`api.py`, `_cabecalhos_de_seguranca`): nosniff, proibição de
   iframe de fora, referrer curto, sem câmera e microfone, HSTS no https.
-- Administração **só no próprio computador** ou com `PRISMA_ADMIN_SENHA`.
-- Limites: tentativas de login, 20 envios por hora por professor, 15 raio-x por dia, limite mensal por parceiro.
+- Administração **só no próprio computador**, pela própria página da PRISMA (outro site aberto no navegador não
+  consegue usá-la, desde 10/12), ou com `PRISMA_ADMIN_SENHA` (16 caracteres ou mais; 8 erros trancam por 15 minutos).
+- Desde 10/12: senha nova com 10 caracteres ou mais, sem as óbvias; 20 erros na mesma conta trancam por uma hora;
+  `/docs` só no computador do time; códigos de turma não podem ser varridos e o professor destrava a turma.
+- **Inspeção de arquivo** (`backend/adaptador/inspecao.py`, 10/12): antes de ler, confere se o arquivo é o que diz
+  ser, recusa zip-bomba, macro, XML com entidades e imagem gigante, e faz uma leitura de ensaio em outro processo
+  com tempo limite. Arquivo feito para travar é recusado e a PRISMA segue no ar. A recusa aparece em "Últimos
+  problemas". Rodar à mão: `python -m adaptador.inspecao arquivo.pdf` (de dentro de `backend/`).
+- Bibliotecas com versão fixa (`requirements.txt`); conferir falhas conhecidas uma vez por mês.
+- Limites: tentativas de login (por endereço e por conta), 20 pedidos à IA por hora por professor (envio, criação e avaliador), 15 raio-x por dia, limite mensal por parceiro.
 - Chave de parceiro guardada só como impressão digital; aparece uma vez.
 - O professor vê só um **código** quando algo dá errado; o detalhe fica no diário (Administração, "Últimos
   problemas"). Isso também esconde de um curioso como o sistema funciona por dentro.
@@ -48,7 +56,7 @@ hábitos**. Este arquivo diz o que o PRISMA já faz, o que falta e em que ordem 
 |---|---|---|---|
 | já | trocar a chave do Gemini que foi colada no chat | Gabriel | grátis |
 | já | `PRISMA_COPIA_PASTA` apontando para o Drive | Gabriel | grátis |
-| antes do piloto | senha mínima de 10 letras; `PRISMA_ADMIN_SENHA` forte na Vercel | Gabriel | grátis |
+| antes do piloto | ~~senha mínima de 10 letras~~ (feito 10/12); `PRISMA_ADMIN_SENHA` com 16+ na Vercel | Gabriel | grátis |
 | antes do piloto | aviso quando o site cair (UptimeRobot ou similar, grátis, manda e-mail) | Gabriel | grátis |
 | todo mês | atualizar as bibliotecas (`pip install -U -r requirements.txt`) e rodar os testes | Gabriel | grátis |
 | antes de aluno real | IA paga sem treino; termo com a escola (LGPD); "esqueci a senha" | time todo | custo da IA |

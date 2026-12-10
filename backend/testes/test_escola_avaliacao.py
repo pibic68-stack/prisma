@@ -45,7 +45,7 @@ class TestEscola(Base):
         """06/12: a escola gera o código; o professor troca a senha; o código não vale de novo."""
         escola = self.escola()
         prof = self.cliente()
-        prof.post("/api/contas/professor", json={"nome": "Ana", "email": "ana@escola.br", "senha": "12345678",
+        prof.post("/api/contas/professor", json={"nome": "Ana", "email": "ana@escola.br", "senha": "senha-da-ana-1",
                                                  "codigo_escola": "CODIGO-PROF-2026"})
         self.assertEqual(escola.post("/api/escola/recuperacao", json={"email": "outro@x.br"}).status_code, 404)
         codigo = escola.post("/api/escola/recuperacao", json={"email": "ana@escola.br"}).json()["codigo"]
@@ -63,14 +63,14 @@ class TestEscola(Base):
     def test_professor_entra_com_codigo_da_escola_cadastrada(self):
         self.escola()
         c = self.cliente()
-        r = c.post("/api/contas/professor", json={"nome": "Ana", "email": "ana@escola.br", "senha": "12345678",
+        r = c.post("/api/contas/professor", json={"nome": "Ana", "email": "ana@escola.br", "senha": "senha-da-ana-1",
                                                  "codigo_escola": "codigo prof 2026"})   # aceita espaço e minúscula
         self.assertEqual(r.status_code, 201, r.text)
         self.assertEqual(c.get("/api/eu").json()["escola"], "Escola Municipal Teste")
 
     def test_codigo_e_senha_separados_e_unicos(self):
         c = self.cliente()
-        r = c.post("/api/contas/escola", json={"nome": "Escola X", "email": "x@e.br", "senha": "mesmo1234", "codigo": "mesmo1234", **PLANO})
+        r = c.post("/api/contas/escola", json={"nome": "Escola X", "email": "x@e.br", "senha": "mesmo-12345", "codigo": "mesmo-12345", **PLANO})
         self.assertEqual(r.status_code, 400)
         self.assertEqual(r.json()["detail"]["campo"], "escola_codigo")
         self.escola()
@@ -80,7 +80,7 @@ class TestEscola(Base):
     def test_escola_entra_e_so_le(self):
         e = self.escola()
         prof = self.cliente()
-        prof.post("/api/contas/professor", json={"nome": "Ana", "email": "ana@escola.br", "senha": "12345678", "codigo_escola": "CODIGO-PROF-2026"})
+        prof.post("/api/contas/professor", json={"nome": "Ana", "email": "ana@escola.br", "senha": "senha-da-ana-1", "codigo_escola": "CODIGO-PROF-2026"})
         t, _ = self.turma_com_aluno(prof)
         self.assertEqual(self.enviar_aula(prof, t["id"]).status_code, 201)
         # outro professor (código do .env) não aparece para a escola

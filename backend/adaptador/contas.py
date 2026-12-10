@@ -53,6 +53,11 @@ SESSAO_CURTA = 12 * 3600          # sem "lembrar de mim"
 SESSAO_LONGA = 30 * 24 * 3600     # com "lembrar de mim"
 MAX_FALHAS = 8                    # tentativas erradas por janela, por IP e por alvo
 JANELA_FALHAS = 15 * 60
+# 10/12 (varredura de segurança):
+FALHAS_POR_CONTA = 20             # senha errada numa mesma conta, por hora, somando todos os endereços
+FALHAS_POR_TURMA = 40             # figurinhas erradas numa turma, de qualquer lugar (era 8: trancava a sala inteira)
+TURMAS_ERRADAS_POR_IP = 30        # códigos de turma que não existem, por hora, por endereço (impede varrer os códigos)
+CONTAS_NOVAS_POR_DIA = 10         # contas Grátis/Professor+ criadas por dia, por endereço
 
 
 class ErroConta(Exception):
@@ -104,6 +109,8 @@ CREATE TABLE IF NOT EXISTS recuperacoes (
 CREATE TABLE IF NOT EXISTS ocultos (
   aluno_id INTEGER NOT NULL REFERENCES alunos(id) ON DELETE CASCADE, material_id TEXT NOT NULL, quando REAL NOT NULL,
   PRIMARY KEY (aluno_id, material_id));
+CREATE TABLE IF NOT EXISTS eventos (chave TEXT NOT NULL, quando REAL NOT NULL);
+CREATE INDEX IF NOT EXISTS eventos_chave ON eventos (chave, quando);
 """
 
 
@@ -180,16 +187,81 @@ def codigo_escola() -> str:
 
 # ---------- limite de tentativas ----------
 
-def _limitar(con, chave: str) -> None:
+def _limitar(con, chave: str, maximo: int = MAX_FALHAS,
+             mensagem: str = "Muitas tentativas erradas. Espere 15 minutos e tente de novo.") -> None:
     agora = time.time()
     con.execute("DELETE FROM falhas WHERE quando < ?", (agora - JANELA_FALHAS,))
     n = con.execute("SELECT COUNT(*) FROM falhas WHERE chave = ?", (chave,)).fetchone()[0]
-    if n >= MAX_FALHAS:
-        raise ErroConta("Muitas tentativas erradas. Espere 15 minutos e tente de novo.", status=429)
+    if n >= maximo:
+        raise ErroConta(mensagem, status=429)
 
 
 def _falhou(con, chave: str) -> None:
     con.execute("INSERT INTO falhas (chave, quando) VALUES (?, ?)", (chave, time.time()))
+
+
+# Contadores com janela própria (10/12): tentativas por conta, senha da Administração, envios para a IA, contas
+# novas por dia. Ficam no banco (e não na memória) para valer igual em todas as cópias do servidor.
+GUARDAR_EVENTOS = 2 * 86400
+
+
+def _conferir_evento(con, chave: str, maximo: int, janela: float, mensagem: str) -> None:
+    n = con.execute("SELECT COUNT(*) FROM eventos WHERE chave = ? AND quando >= ?",
+                    (chave, time.time() - janela)).fetchone()[0]
+    if n >= maximo:
+        raise ErroConta(mensagem, status=429)
+
+
+def _anotar_evento(con, chave: str) -> None:
+    agora = time.time()
+    con.execute("DELETE FROM eventos WHERE quando < ?", (agora - GUARDAR_EVENTOS,))
+    con.execute("INSERT INTO eventos (chave, quando) VALUES (?, ?)", (chave, agora))
+
+
+def conferir_limite(chave: str, maximo: int, janela: float, mensagem: str, contar: bool = False) -> None:
+    """Levanta ErroConta (429) se `chave` já chegou a `maximo` na janela. Com contar=True, também conta este uso."""
+    with conexao() as con:
+        _conferir_evento(con, chave, maximo, janela, mensagem)
+        if contar:
+            _anotar_evento(con, chave)
+
+
+def anotar(chave: str) -> None:
+    with conexao() as con:
+        _anotar_evento(con, chave)
+
+
+def esquecer(prefixo: str) -> int:
+    """Apaga as tentativas guardadas com esse começo de chave (ex.: o professor destrava a turma)."""
+    with conexao() as con:
+        n = con.execute("DELETE FROM falhas WHERE chave LIKE ? ESCAPE '\\'",
+                        (prefixo.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%",)).rowcount
+    return n
+
+
+# ---------- senha nova (10/12) ----------
+# Mínimo de 10 caracteres e nada das senhas que todo ataque tenta primeiro. Vale para conta nova e senha trocada;
+# quem já tem conta continua entrando com a senha de antes.
+SENHA_MINIMA = 10
+SENHAS_COMUNS = {
+    "1234567890", "12345678910", "0123456789", "1234567891", "123456789a", "a123456789", "1q2w3e4r5t",
+    "qwertyuiop", "abcdefghij", "abc1234567", "senha12345", "senha123456", "minhasenha", "minhasenha1",
+    "password12", "password123", "passw0rd123", "iloveyou12", "brasil1234", "brasil2026", "flamengo123",
+    "corinthians", "palmeiras1", "vasco12345", "gremio1234", "prisma1234", "prisma2026", "escola1234",
+    "escola2026", "professor1", "professora", "professor123", "aluno12345", "mudar12345", "trocar1234",
+    "admin12345", "administrador", "1111111111", "0000000000", "9876543210",
+}
+
+
+def conferir_senha_nova(senha: str, email: str = "", campo: str = "senha_nova") -> None:
+    senha = senha or ""
+    if len(senha) < SENHA_MINIMA:
+        raise ErroConta(f"A senha precisa ter pelo menos {SENHA_MINIMA} caracteres.", campo)
+    simples = senha.lower()
+    usuario = (email or "").split("@")[0].lower()
+    if (simples in SENHAS_COMUNS or len(set(simples)) <= 2 or simples in "01234567890123456789"
+            or simples in "abcdefghijklmnopqrstuvwxyz" or (usuario and len(usuario) >= 4 and usuario in simples)):
+        raise ErroConta("Essa senha é fácil de adivinhar. Misture palavras, números e símbolos.", campo)
 
 
 # ---------- sessões ----------
@@ -298,10 +370,15 @@ def criar_professor(nome: str, email: str, senha: str, codigo: str, ip: str, lem
             raise ErroConta("Digite o seu nome.", "nome")
         if not EMAIL_VALIDO.match(email):
             raise ErroConta("Digite um e-mail válido, como nome@escola.br.", "email_novo")
-        if len(senha or "") < 8:
-            raise ErroConta("A senha precisa ter pelo menos 8 caracteres.", "senha_nova")
+        conferir_senha_nova(senha, email, "senha_nova")
         if _email_usado(con, email):
             raise ErroConta("Já existe uma conta com esse e-mail. Use Entrar.", "email_novo", 409)
+        if plano in ("gratis", "mais"):
+            # conta por conta própria não pede código: um limite por dia impede um robô de criar centenas de contas
+            # para gastar a cota da IA (item 4 da varredura de 10/12). Escola e piloto já passam por um código.
+            _conferir_evento(con, f"conta-nova:{ip}", CONTAS_NOVAS_POR_DIA, 86400,
+                             "Muitas contas novas criadas deste endereço hoje. Tente amanhã ou fale com o time PRISMA.")
+            _anotar_evento(con, f"conta-nova:{ip}")
         cur = con.execute("INSERT INTO professores (nome, email, senha, criado, escola_id, plano, periodo, piloto) "
                           "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                           (nome, email, _hash_senha(senha), time.time(), escola["id"] if escola else None, plano,
@@ -393,8 +470,7 @@ def criar_escola(nome: str, email: str, senha: str, codigo: str, ip: str, lembra
             raise ErroConta("Digite o nome da escola.", "escola_nome")
         if not EMAIL_VALIDO.match(email):
             raise ErroConta("Digite um e-mail válido, como coordenacao@escola.br.", "escola_email")
-        if len(senha or "") < 8:
-            raise ErroConta("A senha precisa ter pelo menos 8 caracteres.", "escola_senha")
+        conferir_senha_nova(senha, email, "escola_senha")
         if len(cod) < 6:
             raise ErroConta("O código para os professores precisa ter pelo menos 6 letras ou números.", "escola_codigo")
         if cod == normalizar_codigo(senha):
@@ -419,9 +495,11 @@ def entrar_escola(email: str, senha: str, ip: str, lembrar: bool = False):
     email = (email or "").strip().lower()
     with conexao() as con:
         _limitar(con, f"escola-login:{ip}")
+        _limitar_conta(con, email)
         e = con.execute("SELECT * FROM escolas WHERE email = ?", (email,)).fetchone()
         if not e or not _confere_senha(senha or "", e["senha"]):
             _falhou(con, f"escola-login:{ip}")
+            _anotar_evento(con, f"conta:{email}")
             raise ErroConta("E-mail ou senha não conferem.", "senha", 401)
         token, duracao = _abrir_sessao(con, "escola", e["id"], lembrar)
     return token, duracao, {"perfil": "escola", "nome": e["nome"]}
@@ -454,13 +532,21 @@ def professores_da_escola(escola_id: int) -> dict[int, str]:
         return {r["id"]: r["nome"] for r in con.execute("SELECT id, nome FROM professores WHERE escola_id = ?", (escola_id,))}
 
 
+def _limitar_conta(con, email: str) -> None:
+    """Além do limite por endereço: quem troca de endereço a cada tentativa também para (item 3, 10/12)."""
+    _conferir_evento(con, f"conta:{email}", FALHAS_POR_CONTA, 3600,
+                     "Muitas tentativas erradas nesta conta. Espere uma hora ou peça um código de nova senha à escola.")
+
+
 def entrar_professor(email: str, senha: str, ip: str, lembrar: bool = False):
     email = (email or "").strip().lower()
     with conexao() as con:
         _limitar(con, f"prof:{ip}")
+        _limitar_conta(con, email)
         p = con.execute("SELECT * FROM professores WHERE email = ?", (email,)).fetchone()
         if not p or not _confere_senha(senha or "", p["senha"]):
             _falhou(con, f"prof:{ip}")
+            _anotar_evento(con, f"conta:{email}")
             raise ErroConta("E-mail ou senha não conferem.", "senha", 401)
         token, duracao = _abrir_sessao(con, "professor", p["id"], lembrar)
     return token, duracao, {"perfil": "professor", "nome": p["nome"]}
@@ -471,18 +557,25 @@ def entrar_professor(email: str, senha: str, ip: str, lembrar: bool = False):
 def entrar_aluno(codigo_turma: str, figuras: list[str], ip: str, lembrar: bool = False):
     cod = normalizar_codigo(codigo_turma)
     with conexao() as con:
+        # 10/12: códigos que não existem contam por endereço (cada código novo não ganha mais tentativas), e a
+        # mesma mensagem para código errado e figurinha errada (a resposta não diz se a turma existe)
+        _conferir_evento(con, f"turma-errada:{ip}", TURMAS_ERRADAS_POR_IP, 3600,
+                         "Muitas tentativas erradas deste aparelho. Espere uma hora ou peça ajuda ao professor.")
         _limitar(con, f"turma:{cod}:{ip}")
-        _limitar(con, f"turma:{cod}")           # também por turma, de qualquer lugar (senha curta)
+        _limitar(con, f"turma:{cod}", FALHAS_POR_TURMA,   # também por turma, de qualquer lugar (senha curta)
+                 "Muitas tentativas erradas nesta turma. Peça ao professor para destravar a turma, "
+                 "ou espere 15 minutos.")
         t = con.execute("SELECT id FROM turmas WHERE REPLACE(codigo, '-', '') = ?", (cod,)).fetchone()
-        if not t:
-            _falhou(con, f"turma:{cod}:{ip}")
-            raise ErroConta("Não achei essa turma. Confira o código no cartão.", "turma", 401)
-        a = con.execute("SELECT * FROM alunos WHERE turma_id = ? AND figuras = ?",
-                        (t["id"], ",".join(figuras or []))).fetchone()
+        a = t and con.execute("SELECT * FROM alunos WHERE turma_id = ? AND figuras = ?",
+                              (t["id"], ",".join(figuras or []))).fetchone()
         if not a:
             _falhou(con, f"turma:{cod}:{ip}")
-            _falhou(con, f"turma:{cod}")
-            raise ErroConta("As figurinhas não conferem. Tente de novo, na ordem do cartão.", "figuras", 401)
+            if t:
+                _falhou(con, f"turma:{cod}")
+            else:
+                _anotar_evento(con, f"turma-errada:{ip}")
+            raise ErroConta("O código da turma ou as figurinhas não conferem. Confira no cartão, na ordem.",
+                            "turma", 401)
         token, duracao = _abrir_sessao(con, "aluno", a["id"], lembrar)
     return token, duracao, {"perfil": "aluno", "nome": a["apelido"]}
 
@@ -506,6 +599,13 @@ def _turma_do_professor(con, turma_id: int, professor_id: int):
     if not t:
         raise ErroConta("Turma não encontrada.", status=404)
     return t
+
+
+def destravar_turma(professor_id: int, turma_id: int) -> int:
+    """O professor dono apaga as tentativas erradas da turma: os alunos voltam a entrar na hora."""
+    with conexao() as con:
+        t = _turma_do_professor(con, turma_id, professor_id)
+    return esquecer(f"turma:{normalizar_codigo(t['codigo'])}")
 
 
 def criar_turma(professor_id: int, nome: str) -> dict:
@@ -765,8 +865,7 @@ def criar_recuperacao(email: str, escola_id: int | None = None, quem: str = "adm
 
 def redefinir_senha(email: str, codigo: str, nova: str, ip: str) -> None:
     email = (email or "").strip().lower()
-    if len(nova or "") < 8:
-        raise ErroConta("A senha nova precisa de pelo menos 8 letras ou números.", "senha_nova")
+    conferir_senha_nova(nova, email, "senha_nova")
     with conexao() as con:
         _limitar(con, f"recuperar:{ip}")
         r = con.execute("""SELECT r.professor_id FROM recuperacoes r JOIN professores p ON p.id = r.professor_id

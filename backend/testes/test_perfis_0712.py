@@ -148,8 +148,8 @@ class TestPerfis(Base):
     # ---------- administração ----------
     def test_admin_conta_o_que_existe(self):
         p, t, a, mid = self.publicado()
-        with mock.patch.dict(os.environ, {"PRISMA_ADMIN_SENHA": "segredo-do-time"}):
-            adm = TestClient(api.app, headers={"X-Prisma": "1", "X-Prisma-Admin": "segredo-do-time"})
+        with mock.patch.dict(os.environ, {"PRISMA_ADMIN_SENHA": "segredo-do-time-com-folga"}):
+            adm = TestClient(api.app, headers={"X-Prisma": "1", "X-Prisma-Admin": "segredo-do-time-com-folga"})
             r = adm.get("/api/admin/estado")
             self.assertEqual(r.status_code, 200, r.text)
             texto = str(r.json()["dados"])

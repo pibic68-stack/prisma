@@ -122,7 +122,10 @@ def _raiox_de_arquivo(arquivo: UploadFile) -> dict:
                 if tamanho > LIMITE_MATERIAL_RAIOX:
                     raise HTTPException(413, "No raio-x grátis o arquivo vai até 15 MB.")
                 f.write(bloco)
-        from . import leitores
+        from . import inspecao, leitores
+        problema = inspecao.conferir(destino, LIMITE_MATERIAL_RAIOX, "raio-x de material")
+        if problema:                                   # arquivo feito para travar: recusa antes de ler (10/12)
+            raise HTTPException(422, problema)
         try:
             doc = leitores.ler(destino, Path(tmp) / "trabalho")
         except Exception:
@@ -187,14 +190,29 @@ def v1_material(arquivo: UploadFile, request: Request, versoes: str = "universal
     nome = Path(arquivo.filename or "material").name
     if Path(nome).suffix.lower() not in api.EXTENSOES:
         raise HTTPException(415, "Formato não aceito. Use PDF, PowerPoint, texto, áudio ou vídeo.")
-    restam = _usar(p, "material")
     id_ = secrets.token_hex(8)
     pasta = _pasta_parceiros() / id_
     pasta.mkdir(parents=True)
     original = pasta / "original" / nome
     original.parent.mkdir()
-    with original.open("wb") as f:
-        shutil.copyfileobj(arquivo.file, f)
+    tamanho = 0
+    with original.open("wb") as f:                     # 10/12: o mesmo limite de tamanho do professor
+        while bloco := arquivo.file.read(1024 * 1024):
+            tamanho += len(bloco)
+            if tamanho > api.LIMITE_BYTES:
+                break
+            f.write(bloco)
+    from . import inspecao
+    problema = (f"passa de {api.LIMITE_BYTES // (1024 * 1024)} MB" if tamanho > api.LIMITE_BYTES
+                else inspecao.conferir(original, api.LIMITE_BYTES, f"parceiro {p['id']}"))
+    if problema:                                       # recusado não gasta o limite do mês
+        shutil.rmtree(pasta, ignore_errors=True)
+        raise HTTPException(413 if tamanho > api.LIMITE_BYTES else 422, problema)
+    try:
+        restam = _usar(p, "material")
+    except HTTPException:
+        shutil.rmtree(pasta, ignore_errors=True)
+        raise
     estado = {"id": id_, "parceiro_id": p["id"], "estado": "processando", "arquivo": nome, "versoes": pedidas,
               "criado": time.time(),
               # link de leitura (05/11): a plataforma mostra a versão ao aluno sem expor a chave secreta dela
