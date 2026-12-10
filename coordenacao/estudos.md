@@ -25,6 +25,14 @@ Entrada nova: copie o modelo do fim.
 | E10 | Post "LLM + RAG + MCP + Skills + agente + engenharia de software" | Ligar ferramentas não basta: validação de parâmetros, permissões, recuperação de falha, observabilidade e testes | A PRISMA já tem: conferência de cada resposta da IA, plano B, códigos de erro, diário de erros, papéis (escola, professor, aluno, família), testes com IA de mentira. **Falta:** avaliação contínua com IA real (banco de provas) e alerta de queda | **aceita** (Fila) |
 | E11 | Post "21 coisas para instalar no Claude Code" | Lista de plugins, skills e conectores | Só o que resolve problema nosso: **Skill-Creator** (rotinas repetidas viram comando: "rodar vitrine", "proposta de design", "consolidar estado"); **Frontend Design** (frente Interface); **MCP Builder** (ideia E4). Os de finanças, jurídico, LinkedIn e vídeo não servem agora | **ideia** |
 
+## IA da PRISMA no custo zero (10/12, frente IA)
+
+| # | Fonte (data) | O que diz | Na PRISMA | Status |
+|---|---|---|---|---|
+| E12 | Vídeos "Como integrar IA no seu backend" (Rocketseat, mai/2025) e "Agente de IA completo em 1 hora" (Carlos Viana, jul/2025) | Básico de API de IA: chave fora do código, papéis, temperatura, erro 429; servidor em camadas (API e serviço); dar contexto e documentação à IA, uma parte por vez. Um modelo no próprio computador custa zero por pedido | A PRISMA já fazia tudo isso e mais (lotes pequenos, conferência sem IA, cache, plano B). A ideia nova era o modelo local: ver E13 | **feita** |
+| E13 | Estudo: modelo no próprio computador (Ollama) | Zero por pedido, sem internet, não treina com o conteúdo (abriria dado real de aluno sem IA paga) | Computador do Ricardo: 28 GB de memória, Ryzen 7 5825U, placa de vídeo integrada. Cabe um modelo de 4 a 12 bilhões de parâmetros, só no processador: estimativa de 30 s a 1 min por lote da Leitura Fácil, sem medir (o Gemini leva 7 s, medido). Serve como juiz ou plano B sem internet; não como IA principal (qualidade em português e tempo). Antes de construir: medir no `banco_tarefas.py` (basta uma classe `CompativelOpenAI` apontando para o Ollama) | **ideia** (medir quando houver um piloto sem internet ou com dado real) |
+| E14 | Prática de avaliação de IA (evals) e "LLM como juiz" | Medir antes de otimizar; régua sem IA sempre que possível; um segundo modelo só onde a regra não alcança | `banco_tarefas.py` (13 tarefas, IA de verdade, régua sem IA) e juiz só nos trechos suspeitos | **feita** (10/12) |
+
 ## Modelo de entrada
 ```
 | E<n> | <fonte, autor, data> | <o que diz, em 1 a 2 frases; opinião marcada> | <onde toca a PRISMA: time e/ou produto> | ideia |

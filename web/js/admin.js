@@ -49,6 +49,33 @@
   }
 
   /* ---------- IA ---------- */
+  // Um modelo para cada tarefa (10/12): escolhidos pelo banco de provas; trocar no backend/.env
+  function papeis(p) {
+    if (!p) return el("span");
+    return el("p", { classe: "dica", texto: "Tarefas de volume (Leitura Fácil, imagens): " + p.rapida +
+      ". Tarefas fortes (kit de estudo, criar material, conferência pedagógica): " + p.forte +
+      ". Se a cota do forte acabar, a PRISMA usa o principal." + (p.juiz ? " Juiz dos trechos suspeitos: " + p.juiz + "." : "") });
+  }
+
+  // Cota grátis de hoje (10/12): cada modelo tem a sua; a que esgota volta de manhã cedo.
+  function cotaDeHoje(cota) {
+    var modelos = (cota && cota.modelos) || {};
+    var nomes = Object.keys(modelos);
+    var caixa = el("div", { classe: "campo" }, [el("h4", { texto: "Pedidos à IA hoje" })]);
+    if (!nomes.length) {
+      caixa.appendChild(el("p", { classe: "dica", texto: "Nenhum pedido à IA hoje." }));
+      return caixa;
+    }
+    caixa.appendChild(el("ul", {}, nomes.map(function (n) {
+      var m = modelos[n];
+      var frase = n + ": " + m.pedidos + (m.pedidos === 1 ? " pedido" : " pedidos") +
+        (m.limite ? " (limite grátis de " + m.limite + " por dia)." : ".");
+      if (m.esgotado) frase += " A cota de hoje acabou. Volta de manhã cedo, por volta das 5 horas.";
+      return el("li", { texto: frase });
+    })));
+    return caixa;
+  }
+
   // Só o Gemini (decisão de 02/11): chave, modelo principal e modelos reserva para quando o Google estiver ocupado.
   function desenharIA(info) {
     var area = $("tarefas");
@@ -85,7 +112,9 @@
       ]),
       el("div", { classe: "campo" }, [el("label", { for: "reservas-gemini", texto: "Modelos reserva, separados por vírgula" }), reservas,
         el("p", { classe: "dica", texto: "Quando o principal estiver ocupado (erro 503), a PRISMA tenta estes, nesta ordem, e depois volta ao principal." })]),
-      el("p", { classe: "dica aviso-treina", texto: "Atenção: o plano grátis do Gemini pode usar o conteúdo enviado para treinar. Nunca envie dados reais de alunos." })
+      el("p", { classe: "dica aviso-treina", texto: "Atenção: o plano grátis do Gemini pode usar o conteúdo enviado para treinar. Nunca envie dados reais de alunos." }),
+      papeis(info.por_tarefa),
+      cotaDeHoje(info.cota)
     ]));
     if (!info.pode_gravar) {
       $("salvar-ia").disabled = true;

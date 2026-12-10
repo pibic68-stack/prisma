@@ -498,3 +498,21 @@ class TestPipelineComIA(IsolaCache):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# 10/12: o Gemini de mentira destes testes não pode gravar no contador da cota de verdade (dados/cota-ia.json)
+_COTA_TMP = None
+
+
+def setUpModule():
+    global _COTA_TMP
+    import tempfile as _tf
+    from adaptador import cota as _cota
+    _COTA_TMP = (_tf.TemporaryDirectory(), _cota.ARQUIVO)
+    _cota.ARQUIVO = Path(_COTA_TMP[0].name) / "cota-ia.json"
+
+
+def tearDownModule():
+    from adaptador import cota as _cota
+    _cota.ARQUIVO = _COTA_TMP[1]
+    _COTA_TMP[0].cleanup()
