@@ -53,3 +53,4 @@ de 30/10 a 05/12: `docs/historico-decisoes.md`.
 | 07/12 | Gabriel | Defeito grave em frente alheia | a Coordenação conserta e avisa a dona | não esperar quando quebra |
 | 07/12 | Gabriel | Postura sobre erros | corrigir a causa geral; 3 variações + 1 vizinho em `test_variacoes.py`; vitrine e prints | o erro voltava a cada material novo |
 | 07/12 | Gabriel | Hackathon e LEPV | a plataforma não cita mais; o histórico fica no CLAUDE.md e no repositório do evento | pedido do Gabriel |
+| 10/12 | Ricardo | IA no máximo do grátis | aprovados 4 pacotes: banco de provas para todos os pedidos à IA; cache que percebe o pedido mudado + JSON com formato fixo + controle da cota do dia; modelos grátis por tarefa + exemplos por tipo de questão + raciocínio por tarefa; juiz grátis só nos trechos suspeitos + estudo de modelo local. Teste real no computador do Ricardo | a cota grátis é por modelo; só a Leitura Fácil era medida |

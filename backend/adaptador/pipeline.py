@@ -280,7 +280,7 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
     elif ia and "desafio" in (perfil or {}).get("necessidades", []):
         progresso.etapa("Propondo desafios para ir além")
         try:
-            desafios = ia_mod.desafios(ia, texto_desafios)
+            desafios = ia_mod.desafios(ia_mod.poupando(ia), texto_desafios)
         except Exception as erro:
             from . import diario_erros
             diario_erros.registrar('desafios', erro)        # o detalhe técnico fica no diário do time
@@ -307,7 +307,7 @@ def adaptar(caminho: Path, perfil: dict | None = None, saida: Path = SAIDA_PADRA
     if not guia_familia and ia and len(texto_desafios.split()) >= 40:
         progresso.etapa("Escrevendo o guia para a família")
         try:
-            guia_familia = ia_mod.guia_familia(ia, texto_desafios)
+            guia_familia = ia_mod.guia_familia(ia_mod.poupando(ia), texto_desafios)
             origem_guia = "ia" if guia_familia else ""
         except Exception as erro:
             from . import diario_erros

@@ -93,3 +93,35 @@ class TestBancoDeProvas(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestSuspeitasParaOJuiz(unittest.TestCase):
+    """10/12: o que as regras não pegam vira SUSPEITO e o juiz (outro modelo grátis) decide."""
+
+    def test_pendentes_viram_suspeitos(self):
+        for caso in BANCO:
+            if caso.get("pendente"):
+                with self.subTest(caso=caso["original"][:40]):
+                    self.assertTrue(ia.suspeita_lf(proteger(caso["original"])[0], proteger(caso["ruim"])[0]))
+
+    def test_poucas_boas_viram_suspeitas(self):
+        suspeitas = [c for c in BANCO if ia.suspeita_lf(proteger(c["original"])[0], proteger(c["boa"])[0])]
+        self.assertLessEqual(len(suspeitas), 4)          # o juiz custa pouco: quase nada de bom vai para ele
+
+
+# 10/12: o Gemini de mentira destes testes não pode gravar no contador da cota de verdade (dados/cota-ia.json)
+_COTA_TMP = None
+
+
+def setUpModule():
+    global _COTA_TMP
+    import tempfile as _tf
+    from adaptador import cota as _cota
+    _COTA_TMP = (_tf.TemporaryDirectory(), _cota.ARQUIVO)
+    _cota.ARQUIVO = Path(_COTA_TMP[0].name) / "cota-ia.json"
+
+
+def tearDownModule():
+    from adaptador import cota as _cota
+    _cota.ARQUIVO = _COTA_TMP[1]
+    _COTA_TMP[0].cleanup()

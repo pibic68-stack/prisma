@@ -270,3 +270,62 @@ def test_plural_sem_parenteses_no_codigo():
 def test_n_de(qtd, esperado):
     from adaptador.modelo import n_de
     assert n_de(qtd, "questão", "questões") == esperado
+
+
+# ---------------------------------------------------------------- 10. raciocínio do modelo no texto (10/12, IA)
+# O Gemma 4 devolveu "*   Input: ..." (o raciocínio) junto da resposta. Causa geral: `_extrair_texto` juntava TODAS
+# as partes do candidato, inclusive as marcadas "thought". Agora a parte de raciocínio nunca entra na resposta.
+
+from adaptador import ia as ia_mod  # noqa: E402
+
+
+def _resposta(*partes):
+    return {"candidates": [{"content": {"parts": list(partes)}}]}
+
+
+@pytest.mark.parametrize("partes,esperado", [
+    ([{"text": "*   Input: pensar...", "thought": True}, {"text": "ok"}], "ok"),                 # raciocínio antes
+    ([{"text": "ok"}, {"text": "pensei depois", "thought": True}], "ok"),                       # raciocínio depois
+    ([{"text": "a", "thought": True}, {"text": "{\"x\": 1}"}, {"text": "b", "thought": True}], "{\"x\": 1}"),  # JSON no meio
+])
+def test_raciocinio_nao_entra_na_resposta(partes, esperado):
+    assert ia_mod._extrair_texto(_resposta(*partes)) == esperado
+
+
+def test_resposta_em_varias_partes_continua_inteira():
+    # caso vizinho: partes normais (sem "thought") continuam sendo juntadas
+    assert ia_mod._extrair_texto(_resposta({"text": "O sol "}, {"text": "esquenta a água."})) == "O sol esquenta a água."
+    with pytest.raises(ia_mod.ErroIA):                      # só raciocínio = resposta vazia
+        ia_mod._extrair_texto(_resposta({"text": "pensando", "thought": True}))
+
+
+# ---------------------------------------------------------------- 11. pedido da questão pela metade (10/12, IA)
+# "09) O que foi o Tratado…? Explique por que ele foi assinado." voltava só com a pergunta. Causa geral: a conferência
+# via se o pedido SUMIU, não se uma PARTE dele sumiu. Agora conta as partes (verbos de pedido e perguntas).
+
+@pytest.mark.parametrize("original,novo", [
+    ("09) O que foi o Tratado de Tordesilhas (1494)? Explique por que ele foi assinado.",
+     "09) O que foi o Tratado de Tordesilhas no ano de 1494?"),                                    # perdeu o "Explique"
+    ("3. Cite dois rios brasileiros e descreva um deles.", "3. Cite dois rios do Brasil."),            # perdeu o "descreva"
+    ("2) Calcule a área do terreno. Depois, compare com a da escola.", "2) Calcule a área do terreno."),  # perdeu a 2ª
+])
+def test_parte_do_pedido_sumiu(original, novo):
+    assert ia_mod.problema_lf(original, novo, 15, "lf2") == "uma parte do pedido da questão sumiu"
+
+
+def test_pedido_dividido_em_frases_continua_bom():
+    # caso vizinho: dividir o pedido em duas frases, ou trocar o verbo por outro, não é perder o pedido
+    assert ia_mod.problema_lf("3. Cite dois rios brasileiros e descreva um deles.",
+                              "3. Cite dois rios do Brasil. Depois, descreva um desses rios.", 15, "lf2") == ""
+    assert ia_mod.problema_lf("3. Leia o texto e indique a alternativa correta sobre o ciclo da água.",
+                              "3. Leia o texto. Escolha a alternativa certa sobre o ciclo da água.", 15, "lf2") == ""
+
+
+@pytest.mark.parametrize("original", [
+    "01 Observe a rosa dos ventos. Escreva o nome dos pontos marcados com “?”: o ponto entre o Sul e o Leste.",
+    "2) Complete com o sinal que falta (\"?\" ou \"!\"): Que dia lindo",
+    "3. Troque cada ? pelo número certo: 2 + ? = 5.",
+])
+def test_interrogacao_que_nao_e_pergunta(original):
+    # caso vizinho da regra 11: "?" como símbolo (entre aspas, no lugar de um número) não é uma parte do pedido
+    assert ia_mod._partes_pedido(original) == len(ia_mod.PEDIDO.findall(original))

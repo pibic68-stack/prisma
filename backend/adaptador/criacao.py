@@ -209,12 +209,39 @@ Procure: questão ambígua (mais de uma resposta certa ou nenhuma); resposta ent
 Também classifique cada questão pela taxonomia de Bloom (lembrar, entender, aplicar, analisar, avaliar, criar),
 sugira até 3 habilidades da BNCC que o material trabalha (código e descrição curta; se não tiver certeza do código,
 deixe "codigo" vazio: o professor confere) e, se fizer sentido, uma atividade com material concreto (P7).
+O código da BNCC é da MESMA etapa e do MESMO ano do material: ensino fundamental começa com EF e o ano (EF06GE03 é
+do 6º ano); ensino médio começa com EM13 e a área (EM13CHS101). Se não der para saber a série, deixe "codigo" vazio.
 Responda SOMENTE com JSON: {"objetivo": "o objetivo da aula, numa frase", "conceitos": ["até 8"],
  "achados": [{"tipo": "ambígua|resposta no enunciado|pedido confuso|conceito sem explicação|erro de conteúdo",
               "trecho": "até 15 palavras do material", "sugestao": "como melhorar, numa frase"}],
  "questoes": [{"numero": 1, "bloom": "lembrar|entender|aplicar|analisar|avaliar|criar"}],
  "bncc": [{"codigo": "EF06MA07 ou vazio", "descricao": "até 20 palavras"}],
  "atividade_concreta": "até 30 palavras, ou vazio"}"""
+
+
+# 10/12: formato fixo (o material e o roteiro ficam sem: blocos de tipos diferentes e "ligacoes" mistas não cabem no
+# schema do Gemini; continuam só com "responseMimeType" JSON)
+_T, _L, _O = ia_mod.TEXTO, ia_mod.lista_de, ia_mod.obj
+ia_mod.registrar_esquema('"supus": ["o que você completou sozinho"]', _O({
+    "pedido": _O({"assunto": _T, "serie": _T, "objetivo": _T, "conceitos": ia_mod.TEXTOS, "tamanho": _T, "formato": _T,
+                  "observacoes": _T, "faca_com_as_maos": {"type": "BOOLEAN"}, "atividade_concreta": _T},
+                 ["assunto", "serie", "objetivo", "conceitos"]),
+    "supus": ia_mod.TEXTOS, "perguntas": ia_mod.TEXTOS, "nao_da": ia_mod.TEXTOS}, ["pedido", "supus"]))
+ia_mod.registrar_esquema('"achados": [{"tipo": "ambígua', _O({
+    "objetivo": _T, "conceitos": ia_mod.TEXTOS,
+    "achados": _L(_O({"tipo": {"type": "STRING", "enum": ["ambígua", "resposta no enunciado", "pedido confuso",
+                                                          "conceito sem explicação", "erro de conteúdo"]},
+                      "trecho": _T, "sugestao": _T}, ["tipo", "trecho", "sugestao"])),
+    "questoes": _L(_O({"numero": ia_mod.INTEIRO, "bloom": {"type": "STRING", "enum": [
+        "lembrar", "entender", "aplicar", "analisar", "avaliar", "criar"]}}, ["numero", "bloom"])),
+    "bncc": _L(_O({"codigo": _T, "descricao": _T}, ["codigo", "descricao"])),
+    "atividade_concreta": _T}, ["objetivo", "conceitos", "achados", "questoes", "bncc"]))
+
+
+# tarefas fortes (10/12): poucas por material, pedem mais raciocínio
+for _trecho in ('"supus": ["o que você completou sozinho"]', "Você escreve um material didático",
+                "Você escreve o roteiro de um vídeo", '"achados": [{"tipo": "ambígua'):
+    ia_mod.registrar_forte(_trecho)
 
 
 def _json(provedor, sistema: str, usuario: str, tarefa: str) -> dict:

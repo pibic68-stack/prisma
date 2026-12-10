@@ -14,13 +14,13 @@ Leia a caixa de mensagens, compare G1 a G6 com a sua cópia e rode o banco de pr
 ```
 
 ## Bastão
-Atualizado em 06/12, 2ª sessão (Claude do Ricardo).
-- Resultado principal: G9 a G12 aprovados pelo Ricardo e construídos no PR #7 (junto com o banco de provas).
-  Banco com o Gemini 3.1 Flash-Lite de verdade: **101 de 103 bons** (34 pedidos); antes, 6 de 7. Dos 16 pendentes,
-  11 agora são pegos. Achado: o pedido que espera JSON ia primeiro pelo caminho `interactions`, que ignora o formato;
-  agora vai primeiro pelo `generateContent` (G12).
-- Decisão que preciso: nenhuma agora. Os 5 pendentes que sobram (3 de trecho trocado, 2 de sentido) pedem um juiz;
-  a proposta vem quando houver IA paga ou uma professora para conferir uma amostra.
-- Pedidos para outras frentes: revisar e juntar o PR #7 (Revisor ou Coordenação).
-- Próximo prompt sugerido: "Frente IA: o PR #7 foi revisado? Se sim, rode o teste real nos 4 materiais e compare
-  com 06/12. Depois proponha o juiz para trecho trocado."
+Atualizado em 10/12 (Claude do Ricardo).
+- Resultado principal: análise da IA no custo zero e 4 pacotes aprovados pelo Ricardo, todos construídos e medidos com
+  a IA de verdade: banco de provas de todas as tarefas (`adaptador/banco_tarefas.py`), cota do dia (`cota.py`), JSON
+  com formato fixo, cache com a impressão do pedido, modelo forte (`gemini-3-flash-preview`, 20 pedidos por dia),
+  exemplo de lista de exercícios na Leitura Fácil, regra da parte do pedido, juiz nos suspeitos (`gemma-4-31b-it`).
+  Números: `docs/ia/medicoes-2026-12-10.md`. Resumo: `para-humanos/2026-12-10-ia.md`.
+- Decisão que preciso: nenhuma.
+- Pedidos para outras frentes: leitor (Versões, Gabriel): questão 04 de `historia_9ano_lista.pdf` vira título.
+- Próximo prompt sugerido: "Frente IA: rode `python -m adaptador.banco_tarefas --rotulo <data>` e compare com
+  `final`. Depois teste com IA de verdade os pedidos da caixa (foto de caderno, tirinha, vídeo)."
